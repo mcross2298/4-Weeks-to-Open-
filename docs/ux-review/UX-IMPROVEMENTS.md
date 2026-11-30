@@ -306,3 +306,27 @@ The hybrid keeps the Phase 4.1 feel, which is the owner's stated priority, and f
 - History's Clear All already confirms (`workout-logs.html:729`, `askDelete`).
 
 **Recommended build order:** #3 → #4 (hybrid) → #1 (H1) → #2 (option 4, ⋯ menu first) → #5 (Onyx/Sand + High contrast, then Graphite).
+
+---
+
+## Addendum 2 (2026-11-30): why the finance app reads "bold and real"
+
+The owner's observation was that MC Training looks a little cartoonish, while Cross Household looks bold and real. To test it, I measured rendered screens: 8 MC Training screens (fixture athlete) against 5 Cross Household screens (fictional household), both at 390×844, same probe.
+
+| Signal per screen | MC Training | Cross Household |
+|---|---|---|
+| Emoji used as icons | 0–43 (Stats 43, History 20) | 0 (24px SVG line set, `js/icons.js`) |
+| Text at weight ≥800 | 19–41% of characters | 0–4% |
+| Figures with tabular numerals | 0–29% | 66–90% |
+| Colored glows (blur ≥12px) | 6–8 on Home and Programs | 0 (flat cards, hairline in dark per `DESIGN-MIDNIGHT.md`) |
+| Gradient surfaces | up to 11, and 49 on History in Sand (every `.set-row`) | 0–3 |
+| Uppercase tracked labels | up to 17 | 0–8 |
+
+Tree-wide, there are 2,595 emoji literals in 173 `.html`/`.js` files (comments stripped). The biggest sources are `pmc-data.js` (235), `cat-strength.html` (205) and `mc-data.js` (138), and in those files they are mostly `icon:` fields and superset markers.
+
+**What changes in the proposal:**
+- **Decision 2:** a new **D · Instrument** direction replaces A as the recommendation. It keeps A's structure and adds the finance app's restraint. The program page keeps B's full-width solid band.
+- **Improvement #4** widens to "Real, not cartoon", in two PRs. The first moves emoji onto one line-icon set; the `icon:` fields in program data stay as they are, and a renderer maps each one to its line icon, so the freeze holds. The second covers the weight diet (400 body / 600 labels / 700 figures, 900 nowhere), tabular numerals on every figure, flat surfaces with no glows, one label per card, and the color roles (hybrid). Score: 4 × 5 ÷ 3 = 6.67 before splitting; it stays second in the build order, after #3's gate.
+- **Program identity** moves from glow to flat solid color: a spine, a band on the program's own page, and a tab, with an ink ring in day palettes. No program color value changes.
+
+**Not borrowed:** navy, the finance palettes and the system font stack (`DESIGN_ROADMAP.md`, Sep 2, 2026, keeps the two identities separate). Archivo and Manrope stay; the weights they are set at are what changes.
