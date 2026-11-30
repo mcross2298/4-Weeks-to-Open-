@@ -285,3 +285,24 @@ Not applicable. Nothing was built (the Phase 1 answer was "proposal doc only"). 
 ## 9. Next action
 
 The owner picks: (1) which of the five to build, (2) drill-in option 1 or 4, (3) visual direction A, B or C, (4) Home order H1, H2 or H3, (5) which palettes ship, and (6) whether #5's new device-local key `mc_look_v1` is OK. Each approved item then gets its own `ux/<slug>` branch and PR, with after-screenshots in every theme.
+
+---
+
+## Addendum (2026-11-30): page-by-page pass
+
+The review page (`mocks/index.html`) now goes screen by screen: Home, Programs, Program page, Workout day, Exercise menu, History, Stats, Settings, PM Mode and Conditioning. Each shows a before/after pair, the changes tagged #1–#5, and the options with a recommendation.
+
+**Correction to Improvement 4.** The program-colored numbers on History, Stats and Settings switches are not an accident. `mc-theme.js` (Phase 4.1, "program-adaptive accent") deliberately turns the whole accent into the pinned program's color on 14 shared-chrome pages. So it is a choice, with three options on the review page:
+1. Keep today's behavior.
+2. Identity marks only.
+3. **Hybrid (recommended):** keep the program tint on chrome (eyebrows, the current nav tab, the page header), but never on numbers, set data or controls.
+
+The hybrid keeps the Phase 4.1 feel, which is the owner's stated priority, and fixes the data problem.
+
+**New findings in this pass (measured):**
+- `stats.html` shows the same accent-as-data pattern, and 6 of its controls are under 48px, including the weekly-review arrows (`screens/before/stats-dark-390.png`).
+- The Settings switches take the program accent: violet with Modality Matrix pinned.
+- The 15×17px ✕ on the workout page is `mc-hints.js`'s first-use hint dismiss (`.mc-hint-x`).
+- History's Clear All already confirms (`workout-logs.html:729`, `askDelete`).
+
+**Recommended build order:** #3 → #4 (hybrid) → #1 (H1) → #2 (option 4, ⋯ menu first) → #5 (Onyx/Sand + High contrast, then Graphite).

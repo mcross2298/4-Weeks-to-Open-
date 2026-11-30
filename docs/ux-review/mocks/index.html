@@ -4,53 +4,68 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a design review the owner decides from
-   IDEA the app's own gym-floor look: true black, warm ink ramp, one gold, program colours as identity marks
-   PICTURE phone mocks of the real screens, current beside proposed, built from base.css token values
-   COLOUR --ink-0..11 ramp, gold #d4af37, the 10 program colours unchanged, status green/amber/red
+/* VOICE work: a design review the owner decides from, page by page
+   IDEA the app's own gym-floor look: true black, warm ink ramp, one gold, program colours as identity
+   PICTURE each screen as it is today beside the same screen proposed, drawn from base.css token values
+   COLOUR --ink-0..11, gold #d4af37, the 10 program colours unchanged, status green/amber/red
    TYPE Archivo (display) + Manrope (text), as the app ships
-   LAYOUT finding + decision row first; then bands: current, drill-ins, directions, home, palettes, the five */
+   LAYOUT finding + decision list first; a sticky page index; each page = before | after | changes | options */
 :root{color-scheme:light dark;--bg:light-dark(#f5f2ec,#000);--surf:light-dark(#faf7f0,#141312);--ink:light-dark(#1c1a17,#faf7f0);--mut:light-dark(#6b6459,#8a8377);--line:light-dark(rgba(28,26,23,.12),rgba(255,255,255,.09));--gold:light-dark(#826919,#d4af37);--good:#34d399;--warn:#f59e0b;--bad:#f87171}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(34px,5vw,52px);font-weight:900}
+h1{font-size:clamp(32px,5vw,50px);font-weight:900}
 h2{font-size:clamp(24px,3vw,32px);font-weight:800;margin-bottom:8px}
-h3{font-size:18px;font-weight:800;margin-bottom:6px}
-p{margin:0 0 12px;max-width:68ch}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+h3{font-size:18px;font-weight:800;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+code{font-size:.9em}
+.band{padding-block:clamp(28px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
 .wrap{max-width:1240px;margin:0 auto}
 .lede{color:var(--mut);font-size:17px}
-.mut{color:var(--mut)}
-.sm{font-size:13px}
+.mut{color:var(--mut)}.sm{font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .tag.fail{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
-.tag.ok{color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
 .tag.gold{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.t1,.t2,.t3,.t4,.t5{font-family:Archivo}
 .hero-grid{display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;margin-top:20px}
 @media(max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
 .five{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.five li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.five li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .five b{font-family:Archivo;font-size:20px}
-.five .sc{font-family:Archivo;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{height:8px;border-radius:4px;background:var(--gold);margin-top:6px}
+.five .sc{font-family:Archivo;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--gold);margin-top:6px}
+.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.toc a{flex:0 0 auto;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:10px 12px;border-radius:999px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+.toc a:hover{border-color:var(--gold)}
+/* decision blocks */
+.dec{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:10px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surf)}
+.opt.rec{border:2px solid var(--gold)}
+.opt h4{margin:0 0 4px;font-family:Archivo;font-size:16px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.opt p{font-size:14px;margin:0 0 6px}
+.opt .pc{font-size:13px;color:var(--mut);margin:0}
+.recline{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:14px 0 0;font-size:15px}
+/* page blocks */
+.pg{display:grid;gap:24px;grid-template-columns:auto auto minmax(0,1fr);align-items:start;margin-top:16px}
+@media(max-width:980px){.pg{grid-template-columns:auto auto}.pg .notes{grid-column:1/-1}}
+@media(max-width:560px){.pg{grid-template-columns:minmax(0,1fr)}.pg figure{justify-self:center}}
 figure{margin:0}
-figcaption{font-size:13px;color:var(--mut);margin-top:8px;max-width:300px}
-.shot{width:200px;border-radius:18px;border:1px solid var(--line);display:block}
-.shots{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px}
-.shots figure{flex:0 0 auto}
-.callout{border-left:3px solid var(--gold);padding:4px 0 4px 14px;margin:16px 0}
+figcaption{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.shot{width:250px;height:520px;object-fit:cover;object-position:top;border-radius:30px;border:6px solid #2a2724;display:block;background:#000}
+.chg{list-style:none;padding:0;margin:0}
+.chg li{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline}
+.chg .tag{font-size:11px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:800}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* ---- phone mocks: each carries its own palette, values from base.css --ink-* ---- */
-.ph{--bg:#000;--surf:#141312;--surf2:#1c1a17;--ink:#faf7f0;--mut:#8a8377;--line:rgba(255,255,255,.09);--acc:#d4af37;--accink:#000;--ring:transparent;
+/* ---- phone mocks: own palette, values from base.css --ink-* ---- */
+.ph{--bg:#000;--surf:#141312;--surf2:#1c1a17;--ink:#faf7f0;--mut:#8a8377;--line:rgba(255,255,255,.09);--acc:#d4af37;--accink:#000;--ring:transparent;--pa:#d4af37;
   width:250px;height:520px;border-radius:30px;border:6px solid #2a2724;background:var(--bg);color:var(--ink);overflow:hidden;position:relative;font-size:13px;line-height:1.35;flex:0 0 auto;font-family:Manrope,system-ui,sans-serif}
 .ph.sm{width:200px;height:400px;font-size:12px;border-width:5px;border-radius:24px}
 .p-sand{--bg:#f5f2ec;--surf:#efe9db;--surf2:#faf7f0;--ink:#1c1a17;--mut:#6b6459;--line:rgba(28,26,23,.12);--acc:#826919;--accink:#faf7f0;--ring:rgba(28,26,23,.55)}
@@ -59,183 +74,222 @@ td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .p-hn{--bg:#000;--surf:#000;--surf2:#000;--ink:#fff;--mut:#cfc9bf;--line:#fff;--acc:#d4af37;--accink:#000;--ring:#fff}
 .p-hd{--bg:#fff;--surf:#fff;--surf2:#fff;--ink:#000;--mut:#2a2724;--line:#000;--acc:#6b5410;--accink:#fff;--ring:#000}
 .p-hn .card,.p-hd .card{border:2px solid var(--line)}
-.scr{position:absolute;inset:0;padding:30px 12px 64px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.scr{position:absolute;inset:0;padding:28px 12px 64px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
 .ph.sm .scr{padding:22px 10px 50px;gap:7px}
-.tb{display:flex;justify-content:space-between;align-items:center;font-family:Archivo;font-weight:800;font-size:15px}
-.ico{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut)}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:6px;font-family:Archivo;font-weight:800;font-size:15px}
+.ico{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink);flex:0 0 auto}
 .card{background:var(--surf);border-radius:12px;padding:10px;box-shadow:0 0 0 1px var(--line);position:relative}
 .spine{position:relative;padding-left:14px}
 .spine::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px;background:var(--pc);box-shadow:0 0 0 1px var(--ring)}
-.pc-ss{--pc:#c9505a}.pc-mc{--pc:#d8b463}.pc-hv{--pc:#9fbf4a}.pc-gainz{--pc:#378ADD}.pc-pmc{--pc:#8b7ff0}.pc-mm{--pc:#6f77e0}
+.pc-ss{--pc:#c9505a}.pc-mc{--pc:#d8b463}.pc-hv{--pc:#9fbf4a}.pc-gainz{--pc:#378ADD}.pc-pmc{--pc:#8b7ff0}.pc-mm{--pc:#6f77e0}.pc-cond{--pc:#f43f5e}
 .eb{font-size:11px;font-weight:700;color:var(--mut)}
-.big{font-family:Archivo;font-weight:900;font-size:22px;letter-spacing:-.02em;line-height:1}
+.big{font-family:Archivo;font-weight:900;font-size:21px;letter-spacing:-.02em;line-height:1.02}
 .btn{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:999px;background:var(--acc);color:var(--accink);font-weight:800;font-size:13px}
+.btn.ink{background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .ph.sm .btn{min-height:32px;font-size:11px}
 .stat{display:flex;gap:8px}.stat>div{flex:1}.stat b{display:block;font-family:Archivo;font-size:17px;font-variant-numeric:tabular-nums}
-.wk{display:flex;gap:3px}.wk span{flex:1;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:800;box-shadow:inset 0 0 0 1px var(--line);color:var(--mut)}
+.wk{display:flex;gap:3px}.wk span{flex:1;height:28px;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:800;box-shadow:inset 0 0 0 1px var(--line);color:var(--mut)}
 .wk .on{background:var(--ink);color:var(--bg);box-shadow:none}.wk .done{color:var(--ink)}.wk .rest{opacity:.5}
-.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);align-self:flex-start}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
 .rail{display:flex;gap:6px}.rail .card{flex:1;padding:7px;font-size:10px;font-weight:800;min-height:46px}
 .rail .card::before{content:"";display:block;height:4px;border-radius:2px;background:var(--pc);box-shadow:0 0 0 1px var(--ring);margin-bottom:5px}
 .nav{position:absolute;left:0;right:0;bottom:0;height:50px;border-top:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-around;align-items:center;font-size:9px;color:var(--mut);font-weight:700}
-.nav .cur{color:var(--acc)}
+.nav .cur{color:var(--pa)}
 .ph.sm .nav{height:40px;font-size:8px}
 .dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surf2);border-radius:20px 20px 0 0;padding:6px 12px 16px;box-shadow:0 -1px 0 var(--line)}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--mut);margin:2px auto 8px;opacity:.6}
-.shd{display:flex;justify-content:space-between;align-items:center;font-family:Archivo;font-weight:800;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.shd{display:flex;justify-content:space-between;align-items:center;font-family:Archivo;font-weight:800;font-size:15px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px}
 .x{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
-.li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-weight:600}
 .li span:last-child{color:var(--mut);font-weight:500}
 .lbl{font-size:11px;color:var(--mut);margin:6px 0 2px;font-weight:700}
-.dock{position:absolute;left:8px;right:8px;bottom:56px;padding:8px;border-radius:16px;background:var(--surf2);box-shadow:0 0 0 1px var(--line);display:flex;gap:8px;align-items:center}
-.ph.sm .dock{bottom:46px}
-.pill-acc{color:var(--acc)}
 .setrow{display:grid;grid-template-columns:16px 1fr 1fr 34px;gap:5px;align-items:center}
-.setrow i{font-style:normal;height:30px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font-weight:700}
+.setrow i{font-style:normal;height:32px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;font-weight:700}
 .setrow .ok{background:color-mix(in srgb,var(--good) 22%,transparent);box-shadow:inset 0 0 0 1px var(--good)}
-.cap{font-size:12px;color:var(--mut);margin-top:6px;max-width:250px}
+.seg2{display:flex;gap:4px;padding:3px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg2 span{flex:1;min-height:36px;display:grid;place-items:center;border-radius:9px;font-weight:700;font-size:11px;color:var(--mut)}
+.seg2 .on{background:var(--surf2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.sw{width:34px;height:20px;border-radius:10px;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--mut)}
+.sw.on{background:var(--acc)}.sw.on::after{left:17px;background:var(--accink)}
+.restbar{height:6px;border-radius:3px;background:var(--surf2);overflow:hidden}.restbar i{display:block;height:100%;width:62%;background:var(--warn)}
+.swatch{display:flex;gap:4px}.swatch span{width:18px;height:18px;border-radius:5px;box-shadow:0 0 0 1px var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend span{font-size:13px}
 .cr{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mut);margin-top:6px;max-width:200px}
 .cr b{color:var(--ink)}
-/* direction B: Plate */
 .dirB .card{box-shadow:none;background:transparent;border-top:3px solid var(--ink);border-radius:0;padding:10px 0 0}
-.dirB .band-pc{height:70px;background:var(--pc);margin:-30px -12px 0;display:flex;align-items:flex-end;padding:8px 12px;color:#000;font-family:Archivo;font-weight:900;font-size:13px}
+.dirB .band-pc{height:70px;margin:-28px -12px 0;display:flex;align-items:flex-end;padding:8px 12px;color:#000;font-family:Archivo;font-weight:900;font-size:13px}
 .dirB .huge{font-family:Archivo;font-weight:900;font-size:44px;letter-spacing:-.04em;line-height:.9}
-/* direction C: Scoreboard */
-.dirC .seg{display:flex;gap:2px}.dirC .seg span{flex:1;height:10px;background:var(--surf2);border-radius:2px}.dirC .seg .f{background:var(--ink)}
+.dirC .seg{display:flex;gap:2px}.dirC .seg span{flex:1;height:10px;background:var(--surf2);border-radius:2px}
 .dirC .tab{position:absolute;left:0;top:10px;bottom:10px;width:4px;background:var(--pc)}
-.dirC .mono{font-variant-numeric:tabular-nums;font-family:Archivo;font-weight:800}
+.mono{font-variant-numeric:tabular-nums;font-family:Archivo;font-weight:800}
+.dock{position:absolute;left:8px;right:8px;bottom:56px;padding:8px;border-radius:16px;background:var(--surf2);box-shadow:0 0 0 1px var(--line);display:flex;gap:8px;align-items:center}
 </style>
 
 <div class="band" style="border-top:0">
  <div class="wrap">
-  <p class="mut sm">Proposal only · 30 Nov 2026 · `4-Weeks-to-Open-` @ 963364b</p>
-  <h1>Five changes make MC Training tighter between sets. Every program keeps its colour.</h1>
+  <p class="mut sm">Proposal only · 30 Nov 2026 · <code>4-Weeks-to-Open-</code> @ 963364b · PR #459</p>
+  <h1>Ten screens, five changes. Every program keeps its colour.</h1>
   <div class="hero-grid">
    <div>
-    <p class="lede">The audit found the app's structure is strong. Most friction is in four places: Home puts admin above today's session, there are 10 sheet styles and no deep links into them, Sand mode half-breaks on a few pages, and on History the active program's colour paints the numbers.</p>
-    <p class="lede">Program colours stay exactly as they are in <code>mc-pm-data.js</code>. Where a light palette makes a colour too faint to see, it gets an ink outline. The colour itself never changes.</p>
-    <p><span class="tag gold">You decide next</span> <span class="mut sm">which of the five to build, and which drill-in model, visual direction, home order and palettes to keep.</span></p>
+    <p class="lede">Each screen below shows today's capture next to the same screen with the proposals applied. Each change carries a tag for the improvement it comes from (<b>#1–#5</b>, right). Where the screen has a real choice to make, the options are laid out and one is marked as recommended.</p>
+    <p class="lede">None of this changes program content, recovery, training logic or any program colour. Values come from <code>base.css</code> and <code>mc-pm-data.js</code>; contrast ratios are worked out from those hex values.</p>
+    <div class="legend"><span class="tag">#1 Home order</span><span class="tag">#2 Drill-ins</span><span class="tag">#3 Every theme, gated</span><span class="tag">#4 Colour roles</span><span class="tag">#5 Day/Night looks</span></div>
    </div>
    <ol class="five" id="fiveList"></ol>
   </div>
  </div>
 </div>
 
-<div class="band" id="current">
+<nav class="toc" aria-label="Sections">
+ <a href="#decisions">Decisions</a><a href="#home">Home</a><a href="#programs">Programs</a><a href="#landing">Program page</a><a href="#workout">Workout</a><a href="#menu">Exercise menu</a><a href="#history">History</a><a href="#stats">Stats</a><a href="#settings">Settings</a><a href="#pm">PM Mode</a><a href="#cond">Conditioning</a><a href="#palettes">Palettes</a><a href="#order">Build order</a>
+</nav>
+
+<div class="band" id="decisions">
  <div class="wrap">
-  <h2>What it looks like today</h2>
-  <p class="mut">Fixture athlete, 390×844. Dark is the default; Sand is the light mode. 38 captures are in <code>docs/ux-review/screens/before/</code>.</p>
-  <div class="shots">
-   <figure><img class="shot" src="../screens/before/dashboard-dark-390.png" alt="Home in dark"><figcaption>Home: a kcal goal, a backup prompt and a resume card all sit above today's session.</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/workout-day-settick-dark-390.png" alt="Workout day"><figcaption>Logging is solid after R6. The rest panel is gold, though, and gold should mean "act".</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/workout-sheet-sand-390.png" alt="Exercise menu sheet"><figcaption>The ⋯ menu is a floating card with emoji, no header and no close button. It's one of 10 overlay styles.</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/history-sand-390.png" alt="History in Sand"><figcaption>History: the program-adaptive accent (Modality Matrix violet here) colours the stats and set weights.</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/program-overview-sand-390.png" alt="Program landing in Sand"><figcaption><span class="tag fail">Sand</span> The back button is invisible: its icon stroke is hardcoded cream (<code>mc-program-hero.js:213</code>).</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/pm-mode-sand-390.png" alt="PM Mode in Sand"><figcaption><span class="tag fail">Sand</span> Dark ink on a dark hero, so the title can't be read. This page carries 82 of the 251 light-mode contrast findings.</figcaption></figure>
-   <figure><img class="shot" src="../screens/before/conditioning-sand-390.png" alt="Conditioning in Sand"><figcaption>10 conditioning pages are locked dark, so they stay dark even when you choose Sand.</figcaption></figure>
-  </div>
+  <h2>Six decisions that shape every screen</h2>
+  <p class="mut">These apply across the app. Each screen section below assumes the recommended option, and calls out where a different pick would change it.</p>
+  <div id="decList"></div>
  </div>
 </div>
 
-<div class="band" id="drill-ins">
- <div class="wrap">
-  <h2>Drill-ins: option 1 vs option 4</h2>
-  <p class="mut">Both use the same sheet anatomy: grabber, sticky title with a 48px ✕, body, one gold primary action, safe-area padding. They differ in what opens a sheet and what opens a page. <code>mc-sheet.js</code> already provides the behaviour (dialog role, focus, Escape and Back), so this is a visual contract on top of it, plus a <code>?sheet=</code> param.</p>
-  <div class="row" style="margin-top:20px">
-   <figure><div class="ph"><div class="scr" id="d1"></div></div><figcaption><b>Option 1 · bottom sheet for everything.</b> The ⋯ menu gets a header, a close button and grouped rows: Today, This exercise, More.</figcaption></figure>
-   <figure><div class="ph"><div class="scr" id="d2"></div></div><figcaption><b>Option 1 · tap any figure.</b> Tapping "46 sets" opens "How this is worked out", built from data the page already has.</figcaption></figure>
-   <figure><div class="ph"><div class="scr" id="d3"></div></div><figcaption><b>Option 4 · mix by type.</b> A quick fact opens a sheet, a workout opens its page, and a set row expands inline. Shown here: a day tapped on the week strip opens a preview sheet whose primary action goes to the page.</figcaption></figure>
-  </div>
-  <div class="scroll" style="margin-top:24px"><table>
-   <thead><tr><th>Module type</th><th>Option 1</th><th>Option 4 (mix)</th><th>Deep link</th></tr></thead>
-   <tbody id="mixTable"></tbody>
-  </table></div>
-  <p class="callout"><b>Recommendation: option 4.</b> Between sets you want facts quickly, and a sheet is good for that. A workout needs its own page, though, because Back, the session shell and the R1 durability all depend on it. Sheets for workouts would make the session shell sit inside an overlay.</p>
- </div>
-</div>
-
-<div class="band" id="directions">
- <div class="wrap">
-  <h2>Visual directions</h2>
-  <p class="mut">All three are gold/black and typographic, with program colours as given. The same Home card and active exercise are drawn three ways.</p>
-  <div class="row" style="margin-top:20px">
-   <figure><div class="ph"><div class="scr" id="vA"></div></div><figcaption><b>A · Refine</b> (your latitude pick). Today's structure on hairline cards. A 5px program spine marks identity, and gold appears once per screen.</figcaption></figure>
-   <figure><div class="ph dirB"><div class="scr" id="vB"></div></div><figcaption><b>B · Plate</b> (bigger redesign). The program colour becomes a full-bleed band, so identity is louder. No card boxes, just heavy rules and big numerals you can read at arm's length.</figcaption></figure>
-   <figure><div class="ph dirC"><div class="scr" id="vC"></div></div><figcaption><b>C · Scoreboard</b> (bigger redesign). Dense and instrument-like, with segmented set bars and tabular figures. Start is docked in the thumb zone.</figcaption></figure>
-  </div>
- </div>
-</div>
-
-<div class="band" id="home">
- <div class="wrap">
-  <h2>Home order: three options</h2>
-  <p class="mut">Today Home runs: kcal goal → backup prompt → resume → program + week → today hero → progress → coach → a collapsed "History ▸" header → programs → readiness → tools. Each option below has a fixed order.</p>
-  <div class="row" style="margin-top:20px">
-   <figure><div class="ph sm"><div class="scr" id="h1"></div></div><figcaption><b>H1 · Today first.</b> Resume merges into the Today card. Backup and kcal become one status line.</figcaption></figure>
-   <figure><div class="ph sm"><div class="scr" id="h2"></div></div><figcaption><b>H2 · Thumb dock.</b> Week and progress sit up top, and Start is pinned above the nav where your thumb rests.</figcaption></figure>
-   <figure><div class="ph sm"><div class="scr" id="h3"></div></div><figcaption><b>H3 · Week rail.</b> The week leads, and today expands inside it. Best if you plan from Home.</figcaption></figure>
-  </div>
-  <p class="callout">For mid-workout use, <b>H1</b> is the safest choice. <b>H2</b> is the most one-handed, but its dock has to clear the R2 rest-end bar and the hop buffer (the T4 z-index scale).</p>
- </div>
-</div>
+<div id="pages"></div>
 
 <div class="band" id="palettes">
  <div class="wrap">
   <h2>Four palettes, night and day</h2>
-  <p class="mut">The same screen in each palette, with the gold accent and the program colours unchanged. Ratios are WCAG contrast on the card surface, computed from the hex values. Program marks need 3:1 to be seen.</p>
+  <p class="mut">The same Home screen in each palette. Gold and every program colour are unchanged. The ratios are WCAG contrast on the card surface; a program mark needs 3:1 to be seen.</p>
   <div id="palRow" style="margin-top:20px;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));max-width:720px"></div>
-  <p class="callout">On the three day palettes, <b>6 of 10 program colours fall under 3:1</b> as a thin mark (MC Favorite Splits 1.63:1 on Sand, High-Volume 1.73:1). The spec adds a 1px ink ring around every program mark in day palettes. The ring carries the contrast, so no program colour has to change. Gold text on Sand is 4.35:1, under 4.5, so gold stays limited to bold controls and large type there.</p>
+  <p class="recline">On the day palettes, <b>6 of 10 program colours fall under 3:1</b> as a thin mark (MC Favorite Splits 1.63:1 on Sand, High-Volume 1.73:1). A 1px ink ring around program marks in day palettes brings them over the line without touching the colours. Gold text on Sand is 4.35:1, just under 4.5, so on Sand gold goes on bold controls and large type only.</p>
  </div>
 </div>
 
-<div class="band" id="five">
+<div class="band" id="order">
  <div class="wrap">
-  <h2>The five, scored</h2>
-  <p class="mut">Score = daily-use impact × breadth ÷ effort, each rated 1–5 from the audit evidence. Full specs are in <code>docs/ux-review/UX-IMPROVEMENTS.md</code>.</p>
-  <div class="scroll"><table><thead><tr><th>#</th><th>Improvement</th><th>Covers</th><th>I×B÷E</th><th>Score</th></tr></thead><tbody id="scoreTable"></tbody></table></div>
-  <h3 style="margin-top:28px">Decisions waiting on you</h3>
-  <p>1. Which of the five to build. 2. Drill-in model: option 1 or 4. 3. Visual direction: A, B or C. 4. Home order: H1, H2 or H3. 5. Which palettes ship. Nothing touches program content, recovery, training logic or program colours. PM Mode's exercise-replacement bug is left alone.</p>
+  <h2>Recommended build order</h2>
+  <p class="mut">Each step is its own <code>ux/</code> branch and PR, and each step leaves the app shippable.</p>
+  <div class="scroll"><table><thead><tr><th>Step</th><th>What</th><th>Why this order</th><th>Size</th></tr></thead><tbody id="orderTable"></tbody></table></div>
+  <p class="recline">Start with <b>#3</b>. It is mostly fixes to things that are broken today (two invisible elements in Sand, controls under 48px), and its gate then protects every later step.</p>
  </div>
 </div>
 
 <script>
 {
-const FIVE=[
- ['Home ordered by frequency','(b)(d)','4×3÷2',6.0],
- ['One drill-in system + deep links','(c)(d)','4×4÷3',5.33],
- ['Every page, every theme, gated','(a)(d)','3×5÷3',5.0],
- ['Colour roles: identity · action · status','(a)(c)(d)','3×5÷3',5.0],
- ['Theme system v2: Day/Night looks','(a)','3×5÷4',3.75]];
-const max=6;
-document.getElementById('fiveList').innerHTML=FIVE.map((f,i)=>`<li><b>${i+1}</b><div><div style="font-weight:700">${f[0]}</div><div class="bar" style="width:${f[3]/max*100}%"></div></div><span class="sc">${f[3].toFixed(2)}</span></li>`).join('');
-document.getElementById('scoreTable').innerHTML=FIVE.map((f,i)=>`<tr><td>${i+1}</td><td>${f[0]}</td><td>${f[1]}</td><td class="n">${f[2]}</td><td class="n"><b>${f[3].toFixed(2)}</b></td></tr>`).join('');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const FIVE=[['Home ordered by frequency',6.0],['One drill-in system + deep links',5.33],['Every page, every theme, gated',5.0],['Colour roles: identity · action · status',5.0],['Theme system v2: Day/Night looks',3.75]];
+$('fiveList').innerHTML=FIVE.map((f,i)=>`<li><b>#${i+1}</b><div><div style="font-weight:700">${f[0]}</div><div class="bar" style="width:${f[1]/6*100}%"></div></div><span class="sc">${f[1].toFixed(2)}</span></li>`).join('');
 
-const MIX=[['Exercise ⋯ actions','Sheet','Sheet','?sheet=ex-menu&ex=<key>'],['Stat / figure (sets, PRs, streak)','Sheet','Sheet: "How this is worked out"','?sheet=stat&id=<stat>'],['Day on the week strip','Sheet','Sheet preview → page','?sheet=day&day=N'],['Program card','Sheet','Full page (landing)','page + ?day=N (exists)'],['Workout / day','Sheet','Full page (session shell)','?day=N&week=N (exists)'],['Set row, rest row','Sheet','Inline expand (as today)','—'],['History entry','Sheet','Full page (workout-detail)','?id=<logId>'],['Settings, account, report','Sheet','Sheet (as today)','?sheet=account']];
-document.getElementById('mixTable').innerHTML=MIX.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><code>${r[3].replace(/</g,'&lt;')}</code></td></tr>`).join('');
-
-const nav=c=>`<div class="nav">${['Home','Programs','Cond.','Nutrition','History'].map((n,i)=>`<span class="${i===c?'cur':''}">${n}</span>`).join('')}</div>`;
+/* ---------- shared mock pieces ---------- */
+const nav=(c,pa)=>`<div class="nav" ${pa?`style="--pa:${pa}"`:''}>${['Home','Programs','Cond.','Nutrition','History'].map((n,i)=>`<span class="${i===c?'cur':''}">${n}</span>`).join('')}</div>`;
 const wk=`<div class="wk"><span class="done">1</span><span class="on">2</span><span>3</span><span>4</span><span class="rest">–</span><span>6</span><span>7</span></div>`;
-const today=(btn=true)=>`<div class="card spine pc-ss"><div class="eb">Strength &amp; Supersets · Week 1 · Day 2</div><div class="big" style="margin:4px 0 8px">Shoulders &amp; Triceps</div><div class="stat"><div><b>10</b><span class="eb">exercises</span></div><div><b>46</b><span class="eb">sets</span></div><div><b>~60</b><span class="eb">min</span></div></div>${btn?'<div class="btn" style="margin-top:9px">Start Day 2</div>':''}</div>`;
-const rail=`<div class="rail"><div class="card pc-ss">S&amp;S</div><div class="card pc-mc">MC Splits</div><div class="card pc-hv">High-Vol</div><div class="card pc-gainz">Gainz</div></div>`;
+const today=(btn=true,resume=false)=>`<div class="card spine pc-ss"><div class="eb">Strength &amp; Supersets · Week 1 · Day 2</div><div class="big" style="margin:4px 0 8px">Shoulders &amp; Triceps</div><div class="stat"><div><b>10</b><span class="eb">exercises</span></div><div><b>46</b><span class="eb">sets</span></div><div><b>~60</b><span class="eb">min</span></div></div>${resume?'<div class="eb" style="margin-top:8px">In progress · 4 of 46 sets · 12 min ago</div>':''}${btn?`<div class="btn" style="margin-top:9px">${resume?'Resume Day 2':'Start Day 2'}</div>`:''}</div>`;
+const rail=`<div class="rail"><div class="card pc-ss">S&amp;S</div><div class="card pc-mc">MC Splits</div><div class="card pc-hv">High-Vol</div><div class="card pc-pmc">PMC</div></div>`;
 const set=(n,w,r,ok)=>`<div class="setrow"><span class="eb">${n}</span><i>${w}</i><i>${r}</i><i class="${ok?'ok':''}">${ok?'✓':''}</i></div>`;
-
-document.getElementById('d1').innerHTML=`<div class="tb">Incline DB Press<span class="ico">⋯</span></div>${set(1,'60','8',1)}${set(2,'60','8',0)}<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="shd">Incline DB Press<span class="x">✕</span></div><div class="lbl">Today</div><div class="li"><span>Replace for today</span><span>›</span></div><div class="li"><span>Add a set · Skip</span><span>›</span></div><div class="lbl">This exercise</div><div class="li"><span>Progress</span><span>›</span></div><div class="li"><span>Notes · Tempo</span><span>›</span></div><div class="lbl">More</div><div class="li"><span>Reorder exercises</span><span>›</span></div></div>`;
-document.getElementById('d2').innerHTML=`<div class="tb">Home<span class="ico">⚙</span></div>${today(false)}<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="shd">46 sets<span class="x">✕</span></div><div class="lbl">How this is worked out</div><div class="li"><span>Standalone lifts · 2</span><span>10</span></div><div class="li"><span>Tri-set · 3 × 3</span><span>9</span></div><div class="li"><span>Superset · 2 × 4</span><span>8</span></div><div class="li"><span>Cluster · Drop · Finisher</span><span>19</span></div><div class="cap" style="margin:8px 0">Counted from the day's prescription, the same count Finish uses.</div><div class="btn">Open the workout</div></div>`;
-document.getElementById('d3').innerHTML=`<div class="tb">Home<span class="ico">⚙</span></div>${wk}${today(false)}<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="shd">Day 3 · Back &amp; Traps<span class="x">✕</span></div><div class="li"><span>Barbell Row</span><span>5×5</span></div><div class="li"><span>Tri-set · DB bench</span><span>3×12</span></div><div class="li"><span>Superset · machine</span><span>4×10</span></div><div class="li"><span>+ 5 more</span><span></span></div><div class="btn" style="margin-top:10px">Go to Day 3 →</div></div>${nav(0)}`;
-
-document.getElementById('vA').innerHTML=`<div class="tb">Good evening<span class="ico">⚙</span></div>${wk}${today()}<div class="card"><div class="eb">Active · Incline DB Press</div>${set(1,'60','8',1)}<div style="height:5px"></div>${set(2,'60','8',0)}</div><div class="chip"><span class="dot"></span>73% ready · 3 workouts this week</div>${nav(0)}`;
-document.getElementById('vB').innerHTML=`<div class="band-pc pc-ss" style="background:#c9505a">STRENGTH &amp; SUPERSETS · WK 1</div><div class="huge" style="margin-top:6px">Day 2</div><div style="font-family:Archivo;font-weight:800;font-size:16px">Shoulders &amp; Triceps</div><div class="card stat"><div><b>10</b><span class="eb">lifts</span></div><div><b>46</b><span class="eb">sets</span></div><div><b>60</b><span class="eb">min</span></div></div><div class="btn" style="min-height:46px">Start Day 2</div><div class="card"><div class="eb">Up next</div><div style="font-family:Archivo;font-weight:900;font-size:18px">Seated DB Press</div><div class="eb">4 × 10 · 90s rest</div></div>${nav(0)}`;
-document.getElementById('vC').innerHTML=`<div class="tb">W1 · D2 <span class="mono" style="font-size:12px;color:var(--mut)">00:00</span></div><div class="card pc-ss" style="padding-left:14px"><div class="tab"></div><div class="eb">S&amp;S · Shoulders &amp; Triceps</div><div class="mono" style="font-size:26px;margin:4px 0">0 / 46</div><div class="seg">${'<span></span>'.repeat(10)}</div></div><div class="card" style="padding:8px">${['Seated DB Press','Lateral tri-set','Rope pushdown SS','Cluster · Smith'].map((n,i)=>`<div class="li" style="padding:6px 0"><span>${n}</span><span class="mono">${['0/4','0/3','0/4','0/5'][i]}</span></div>`).join('')}</div><div class="chip"><span class="dot"></span>73% ready</div><div class="dock"><div style="flex:1"><div class="eb">Today</div><b>Day 2 · 60 min</b></div><div class="btn" style="padding:0 16px">Start</div></div>${nav(0)}`;
-
 const status=`<div class="chip"><span class="dot"></span>Backed up 2d ago · 2,600 kcal goal</div>`;
-document.getElementById('h1').innerHTML=`<div class="tb">Today<span class="ico">⚙</span></div>${today()}${wk}<div class="card"><div class="eb">This week</div><div class="seg" style="display:flex;gap:2px;margin-top:4px">${'<span style="flex:1;height:8px;border-radius:2px;background:var(--surf2)"></span>'.repeat(5)}</div></div>${status}${rail}${nav(0)}`;
-document.getElementById('h2').innerHTML=`<div class="tb">Week 1<span class="ico">⚙</span></div>${wk}<div class="card"><div class="eb">Progress</div><div class="big">1 of 105</div></div>${status}${rail}<div class="card"><div class="eb">Training tools</div></div><div class="dock"><div style="flex:1"><div class="eb">Day 2 · S&amp;S</div><b>Shoulders &amp; Tri</b></div><div class="btn" style="padding:0 12px">Start</div></div>${nav(0)}`;
-document.getElementById('h3').innerHTML=`<div class="tb">This week<span class="ico">⚙</span></div><div class="card" style="padding:6px">${['1 · Chest ✓','2 · Shoulders — today','3 · Back','4 · Legs','5 · Conditioning','6 · Active rest','7 · Rest'].map((d,i)=>i===1?`<div class="spine pc-ss" style="padding:6px 6px 6px 14px;margin:3px 0;background:var(--surf2);border-radius:8px"><b>${d}</b><div class="btn" style="margin-top:6px">Start Day 2</div></div>`:`<div class="li" style="padding:5px 0"><span>${d}</span><span>›</span></div>`).join('')}</div>${status}${nav(0)}`;
+const phone=(cls,html)=>`<div class="ph ${cls||''}"><div class="scr">${html}</div></div>`;
 
-const PALS=[['Onyx','night','',17.34,4.94,8.82,'all 10 ≥ 4.2'],['Onyx day · Sand','day','p-sand',14.34,4.83,4.35,'6 under 3:1 → ring'],['Warm graphite','night','p-gn',13.88,9.02,7.06,'all 10 ≥ 3.38'],['Warm graphite','day','p-gd',16.23,8.86,4.93,'4 under 3:1 → ring'],['High contrast','night','p-hn',21,12.76,9.99,'all 10 ≥ 4.78'],['High contrast','day','p-hd',21,14.85,7.24,'4 under 3:1 → ring']];
-document.getElementById('palRow').innerHTML=PALS.map(p=>`<figure><div class="ph sm ${p[2]}"><div class="scr"><div class="tb">Today<span class="ico">⚙</span></div>${today()}<div class="chip"><span class="dot"></span>73% ready</div>${rail}</div>${nav(0)}</div><div class="cr"><b>${p[0]}</b> · ${p[1]}<br>text ${p[3]} · muted ${p[4]} · gold ${p[5]}<br>program marks: ${p[6]}</div></figure>`).join('');
+/* ---------- decisions ---------- */
+const DEC=[
+ {t:'1 · What opens when you tap something',opts:[
+  ['Option 1: bottom sheet for everything','Every tap opens a sheet over the page. One pattern, simple to learn.','A workout inside a sheet loses its URL, its Back and the session shell that R1 durability depends on.',0],
+  ['Option 4: mix by type','Facts and actions open a sheet. A program or workout opens its page. Set and rest rows expand inline, as they do now.','You learn three behaviours, but each one matches what the thing is.',1]],
+  rec:'<b>Option 4.</b> Between sets you want a quick answer, and a sheet gives you that. A workout has to stay a page because of Back, deep links and session durability. Both options use the same sheet design.',
+  mock:()=>`<div class="row">${phone('',`<div class="tb">Home<span class="ico">⚙</span></div>${wk}${today(false)}<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="shd">Day 3 · Back &amp; Traps<span class="x">✕</span></div><div class="li"><span>Barbell Row</span><span>5×5</span></div><div class="li"><span>Tri-set · DB bench</span><span>3×12</span></div><div class="li"><span>Superset · machine</span><span>4×10</span></div><div class="btn" style="margin-top:10px">Go to Day 3 →</div></div>`)}<div style="max-width:420px"><div class="scroll"><table><thead><tr><th>Tap</th><th>Opens (option 4)</th><th>Link</th></tr></thead><tbody>${[['Exercise ⋯','Sheet','?sheet=ex-menu'],['A figure (sets, PRs)','Sheet: how it is counted','?sheet=stat&id='],['Day on week strip','Sheet preview → page','?sheet=day&day=N'],['Program card','Page','exists'],['Workout','Page','?day=&week= exists'],['Set / rest row','Inline','—'],['History entry','Page','?id= exists']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${esc(r[2])}</code></td></tr>`).join('')}</tbody></table></div></div></div>`},
+ {t:'2 · How far the look moves',opts:[
+  ['A · Refine','Today\'s structure on hairline cards. A 5px program spine marks identity, and gold appears once per screen.','Lowest risk. Identity is present but quiet.',1],
+  ['B · Plate (bigger)','The program colour becomes a full-width band at the top of Home and the program page. No card boxes, and big numerals you can read at arm\'s length.','Loudest identity, but every screen needs re-checking, and the bands fight on screens that show several programs.',0],
+  ['C · Scoreboard (bigger)','Dense and instrument-like, with segmented set bars, tabular figures and Start docked in the thumb zone.','Good for a quick glance, but the most change, and the dock collides with the rest bar.',0]],
+  rec:'<b>A, plus B\'s band on the program page only.</b> On the program page there is only one program on screen, so a full-width band adds identity without clashing. Everywhere else, A keeps the app calm.',
+  mock:()=>`<div class="row">${phone('',`<div class="tb">Good evening<span class="ico">⚙</span></div>${wk}${today()}<div class="chip"><span class="dot"></span>73% ready</div>${nav(0)}`)}${phone('dirB',`<div class="band-pc" style="background:#c9505a">STRENGTH &amp; SUPERSETS · WK 1</div><div class="huge" style="margin-top:6px">Day 2</div><div style="font-family:Archivo;font-weight:800;font-size:16px">Shoulders &amp; Triceps</div><div class="card stat"><div><b>10</b><span class="eb">lifts</span></div><div><b>46</b><span class="eb">sets</span></div><div><b>60</b><span class="eb">min</span></div></div><div class="btn" style="min-height:46px">Start Day 2</div>${nav(0)}`)}${phone('dirC',`<div class="tb">W1 · D2 <span class="mono" style="font-size:12px;color:var(--mut)">00:00</span></div><div class="card pc-ss" style="padding-left:14px"><div class="tab"></div><div class="eb">S&amp;S · Shoulders &amp; Triceps</div><div class="mono" style="font-size:26px;margin:4px 0">0 / 46</div><div class="seg">${'<span></span>'.repeat(10)}</div></div><div class="card" style="padding:8px">${['Seated DB Press','Lateral tri-set','Rope pushdown SS','Cluster · Smith'].map((n,i)=>`<div class="li" style="padding:6px 0"><span>${n}</span><span class="mono">${['0/4','0/3','0/4','0/5'][i]}</span></div>`).join('')}</div><div class="dock"><div style="flex:1"><div class="eb">Today</div><b>Day 2 · 60 min</b></div><div class="btn" style="padding:0 16px">Start</div></div>${nav(0)}`)}</div>`},
+ {t:'3 · Home order',opts:[
+  ['H1 · Today first','Today card (with Resume folded in) → week → progress → one status line → programs → readiness → tools.','Start is always above the fold. Planning content moves down.',1],
+  ['H2 · Thumb dock','Week and progress at the top, Start pinned above the nav.','The most one-handed, but the dock has to clear the rest-end bar and the superset hop bar (the T4 z-index scale).',0],
+  ['H3 · Week rail','The week leads, and today expands inside it.','Best if you plan from Home. Mid-workout, it takes a scan to find today.',0]],
+  rec:'<b>H1.</b> You said you mostly use the app mid-workout. H1 puts today\'s one action first, and it adds no new fixed layer.',mock:null},
+ {t:'4 · What the program colour is allowed to paint',opts:[
+  ['Keep today (program-adaptive accent)','On Home, History, Stats, Settings and 10 other pages, <code>mc-theme.js</code> turns the whole accent into the active program\'s colour: links, switches, and also numbers and set weights.','Strong identity, but data changes colour depending on which program is pinned, and Settings switches turn violet.',0],
+  ['Identity marks only','The program colour only appears on marks about the program: spine, rail tile, program-page band, chips. Gold is used for actions; numbers are ink.','Cleanest, but on those 14 pages the app loses the "it glows in my program\'s colour" feel that Phase 4.1 added on purpose.',0],
+  ['Identity marks + chrome tint (hybrid)','Keep the program-adaptive glow on chrome (eyebrows, the current nav tab, the page header). Never on numbers, set data or controls; those become ink and gold.','Keeps the deliberate Phase 4.1 feel and fixes the data problem.',1]],
+  rec:'<b>Hybrid.</b> You asked for program identity to get stronger, not weaker. It still glows in your program\'s colour, but a weight never changes colour because of which program is pinned, and a switch always looks like a switch.',mock:null},
+ {t:'5 · Palettes that ship',opts:[
+  ['Onyx night + Sand day','What exists today, packaged as Day/Night looks with Match phone.','Smallest change.',0],
+  ['+ Warm graphite','A lifted warm dark (<code>--ink-3</code> ground) for anyone who finds true black harsh. Day variant on <code>--ink-9</code>.','Muted text improves to 9.02:1. All 10 program colours clear 3.38:1 at night.',0],
+  ['+ High contrast','Pure black and white, 2px outlines, 3px focus ring. For bright gyms and glare.','The strongest mid-workout case. Text 21:1. Program marks carried by the outline.',0],
+  ['All four','Onyx, Sand, Graphite and High contrast, each with day and night.','Six combinations to keep passing the #3 gate.',1]],
+  rec:'<b>All four</b> (your round 2 pick), shipped in two steps: Onyx/Sand + High contrast first, because they matter most in the gym; Graphite second.',mock:null},
+ {t:'6 · One new setting stored on the phone',opts:[
+  ['Allow <code>mc_look_v1</code>','Device-local, not synced, declared in <code>store-registry.json</code>. Holds Day look, Night look and Mode. No Supabase change.','Each phone keeps its own look, which is how Cross Household does it.',1],
+  ['Reuse <code>mc_theme_mode</code> + <code>mc_personal_theme_v1</code>','Fit the looks into the existing keys.','No new key, but two keys would have to change shape together, which is harder to migrate.',0]],
+  rec:'<b>Allow <code>mc_look_v1</code></b>, migrating today\'s <code>mc_theme_mode</code> into it on first read so nobody\'s theme changes. Your brief asked for a stop before any new stored state, so this needs your yes.',mock:null}
+];
+$('decList').innerHTML=DEC.map(d=>`<h3>${d.t}</h3><div class="dec">${d.opts.map(o=>`<div class="opt ${o[3]?'rec':''}"><h4><span>${o[0]}</span>${o[3]?'<span class="tag gold">Recommended</span>':''}</h4><p>${o[1]}</p><p class="pc">${o[2]}</p></div>`).join('')}</div><p class="recline">${d.rec}</p>${d.mock?`<div style="margin-top:16px">${d.mock()}</div>`:''}`).join('');
+
+/* ---------- pages ---------- */
+const PAGES=[
+ {id:'home',name:'Home',file:'dashboard.html',before:'dashboard-dark-390.png',bcap:'Today · dark',
+  after:phone('',`<div class="tb">Good evening<span class="ico">⚙</span></div>${today(true,true)}${wk}<div class="card"><div class="eb">This week · 1 of 5 days</div><div style="display:flex;gap:2px;margin-top:5px"><span style="flex:1;height:8px;border-radius:2px;background:var(--ink)"></span>${'<span style="flex:1;height:8px;border-radius:2px;background:var(--surf2)"></span>'.repeat(4)}</div></div>${status}${rail}<div class="li" style="padding:6px 0"><span>All logs</span><span>›</span></div>${nav(0)}`),acap:'Proposed · H1 · Onyx',
+  changes:[['#1','Today card first. The in-progress session folds into it as "Resume Day 2", replacing the separate green resume card.'],['#1','The kcal strip and the backup prompt become one status line. The backup prompt becomes a banner again only when it has been 14+ days, read from the existing <code>mc_backup_last_v1</code>.'],['#1','The collapsed "History ▸" header (a clickable <code>&lt;div&gt;</code> with no keyboard path) becomes a plain "All logs ›" row. The calendar moves to History.'],['#1','The "Session saved" toast moves under the top bar so it no longer covers the hero.'],['#2','Tapping a week pill opens that day\'s preview sheet. Tapping "46 sets" opens how it is counted.'],['#3','Week arrows 44 → 48px. Day pills stay 45px wide: seven 48px cells don\'t fit 320px (F0\'s measured ceiling), so they keep scrolling.'],['#4','The violet "Back up now" button goes. Gold is only for Start, and the status line is ink.']],
+  opts:[['Backup prompt','Status line, with a banner after 14 days','Settings only','Banner as today',0]],
+  rec:'Status line, with the banner after 14 days. Backups still get nudged without sitting above your workout every day.'},
+ {id:'programs',name:'Programs',file:'dashboard.html?tab=programs',before:'programs-dark-390.png',bcap:'Today · dark',
+  after:phone('p-sand',`<div class="tb">Programs<span class="ico">⌕</span></div><div class="eb">Flagship programs · 6</div>${[['pc-ss','Strength &amp; Supersets','6-week cycle · 5 days'],['pc-pmc','Project Muscle Confusion','7 splits · 2 weeks each'],['pc-mc','Mike Cross\' Favorite Splits','5 splits · 23 workouts'],['pc-hv','High-Volume Training','4-week block']].map(p=>`<div class="card spine ${p[0]}" style="display:flex;justify-content:space-between;gap:6px;align-items:center"><div><div style="font-family:Archivo;font-weight:800;font-size:14px">${p[1]}</div><div class="eb">${p[2]}</div></div><span>›</span></div>`).join('')}${nav(1)}`),acap:'Proposed · Sand (shows the ring)',
+  changes:[['#4','Each card keeps its program colour as the card\'s identity: the border and glow today in dark, a spine plus ink ring in day palettes, where the glow is too faint (MC Splits 1.63:1 on Sand).'],['#4','The "FLAGSHIP" pill is a plain label here, not a second colour. The tier already shows in the section title.'],['#3','No controls under 48px were found on this screen. It goes into the gate to keep it that way.'],['—','The program descriptions stay word for word; only their presentation changes.']],
+  opts:[['Card style','Keep today\'s big glowing cards in dark, spine + ring in day','Compact rows everywhere','Direction B bands per card',0]],
+  rec:'Keep today\'s cards. They are the app\'s strongest identity moment, and they already work in dark. Only day palettes need the ring.'},
+ {id:'landing',name:'Program page',file:'cat-*.html (13 pages)',before:'program-overview-sand-390.png',bcap:'Today · Sand',
+  after:phone('p-sand',`<div style="margin:-28px -12px 0;height:96px;background:#c9505a;display:flex;align-items:flex-start;justify-content:space-between;padding:30px 12px 0"><span class="ico" style="background:#faf7f0;color:#1c1a17">‹</span><span class="ico" style="background:#faf7f0;color:#1c1a17">⋯</span></div><div class="eb" style="margin-top:4px">Flagship · 6-week cycle</div><div class="big" style="font-size:26px">Strength &amp; Supersets</div><div class="mut">Heavy compounds paired with high-volume supersets + AMRAP finishers</div><div class="card stat"><div><b>5x</b><span class="eb">per week</span></div><div><b>6</b><span class="eb">weeks</span></div><div><b>30–90</b><span class="eb">min</span></div></div><div class="btn ink" style="min-height:46px">Start Program</div><div class="seg2"><span class="on">Overview</span><span>Program list</span></div>${nav(1)}`),acap:'Proposed · Sand · band (decision 2)',
+  changes:[['#3','The back button is visible in every palette. Today its icon stroke is hardcoded cream <code>#e8e2d5</code> (<code>mc-program-hero.js:213</code>), so on Sand it disappears. Fix: <code>stroke="currentColor"</code>.'],['#4','A program-colour band at the top: direction B on this page only, since only one program is on screen.'],['#3','The "FLAGSHIP ›" chip is a link only 23px tall. It becomes a plain label; Back already leads to Programs.'],['—','Start Program stays the ink button, the P2 decision of one accent per screen. Surprise Me keeps the program colour.'],['#2','Program list rows open their workout page (decision 1: a workout stays a page).']],
+  opts:[['Identity on the program page','Full-width band','Spine + icon tile as today','Tinted background',0]],
+  rec:'The full-width band. The program page is about one program, so it can carry that program\'s colour loudly. Text on the band is ink on a light chip, so contrast holds whatever the colour.'},
+ {id:'workout',name:'Workout day',file:'mm-p1.html?day=1 (and all engines)',before:'workout-day-settick-dark-390.png',bcap:'Today · set 1 ticked',
+  after:phone('',`<div class="tb"><span class="mono" style="font-size:13px">00:04 · 1/46</span><span class="btn ghost" style="min-height:34px;padding:0 12px;font-size:11px">End workout</span></div><div class="tb" style="font-size:13px"><span class="ico">‹</span><span>Day 1 of 5 · Chest</span><span class="ico">›</span></div><div class="card spine pc-mm"><div style="display:flex;justify-content:space-between"><b style="font-family:Archivo;font-size:15px">Incline DB Press</b><span class="ico">⋯</span></div><div class="eb">5×5 · rest 90s</div><div style="height:8px"></div>${set(1,'60','5',1)}<div class="card" style="margin:6px 0;background:var(--surf2)"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Rest</span><span class="mono">1:30</span></div><div class="restbar" style="margin-top:6px"><i></i></div><div style="display:flex;gap:6px;margin-top:6px"><span class="btn ghost" style="flex:1;min-height:34px">−15s</span><span class="btn ghost" style="flex:1;min-height:34px">+15s</span></div></div>${set(2,'60','5',0)}<div style="height:5px"></div>${set(3,'60','5',0)}</div>`),acap:'Proposed · Onyx',
+  changes:[['#4','The rest panel stops using gold. Rest is a state, so it gets an ink countdown and an amber progress bar. Gold stays for actions.'],['#2','Arrows step between days (‹ Day 1 of 5 ›) in the day header. No swipe: a horizontal swipe would fight the weight and rep inputs.'],['#3','"← All days" 44 → 48px. The first-use hint\'s dismiss ✕ (<code>mc-hints.js</code>) is 15×17px, so its tap area grows to 48px.'],['—','Set logging, ghosts, counts and Finish are untouched (R1–R6). Same rows, same values.'],['—','The week tabs (W1–W5) and the rest row\'s Full screen and Rest cues stay. The mock leaves them out for space.']],
+  opts:[['Moving between days','Arrows in the day header','Swipe','Leave the day list as the only way',0]],
+  rec:'Arrows. Steps between days with one tap, and can\'t fire by accident while you type a weight.'},
+ {id:'menu',name:'Exercise ⋯ menu',file:'mc-card-actions.js',before:'workout-sheet-sand-390.png',bcap:'Today · Sand',
+  after:phone('p-sand',`<div class="tb">Incline DB Press<span class="ico">⋯</span></div>${set(1,'60','8',1)}${set(2,'60','8',0)}<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="shd">Incline DB Press<span class="x">✕</span></div><div class="lbl">Today</div><div class="li"><span>Replace for today</span><span>›</span></div><div class="li"><span>Drop set · Cluster · Superset</span><span>›</span></div><div class="lbl">This exercise</div><div class="li"><span>Progress</span><span>›</span></div><div class="li"><span>Notes · Tempo</span><span>›</span></div><div class="lbl">Workout</div><div class="li"><span>Reorder exercises</span><span>›</span></div></div>`),acap:'Proposed · Sand',
+  changes:[['#2','The menu becomes a bottom-anchored sheet with the standard design: grabber, title, a 48px ✕, rows grouped Today / This exercise / Workout. Today it is a floating card with no title and no close button.'],['#2','The emoji go. Rows are text with a chevron, which reads at arm\'s length and matches the rest of the app.'],['#2','The menu gets a link (<code>?sheet=ex-menu&amp;ex=…</code>), so Back and a reload land in the right place.'],['—','Every row calls the same function it calls today (<code>MC_CARD_ACTIONS</code>). The PM-mode replacement bug is left alone, and this change doesn\'t depend on it.']],
+  opts:[['Menu layout','Grouped list','2×4 icon grid','Two levels (tap a group, then the action)',0]],
+  rec:'Grouped list. With eight actions, a grid needs icons to be readable (the emoji problem again), and two levels adds a tap mid-set.'},
+ {id:'history',name:'History',file:'workout-logs.html',before:'history-sand-390.png',bcap:'Today · Sand',
+  after:phone('p-sand',`<div class="tb"><span class="ico">‹</span><span>History</span><span class="ico">▥</span></div><div class="card stat"><div><b>12</b><span class="eb">workouts</span></div><div><b>144</b><span class="eb">sets</span></div><div><b>12</b><span class="eb">PRs</span></div></div><div class="seg2"><span class="on">Sessions</span><span>Programs</span></div><div class="card spine pc-mm"><div style="display:flex;justify-content:space-between"><b>Modality Matrix · Phase 1</b><span class="ico">⋯</span></div><div class="eb">Today 6:00 PM · 12 sets · 56 min</div><div class="li" style="padding:6px 0"><span>Flat DB Press</span><span class="mono" style="color:var(--ink)">65 × 8</span></div><div class="li" style="padding:6px 0"><span>Flat DB Press</span><span class="mono" style="color:var(--ink)">65 × 7</span></div><div class="li" style="padding:6px 0;border:0"><span>Incline DB Fly</span><span class="mono" style="color:var(--ink)">35 × 12</span></div></div>${nav(4)}`),acap:'Proposed · Sand',
+  changes:[['#4','Numbers and set weights become ink. Today they use the program-adaptive accent (<code>workout-logs.html:60,68</code>), so they turn violet when Modality Matrix is pinned and crimson when S&amp;S is.'],['#4','Program identity moves onto each log card as its spine, so you see which program a session belongs to, including old sessions from other programs. Today every card takes the pinned program\'s colour.'],['#3','The Sessions/Programs toggle 38 → 48px. "Clear All Workout Logs" (42px, at the end of the list) moves into the ⋯ menu. It already asks for confirmation.'],['#2','Long-press to delete is undiscoverable. Each card gets a ⋯ (Delete, Open), and long-press still works.'],['#2','Tapping a figure ("144 sets") opens how it is counted.']],
+  opts:[['Delete a log','⋯ on the card + long-press','Swipe to delete','Long-press only (today)',0]],
+  rec:'⋯ on the card. It is visible, can\'t fire while scrolling, and goes through the same confirm.'},
+ {id:'stats',name:'Stats',file:'stats.html',before:'stats-dark-390.png',bcap:'Today · dark (captured in this pass)',
+  after:phone('',`<div class="tb"><span class="ico">‹</span><span>Stats</span><span class="ico">☾</span></div><div class="eb" style="color:#6f77e0">Stats hub</div><div class="big">Numbers don't lie</div><div class="card stat"><div><b>12</b><span class="eb">workouts</span></div><div><b>144</b><span class="eb">sets</span></div><div><b>12</b><span class="eb">PRs</span></div></div><div class="card" style="display:flex;justify-content:space-between"><b>MC Wrapped</b><span>›</span></div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="ico">‹</span><b>This week</b><span class="ico">›</span></div><div class="stat" style="margin-top:8px"><div><b>0</b><span class="eb">workouts</span></div><div><b>0</b><span class="eb">sets</span></div><div><b>0</b><span class="eb">tonnage</span></div></div></div>${nav(-1,'#6f77e0')}`),acap:'Proposed · hybrid (decision 4)',
+  changes:[['#4','Numbers become ink. Today they take the pinned program\'s accent (violet with the fixture\'s Modality Matrix).'],['#4','Under the hybrid option the eyebrow keeps the program tint. That is the Phase 4.1 glow, kept on chrome only.'],['#3','6 controls under 48px, including the week ‹ › arrows. All go to 48.'],['#2','Every stat opens how it is counted. The body map already does this through its <code>.ready-chip</code> legend (H1).']],
+  opts:[['Weekly review navigation','‹ › arrows at 48px','Swipe between weeks','A week picker sheet',0]],
+  rec:'Arrows at 48px. This matches the workout-day change, so there is one way to step between siblings.'},
+ {id:'settings',name:'Settings → Appearance',file:'workout-settings.html',before:'settings-dark-390.png',bcap:'Today · dark (rest timer group)',
+  after:phone('',`<div class="tb"><span class="ico">‹</span><span>Appearance</span><span></span></div><div class="eb">Mode</div><div class="seg2"><span>Always day</span><span>Always night</span><span class="on">Match phone</span></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Day look</b><div class="eb">Sand · Comfortable</div></div><div class="swatch"><span style="background:#f5f2ec"></span><span style="background:#826919"></span></div></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Night look</b><div class="eb">Onyx · Comfortable</div></div><div class="swatch"><span style="background:#000"></span><span style="background:#d4af37"></span></div></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Compact spacing</b><div class="eb">Buttons stay 48px</div></div><span class="sw"></span></div><div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>Reduce motion</b></div><span class="sw on"></span></div><div class="btn ghost">Preview on Home</div><div style="display:flex;gap:8px"><span class="btn ghost" style="flex:1">Cancel</span><span class="btn" style="flex:1">Save changes</span></div>`),acap:'Proposed · Onyx',
+  changes:[['#5','Appearance becomes Mode (Always day / Always night / Match phone) plus a Day look and a Night look, each a palette and a spacing setting. Today it is one light/dark choice.'],['#5','Live try-on fits the staged Cancel/Save that Settings already uses (S1–S7): "Preview on Home" shows the look across the app with a Keep / Revert bar. Leaving without Keep reverts.'],['#5','Compact spacing changes the <code>--sp-*</code> tokens only, so no control drops under 48px. Today\'s <code>--density</code> multiplier also scales card names and numbers.'],['#4','Switches turn gold when on. Today they take the pinned program\'s colour (violet here), so a switch looks different depending on which program is pinned.'],['—','Reduce motion is already here (SP3) and stays.']],
+  opts:[['Try-on','"Preview on Home" inside staged Save','Instant apply with Undo','No preview, just the swatch cards',0]],
+  rec:'Preview inside staged Save. It keeps your same-day decision that Settings stages changes, and still lets you see a palette on a real screen before keeping it.'},
+ {id:'pm',name:'PM Mode overview',file:'pm-mode-overview.html (owner only)',before:'pm-mode-sand-390.png',bcap:'Today · Sand',
+  after:phone('p-sand',`<div class="tb"><span class="ico">‹</span><span style="font-size:13px">Executive Summary</span><span></span></div><div class="card" style="background:#0b1416;color:#faf7f0;box-shadow:none"><div class="eb" style="color:#d4af37">Program Manager Mode · The big picture</div><div class="big" style="margin:6px 0;color:#faf7f0">Run your app like a product — from your phone</div><div style="font-size:11px;color:#cfc9bf">The owner-only control layer that sits on top of the live app.</div></div><div style="display:flex;gap:6px;overflow:hidden">${['Control Room','Rename','Bonus'].map(c=>`<span class="btn ghost" style="min-height:40px;padding:0 12px;font-size:11px;flex:0 0 auto">${c}</span>`).join('')}</div><div class="big" style="font-size:17px">1 · The control room</div><div class="mut">Invisible to everyone but you.</div>`),acap:'Proposed · Sand',
+  changes:[['#3','The hero keeps its dark branded gradient in both themes, so its text is pinned light in both. This is the same fix <code>quick-tour-overview.html</code> already uses. Today Sand turns the title dark on dark, effectively unreadable.'],['#3','The top bar title also goes dark on dark in Sand; same fix.'],['#3','The section chips go from 33px to 48px.'],['—','This page holds 82 of the 251 light-mode contrast findings. The fix lowers that budget once measured on CI.']],
+  opts:[['Hero in Sand','Keep the dark hero, pin its text light','Give the hero a light version','Lock the page dark',0]],
+  rec:'Keep the dark hero and pin its text light. One rule, a pattern that already works elsewhere in the app, and the page keeps its look.'},
+ {id:'cond',name:'Conditioning (10 pages)',file:'hell-week.html etc.',before:'conditioning-dark-390.png',bcap:'Today · dark (locked)',
+  after:phone('',`<div class="tb"><span class="ico">‹</span><span></span><span></span></div><div class="eb" style="color:#f43f5e">Brutal conditioning · 4-week block</div><div class="big" style="font-size:26px">Hell Week</div><div class="seg2"><span class="on">Basic</span><span>Inter. I</span><span>Inter. II</span><span>Adv.</span></div><div class="card spine pc-cond"><div class="eb">Basic · Week 1</div><b style="font-family:Archivo;font-size:16px">Round 1 / 3</b>${['Jump Rope (3 min)','Pull-ups (AMRAP)','Pushups (AMRAP)','Squat Jumps'].map((x,i)=>`<div class="li" style="padding:6px 0"><span>${i+1} · ${x}</span><span></span></div>`).join('')}</div><div style="position:absolute;left:0;right:0;bottom:0;padding:8px 12px 12px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px"><span class="btn ghost" style="flex:1;min-height:48px">Finish</span><span class="btn" style="flex:2;min-height:48px;background:#f43f5e;color:#000">▶ Start Round 1</span></div>`),acap:'Proposed · stays dark',
+  changes:[['#3','Finish Workout 34px → 48px, and it joins Start in one bottom bar. Today the Finish bar sits on top of the page content above Start.'],['#3','"▶ Guided timer" (38px) and "🏁 Log result" (40px) go to 48px.'],['#3','These 10 pages stay dark-locked with their reason (no light design in <code>conditioning-elite.css</code>) now written into the head contract. With Match phone, a day look stays dark here on purpose.'],['#5','High contrast still applies, using its night version. In a bright gym the outlines matter most on these pages.'],['—','The pink brand colour, the rounds and the timings stay as they are.']],
+  opts:[['Sand on conditioning','Stay dark-locked (High contrast still applies)','Build a light version of conditioning-elite.css','Unlock and accept half-themed pages',0]],
+  rec:'Stay dark-locked. These pages are used mid-effort, and their dark design is deliberate (audit G-3.1). A light version is a big build with little payoff.'}
+];
+$('pages').innerHTML=PAGES.map(p=>`<div class="band" id="${p.id}"><div class="wrap"><h2>${p.name}</h2><p class="mut sm"><code>${esc(p.file)}</code></p><div class="pg"><figure><figcaption><span class="tag">Before</span>${p.bcap}</figcaption><img class="shot" src="../screens/before/${p.before}" alt="${p.name} today"></figure><figure><figcaption><span class="tag gold">After</span>${p.acap}</figcaption>${p.after}</figure><div class="notes"><h3 style="margin-top:0">What changes</h3><ul class="chg">${p.changes.map(c=>`<li><span class="tag">${c[0]}</span><span>${c[1]}</span></li>`).join('')}</ul>${p.opts.map(o=>`<h3>Choice: ${o[0]}</h3><div class="dec">${[o[1],o[2],o[3]].map((t,i)=>`<div class="opt ${i===o[4]?'rec':''}"><h4><span>${t}</span>${i===o[4]?'<span class="tag gold">Rec.</span>':''}</h4></div>`).join('')}</div>`).join('')}<p class="recline">${p.rec}</p></div></div></div></div>`).join('');
+
+/* ---------- palettes ---------- */
+const PALS=[['Onyx','night','',17.34,4.94,8.82,'all 10 ≥ 4.2'],['Sand','day','p-sand',14.34,4.83,4.35,'6 under 3:1 → ring'],['Warm graphite','night','p-gn',13.88,9.02,7.06,'all 10 ≥ 3.38'],['Warm graphite','day','p-gd',16.23,8.86,4.93,'4 under 3:1 → ring'],['High contrast','night','p-hn',21,12.76,9.99,'all 10 ≥ 4.78'],['High contrast','day','p-hd',21,14.85,7.24,'4 under 3:1 → ring']];
+$('palRow').innerHTML=PALS.map(p=>`<figure><div class="ph sm ${p[2]}"><div class="scr"><div class="tb">Today<span class="ico">⚙</span></div>${today()}<div class="chip"><span class="dot"></span>73% ready</div>${rail}</div>${nav(0)}</div><div class="cr"><b>${p[0]}</b> · ${p[1]}<br>text ${p[3]} · muted ${p[4]} · gold ${p[5]}<br>program marks: ${p[6]}</div></figure>`).join('');
+
+/* ---------- build order ---------- */
+const ORDER=[['1','#3 Every theme, gated: fix the Sand back icon + PM title, raise the 48px misses, add the palette × page gate (seeded as a ratchet)','Fixes what is broken now, and guards every later step','S–M'],['2','#4 Colour roles (hybrid): numbers to ink, gold switches, program spine on History cards, day-palette ring','Low risk, visible everywhere, and #5\'s palettes depend on it','M'],['3','#1 Home H1','Biggest mid-workout win once the colours are settled','S'],['4','#2 Sheet design + ?sheet= links, ⋯ menu first, then the figure explainers','Builds on #4\'s roles; one overlay family per PR','M–L'],['5','#5 Day/Night looks: Onyx/Sand + High contrast, then Graphite','Last, because it multiplies what #3\'s gate must check','L']];
+$('orderTable').innerHTML=ORDER.map(r=>`<tr><td class="n"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 }
 </script>
