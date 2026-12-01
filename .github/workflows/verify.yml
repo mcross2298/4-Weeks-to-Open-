@@ -629,6 +629,11 @@ jobs:
           # while the nav / superset hop bar is up. 12 of its 16 checks failed
           # on the tree before that audit.
           if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-tap-intent.js http://localhost:8080; then echo "FAILED: check-tap-intent"; EXIT=1; fi
+          # App audit B-02: every page that logs sets, at 320px, at rest and
+          # with ?day=1 — boxes at least 44px wide, every logger control on
+          # screen. pmc-s7-giant.html shipped with 10px boxes and an
+          # off-screen check because no gate opened every logger page.
+          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-set-rows.js http://localhost:8080; then echo "FAILED: check-set-rows"; EXIT=1; fi
           # SP4: Home, History, Stats and Settings with the made-up athlete loaded.
           if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-fixture.js http://localhost:8080; then echo "FAILED: check-fixture"; EXIT=1; fi
           # Concurrent-write durability on mc_setlog_v1 (engine-repair roadmap
