@@ -212,7 +212,7 @@
       'body.mcc-has-bar{padding-bottom:86px;}' +
       'body.mcc-has-bar .mc-nav{display:none;}' +
       '.mcc-bar.mcc-raised{bottom:74px;border-radius:14px 14px 0 0;}' +
-      '.mcc-btn{flex-shrink:0;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:900;' +
+      '.mcc-btn{flex-shrink:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:900;' +
         'text-decoration:none;border:none;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}' +
       '.mcc-go{background:#E24B4A;color:#fff;box-shadow:0 2px 14px rgba(226,75,74,0.4);}' +
       '.mcc-log{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#ede7d9;}' +

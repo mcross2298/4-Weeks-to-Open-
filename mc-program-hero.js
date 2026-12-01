@@ -210,7 +210,7 @@
       '<div class="pl-hero-inner">' +
       '<div class="pl-topbar">' +
       '<a class="pl-icon-btn pl-back" href="' + escapeHtml(cfg.backHref || 'dashboard.html') + '" aria-label="Back">' +
-      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e8e2d5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' +
       '</a>' +
       '<div class="pl-topbar-sp" aria-hidden="true"></div>' +
       '<div class="pl-icon-btn pl-menu" aria-hidden="true">' +
@@ -263,11 +263,18 @@
     if (typeof cfg.onBadgeTap === 'function') {
       var badges = hero.querySelectorAll('.pl-tier-label, .pl-tier-pill');
       for (var i = 0; i < badges.length; i++) {
+        // The badge keeps its small visual size; a wrapper carries the 48px
+        // tap target and the button role (UX review #3 — the pill was 21px).
+        var hit = document.createElement('span');
+        hit.className = 'pl-tier-hit';
+        badges[i].parentNode.insertBefore(hit, badges[i]);
+        hit.appendChild(badges[i]);
         badges[i].classList.add('pl-tier-tappable');
-        badges[i].setAttribute('role', 'button');
-        badges[i].setAttribute('tabindex', '0');
-        badges[i].addEventListener('click', cfg.onBadgeTap);
-        badges[i].addEventListener('keydown', function (e) {
+        hit.setAttribute('role', 'button');
+        hit.setAttribute('tabindex', '0');
+        hit.setAttribute('aria-label', (badges[i].textContent || '').trim() || 'Program tier');
+        hit.addEventListener('click', cfg.onBadgeTap);
+        hit.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cfg.onBadgeTap(); }
         });
       }

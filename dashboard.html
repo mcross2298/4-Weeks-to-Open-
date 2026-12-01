@@ -179,7 +179,7 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:calc
 /* ── Cross-app "Today" strip (roadmap B3) — bridge-driven, market-safe ──── */
 .today-strip{
   display:none;align-items:center;gap:11px;margin:0 18px 22px;
-  padding:12px 15px;border-radius:14px;cursor:pointer;
+  min-height:48px;padding:12px 15px;border-radius:14px;cursor:pointer;
   background:linear-gradient(135deg,rgba(167,139,250,0.12),rgba(167,139,250,0.025));
   border:1px solid rgba(167,139,250,0.22);
 }
@@ -884,7 +884,7 @@ html[data-theme="light"] .bn-btn.bn-go{color:#fff;}
 /* Programs rail (new) */
 #scr-dashboard .prog-rail-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 18px;margin-bottom:14px;}
 #scr-dashboard .prog-rail-title{font-family:var(--font-display);font-weight:800;font-size:calc(var(--fs-2xl) + 1px);letter-spacing:-.01em;color:var(--o-text);}
-#scr-dashboard .prog-rail-link{font-size:var(--fs-sm);font-weight:700;color:var(--o-gold);cursor:pointer;}
+#scr-dashboard .prog-rail-link{font-size:var(--fs-sm);font-weight:700;color:var(--o-gold);cursor:pointer;display:inline-flex;align-items:center;min-height:48px;margin-block:-15px;padding-inline:8px;margin-inline-end:-8px;}
 #scr-dashboard .prog-rail{display:flex;gap:12px;overflow-x:auto;padding:2px 18px 4px;margin-bottom:28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
 #scr-dashboard .prog-rail::-webkit-scrollbar{display:none;}
 #scr-dashboard .rail-card{flex:0 0 156px;border-radius:18px;padding:15px;text-decoration:none;transition:transform .12s ease,box-shadow .15s;display:block;animation:flagBreathe 4.6s ease-in-out infinite;}

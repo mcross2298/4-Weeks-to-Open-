@@ -34,7 +34,7 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
 .search-rel{position:relative;}
 .filter-wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;-webkit-overflow-scrolling:touch;}
 .filter-wrap::-webkit-scrollbar{display:none;}
-.filter-btn{flex-shrink:0;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;letter-spacing:0.04em;transition:all 0.15s;min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;}
+.filter-btn{flex-shrink:0;min-height:48px;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;letter-spacing:0.04em;transition:all 0.15s;display:inline-flex;align-items:center;box-sizing:border-box;}
 .filter-btn.active{background:rgba(212,175,55,0.2);border-color:rgba(212,175,55,0.5);color:#fbbf24;}
 .results-count{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:14px 0 8px;}
 .ex-list{display:flex;flex-direction:column;gap:6px;}
@@ -65,7 +65,7 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
    be discovered by tapping where you could not see anything, since only
    the favourited state (#d4af37, 7.61:1) ever rendered. #7b8ca6 gives
    4.81:1 and still reads as the unset state against the gold. */
-.fav-btn{flex-shrink:0;background:none;border:none;font-size:19px;line-height:1;color:#918a7e;cursor:pointer;padding:0;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:flex-end;margin-block:-11px;margin-inline-start:-19px;-webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s;}
+.fav-btn{flex-shrink:0;background:none;border:none;font-size:19px;line-height:1;color:#918a7e;cursor:pointer;padding:0;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;margin-block:-13px;margin-inline-start:-23px;-webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s;}
 .fav-btn.on{color:#d4af37;}
 .fav-btn:active{transform:scale(0.85);}
 .master-group{border-radius:10px;overflow:hidden;border:1px solid rgba(212,175,55,0.2);background:#0d1f3c;}
