@@ -28,4 +28,3 @@ jobs:
       # Optional. Absent on a fork PR, and absent until someone sets it; the
       # RLS suite skips with a warning rather than failing in that case.
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-
