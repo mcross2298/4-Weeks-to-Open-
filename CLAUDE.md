@@ -2810,6 +2810,21 @@ Whenever asked to **create a new program**, follow this pipeline exactly:
 > - **The trigger on `workout_logs` must never fail a set.** Its failure becomes
 >   a warning. Keep the inner `exception` block if you edit it.
 > - **No client writes these tables,** and an event carries ids only, no load.
+>
+> **`O2` written (2026-12-01); applied on the live project only once the owner
+> runs it.** (`O1` is applied.) Three things to know:
+> - **The logic is `public.ops_refresh_training()` in
+>   `supabase/phase19-ops-baselines.sql`**; the `ops-nightly` Edge Function
+>   only checks `x-cron-secret` and calls it, and `phase20-ops-nightly-cron.sql`
+>   schedules that. Change the rule in SQL, where `tools/test-ops-signals.js`
+>   executes it against seeded histories with a fixed "today".
+> - **A planned day is inferred from history** (a weekday trained on 3 of the
+>   last 8 weeks, `likelyTrainingDays()`'s rule), because program schedules are
+>   not in the database. `training.sessions_missed` fires on the second missed
+>   planned day, once per lapse, keyed on the day the lapse began.
+> - **Days are New York days.** Seed test times as New York wall-clock times,
+>   never a fixed `-05`: that is wrong before 1 November and moved an 11pm
+>   October set onto the next day in this phase's own first test run.
 
 > **Companion settings plan:** [`settings-pathways-roadmap.md`](settings-pathways-roadmap.md)
 > (opened 2026-11-21, `SP1`–`SP4`) brings four patterns over from the household

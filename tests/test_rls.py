@@ -383,3 +383,32 @@ def test_ops_trigger_is_installed(service):
         "and tgrelid = 'public.workout_logs'::regclass and not tgisinternal"
     )
     assert service.fetchone(), "workout_logs has no ops_workout_logged trigger"
+
+
+# ---------------------------------------------------------------------------
+# #421 phase 2 — the nightly refresh (supabase/phase19-ops-baselines.sql).
+# It is SECURITY DEFINER and writes every athlete's baselines and events, so
+# it must be reachable by the service role (the ops-nightly Edge Function)
+# and by no client. Skips by name until the owner applies the file.
+# ---------------------------------------------------------------------------
+
+REFRESH = "public.ops_refresh_training(date, text)"
+
+
+def _require_refresh(cur):
+    cur.execute("select to_regprocedure(%s)", (REFRESH,))
+    if cur.fetchone()[0] is None:
+        pytest.skip("ops_refresh_training not applied yet: run supabase/phase19-ops-baselines.sql")
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_ops_refresh_is_not_an_rpc(service, role):
+    _require_refresh(service)
+    service.execute("select has_function_privilege(%s, %s, 'execute')", (role, REFRESH))
+    assert service.fetchone()[0] is False, f"{role} can run the ops refresh"
+
+
+def test_ops_refresh_refused_to_attacker(attacker):
+    _require_refresh(attacker)
+    with pytest.raises(psycopg.Error):
+        attacker.execute("select public.ops_refresh_training()")
