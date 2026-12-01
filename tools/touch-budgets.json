@@ -20,7 +20,7 @@
   "icons": 0
  },
  "dark-390|back-traps-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|battle-ropes.html": {
@@ -28,15 +28,15 @@
   "icons": 0
  },
  "dark-390|bis-tris-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|bonus-pump-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|bonus-pump-lats.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|bonus-workouts.html": {
@@ -116,7 +116,7 @@
   "icons": 0
  },
  "dark-390|chest-tri-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|collections.html": {
@@ -164,7 +164,7 @@
   "icons": 0
  },
  "dark-390|hams-glutes-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|hell-week.html": {
@@ -220,11 +220,11 @@
   "icons": 0
  },
  "dark-390|legs-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|legs-s3-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|lets-get-shredded.html": {
@@ -248,95 +248,95 @@
   "icons": 0
  },
  "dark-390|mc-s1-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s1-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s1-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s1-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s1-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s2-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s2-chest-bis.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s2-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s2-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s2-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-back-bis-forearms.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-chest.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-legs-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s3-shoulders-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s4-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s4-chest-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s4-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s4-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s5-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s5-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-s5-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|mc-split1.html": {
@@ -388,15 +388,15 @@
   "icons": 0
  },
  "dark-390|pmc-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|pmc-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|pmc-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|pmc-home.html": {
@@ -408,11 +408,11 @@
   "icons": 0
  },
  "dark-390|pmc-legs-hams.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|pmc-legs-quad.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|pmc-s7-giant.html": {
@@ -460,7 +460,7 @@
   "icons": 0
  },
  "dark-390|psu-strength.html": {
-  "targets": 8,
+  "targets": 7,
   "icons": 0
  },
  "dark-390|pump-instructions.html": {
@@ -472,7 +472,7 @@
   "icons": 0
  },
  "dark-390|quads-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|quick-pump.html": {
@@ -500,19 +500,19 @@
   "icons": 0
  },
  "dark-390|s3-back-traps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|s3-chest-biceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|s3-shoulders-triceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|s3-upper-body.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|s4-legs.html": {
@@ -520,19 +520,19 @@
   "icons": 0
  },
  "dark-390|s4-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|s4-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|shoulders-back-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|shoulders-bis-forearms-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-390|ss-instructions.html": {
@@ -596,7 +596,7 @@
   "icons": 0
  },
  "dark-430|back-traps-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|battle-ropes.html": {
@@ -604,15 +604,15 @@
   "icons": 0
  },
  "dark-430|bis-tris-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|bonus-pump-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|bonus-pump-lats.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|bonus-workouts.html": {
@@ -692,7 +692,7 @@
   "icons": 0
  },
  "dark-430|chest-tri-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|collections.html": {
@@ -740,7 +740,7 @@
   "icons": 0
  },
  "dark-430|hams-glutes-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|hell-week.html": {
@@ -796,11 +796,11 @@
   "icons": 0
  },
  "dark-430|legs-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|legs-s3-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|lets-get-shredded.html": {
@@ -824,95 +824,95 @@
   "icons": 0
  },
  "dark-430|mc-s1-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s1-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s1-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s1-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s1-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s2-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s2-chest-bis.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s2-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s2-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s2-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-back-bis-forearms.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-chest.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-legs-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s3-shoulders-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s4-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s4-chest-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s4-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s4-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s5-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s5-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-s5-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|mc-split1.html": {
@@ -964,15 +964,15 @@
   "icons": 0
  },
  "dark-430|pmc-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|pmc-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|pmc-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|pmc-home.html": {
@@ -984,11 +984,11 @@
   "icons": 0
  },
  "dark-430|pmc-legs-hams.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|pmc-legs-quad.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|pmc-s7-giant.html": {
@@ -1036,7 +1036,7 @@
   "icons": 0
  },
  "dark-430|psu-strength.html": {
-  "targets": 8,
+  "targets": 7,
   "icons": 0
  },
  "dark-430|pump-instructions.html": {
@@ -1048,7 +1048,7 @@
   "icons": 0
  },
  "dark-430|quads-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|quick-pump.html": {
@@ -1076,19 +1076,19 @@
   "icons": 0
  },
  "dark-430|s3-back-traps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|s3-chest-biceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|s3-shoulders-triceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|s3-upper-body.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|s4-legs.html": {
@@ -1096,19 +1096,19 @@
   "icons": 0
  },
  "dark-430|s4-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|s4-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|shoulders-back-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|shoulders-bis-forearms-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "dark-430|ss-instructions.html": {
@@ -1172,7 +1172,7 @@
   "icons": 0
  },
  "light-390|back-traps-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|battle-ropes.html": {
@@ -1180,15 +1180,15 @@
   "icons": 0
  },
  "light-390|bis-tris-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|bonus-pump-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|bonus-pump-lats.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|bonus-workouts.html": {
@@ -1268,7 +1268,7 @@
   "icons": 0
  },
  "light-390|chest-tri-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|collections.html": {
@@ -1316,7 +1316,7 @@
   "icons": 0
  },
  "light-390|hams-glutes-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|hell-week.html": {
@@ -1372,11 +1372,11 @@
   "icons": 0
  },
  "light-390|legs-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|legs-s3-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|lets-get-shredded.html": {
@@ -1400,95 +1400,95 @@
   "icons": 0
  },
  "light-390|mc-s1-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s1-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s1-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s1-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s1-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s2-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s2-chest-bis.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s2-cst.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s2-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s2-legs2.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-back-bis-forearms.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-chest.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-legs-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s3-shoulders-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s4-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s4-chest-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s4-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s4-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s5-legs.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s5-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-s5-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|mc-split1.html": {
@@ -1540,15 +1540,15 @@
   "icons": 0
  },
  "light-390|pmc-back.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|pmc-bis-tris.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|pmc-chest-shoulders.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|pmc-home.html": {
@@ -1560,11 +1560,11 @@
   "icons": 0
  },
  "light-390|pmc-legs-hams.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|pmc-legs-quad.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|pmc-s7-giant.html": {
@@ -1612,7 +1612,7 @@
   "icons": 0
  },
  "light-390|psu-strength.html": {
-  "targets": 8,
+  "targets": 7,
   "icons": 0
  },
  "light-390|pump-instructions.html": {
@@ -1624,7 +1624,7 @@
   "icons": 0
  },
  "light-390|quads-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|quick-pump.html": {
@@ -1652,19 +1652,19 @@
   "icons": 0
  },
  "light-390|s3-back-traps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|s3-chest-biceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|s3-shoulders-triceps.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|s3-upper-body.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|s4-legs.html": {
@@ -1672,19 +1672,19 @@
   "icons": 0
  },
  "light-390|s4-pull.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|s4-push.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|shoulders-back-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|shoulders-bis-forearms-pump.html": {
-  "targets": 1,
+  "targets": 0,
   "icons": 0
  },
  "light-390|ss-instructions.html": {

@@ -402,6 +402,8 @@ body[data-workout-layout="swipe"] [data-mc-cards] > .a-card{
    regardless of which of the two ends up being the real scroll boundary. */
 html{overscroll-behavior-y:contain;}
 body{background:var(--body-bg);min-height:100vh;color:var(--text);padding-bottom:48px;
+  /* UX review #4: fixed-width digits, so figures line up and timers do not jitter */
+  font-variant-numeric:tabular-nums;
   /* stop a downward pull at the top from reloading the page mid-workout */
   overscroll-behavior-y:contain;}
 

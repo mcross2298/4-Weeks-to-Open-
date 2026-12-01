@@ -162,7 +162,6 @@
       var cls = 'ready-chip mg-chip' + (tap ? '' : ' static');
       return '<' + tag + (tap ? ' type="button"' : '') + ' class="' + cls + '"' + tap +
         ' aria-label="' + escAttr(g.label + (label ? ', ' + label : '') + (byMuscleTap ? '. Explain this figure.' : exName ? '. Open ' + exName + '.' : '')) + '">' +
-        '<span class="ready-icon">' + g.icon + '</span>' +
         '<span class="ready-lbl">' + g.label + '</span>' +
         '<span class="ready-bar" style="background:' + col + '"></span>' +
         '<span class="mg-chip-val">' + (label || '—') + '</span>' +
@@ -286,7 +285,7 @@
     host.innerHTML = prs.slice(0, 30).map(function (p) {
       var d = new Date(p.date || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       return '<button type="button" class="pr-row" data-lift="' + escAttr(p.name) + '">' +
-        '<span class="pr-ico">🏆</span>' +
+        '<span class="pr-ico">' + (window.MC_ICONS ? MC_ICONS.html('trophy') : '') + '</span>' +
         '<span class="pr-name">' + String(p.name || '').replace(/</g, '&lt;') + '</span>' +
         '<span class="pr-wt">' + p.weight + ' lb × ' + (p.reps || '?') + '</span>' +
         '<span class="pr-date">' + d + '</span>' +
@@ -313,7 +312,7 @@
     }
     host.innerHTML = rows.slice(0, 12).map(function (m) {
       var d = new Date(m.date || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      return '<button type="button" class="pr-row" data-lift="' + escAttr(m.exercise) + '"><span class="pr-ico">🥇</span>' +
+      return '<button type="button" class="pr-row" data-lift="' + escAttr(m.exercise) + '"><span class="pr-ico">' + (window.MC_ICONS ? MC_ICONS.html('medal') : '') + '</span>' +
         '<span class="pr-name">' + String(m.exercise).replace(/</g, '&lt;') + '</span>' +
         '<span class="pr-wt">' + m.weight + ' lb</span>' +
         '<span class="pr-date">' + d + '</span></button>';
@@ -374,7 +373,6 @@
       // what the figure is made of.
       return '<button type="button" class="ready-chip rd-chip" data-muscle="' + g.id + '" aria-label="' + escAttr(g.label + ', ' + r.pct +
           '% recovered, ' + r.status + '. Explain this figure.') + '">' +
-        '<span class="ready-icon">' + g.icon + '</span>' +
         '<span class="ready-lbl">' + g.label + '</span>' +
         '<span class="ready-bar" style="background:' + STATUS_COLOR[r.status] + '"></span>' +
         '<span class="mg-chip-val">' + r.pct + '%</span>' +
@@ -421,10 +419,10 @@
         : '';
 
       if (weekOffset === 0) {
-        muscleTitleEl.textContent = "💪 This Week's Readiness";
+        muscleTitleEl.textContent = "This Week's Readiness";
         muscleCardEl.innerHTML = renderCurrentReadiness();
       } else {
-        muscleTitleEl.textContent = '💪 Volume by Muscle — ' + weekLabel(weekOffset, wk.start, wk.end);
+        muscleTitleEl.textContent = 'Volume by Muscle — ' + weekLabel(weekOffset, wk.start, wk.end);
         muscleCardEl.innerHTML = renderWeekMuscles(all, wk.start, wk.end);
       }
 

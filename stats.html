@@ -31,7 +31,7 @@ body{background:var(--body-bg,#0a0a0a);}
 .hero-sub{font-size:13px;color:#797267;line-height:1.5;margin:0;}
 .content{max-width:680px;margin:0 auto;padding:0 18px 90px;}
 .sec{margin-bottom:26px;}
-.sec-title{font-size:13px;font-weight:900;letter-spacing:0.1em;text-transform:uppercase;color:#a8a196;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sec-title{font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a8a196;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .sec-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0.3),transparent);}
 .card{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;}
 .muted{color:#797267;font-size:12px;font-weight:600;}
@@ -46,13 +46,13 @@ body{background:var(--body-bg,#0a0a0a);}
 .pr-row:last-child{border-bottom:none;}
 button.pr-row{width:100%;min-height:48px;background:transparent;border-width:0 0 1px;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .pr-ico{font-size:15px;}
-.pr-name{flex:1;font-size:13px;font-weight:800;color:#ede7d9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pr-wt{font-size:13px;font-weight:900;color:var(--accent);flex-shrink:0;}
+.pr-name{flex:1;font-size:13px;font-weight:600;color:#ede7d9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pr-wt{font-size:13px;font-weight:700;color:var(--text);flex-shrink:0;}
 .pr-date{font-size:11px;font-weight:700;color:#797267;flex-shrink:0;width:56px;text-align:right;}
 .streak-line{margin-top:10px;text-align:center;font-size:12px;font-weight:800;color:#a3e635;}
 .stats-top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px;}
 .stat-cell{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px 8px;text-align:center;}
-.stat-num{font-size:20px;font-weight:900;color:var(--accent);}
+.stat-num{font-size:20px;font-weight:700;color:var(--text);}
 .stat-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#797267;margin-top:4px;}
 
 /* Weekly Review (readiness-stats-roadmap.md, 2026-08-03) */
@@ -73,7 +73,7 @@ button.pr-row{width:100%;min-height:48px;background:transparent;border-width:0 0
 .ready-chip{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:10px 6px 0;
   text-align:center;overflow:hidden;}
 .ready-icon{display:block;font-size:16px;line-height:1;}
-.ready-lbl{display:block;font-size:10px;font-weight:800;letter-spacing:0.02em;color:#ede7d9;margin-top:5px;
+.ready-lbl{display:block;font-size:10px;font-weight:600;letter-spacing:0.02em;color:#ede7d9;margin-top:5px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ready-bar{display:block;height:3px;margin-top:9px;border-radius:0;}
 button.ready-chip{font:inherit;color:inherit;width:100%;min-height:64px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
@@ -154,7 +154,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
 </div>
 
 <div class="hero">
-  <div class="hero-eyebrow">📈 Stats Hub</div>
+  <div class="hero-eyebrow">Stats hub</div>
   <h1 class="hero-title">Numbers Don't Lie</h1>
   <p class="hero-sub">Volume, PRs, tonnage and consistency — built from every set you've logged.</p>
 </div>
@@ -165,7 +165,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
   <a href="wrapped.html" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;padding:14px 16px;
      border-radius:14px;background:rgba(var(--accent-rgb),0.08);border:1px solid rgba(var(--accent-rgb),0.3);
      text-decoration:none;color:inherit;">
-    <span style="font-size:20px;">🎁</span>
+    <span style="font-size:20px;color:var(--accent);"><i data-mc-icon="gift"></i></span>
     <span style="flex:1;">
       <span style="display:block;font-size:14px;font-weight:900;color:var(--accent);">MC Wrapped</span>
       <span style="display:block;font-size:11px;font-weight:700;color:#a8a196;margin-top:2px;">Your month and year, summed up — save the card, send it</span>
@@ -176,7 +176,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
   <a href="workout-logs.html" style="display:flex;align-items:center;gap:12px;margin-bottom:26px;padding:14px 16px;
      border-radius:14px;background:rgba(var(--accent-rgb),0.08);border:1px solid rgba(var(--accent-rgb),0.3);
      text-decoration:none;color:inherit;">
-    <span style="font-size:20px;">📋</span>
+    <span style="font-size:20px;color:var(--accent);"><i data-mc-icon="history"></i></span>
     <span style="flex:1;">
       <span style="display:block;font-size:14px;font-weight:900;color:var(--accent);">Workout History</span>
       <span style="display:block;font-size:11px;font-weight:700;color:#a8a196;margin-top:2px;">Every logged session, set by set</span>
@@ -185,7 +185,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
   </a>
 
   <div class="sec">
-    <div class="sec-title">📅 Weekly Review</div>
+    <div class="sec-title"><i data-mc-icon="calendar"></i>Weekly Review</div>
     <div class="card" id="weekReviewCard">
       <div class="week-nav">
         <button id="weekPrev" aria-label="Previous week">‹</button>
@@ -200,47 +200,47 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
 
   <!-- autonomy-exec-roadmap.md Part 2: friction in the gym against the targets. -->
   <div class="sec">
-    <div class="sec-title">⏱️ In the Gym</div>
+    <div class="sec-title"><i data-mc-icon="timer"></i>In the Gym</div>
     <div class="card" id="usageCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title" id="weekMuscleTitle">💪 This Week's Readiness</div>
+    <div class="sec-title"><i data-mc-icon="pulse"></i><span id="weekMuscleTitle">This Week's Readiness</span></div>
     <div class="card" id="weekMuscleCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🗓️ Consistency</div>
+    <div class="sec-title"><i data-mc-icon="grid"></i>Consistency</div>
     <div class="card" id="heatmapCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🧍 Muscle Map</div>
+    <div class="sec-title"><i data-mc-icon="body"></i>Muscle Map</div>
     <div class="card" id="muscleCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🏗️ Monthly Tonnage</div>
+    <div class="sec-title"><i data-mc-icon="bars"></i>Monthly Tonnage</div>
     <div class="card" id="tonnageCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">⚖️ Bodyweight</div>
+    <div class="sec-title"><i data-mc-icon="scale"></i>Bodyweight</div>
     <div class="card" id="bodyCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🥇 Verified Maxes <a class="muted" style="margin-left:auto;text-decoration:none;color:var(--accent);font-weight:800;" href="max-out.html">Test a max →</a></div>
+    <div class="sec-title"><i data-mc-icon="medal"></i>Verified Maxes <a class="muted" style="margin-left:auto;text-decoration:none;color:var(--accent);font-weight:800;" href="max-out.html">Test a max →</a></div>
     <div class="card" id="maxCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🏆 PR Timeline</div>
+    <div class="sec-title"><i data-mc-icon="trophy"></i>PR Timeline</div>
     <div class="card" id="prCard"><div class="empty">Loading…</div></div>
   </div>
 
   <div class="sec">
-    <div class="sec-title">🔁 My Substitutions</div>
+    <div class="sec-title"><i data-mc-icon="swap"></i>My Substitutions</div>
     <div class="card" id="subsCard"><div class="empty">Loading…</div></div>
   </div>
 
@@ -268,6 +268,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
 <script src="mc-usage.js"></script>
 <script>(function(){function go(){if(window.MC_USAGE)MC_USAGE.render(document.getElementById('usageCard'));}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script>
 <script src="mc-exercise-trends.js"></script>
+<script src="mc-icons.js"></script>
 <script src="mc-stats.js"></script>
 <script src="mc-input-sheet.js"></script>
 <script src="mc-body.js"></script>

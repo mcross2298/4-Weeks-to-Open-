@@ -392,3 +392,46 @@ No page got worse.
 | No console errors on changed pages | **PASS**: 0 of 36 renders |
 
 Other gates run: `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `test-mc-session-durability` 89/89, `build-bundles --check`, `build-sw --check`, `apply-head-contract --check`, `check-docs-currency`, `check-single-impl` and `check-gesture-contract`. `check-journey` fails the same two `back link` width checks with and without this change; that is the sandbox Chromium artifact CLAUDE.md records (F3-5).
+
+---
+
+## Build log: Improvement #4, real, not cartoon (2026-12-01)
+
+The owner chose direction D and the hybrid color rule. Branch `ux/real-not-cartoon`.
+
+**What changed:**
+- **`mc-icons.js`** (`MC_ICONS`): one 24px line-icon set (1.8 stroke, `currentColor`) for chrome, written in place via `data-mc-icon`. `MC_ICONS.strip()` drops a leading emoji from a label that comes from data, such as a program name, without changing the data. Program `icon:` fields are untouched. The module is not user-facing, so it is pinned in `check-docs-currency`'s `KNOWN_MODULES` and the tour has no new step.
+- **Stats:**
+  - Section titles, the eyebrow, PR markers, the readiness title and the link cards use line icons.
+  - The decorative muscle emoji beside each readiness label is gone.
+  - Figures are ink, not the pinned program's accent.
+- **History:**
+  - Eyebrow, tabs, section labels, duration and PR tags use icons or plain text.
+  - Figures and set weights are ink.
+  - Rows are flat in Sand; `mc-light.css` painted a gradient on every row.
+- **Home and Programs:**
+  - The constant `flagBreathe` glow is removed from the rail and the flagship cards. Each program keeps its solid top border and tint, from the generated CSS, which is untouched.
+  - The Max-Out and Wrapped tools, the coach note and the nutrition strip use line icons.
+- **Weight diet:** the heaviest components the probe named go to 600/700 (cards, tags, section titles, PR rows and labels).
+- **Tabular figures** on `body` in `base.css`.
+- **Settings:** switches are action gold in every program, not the pinned program's color.
+
+**Measured** with the same probe and fixture as Addendum 2, dark 390, before → after:
+
+| Screen | Emoji | Text ≥800 | Glows | Tabular figures |
+|---|---|---|---|---|
+| Home | 6 → 2 | 31% → 15% | 8 → 2 | 0% → 33% |
+| Programs | 0 → 0 | 19% → 1% | 6 → 1 | — |
+| History | 20 → 0 | 36% → 5% | 0 | 0% → 100% |
+| Stats | 43 → 0 | 41% → 10% | 0 | 0% → 100% |
+
+In Sand, History's gradient surfaces go from 49 to 1.
+
+**Not changed in #4:** emoji inside program data and on the session surface (workout cards), which R1–R6's durability gates cover. That is a follow-up.
+
+**Gates:**
+- Contrast is unchanged in both themes (light 169, dark 56, none over budget).
+- `check-touch-targets` budgets are tightened to 664.
+- `check-tap-intent` passes 52/52.
+- `check-design-tokens`, `check-dangling-refs`, `check-exports`, `check-docs-currency`, `build-sw --check`, `apply-head-contract --check` and `build-market --check` pass.
+- The screenshot baselines are rewritten from CI by the one-shot job, because tabular figures change digit widths.
