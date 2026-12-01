@@ -52,7 +52,7 @@
       '.mc-hint.show{opacity:1;transform:translateY(0);}' +
       '.mc-hint-txt{flex:1;min-width:0;}' +
       '.mc-hint-x{flex-shrink:0;appearance:none;border:0;background:none;color:#a8a196;pointer-events:auto;' +
-        'font-size:13px;line-height:1;cursor:pointer;padding:2px;-webkit-tap-highlight-color:transparent;}' +
+        'font-size:13px;line-height:1;cursor:pointer;padding:0;min-width:48px;min-height:48px;margin:-16px -14px -16px -8px;-webkit-tap-highlight-color:transparent;}' +
       'html[data-theme="light"] .mc-hint{background:#fff;color:#1c1a17;border-color:rgba(217,119,6,0.4);' +
         'box-shadow:0 8px 24px rgba(0,0,0,0.14);}' +
       'html[data-theme="light"] .mc-hint-x{color:#8a6d1a;}';
