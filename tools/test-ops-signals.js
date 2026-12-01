@@ -14,6 +14,10 @@
    skips for want of a package gets forgotten.
 
    The stand-in copies workout_logs from phase 9 + phase 12's constraint.
+
+   Phase 19 (ops-signals-roadmap.md O2) runs in a second, fresh database
+   below: public.ops_refresh_training() over seeded histories, pinned to a
+   fixed "today" so every date in the assertions is hand-computed.
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +29,9 @@ catch (e) { console.error('test-ops-signals: @electric-sql/pglite is not install
 const SQL_FILE = path.resolve(__dirname, '../supabase/phase18-ops-signals.sql');
 if (!fs.existsSync(SQL_FILE)) { console.error('test-ops-signals: phase18-ops-signals.sql is missing'); process.exit(1); }
 const SQL = fs.readFileSync(SQL_FILE, 'utf8');
+const SQL19_FILE = path.resolve(__dirname, '../supabase/phase19-ops-baselines.sql');
+if (!fs.existsSync(SQL19_FILE)) { console.error('test-ops-signals: phase19-ops-baselines.sql is missing'); process.exit(1); }
+const SQL19 = fs.readFileSync(SQL19_FILE, 'utf8');
 const ATHLETE = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const ADMIN = '33333333-3333-4333-8333-333333333333';
@@ -164,7 +171,118 @@ function ok(name, cond) { if (cond) pass++; else { fail++; console.error('  ✗ 
   ok('deleting the account removes its baselines',
     (await db.query(`select count(*)::int n from public.metric_baselines`)).rows[0].n === 0);
 
-  console.log(fail ? `\ntest-ops-signals: ${fail} FAILED of ${pass + fail}` : `test-ops-signals: all ${pass} assertions passed`);
   await db.close();
+  await phase19();
+
+  console.log(fail ? `\ntest-ops-signals: ${fail} FAILED of ${pass + fail}` : `test-ops-signals: all ${pass} assertions passed`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('test-ops-signals: ' + (e.stack || e)); process.exit(1); });
+
+// ---------------------------------------------------------------------------
+// Phase 19 — baselines and the missed-session rule.
+//
+// Calendar (America/New_York): 2026-11-30 is a Monday. Each athlete trains
+// Mon/Wed/Fri for the 8 weeks before the window's end unless noted. "today"
+// is passed explicitly, so the window is the 56 days ending the day before.
+// ---------------------------------------------------------------------------
+async function phase19() {
+  const A = ATHLETE, B = OTHER, C = '44444444-4444-4444-8444-444444444444', D = '55555555-5555-4555-8555-555555555555';
+  const db = new PGlite();
+  await db.exec(STANDIN);
+  await db.exec(`insert into auth.users values ('${C}'), ('${D}')`);
+  await db.exec(SQL);
+  await db.exec(SQL19);
+  await db.exec(SQL19);
+  ok('phase 19 applies twice without error', true);
+
+  const day = (iso) => new Date(iso + 'T12:00:00Z');
+  const iso = (d) => d.toISOString().slice(0, 10);
+  // Mon/Wed/Fri from 2026-10-05 (a Monday) through 2026-11-27 (a Friday).
+  const mwf = [];
+  for (let d = day('2026-10-05'); d <= day('2026-11-27'); d = new Date(+d + 86400000)) {
+    if ([1, 3, 5].includes(d.getUTCDay())) mwf.push(iso(d));
+  }
+  let seq = 0;
+  const logAt = async (uid, ts) => db.exec(`insert into public.workout_logs (user_id, session_id, exercise, set_number, logged_at)
+      values ('${uid}', 's${++seq}', 'Bench Press', 1, timestamp '${ts}' at time zone 'America/New_York')`);
+  // Times are New York wall-clock times. A fixed '-05' offset would be wrong
+  // before 1 November (EDT), and put an 11pm October set on the next day.
+  // A: also trained Mon 11-30 and Wed 12-02 — nothing missed — plus one
+  // stray Saturday, which one session does not make a planned day.
+  for (const d of mwf.concat(['2026-11-30', '2026-12-02', '2026-11-14'])) await logAt(A, d + ' 12:00');
+  // B: missed Mon 11-30 and Wed 12-02 (two planned days in a row).
+  for (const d of mwf) await logAt(B, d + ' 12:00');
+  // C: same misses as B, but every session is at 11pm New York time, which is
+  // the next day in UTC.
+  for (const d of mwf) await logAt(C, d + ' 23:00');
+  // F: same misses as B, but trained on Tue 12-01, an unplanned day.
+  const F = '77777777-7777-4777-8777-777777777777';
+  await db.exec(`insert into auth.users values ('${F}')`);
+  for (const d of mwf.concat(['2026-12-01'])) await logAt(F, d + ' 12:00');
+  // D: last session in September — outside the window.
+  await logAt(D, '2026-09-01 12:00');
+
+  const run = async (today) => (await db.query(`select public.ops_refresh_training('${today}'::date) r`)).rows[0].r;
+  const missed = async (uid) => (await db.query(
+    `select * from public.ops_events where type = 'training.sessions_missed' and user_id = '${uid}' order by id`)).rows;
+  const base = async (uid, metric) => (await db.query(
+    `select center::float c, spread::float s, n from public.metric_baselines where user_id = '${uid}' and metric = '${metric}' and window_days = 56`)).rows[0];
+
+  // today = Tue 12-01: window ends Mon 11-30. Every athlete but A missed one
+  // planned day — the first miss writes nothing.
+  let r = await run('2026-12-01');
+  ok('the refresh reports the athletes it read (D is out of window)', r.athletes === 4);
+  ok('a first missed planned day writes no event', (await missed(B)).length === 0);
+  const spw = await base(A, 'sessions_per_week');
+  ok('sessions_per_week: median 3, MAD 0, over 8 weeks (one 4-session week)', spw && spw.c === 3 && spw.s === 0 && spw.n === 8);
+  ok('planned_sessions_per_week: 3 inferred weekdays (a one-off Saturday is not planned)', (await base(A, 'planned_sessions_per_week')).c === 3);
+  ok('planned_adherence: median 1 for a perfect record', (await base(A, 'planned_adherence')).c === 1);
+  ok('an athlete with no session in the window gets no baseline', !(await base(D, 'sessions_per_week')));
+
+  // today = Thu 12-03: window ends Wed 12-02.
+  r = await run('2026-12-03');
+  const evB = await missed(B);
+  ok('the second missed planned day writes one event', evB.length === 1 && r.events >= 1);
+  ok('the event dates the lapse from its first missed day',
+     evB[0] && evB[0].payload.first_missed === '2026-11-30' && evB[0].payload.last_missed === '2026-12-02' && evB[0].payload.missed === 2);
+  ok('the event names the inferred plan and its source',
+     evB[0] && JSON.stringify(evB[0].payload.planned_weekdays) === '[1,3,5]' && evB[0].payload.planned_source === 'history');
+  ok('the event carries no load, reps or exercise', evB[0] && !/Bench|weight|reps/.test(JSON.stringify(evB[0].payload)));
+  ok('no event for an athlete who trained', (await missed(A)).length === 0);
+  ok('an off-day session in between is not a lapse', (await missed(F)).length === 0);
+  const evC = await missed(C);
+  ok('days are New York days (an 11pm Monday set is Monday, not Tuesday)',
+     evC.length === 1 && JSON.stringify(evC[0].payload.planned_weekdays) === '[1,3,5]');
+
+  // Re-running, and later nights of the same lapse, add nothing.
+  await run('2026-12-03');
+  await run('2026-12-04');
+  r = await run('2026-12-05');   // Fri 12-04 missed too: a third miss, same lapse
+  ok('a re-run and later nights of the same lapse add no event', (await missed(B)).length === 1);
+
+  // A skipped night still catches a lapse: E's first run sees three misses.
+  const E = '66666666-6666-4666-8666-666666666666';
+  await db.exec(`insert into auth.users values ('${E}')`);
+  for (const d of mwf) await logAt(E, d + ' 12:00');
+  await run('2026-12-05');
+  const evE = await missed(E);
+  ok('a lapse first seen at its third miss is still reported once', evE.length === 1 && evE[0].payload.missed === 3);
+
+  // A session ends the lapse; the next two misses are a new lapse, a new event.
+  await logAt(B, '2026-12-07 12:00');                     // Mon 12-07
+  await run('2026-12-12');                                      // missed Wed 12-09, Fri 12-11
+  const evB2 = await missed(B);
+  ok('after a session, a new lapse is a new event', evB2.length === 2 && evB2[1].payload.first_missed === '2026-12-09');
+
+  const st = (await db.query(`select * from public.ops_state where key = 'training.baselines_refreshed'`)).rows[0];
+  ok('each run stamps ops_state, so its version counts the nights', st && Number(st.version) === 7 && st.owner_app === 'training');
+
+  for (const role of ['anon', 'authenticated']) {
+    const q = await db.query(`select has_function_privilege('${role}', 'public.ops_refresh_training(date, text)', 'execute') p`);
+    ok(`${role} cannot run the refresh`, q.rows[0].p === false);
+  }
+  const sr = await db.query(`select has_function_privilege('service_role', 'public.ops_refresh_training(date, text)', 'execute') p`);
+  ok('the service role (the Edge Function) can run the refresh', sr.rows[0].p === true);
+
+  await db.close();
+}

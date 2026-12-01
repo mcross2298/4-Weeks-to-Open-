@@ -20,7 +20,7 @@ and phase 1 does not depend on it.
 
 ## Phases
 
-### `O1` — schema and first producer (this PR)
+### `O1` — schema and first producer (PR #423, applied)
 
 - `supabase/phase18-ops-signals.sql`: `ops_events`, `ops_state`,
   `metric_baselines`, and an insert trigger on `workout_logs` writing one
@@ -39,12 +39,51 @@ Departures from the issue, each for a stated reason:
   `client_errors` already uses.
 - **Payload is ids and set position only.** No weight, reps or exercise name.
 
-### `O2` — baselines and the first rule
+### `O2` — baselines and the first rule (approved on #424, 2026-11-29)
 
-A nightly Edge Function, scheduled by pg_cron, refreshes `metric_baselines`,
-starting with planned-vs-logged sessions per week. A rule emits
-`training.sessions_missed` on the second consecutive missed planned session.
-Rules write events only.
+Phase 1 is applied on the live project (the three tables and the trigger read
+back from `pg_catalog`, 2026-12-01).
+
+- `supabase/phase19-ops-baselines.sql`: `public.ops_refresh_training()`, one
+  SECURITY DEFINER function that does all of it, runnable by the service role
+  only. For each athlete with a session in the last 56 days it writes three
+  baselines (`window_days` 56): `sessions_per_week` (median and MAD of
+  training days over 8 weeks), `planned_sessions_per_week` and
+  `planned_adherence` (planned days trained ÷ planned days, per week). It
+  writes `training.sessions_missed` when the two most recent planned days were
+  both missed and nothing was logged since; never on the first miss. One event
+  per lapse, keyed on the day the lapse began, so re-runs and skipped nights
+  neither duplicate nor lose it. Each run stamps ops_state
+  `training.baselines_refreshed`, whose `version` counts the nights.
+- `supabase/functions/ops-nightly/index.ts`: authenticates `x-cron-secret`
+  and calls the function. No push.
+- `supabase/phase20-ops-nightly-cron.sql`: pg_cron + pg_net, 07:10 UTC, secret
+  read from Vault.
+- `tools/test-ops-signals.js` runs phase 19 against seeded histories (39 → 60
+  assertions); `tests/test_rls.py` checks no client can run the refresh.
+
+Departures from the issue, each for a stated reason:
+
+- **"Planned" is inferred from history.** Program schedules live in the app
+  (`mc-pm-data.js`), not in this database. A planned day is a weekday trained
+  on at least 3 of the last 8 weeks — `mc-bridge.js`'s
+  `likelyTrainingDays()` rule, which the owner chose in engine-repair Phase 4
+  for programs with no declared rest pattern. Reading the active program's own
+  schedule needs it server-side, which is `O3`'s `training.phase` work.
+- **Logic in SQL, the Edge Function a wrapper.** The rule is tested by
+  executing it in PGlite with no credential; Deno code here has no test
+  harness in CI.
+- **A lapse is broken by any session,** not only a planned one: training on a
+  different day is not a missed week.
+- **Days are New York days.** The app has no per-athlete time zone server-side.
+
+Owner steps after merge, in order: apply phase 19; set function secret
+`CRON_SECRET` (already set) and add it to Vault as `cron_secret`; deploy
+`ops-nightly` with `--no-verify-jwt`; apply phase 20.
+
+Done when: `training.baselines_refreshed` reaches version 7 on 7 consecutive
+days (`cron.job_run_details` shows the nights), and the seeded test's rule
+fires only on the second miss (it does, in CI).
 
 ### `O3` — training state and the Cookbook producer
 
@@ -67,3 +106,12 @@ After the owner applies the migration:
   rule, but anything counting events as sets would need to allow for it.
 - Rows inserted before the migration produce no events. There is no backfill.
 - If the trigger's write fails, the set is kept and that event is lost.
+
+## Known limits (`O2`)
+
+- A brand-new athlete has no planned days until a weekday reaches 3 sessions
+  in 8 weeks, so the rule cannot fire in their first few weeks.
+- An athlete who stops for more than 8 weeks drops out of the window, so a
+  long lapse is reported once, at its second missed day, and not again.
+- Deleted sets (an untick) are deleted rows, so a day whose only set was
+  unticked does not count as trained.
