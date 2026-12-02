@@ -36,7 +36,7 @@ jobs:
     needs: verify
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -83,4 +83,22 @@ jobs:
           path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
+        # 5 of 30 deploys (2026-11-23 to 2026-12-02) failed here with "No
+        # artifacts named github-pages were found" about 0.4 s after the upload
+        # step logged "successfully finalized" for that same artifact. The
+        # code was fine every time and nobody re-ran them, so the live site
+        # sat one merge behind until the next merge deployed. The cause
+        # looks like the artifact list on GitHub's side lagging behind the
+        # upload, an inference: good runs had the same gap. So try once more
+        # with the same upload below; a real failure still fails the job.
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait, then retry the deploy once
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "::warning::First deploy attempt failed; retrying once in 20 s with the same artifact."
+          sleep 20
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
