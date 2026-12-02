@@ -33,7 +33,8 @@
       narration:"Start at the top: your Current Program hero card, with the search icon right beside the calendar and theme toggle. Below the hero, the Training Tools grid — Library, Logs, Build Your Own, Program Guide, and this tour. And pinned to the bottom: Dashboard, Programs, Conditioning, Nutrition and History. That bar is the same on every screen and follows you everywhere.",
       steps:[
         {tx:"<b>Top-right — Search:</b> tap the 🔍 icon on any tab to search across every program and the full exercise catalog at once — tap a result to jump straight there."},
-        {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits."},
+        {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits. Its card breathes with a soft glow in the program's colour, the one card on the app that moves, so you can always spot what you're running."},
+        {tx:"<b>Just below it:</b> two quiet rows, <b>Trained this week</b> and <b>Last session</b> (date and sets). Tap Last session to open your logs."},
         {tx:"<b>Middle — Training Tools:</b> your 2×2 grid of power tools (plus this Quick Tour)."},
         {tx:"<b>Bottom tabs:</b> <span class='tap'>Dashboard</span> · <span class='tap'>Programs</span> · <span class='tap'>Conditioning</span> · <span class='tap'>Nutrition</span> · <span class='tap'>History</span> — the same five on every screen, always one tap away. The tab you're on is lit in gold. <b>Stats</b> is in Training Tools here, and at the top of History."},
         {tx:"<b>A finished workout</b> (tap one in History) shows every lift beside the <b>last time</b> you did it — top set, total reps, and how much the top weight moved. Tap the line to open that earlier workout, or the lift's name to open its history."},
@@ -60,7 +61,7 @@
       steps:[
         {tx:"On the dashboard, tap <span class='tap'>See all</span> (top-right of <b>Current Program</b>)."},
         {tx:"In the sheet, tap a program — the checkmark confirms your pick."},
-        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly."}
+        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly, and the program's card on the Programs tab and in the Home rail starts to glow with a <b>Current</b> dot."}
       ],
       cta:{ico:'📌',label:'Try it now',name:'Open the dashboard & pin a program',href:'dashboard.html'}
     },
@@ -79,7 +80,7 @@
         /* MARKET:STRIP influencer-tour END */
         ". Tap one, pick a split, and you're on the workout page with every exercise laid out.",
       steps:[
-        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar."},
+        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar. The program you're running is pinned at the top under <b>Your program</b>, with the week you're on and what's next. Tap it to carry on."},
         {tx:"Tap a <b>category card</b>"+
           /* MARKET:STRIP influencer-tour START */
           " (e.g. Daily Pump)"+

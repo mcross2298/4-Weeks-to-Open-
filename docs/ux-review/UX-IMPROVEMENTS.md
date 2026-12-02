@@ -532,3 +532,31 @@ Screenshots are in `screens/after-5/`.
 | Tap intent | 52/52 |
 | Session durability | 89/89 |
 | Journey | 9/9, with only the known sandbox back-link width artifact |
+
+---
+
+## Plan of record: Hybrid A (2026-12-02)
+
+The owner reviewed the gap list (what the five UX PRs left unbuilt), three alternatives (Finish Instrument, Plate, Scoreboard) and five hybrid mixes, and chose **Mix A, "keep the signature, lose the noise"**:
+
+- **Kept from the existing design:** program-tinted cards with their coloured top edge, the gold gradient Start, the week ring, the gold MC avatar, the coloured day pills, the day hero's hatched art band.
+- **Changed:** emoji to line icons, spaced capital labels to sentence case, a quieter workout-day header.
+- **Added:** glow option 4 (only the current program breathes) on the Programs cards, the Home rail and Home's current card; a pinned "Your program" card on Programs; two Home status rows; on the workout day, a ring set counter and set bars.
+- **Left out:** the inner light and the edge sweep (a second motion beside the glow), full-bleed bands (Mix B), the docked Start.
+- **Later, own PR:** collapsing finished exercises, because it changes how every card engine renders.
+
+Build order: **PR 1** Home + Programs · **PR 2** workout day · **PR 3** colour-role gate, day-pill preview sheet, 48px backlog · **PR 4** collapse finished exercises.
+
+## Build log: Hybrid A, PR 1, Home and Programs (2026-12-02)
+
+- **Current-program glow.** `.is-current` on the active program's Programs card and rail tile (`data-prog`, set by `markCurrentProgram()` on every `renderHero()` pass), plus a "Current" dot in the program's tag colour. Home's day hero (`#dmHero .mdh`) and `#heroCard` breathe in the program's colour. The breathe reuses the per-program `--fs-rest/--fs-peak/--fs-ring` the generated card CSS already declares; a custom or published program gets gold defaults. It stops under `prefers-reduced-motion` and `data-motion="off"`, where the card keeps a static halo.
+- **The S&S pulse is gone.** `ssEdge` (in `#e11d48`, not S&S's own `#c9505a`) and an icon pulse ran on Strength & Supersets whether or not it was yours, which is the glow the owner saw on their phone. Unused `.ss-glow`/`.ss-sheen`/`.ss-flag` rules went with it.
+- **Your program, pinned.** `#yourProgSlot` above the flagship list: the name, "Week W of N · next: Day D · Title" from `MC_PROGRAM_PROGRESS` (the record Home's day module reads), and a week bar. A program without a schedule shows its day/week count or its meta. Tapping it runs `openActiveProgram()`. The program's own card in the list also glows, so there are two moving cards on that screen; both pulse in sync, at the same 4.6 s.
+- **Home status rows.** "Trained this week" takes `MC_RECAP.weeklyStats().sessions`, the number the pulse strip prints, so the two can't disagree. "Last session" is the newest workout's date and set count, linking to History.
+- **Sentence case:** the "Continue where you left off" eyebrow, the tier labels (the ★ and the 📣/🧩 emoji went too), the Flagship tag, the card meta line, the day hero eyebrow and the week bar's Day/Rest labels on Home. `mc-week-bar.js` now emits "Day"/"Rest"; the program landing still uppercases them in CSS, unchanged.
+- **Line icons:** the day hero's glyph is a line icon in the day's accent (dumbbell, pulse for conditioning, moon for rest, walk for active rest) wherever `mc-icons.js` is loaded; a page without it keeps the data's emoji. `moon` and `walk` were added to `MC_ICONS`. The empty-state ⚡ is a dumbbell.
+- **Gold Start on Home's day hero**, scoped to `#dmHero`, so the program landing keeps its ink Start (P2).
+- **Docs:** `quick-tour-data.js` and `quick-tour-overview.html` describe the glow, the pinned card and the status rows.
+
+**Not in PR 1:** the bottom-nav labels are still uppercase. `mc-nav.js` draws them on every page, so they belong with PR 3's fleet-wide pass.
+Screenshots: `screens/after-hybrid-a/` (fixture athlete, 390×844, dark and Sand).

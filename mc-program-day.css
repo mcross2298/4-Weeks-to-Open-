@@ -128,6 +128,8 @@
   border:1px solid rgba(var(--mdh-accent-rgb),0.34);
   box-shadow:0 8px 22px -10px rgba(var(--mdh-accent-rgb),0.6);
 }
+.mdh-art-glyph.is-line{font-size:var(--fs-title);color:rgb(var(--mdh-accent-rgb));}
+html[data-theme="light"] .mdh-art-glyph.is-line{color:var(--mdh-accent);}
 .mdh-done-badge{
   position:absolute;left:16px;bottom:14px;
   display:inline-flex;align-items:center;gap:6px;
