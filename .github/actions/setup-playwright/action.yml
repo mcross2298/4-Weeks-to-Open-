@@ -1,0 +1,52 @@
+name: Set up Playwright (pinned)
+description: >-
+  Installs the pinned Playwright, pixelmatch and pngjs into /tmp/pw-ci (no
+  package.json, see CLAUDE.md) plus Chromium and its Ubuntu packages, with
+  those packages cached between runs. The one place the version is pinned.
+
+# Why the cache: run 46962105580 spent 6.5 minutes of one job on the Ubuntu
+# mirror handing out font packages, while a sibling job took 30 seconds for the
+# same install. The browser download itself is ~10 s and is not cached. The
+# .deb files are cached per runner image; on an image update the previous
+# image's set is restored and apt fetches only what changed.
+#
+# Upgrading Playwright: change "1.65.2" in this file (cache key and PW), in its
+# own PR. A new Chromium can move
+# the pixel and contrast ratchets (CLAUDE.md, "Fonts in browser gates").
+
+runs:
+  using: composite
+  steps:
+    - name: Cache key for this runner image
+      id: key
+      shell: bash
+      run: echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Playwright's Ubuntu packages
+      uses: actions/cache@v4
+      with:
+        path: ~/apt-debs
+        key: pw-apt-1.65.2-${{ runner.os }}-${{ steps.key.outputs.image }}
+        restore-keys: |
+          pw-apt-1.65.2-${{ runner.os }}-
+
+    - name: Install Playwright 1.65.2, Chromium and its Ubuntu packages
+      shell: bash
+      env:
+        PW: "1.65.2"
+      run: |
+        mkdir -p ~/apt-debs
+        # Keep what apt-get downloads, so it can be cached for the next run.
+        echo 'Binary::apt-get::APT::Keep-Downloaded-Packages "true"; APT::Keep-Downloaded-Packages "true";' \
+          | sudo tee /etc/apt/apt.conf.d/99mc-keep-debs >/dev/null
+        sudo rm -f /etc/apt/apt.conf.d/docker-clean
+        restored=$(ls ~/apt-debs/*.deb 2>/dev/null | wc -l)
+        [ "$restored" -gt 0 ] && sudo cp ~/apt-debs/*.deb /var/cache/apt/archives/
+        echo "apt packages restored from cache: $restored"
+        npm install --no-save --prefix /tmp/pw-ci "playwright@$PW" pixelmatch@8.0.0 pngjs@7.0.0
+        /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
+        # Drop packages this image no longer offers, then refresh the cached set.
+        sudo apt-get autoclean -qq || true
+        rm -f ~/apt-debs/*.deb
+        cp /var/cache/apt/archives/*.deb ~/apt-debs/ 2>/dev/null || true
+        echo "apt packages saved for the next run: $(ls ~/apt-debs/*.deb 2>/dev/null | wc -l)"

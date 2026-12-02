@@ -580,8 +580,9 @@ jobs:
   # Renaming either needs the ruleset changed in the same breath, or every PR
   # waits forever on a check that never reports.
   #
-  # Playwright and its helpers are PINNED (here, live-qa.yml and
-  # market-deploy.yml together): a text-derived width or a pixel baseline is
+  # Playwright and its helpers are PINNED, in one place:
+  # .github/actions/setup-playwright (used here, by live-qa.yml,
+  # market-deploy.yml and rebaseline-visual.yml): a text-derived width or a pixel baseline is
   # reproducible within one browser build, not across two (see CLAUDE.md,
   # "Fonts in browser gates"), and `@latest` let a Chromium release move the
   # ratchets with no change in this repo. Upgrade deliberately, in its own PR.
@@ -601,10 +602,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Playwright (pinned; scratch prefix, no package.json -- see CLAUDE.md)
-        run: |
-          npm install --no-save --prefix /tmp/pw-ci playwright@1.65.2 pixelmatch@8.0.0 pngjs@7.0.0
-          /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
+      - name: Set up Playwright (pinned, Ubuntu packages cached)
+        uses: ./.github/actions/setup-playwright
       - name: Browser gates — ${{ matrix.shard }}
         run: |
           # Request logging off: one line per GET filled the Actions log, whose
@@ -613,6 +612,20 @@ jobs:
           python3 -m http.server 8080 > /dev/null 2>&1 &
           for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 0.5; done
           bash tools/ci-browser-gates.sh "${{ matrix.shard }}" http://localhost:8080
+      - name: Keep the visual ratchet's screenshots (on failure)
+        # check-visual-ratchet.js writes <page>.actual.png (what CI saw) and,
+        # for a pixel regression, <page>.diff.png. Look at them here before
+        # deciding a change is deliberate; to accept it, run the "Re-baseline
+        # visual ratchet" workflow on this branch (rebaseline-visual.yml).
+        if: failure() && matrix.shard == 'layout'
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-ratchet-${{ github.run_id }}
+          path: |
+            tools/visual-baselines/*.actual.png
+            tools/visual-baselines/*.diff.png
+          if-no-files-found: ignore
+          retention-days: 14
 
   smoke:
     name: Headless render smoke test
@@ -646,10 +659,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Playwright and terser (pinned)
+      - name: Set up Playwright (pinned, Ubuntu packages cached)
+        uses: ./.github/actions/setup-playwright
+      - name: Install terser (pinned)
         run: |
-          npm install --no-save --prefix /tmp/pw-ci playwright@1.65.2 pixelmatch@8.0.0 pngjs@7.0.0
-          /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
           # Keep this version equal to pages.yml's.
           npm install --no-save --prefix /tmp/min-ci terser@5.36.0
       - name: Minify a copy of the tree and drive it — ${{ matrix.shard }}
