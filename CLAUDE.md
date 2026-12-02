@@ -248,7 +248,9 @@ workflow below, so a green CI run does not exercise them.
   version, strips `*.dc.html` design comps from the deploy artifact,
   **minifies the artifact's JavaScript** (`tools/minify-deploy.js`, terser
   pinned at 5.36.0 in a scratch prefix — Phase T2.3), and publishes to GitHub
-  Pages. The repository is never minified; `verify.yml`'s `minified` job builds
+  Pages. The publish step retries once after 20 s: 5 of 30 deploys failed
+  with "No artifacts named github-pages" right after a good upload, and
+  none was re-run, so the live site lagged one merge each time. The repository is never minified; `verify.yml`'s `minified` job builds
   the same minified tree from a copy and drives the smoke, journey, durability,
   crash-journal, identity and flagship-scenario gates against it, so the code
   that deploys is code those gates ran. Bump terser in both files together.
