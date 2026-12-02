@@ -699,6 +699,14 @@
 
   if (typeof window !== 'undefined') {
     window.MC_LOG = window.MC_LOG || {};
+    // UX review #2: how the three headline figures on Stats and History are
+    // counted, worded once beside the readers that count them, so both pages'
+    // "how this is counted" sheets say the same thing.
+    window.MC_LOG.EXPLAIN = {
+      workouts: { title: 'Workouts', lines: ['Every workout you finished, including ones older than your newest 200, which move to the archive and still count.', 'A session you started but did not finish is not counted here.'] },
+      sets: { title: 'Sets logged', lines: ['Every set saved with a finished workout, added up across all of them.', 'A set you ticked and then unticked before finishing is not saved, so it is not counted.'] },
+      prs: { title: 'PRs set', lines: ['The personal records each workout recorded when you finished it, added up.', 'A record is a heavier set of a lift than any earlier session of that lift.'] }
+    };
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
     window.MC_LOG.setName = setName;
