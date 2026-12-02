@@ -12,8 +12,8 @@
      program-overrides.js @ line 4522
      mc-hints.js @ line 5506
      mc-card-actions.js @ line 5634
-     program-manager.js @ line 6849
-     mc-live-tracker.js @ line 8727
+     program-manager.js @ line 6876
+     mc-live-tracker.js @ line 8754
 */
 
 /* ---- mc-replace.js ---- */
@@ -6737,7 +6737,8 @@ try {
 
   function scan() {
     var cards = document.querySelectorAll(CARD_SEL);
-    if (!cards.length) return;
+    // The day list (no exercise cards yet) still has day tiles to draw.
+    if (!cards.length) { withoutObserver(lineDayIcons); return; }
     // One suppressed unit: inject buttons, re-apply saved order, then notes.
     // Re-entrant withoutObserver keeps applyOrder's internal suppression safe.
     beginReadPass();
@@ -6755,8 +6756,34 @@ try {
       Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderNote);
       if (tempoEnabled()) Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderTempo);
       Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderSwapPill);
+      lineDayIcons();
     });
     } finally { endReadPass(); }
+  }
+
+  // UX hybrid A, PR 3: every engine's day tile (.day-icon) shows a line icon
+  // in place of the emoji its data carries (dumbbell; pulse on a conditioning
+  // card; moon on a rest card). The data is untouched. A tile is looked at
+  // once: data-mcl-icon marks it, so a later scan pass writes nothing.
+  var DAY_EMOJI = /^(?:[☀-➿⬀-⯿⌀-⏿]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]|[︎️‍\s])+$/;
+  var DAY_LINE = {
+    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    pulse: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+  };
+  function lineDayIcons() {
+    var els = document.querySelectorAll('.day-icon:not([data-mcl-icon])');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], t = (el.textContent || '').trim();
+      el.setAttribute('data-mcl-icon', '1');
+      if (!t || el.querySelector('svg,img') || !DAY_EMOJI.test(t)) continue;
+      var card = el.closest('.day-card,.cond-day-card,.rest-card,[class*="rest"],[class*="cond"]');
+      var cls = card ? String(card.className) : '';
+      var kind = (/rest/i.test(cls) || /😴|🌙|💤|🛌/.test(t)) ? 'moon'
+               : (/cond/i.test(cls) || /🏃|🚴|❤/.test(t)) ? 'pulse' : 'dumbbell';
+      el.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + DAY_LINE[kind] + '</svg>';
+    }
   }
 
   function scheduleScan() {

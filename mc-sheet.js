@@ -429,9 +429,43 @@
     });
   }
 
+  // UX hybrid A, PR 3: explain() with real choices. Same anatomy (title, ✕,
+  // lines) plus one button per action; resolves with the chosen action's key,
+  // or null when dismissed (✕, backdrop, Escape, Back). The first action marked
+  // `primary` gets the gold OK style; there should be one.
+  function choose(o) {
+    o = o || {};
+    return new Promise(function (resolve) {
+      injectCss();
+      var ov = document.createElement('div');
+      ov.className = 'mcsh-overlay';
+      ov.setAttribute('data-mc-sheet', '');
+      if (o.name) ov.setAttribute('data-mc-sheet-name', o.name);
+      if (o.params) ov.setAttribute('data-mc-sheet-params', o.params);
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', o.title || '');
+      ov.innerHTML = '<div class="mcsh-card"><div class="mcsh-head"><h2 class="mcsh-title">' + esc(o.title || '') + '</h2>' +
+        '<button type="button" class="mcsh-x" data-mc-sheet-cancel aria-label="Close">\u2715</button></div>' +
+        (o.lines || []).map(function (l) { return '<p class="mcsh-msg">' + esc(l) + '</p>'; }).join('') +
+        '<div class="mcsh-row">' + (o.actions || []).map(function (a) {
+          return '<button type="button" class="mcsh-btn' + (a.primary ? ' ok' : '') + '" data-mcsh-act="' + esc(a.key) + '">' + esc(a.label) + '</button>';
+        }).join('') + '</div></div>';
+      var done = false;
+      function finish(v) { if (done) return; done = true; ov.remove(); check(); resolve(v); }
+      ov.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-mcsh-act]');
+        if (b) finish(b.getAttribute('data-mcsh-act'));
+        else if (e.target === ov || e.target.closest('[data-mc-sheet-cancel]')) finish(null);
+      });
+      document.body.appendChild(ov);
+      check();
+    });
+  }
+
   window.MC_SHEET = {
     register: register,
     explain: explain,
+    choose: choose,
     confirm: function (message, opts) { return dialog(message, opts, true); },
     alert: function (message, opts) { return dialog(message, opts, false).then(function () {}); },
     check: check

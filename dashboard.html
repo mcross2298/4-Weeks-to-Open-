@@ -323,7 +323,7 @@ html[data-theme="light"] .rb-deload{color:#0e7490;}
   display:flex;align-items:center;justify-content:center;flex-direction:column;
   transition:border-top-color 0.3s,border-right-color 0.3s;
 }
-.hero-ring-num{font-size:calc(var(--fs-xl) + 1px);font-weight:900;color:var(--gold);line-height:1;}
+.hero-ring-num{font-size:calc(var(--fs-xl) + 1px);font-weight:900;color:var(--text);line-height:1;}
 .hero-ring-lbl{font-size:var(--fs-2xs);color:var(--muted2);font-weight:700;letter-spacing:0.08em;}
 .hero-name{font-size:calc(var(--fs-3xl) + 2px);font-weight:900;letter-spacing:-0.02em;color:var(--text);line-height:1.2;margin-bottom:6px;overflow-wrap:break-word;word-break:break-word;}
 .hero-desc{font-size:var(--fs-sm);color:var(--muted2);line-height:1.5;margin-bottom:14px;overflow-wrap:break-word;}
@@ -621,7 +621,7 @@ html[data-motion="off"] #scr-programs .cat-card.is-current,html[data-motion="off
 .tab{
   flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
   justify-content:center;gap:4px;cursor:pointer;padding:0 2px;
-  font-size:9.5px;font-weight:700;letter-spacing:0.01em;text-transform:uppercase;
+  font-size:var(--fs-nav,11px);font-weight:700;letter-spacing:0;
   color:var(--muted2);transition:color 0.15s;
 }
 /* 5 tabs: keep each label on one line and clipped to its column so labels
@@ -636,10 +636,10 @@ html[data-motion="off"] #scr-programs .cat-card.is-current,html[data-motion="off
    so an equal-specificity override here would silently lose the cascade —
    nesting under `.tab-bar` raises specificity enough to win regardless of
    where in the file that block sits. */
-@media (max-width:400px){
-  .tab-bar .tab,
-  .tab-bar .tab>div:last-child{font-size:8.5px;}
-}
+/* UX hybrid A, PR 3: Home's bar now matches mc-nav.js's on every other page
+   (sentence case, --fs-nav), which fits "Conditioning" at 390px and falls
+   back to the ellipsis above on a narrower phone. The 8.5px narrow-phone
+   step went with the capitals that needed it. */
 .tab-icon{font-size:var(--fs-3xl);line-height:1;}
 /* History is the one tab that's a real page navigation, not an in-shell
    panel switch like the other four — a small mark says so at a glance. */
@@ -876,7 +876,7 @@ html[data-motion="off"] #scr-programs .cat-card.is-current,html[data-motion="off
 #scr-dashboard .hero-desc{font-family:var(--font-ui);font-size:var(--fs-sm);font-weight:600;color:var(--o-muted);}
 #scr-dashboard .hero-ring{position:relative;width:56px;height:56px;flex-shrink:0;border:none;}
 #scr-dashboard .hero-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-#scr-dashboard .hero-ring-num{font-family:var(--font-display);font-weight:900;font-size:var(--fs-xl);line-height:1;color:var(--o-gold);}
+#scr-dashboard .hero-ring-num{font-family:var(--font-display);font-weight:900;font-size:var(--fs-xl);line-height:1;color:var(--o-text);}
 #scr-dashboard .hero-ring-lbl{font-size:calc(var(--fs-3xs) - 1.5px);font-weight:700;letter-spacing:.08em;color:var(--o-faint);}
 #scr-dashboard .phase-pill{font-size:var(--fs-2xs);font-weight:700;border-radius:20px;padding:5px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--o-muted);}
 #scr-dashboard .phase-pill.active{background:var(--o-gold);color:#0f0e0c;border-color:var(--o-gold);}
@@ -1225,7 +1225,7 @@ html[data-theme="light"] #scr-dashboard .tool-sub{color:#6b6459;}
   border-top:1px solid rgba(255,255,255,.07);
 }
 .tab{color:#726b60;}
-.tab>div:last-child{font-size:9.5px;font-weight:700;}
+.tab>div:last-child{font-size:var(--fs-nav,11px);font-weight:700;}
 .tab.active{color:#e6c579;}
 
 /* ══════════════════════════════════════════════════════════════
@@ -2283,8 +2283,48 @@ function dayModuleDef(prog){
 // is what persists (mc_program_progress_v1), and paging away from it is a
 // look-ahead, not a change of intent.
 let dmWeek=null;
+let dmCfg=null, dmDeepReg=false;
+
+// UX hybrid A, PR 3: the day preview sheet (?sheet=day&day=N). It reads the
+// same schedule record the hero does (sc.days via cfg.byId) and the same
+// progress record, so it shows nothing the hero could not; only the actions
+// change state, and only when tapped.
+function openDayPreview(cfg,d){
+  const P=window.MC_PROGRAM_PROGRESS;
+  if(!P||!window.MC_SHEET||!MC_SHEET.choose) return;
+  const rec=P.get(cfg.prog.id,cfg.def);
+  if(!(d>=1&&d<=rec.weeks*rec.perWeek)) return;
+  const info=P.dayInfoFrom(rec,d), m=cfg.byId[info.workoutId]||{};
+  const cur=P.currentDay(cfg.prog.id,cfg.def), wk=P.weekOf(rec,d);
+  const title='Day '+d+' · '+(info.rest?'Rest day':(m.title||'Training'));
+  const lines=[];
+  lines.push('Week '+wk+(cfg.prog.name?' of '+cfg.prog.name:''));
+  if(info.rest){
+    lines.push('A recovery day: low-intensity cardio, stretching or full rest.');
+  }else{
+    const bits=[];
+    if(m.ex!=null) bits.push(m.ex+' exercises');
+    if(m.sets!=null) bits.push(m.sets+' sets');
+    if(m.min) bits.push('about '+m.min+' min');
+    if(bits.length) lines.push(bits.join(' · '));
+    if(m.muscles&&m.muscles.length) lines.push('Works: '+m.muscles.join(', '));
+  }
+  if(info.complete) lines.push('Done ✓');
+  else if(d===cur) lines.push('This is today.');
+  let actions;
+  if(info.complete&&!info.rest) actions=[{key:'log',label:'View log',primary:true},{key:'view',label:'View workout'}];
+  else if(d===cur) actions=info.rest?[{key:'close',label:'Close',primary:true}]:[{key:'start',label:'Start Day '+d,primary:true},{key:'view',label:'View workout'}];
+  else actions=info.rest?[{key:'today',label:'Make this today',primary:true}]:[{key:'today',label:'Make this today',primary:true},{key:'view',label:'View workout'}];
+  MC_SHEET.choose({title:title,lines:lines,actions:actions,name:'day',params:'day='+d}).then(function(k){
+    if(k==='today'){ P.setCursor(cfg.prog.id,d,cfg.def); dmWeek=wk; renderDayModule(cfg); }
+    else if(k==='view'&&info.workoutId&&cfg.prog.href){ location.href=cfg.prog.href+'?day='+encodeURIComponent(info.workoutId)+'&week='+wk; }
+    else if(k==='log'){ location.href=info.logId?('workout-detail.html?id='+encodeURIComponent(info.logId)):'workout-logs.html'; }
+    else if(k==='start'){ const b=document.querySelector('#dmHero .mdh-btn[data-act="start"]'); if(b) b.click(); }
+  });
+}
 
 function renderDayModule(cfg){
+  dmCfg=cfg;
   const P=window.MC_PROGRAM_PROGRESS;
   // A finished Conditioning Corner routine completes the program's owed
   // conditioning day (council audit fix 1). Runs before ensure()/currentDay()
@@ -2309,8 +2349,14 @@ function renderDayModule(cfg){
   MC_WEEK_BAR.mount(document.getElementById('dmBar'),{
     rec:rec,week:dmWeek,activeDay:day,accent:accent,
     onWeek:function(w){ if(w>=1&&w<=rec.weeks){dmWeek=w;renderDayModule(cfg);} },
-    onDay:function(d){ P.setCursor(cfg.prog.id,d,cfg.def); renderDayModule(cfg); }
+    // UX hybrid A, PR 3: a tap on a day previews it in a sheet first, rather
+    // than moving "today" on the spot; "Make this today" in the sheet moves it.
+    onDay:function(d){ openDayPreview(cfg,d); }
   });
+  if(!dmDeepReg&&window.MC_SHEET&&MC_SHEET.register){
+    dmDeepReg=true;
+    MC_SHEET.register('day',function(q){ const n=parseInt(q.get('day'),10); if(dmCfg&&isFinite(n)) openDayPreview(dmCfg,n); });
+  }
   MC_DAY_HERO.mount(document.getElementById('dmHero'),{
     rec:rec,day:day,accent:accent,dayMeta:meta,
     onStart:function(d,w){
