@@ -20,6 +20,25 @@
 <style>
 :root{--accent:#c084fc;--accent-rgb:192,132,252;}
 html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(192,132,252,0.16),#faf7f0)!important;}
+/* The split/workout picker renderNotFound() draws when the page is opened with
+   no (or an unknown) workout. Its rules lived only on cat-pmc.html, so here it
+   rendered as bare unstyled text. Same look as cat-pmc's, in Hybrid A's
+   sentence case, with the 48px row floor. */
+.picker-header{padding:60px 20px 24px;background:linear-gradient(135deg,#1a0040,#0d0618);text-align:center;border-bottom:1px solid rgba(192,132,252,0.15);}
+.picker-title{font-size:var(--fs-title);font-weight:900;color:#fff;margin-bottom:6px;}
+.picker-sub{font-size:var(--fs-sm);color:var(--muted);font-weight:600;}
+.picker-content{max-width:680px;margin:0 auto;padding:20px 16px 120px;}
+.picker-split{margin-bottom:24px;}
+.picker-split-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:0 2px;}
+.picker-split-name{font-size:var(--fs-lg);font-weight:800;}
+.picker-split-label{font-size:var(--fs-xs);font-weight:700;opacity:0.7;white-space:nowrap;}
+.picker-workout{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;border-radius:12px;border:1.5px solid;margin-bottom:8px;cursor:pointer;transition:transform 0.15s;box-sizing:border-box;}
+.picker-workout:active{transform:scale(0.98);}
+.picker-icon{display:flex;flex-shrink:0;}
+.picker-name{flex:1;font-size:var(--fs-md);font-weight:700;color:#ede7d9;}
+.picker-arrow{font-size:var(--fs-lg);font-weight:800;}
+html[data-theme="light"] .picker-header{background:linear-gradient(135deg,rgba(168,85,247,0.14),#faf7f0);}
+html[data-theme="light"] .picker-title,html[data-theme="light"] .picker-name{color:#1c1a17;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-card-actions.css"/>
@@ -238,8 +257,8 @@ function renderNotFound(){
     const workoutLinks = meta.workouts.map(wid => {
       const w = MC_PMC_DATA.splits[wid];
       if(!w) return '';
-      return `<div class="picker-workout" onclick="selectWorkout('${wid}')" style="border-color:${meta.color}33;background:${meta.color}08;">
-        <span class="picker-icon">${w.icon}</span>
+      return `<div class="picker-workout" role="button" tabindex="0" onclick="selectWorkout('${wid}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectWorkout('${wid}');}" style="border-color:${meta.color}33;background:${meta.color}08;">
+        <span class="picker-icon" style="color:${meta.color}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
         <span class="picker-name">${w.title}</span>
         <span class="picker-arrow" style="color:${meta.color}">→</span>
       </div>`;
@@ -255,7 +274,7 @@ function renderNotFound(){
 
   document.getElementById('app').innerHTML = `
     <div class="picker-header">
-      <div class="picker-title">⚡ Project Muscle Confusion</div>
+      <div class="picker-title">Project Muscle Confusion</div>
       <div class="picker-sub">Select a split and workout</div>
     </div>
     <div class="picker-content">${splitCards}</div>`;
