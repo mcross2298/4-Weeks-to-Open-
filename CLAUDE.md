@@ -156,6 +156,7 @@ node tools/test-mc-push.js             # a subscription made under an old VAPID 
 node tools/test-check-deploy-artifact.js # the Rolodex leak scan: only a 404 is absent, a 5xx/network error is retried then 'unverified' (live QA, 2026-11-19)
 node tools/check-docs-currency.js      # the tour renders; every non-licensed program has its guide; module list pinned
 node tools/check-store-coverage.js     # store-registry.json vs mc-sync.js STORES / mc-export.js KEYS
+node tools/check-settings-scope.js     # every Settings switch tagged This phone / Account, matching store-registry.json's sync flag
 node tools/check-topbar-inset.js       # sticky .topbar pins at top:0, absorbs the inset as padding, opaque
 node tools/check-design-tokens.js      # font-weight on-scale; radius/size/hex ratchets; no cool dark neutral; no glob-closed CSS comment
 node tools/check-fixture.js [url]      # the made-up athlete: declared stores, MC_LOG reads it, key pages render it (SP4)

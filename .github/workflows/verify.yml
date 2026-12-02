@@ -509,6 +509,11 @@ jobs:
         # This is the gate that makes that class of drift impossible to reland.
         run: node tools/check-store-coverage.js
 
+      - name: Settings scope tags (every switch says This phone / Account, and it is true)
+        # Settings review Phase 1: a tag is checked against store-registry.json's
+        # sync flag, so a store that starts syncing cannot keep a "This phone" tag.
+        run: node tools/check-settings-scope.js
+
       - name: Topmost-bar safe-area check (sticky .topbar pins at top:0, opaque)
         # base.css offset `.topbar` with the SECONDARY sticky bars, but a
         # .topbar is the TOPMOST bar on its page — pinning it at the inset left
