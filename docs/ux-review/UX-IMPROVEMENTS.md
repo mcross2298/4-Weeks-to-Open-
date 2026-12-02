@@ -435,3 +435,20 @@ In Sand, History's gradient surfaces go from 49 to 1.
 - `check-tap-intent` passes 52/52.
 - `check-design-tokens`, `check-dangling-refs`, `check-exports`, `check-docs-currency`, `build-sw --check`, `apply-head-contract --check` and `build-market --check` pass.
 - The screenshot baselines are rewritten from CI by the one-shot job, because tabular figures change digit widths.
+
+---
+
+## Build log: Improvement #1, Home ordered by frequency (H1) (2026-12-02)
+
+Branch `ux/home-h1`. The owner chose H1.
+
+- **Today's session leads Home.** The nutrition Today strip, the notification ask, the backup reminder and the recovery strip were all above Current Program. They now follow it, in their old order. Nothing positions itself relative to them; that was checked by grep before moving them.
+- **Resume sits with today's card.** `mc-resume.js` inserts its banner directly under the day hero (`.hero-wrap`) instead of above the Current Program header. The old placement remains as a fallback.
+- **The History calendar header is a real control:** `role="button"`, focusable, Enter/Space, `aria-controls`, a state in its label, and 48px. Before, it was a clickable `<div>` only a pointer could reach.
+- **Docs:** `quick-tour-data.js` and `quick-tour-overview.html` said the Today strip sits *above* Current Program. Both now say *just below*, per the Documentation currency rule.
+
+**Measured** (fixture athlete, 390×844, dark): the bottom of the Start Day button is at **937px before → 712px after**. It was below the fold and is now fully on the first screen.
+
+**Gates run locally:** `check-touch-targets` (dashboard 0 under 48), `check-fixture` 26/26, `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `check-dangling-refs`, contrast and `check-docs-currency` all pass. No console errors.
+
+**Deliberately not done:** merging the backup and kcal into one status line. That needs `mc-backup-status`/`mc-recap` markup changes for a small gain. Both now sit below today's session, which was the point.

@@ -84,9 +84,17 @@
 
   // ---- find where to drop the banner --------------------------------------
   function insertBanner(node) {
-    // dashboard: slot the banner right above the Current Program section
+    // dashboard: slot the banner directly under today's session (UX review #1,
+    // H1 — today's card leads Home and Resume sits with it). Falls back to above
+    // the Current Program section if the hero wrapper is ever absent.
     var dash = document.getElementById('scr-dashboard');
     if (dash) {
+      var hero = dash.querySelector('.hero-wrap');
+      if (hero && hero.parentNode) {
+        node.style.margin = '0 18px 18px';
+        hero.parentNode.insertBefore(node, hero.nextSibling);
+        return;
+      }
       var sec = dash.querySelector('.sec-header');
       if (sec) {
         node.style.margin = '0 18px 18px';
