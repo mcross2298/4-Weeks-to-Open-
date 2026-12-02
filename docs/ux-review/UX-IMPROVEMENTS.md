@@ -475,3 +475,60 @@ Branch `ux/drill-ins`. The owner chose option 4: facts and actions open a sheet,
 - No console errors.
 
 **Gates run locally:** `test-mc-session-durability` 89/89 (sheets and Back included), `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `fa-repro` 23/23, `check-journey` 9/9 journeys (only the two known sandbox back-link width checks), `check-touch-targets`, light contrast, `build-bundles --check`, `build-sw --check`, `check-dangling-refs`, `check-exports`, `check-design-tokens`, `check-docs-currency`, `check-log-readers` and `check-single-impl` all pass.
+
+## Build log: Improvement #5, Day/Night looks (2026-12-02)
+
+**Owner decisions:**
+- Add one device-local store, `mc_look_v1`.
+- Palettes: Onyx, Sand, Warm graphite, High contrast.
+- Program and day colours stay frozen.
+
+**What shipped:**
+- **Mode.** Settings → Appearance offers **Night**, **Day** or **Match phone**. Match phone follows the phone's own light/dark setting, live, through a `prefers-color-scheme` listener in the head boot.
+- **A look for each side of the day.**
+  - Night: Onyx (today's true black), **Warm graphite** (a warm charcoal canvas, `#171512`, for athletes who find OLED black harsh) or **High contrast**.
+  - Day: Sand (today's light theme) or **High contrast** (white canvas, near-black text, stronger rules).
+- **Live try-on.** A tap repaints the Settings page at once. Nothing is stored until **Save changes**. Cancel, or leaving, restores the saved look first.
+- **Storage.** `mc_look_v1` = `{mode, day, night}`. It is device-only, like `mc_theme_mode`, and is registered in `store-registry.json`.
+  - Settings still writes `mc_theme_mode` as the resolved switch, so every older reader and every gate that seeds it behaves as before.
+  - A device with no look saved is unchanged: same output, same budgets.
+  - Home's light/dark toggle (`mc-appearance.js`) turns Match phone into a fixed Day or Night and swaps the palette with it.
+- **How a palette is applied.** It is a `data-palette` attribute set by the head boot (`tools/apply-head-contract.py`, all 144 pages regenerated). Its CSS sits in `base.css`, on the `--ink-*` ramp and the semantic tokens.
+  - The browser chrome colour (`theme-color`) follows the palette. `mc-theme.js` was taught the same rule so it no longer stamps the default back over it.
+- **High contrast reaches literal greys too.** Home and Stats set much of their secondary text as literal greys that no token reaches. The first build moved them hardly at all, which the measurement below caught.
+  - Only under `data-palette="hc"`, a short list of secondary-text classes yields to `--muted`.
+  - Accent and program colours are deliberately not on that list.
+- **Compact density and Reduce motion** already existed (SP3) and are unchanged.
+- **Not built: the "Preview on Home" button from the proposal.** Live try-on on Settings covers it, and a preview mode on Home would add a state that has to be cleared.
+
+**Measured** with the fixture athlete at 390×844. Each cell is texts in view under the 7:1 contrast (AAA) line out of all texts in view, with the average ratio:
+
+| Screen | Onyx | Night HC | Sand | Day HC |
+|---|---|---|---|---|
+| Home | 16/43 (10.4) | 7/43 (12.6) | 18/43 (9.4) | 8/43 (12.1) |
+| Stats | 17/47 (10.6) | 8/47 (13.5) | 27/47 (8.8) | 10/47 (12.7) |
+| History | 16/45 (11.5) | 1/45 (14.9) | 24/45 (10.0) | 6/45 (14.2) |
+| Session (`mm-p1` day 1) | 14/42 (9.8) | 1/42 (12.7) | 33/42 (6.9) | 21/42 (9.0) |
+
+What stays under 7:1 in High contrast is mostly program-coloured text (the Modality Matrix violet, the white day mark on it). That colour is program identity and is frozen by the brief.
+
+**Verified in headless Chromium**, all with zero page errors:
+- every look on Home, Stats and a workout session;
+- Match phone switching live when the emulated phone flips;
+- Save, Cancel and the Home toggle.
+
+Screenshots are in `screens/after-5/`.
+
+**Gates:**
+
+| Gate | Result |
+|---|---|
+| Head contract, head-boot guard | 19/19 |
+| Store coverage, design tokens, docs-currency, dangling refs, single-impl, sw, bundles, script manifest, topbar inset, market leak | all pass |
+| Fixture | 26/26 |
+| Touch | 664, OK |
+| Light contrast | 169, OK |
+| Dark contrast | 56, OK |
+| Tap intent | 52/52 |
+| Session durability | 89/89 |
+| Journey | 9/9, with only the known sandbox back-link width artifact |

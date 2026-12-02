@@ -15,8 +15,14 @@
 
   var KEY = 'mc_theme_mode';
 
+  // UX #5: on Match phone (mc_look_v1.mode 'auto') the phone decides, so the
+  // resolved value comes from the media query, not the stored switch.
   function get() {
-    try { return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'; }
+    try {
+      var lk = JSON.parse(localStorage.getItem('mc_look_v1') || 'null');
+      if (lk && lk.mode === 'auto' && window.matchMedia) return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';
+    }
     catch (e) { return 'dark'; }
   }
 
@@ -30,13 +36,26 @@
 
   function apply(mode) {
     var html = document.documentElement;
-    if (mode === 'light' && !locked()) html.setAttribute('data-theme', 'light');
+    var day = mode === 'light' && !locked();
+    if (day) html.setAttribute('data-theme', 'light');
     else html.removeAttribute('data-theme');
+    // The look this side of the day wears (UX #5); none saved, none set.
+    var lk = null;
+    try { lk = JSON.parse(localStorage.getItem('mc_look_v1') || 'null'); } catch (e) {}
+    var pal = lk && typeof lk === 'object' ? (day ? lk.day : lk.night) : null;
+    if (pal === 'hc' || (!day && pal === 'graphite')) html.setAttribute('data-palette', pal);
+    else html.removeAttribute('data-palette');
   }
 
   function set(mode) {
     mode = mode === 'light' ? 'light' : 'dark';
-    try { localStorage.setItem(KEY, mode); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, mode);
+      // UX #5: a toggle is a fixed choice, so a saved look on Match phone
+      // becomes Day or Night; its palettes are kept.
+      var lk = JSON.parse(localStorage.getItem('mc_look_v1') || 'null');
+      if (lk && typeof lk === 'object') { lk.mode = mode === 'light' ? 'day' : 'night'; localStorage.setItem('mc_look_v1', JSON.stringify(lk)); }
+    } catch (e) {}
     apply(mode);
     // Same-tab listeners need an explicit signal — the storage event only
     // reaches OTHER tabs. mc-theme.js re-derives the accent from this, because
