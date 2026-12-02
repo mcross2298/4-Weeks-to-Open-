@@ -27,7 +27,9 @@
 # ~5, contrast ~4.3, min-journeys ~6.4, min-durability ~7.7. The slowest set
 # the whole run at ~8.3, so test-mc-session-durability.js (~5 min, run on both
 # trees) now runs in two halves (--part=a / --part=b) on separate shards, and
-# check-set-rows.js measures its pages four at a time. Rebalance by moving a
+# check-set-rows.js measures its pages four at a time, as check-journey.js
+# (~3 min serially, ~48 s pooled locally) now drives its journeys, inset,
+# chrome and subsystem passes. Rebalance by moving a
 # gate between shards, or the split point inside session-durability;
 # check-ci-shards.js fails if either half stops running on either tree.
 

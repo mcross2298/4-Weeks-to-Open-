@@ -631,31 +631,39 @@ const MEASURE_CHROME = (selectors) => {
   return out;
 };
 
-async function runChromePass(browser) {
-  const measured = {};
+function runChromeJobs(browser) {
+  const jobs = [];
   for (const vpKey of Object.keys(CHROME_VIEWPORTS)) {
-    const ctx = await browser.newContext({
-      viewport: CHROME_VIEWPORTS[vpKey], deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    await ctx.route('**://fonts.googleapis.com/**', r => r.abort());
-    await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
-    for (const page of CHROME_PAGES) {
+    for (const page of CHROME_PAGES) jobs.push(async () => {
+      const ctx = await browser.newContext({
+        viewport: CHROME_VIEWPORTS[vpKey], deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await ctx.route('**://fonts.googleapis.com/**', r => r.abort());
+      await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
       const pg = await ctx.newPage();
+      let m = {};
       try {
         await pg.goto(baseUrl + '/' + page, { waitUntil: 'domcontentloaded', timeout: 25000 });
         await pg.waitForTimeout(1200);
-        const m = await pg.evaluate(MEASURE_CHROME, CHROME_SELECTORS);
-        for (const [name, size] of Object.entries(m)) {
-          const key = name + ' @ ' + vpKey;
-          // the same control (.mc-nav-tab) can be found on more than one
-          // CHROME_PAGES entry -- keep the worst (smallest) across all of them
-          if (!measured[key] || Math.min(size.w, size.h) < Math.min(measured[key].w, measured[key].h)) {
-            measured[key] = size;
-          }
-        }
+        m = await pg.evaluate(MEASURE_CHROME, CHROME_SELECTORS);
       } catch (e) { /* a broken page load surfaces via smoke-test-pages.js; skip here */ }
-      await pg.close();
+      await ctx.close();
+      return { vpKey, m };
+    });
+  }
+  return jobs;
+}
+
+// the same control (.mc-nav-tab) can be found on more than one CHROME_PAGES
+// entry -- keep the worst (smallest) across all of them
+function mergeChrome(parts) {
+  const measured = {};
+  for (const { vpKey, m } of parts) {
+    for (const [name, size] of Object.entries(m)) {
+      const key = name + ' @ ' + vpKey;
+      if (!measured[key] || Math.min(size.w, size.h) < Math.min(measured[key].w, measured[key].h)) {
+        measured[key] = size;
+      }
     }
-    await ctx.close();
   }
   return measured;
 }
@@ -910,16 +918,44 @@ async function runIntervalPass(ctx) {
   return { name: 'interval timer', failures: fail };
 }
 
-async function runSubsystemPass(browser) {
+async function subsysContext(browser) {
   const ctx = await browser.newContext({
     viewport: SUBSYS_VIEWPORT, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await ctx.route('**://fonts.googleapis.com/**', r => r.abort());
   await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
   await ctx.route('**://*.supabase.co/**', r => r.abort());
-  const out = [];
-  for (const entry of GUIDED_PAGES) out.push(await runGuidedPass(ctx, entry));
-  out.push(await runIntervalPass(ctx));
-  await ctx.close();
+  return ctx;
+}
+
+function subsystemJobs(browser) {
+  const one = run => async () => {
+    const ctx = await subsysContext(browser);
+    try { return await run(ctx); } finally { await ctx.close(); }
+  };
+  return GUIDED_PAGES.map(entry => one(ctx => runGuidedPass(ctx, entry)))
+    .concat([one(ctx => runIntervalPass(ctx))]);
+}
+
+/* ── pool ────────────────────────────────────────────────────────────────── */
+// 4 matches check-touch-targets.js and check-set-rows.js: a CI runner has 4
+// vCPUs, and every job here spends most of its time in a fixed settle wait.
+const CONCURRENCY = Math.max(1, parseInt(val('--concurrency', '4'), 10) || 4);
+
+async function journeyContext(browser, viewport) {
+  const ctx = await browser.newContext({
+    viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  // Third-party requests aren't reachable in CI and aren't the point.
+  await ctx.route('**://fonts.googleapis.com/**', r => r.abort());
+  await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
+  return ctx;
+}
+
+async function pool(jobs, n) {
+  const out = new Array(jobs.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, async () => {
+    while (next < jobs.length) { const i = next++; out[i] = await jobs[i](); }
+  }));
   return out;
 }
 
@@ -954,25 +990,35 @@ async function runSubsystemPass(browser) {
   const browser = await chromium.launch(
     process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}
   );
+  // Every unit of work below gets its OWN browser context and runs in a pool
+  // of CONCURRENCY. Serially this gate took ~3 min of a CI shard, almost all of
+  // it fixed waitForTimeout() settles, which overlap cleanly. A page's journey
+  // and its inset pass stay in one context, in that order, as they always ran;
+  // what a context no longer carries is OTHER pages' storage, which no
+  // assertion here ever depended on. Results are kept in their serial order.
+  const tasks = [];
   const results = [];
   const insetResults = [];
-  for (const vpName of vpNames) {
-    const ctx = await browser.newContext({
-      viewport: VIEWPORTS[vpName], deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    // Third-party requests aren't reachable in CI and aren't the point.
-    await ctx.route('**://fonts.googleapis.com/**', r => r.abort());
-    await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
-    for (const entry of PAGES) results.push(await runJourney(ctx, entry, vpName));
+  vpNames.forEach(vpName => PAGES.forEach(entry => tasks.push(async () => {
+    const ctx = await journeyContext(browser, VIEWPORTS[vpName]);
+    const r = await runJourney(ctx, entry, vpName);
     // One real-inset pass per page, at the baseline viewport only — the inset
     // is what this tests, not the width, so sweeping widths would just re-run
     // the same assertion four times.
-    if (vpName === 'iPhone 13') {
-      for (const entry of PAGES) insetResults.push(await runInsetPass(ctx, entry));
-    }
+    const ins = vpName === 'iPhone 13' ? await runInsetPass(ctx, entry) : null;
     await ctx.close();
-  }
-  const chromeMeasured = await runChromePass(browser);
-  const subsysResults = await runSubsystemPass(browser);
+    return { r, ins };
+  })));
+  const nJourneys = tasks.length;
+  const chromeJobs = runChromeJobs(browser);
+  chromeJobs.forEach(j => tasks.push(j));
+  const nChrome = chromeJobs.length;
+  subsystemJobs(browser).forEach(j => tasks.push(j));
+
+  const done = await pool(tasks, CONCURRENCY);
+  done.slice(0, nJourneys).forEach(({ r, ins }) => { results.push(r); if (ins) insetResults.push(ins); });
+  const chromeMeasured = mergeChrome(done.slice(nJourneys, nJourneys + nChrome));
+  const subsysResults = done.slice(nJourneys + nChrome);
   await browser.close();
 
   /* budgets: chrome coverage only. Everything else is a hard assertion — an
