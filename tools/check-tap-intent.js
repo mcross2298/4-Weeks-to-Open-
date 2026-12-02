@@ -378,7 +378,7 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
   // The active week tab on these pages kept its bright dark-theme hue on the
   // cream bar (1.9:1 amber, 2.5:1 orange). The contrast ratchet counted it but
   // allows one finding over budget, so it could never fail on it.
-  for (const page of ['iron-engine.html', 'kitchen-sink.html', 'kitchen-sink-s3.html', 'kitchen-sink-s4.html', 'kitchen-sink-s5.html', 'kitchen-sink-s6.html']) {
+  for (const page of ['iron-engine.html', 'kitchen-sink.html', 'kitchen-sink-s3.html', 'kitchen-sink-s4.html', 'kitchen-sink-s5.html', 'kitchen-sink-s6.html', 'bro-split.html', 'weeks-to-open.html']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     await ctx.addInitScript(() => { try { localStorage.setItem('mc_theme_mode', 'light'); } catch (e) {} });
     const p = await ctx.newPage();
