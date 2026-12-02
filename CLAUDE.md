@@ -159,6 +159,7 @@ node tools/check-docs-currency.js      # the tour renders; every non-licensed pr
 node tools/check-store-coverage.js     # store-registry.json vs mc-sync.js STORES / mc-export.js KEYS
 node tools/check-ci-shards.js         # every browser-gate shard in tools/ci-browser-gates.sh is in a verify.yml matrix
 node tools/check-settings-scope.js     # every Settings switch tagged This phone / Account, matching store-registry.json's sync flag
+node tools/check-drawer.js             # side menu: ☰ on hub screens only, the owner's items in order, every link a real page
 node tools/check-topbar-inset.js       # sticky .topbar pins at top:0, absorbs the inset as padding, opaque
 node tools/check-design-tokens.js      # font-weight on-scale; radius/size/hex ratchets; no cool dark neutral; no glob-closed CSS comment
 node tools/check-fixture.js [url]      # the made-up athlete: declared stores, MC_LOG reads it, key pages render it (SP4)

@@ -514,6 +514,11 @@ jobs:
         # sync flag, so a store that starts syncing cannot keep a "This phone" tag.
         run: node tools/check-settings-scope.js
 
+      - name: Side menu (hub screens only, the owner's items, every link a real page)
+        # Settings review Phase 2. A workout page must not get the menu button:
+        # a floating top control there was retired once already (M4).
+        run: node tools/check-drawer.js
+
       - name: Topmost-bar safe-area check (sticky .topbar pins at top:0, opaque)
         # base.css offset `.topbar` with the SECONDARY sticky bars, but a
         # .topbar is the TOPMOST bar on its page — pinning it at the inset left
