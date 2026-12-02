@@ -61,18 +61,38 @@
 
   // ---- history -------------------------------------------------------------
   function mine(st) { return !!(st && (st.mcSheet || st.mcDay || st.mcSpent)); }
-  function push(state) {
+  // UX review #2: a NAMED sheet (data-mc-sheet-name, plus optional
+  // data-mc-sheet-params "k=v&k2=v2") is linkable. Its history entry carries
+  // ?sheet=<name> in the URL, so a reload or a shared link lands on it, and
+  // closing it puts the URL back. Unnamed sheets keep the URL as it was.
+  var SHEET_KEYS = ['sheet'];
+  function urlWith(name, params) {
     try {
+      var u = new URL(location.href);
+      SHEET_KEYS.forEach(function (k) { u.searchParams.delete(k); });
+      if (name) {
+        u.searchParams.set('sheet', name);
+        new URLSearchParams(params || '').forEach(function (v, k) {
+          if (SHEET_KEYS.indexOf(k) < 0) SHEET_KEYS.push(k);
+          u.searchParams.set(k, v);
+        });
+      }
+      return u.pathname + u.search + u.hash;
+    } catch (e) { return undefined; }
+  }
+  function push(state, name, params) {
+    try {
+      var url = name ? urlWith(name, params) : undefined;
       var cur = history.state;
-      if (cur && cur.mcSpent) history.replaceState(state, '');
-      else history.pushState(state, '');
+      if (cur && cur.mcSpent) history.replaceState(state, '', url);
+      else history.pushState(state, '', url);
     } catch (e) {}
   }
   function spend(state) {
     try {
       var cur = history.state;
       if (cur && state && ((state.mcSheet && cur.mcSheet === state.mcSheet) || (state.mcDay && cur.mcDay === state.mcDay))) {
-        history.replaceState({ mcSpent: 1 }, '');
+        history.replaceState({ mcSpent: 1 }, '', cur.mcSheetNamed ? urlWith(null) : undefined);
       }
     } catch (e) {}
   }
@@ -118,7 +138,9 @@
     el.setAttribute('aria-modal', 'true');
     if (!el.style.overscrollBehavior) el.style.overscrollBehavior = 'contain';
     lock();
-    push({ mcSheet: id });
+    var nm = el.getAttribute('data-mc-sheet-name');
+    if (nm) push({ mcSheet: id, mcSheetNamed: 1 }, nm, el.getAttribute('data-mc-sheet-params'));
+    else push({ mcSheet: id });
     // Focus the sheet's first control, without scrolling anything.
     setTimeout(function () {
       if (stack.indexOf(entry) < 0) return;
@@ -274,7 +296,10 @@
       'html[data-theme="light"] .mcsh-card{background:#fffdf8;color:#1c1a17;border-color:rgba(28,26,23,0.12);}' +
       // Light theme's --accent is the darker #826919, so dark ink on it is
       // 3.29:1; white is 5.3:1, the same answer base.css gives .fw-confirm.
-      'html[data-theme="light"] .mcsh-btn.ok{color:#fff;}';
+      'html[data-theme="light"] .mcsh-btn.ok{color:#fff;}' +
+      '.mcsh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px -4px 8px 0;}' +
+      '.mcsh-title{font-size:17px;font-weight:700;margin:0;}' +
+      '.mcsh-x{width:48px;height:48px;flex-shrink:0;border-radius:50%;border:1px solid var(--hairline,rgba(255,255,255,0.14));background:transparent;color:inherit;font:inherit;font-size:16px;cursor:pointer;}';
     document.head.appendChild(st);
   }
   function dialog(message, opts, withCancel) {
@@ -360,7 +385,53 @@
   window.addEventListener('mousedown', swallow, true);
   window.addEventListener('click', swallow, true);
 
+  // ---- named-sheet registry (deep links) -------------------------------------
+  // A module that owns a linkable sheet registers how to open it. If the page
+  // was loaded with ?sheet=<name>, the opener runs once, with the URL's params.
+  var REG = {}, deepDone = false;
+  function deepParams() { try { return new URLSearchParams(location.search); } catch (e) { return null; } }
+  function tryDeep(name) {
+    if (deepDone) return;
+    var q = deepParams();
+    if (!q || q.get('sheet') !== name || !REG[name]) return;
+    deepDone = true;
+    setTimeout(function () { try { REG[name](q); } catch (e) {} }, 60);
+  }
+  function register(name, open) {
+    REG[name] = open;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { tryDeep(name); });
+    else tryDeep(name);
+  }
+
+  // A plain explanation sheet: a title, a few lines, one OK. Named, so it is
+  // linkable when the caller passes a name.
+  function explain(title, lines, name, params) {
+    return new Promise(function (resolve) {
+      injectCss();
+      var ov = document.createElement('div');
+      ov.className = 'mcsh-overlay';
+      ov.setAttribute('data-mc-sheet', '');
+      if (name) ov.setAttribute('data-mc-sheet-name', name);
+      if (params) ov.setAttribute('data-mc-sheet-params', params);
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-label', title);
+      ov.innerHTML = '<div class="mcsh-card"><div class="mcsh-head"><h2 class="mcsh-title">' + esc(title) + '</h2>' +
+        '<button type="button" class="mcsh-x" data-mc-sheet-cancel aria-label="Close">\u2715</button></div>' +
+        (lines || []).map(function (l) { return '<p class="mcsh-msg">' + esc(l) + '</p>'; }).join('') +
+        '<div class="mcsh-row"><button type="button" class="mcsh-btn ok" data-mcsh-ok>OK</button></div></div>';
+      var done = false;
+      function finish() { if (done) return; done = true; ov.remove(); check(); resolve(); }
+      ov.addEventListener('click', function (e) {
+        if (e.target === ov || e.target.closest('[data-mc-sheet-cancel],[data-mcsh-ok]')) finish();
+      });
+      document.body.appendChild(ov);
+      check();
+    });
+  }
+
   window.MC_SHEET = {
+    register: register,
+    explain: explain,
     confirm: function (message, opts) { return dialog(message, opts, true); },
     alert: function (message, opts) { return dialog(message, opts, false).then(function () {}); },
     check: check

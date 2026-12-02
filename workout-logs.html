@@ -75,7 +75,8 @@ html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:va
 
 /* Stats bar */
 .stats-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);}
-.stat{background:#0a0a0a;padding:14px 12px;text-align:center;}
+.stat{background:#0a0a0a;padding:14px 12px;text-align:center;border:none;width:100%;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.stat:active{opacity:0.85;}
 .stat-num{font-size:calc(var(--fs-3xl) + 2px);font-weight:700;color:var(--text);letter-spacing:-0.02em;}
 .stat-label{font-size:var(--fs-2xs);font-weight:700;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
 
@@ -204,9 +205,9 @@ html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:va
 </div>
 
 <div class="stats-bar">
-  <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Workouts</div></div>
-  <div class="stat"><div class="stat-num" id="statSets">0</div><div class="stat-label">Sets Logged</div></div>
-  <div class="stat"><div class="stat-num" id="statPRs">0</div><div class="stat-label">PRs Set</div></div>
+  <button type="button" class="stat" data-stat="workouts" aria-label="Workouts. How this is counted."><div class="stat-num" id="statTotal">0</div><div class="stat-label">Workouts</div></button>
+  <button type="button" class="stat" data-stat="sets" aria-label="Sets logged. How this is counted."><div class="stat-num" id="statSets">0</div><div class="stat-label">Sets Logged</div></button>
+  <button type="button" class="stat" data-stat="prs" aria-label="PRs set. How this is counted."><div class="stat-num" id="statPRs">0</div><div class="stat-label">PRs Set</div></button>
 </div>
 <div id="backupStatus" style="display:none;"></div>
 
@@ -703,6 +704,21 @@ function switchTab(tab){
   document.getElementById('wlTabPrograms').classList.toggle('active', tab==='programs');
   if(tab==='sessions') renderSessionsTab(); else renderProgramsTab();
 }
+
+// UX review #2: tap a headline figure to see how it is counted (MC_LOG.EXPLAIN,
+// the same words Stats uses). Named sheet, so ?sheet=stat&id=sets links to it.
+function openStatExplain(id){
+  const ex = window.MC_LOG && MC_LOG.EXPLAIN && MC_LOG.EXPLAIN[id];
+  if (ex && window.MC_SHEET && MC_SHEET.explain) MC_SHEET.explain(ex.title, ex.lines, 'stat', 'id=' + id);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button[data-stat]');
+  if (b) openStatExplain(b.getAttribute('data-stat'));
+});
+(function reg(t){
+  if (window.MC_SHEET && MC_SHEET.register) { MC_SHEET.register('stat', q => openStatExplain(q.get('id'))); return; }
+  if (t < 20) setTimeout(() => reg(t + 1), 150);
+})(0);
 
 // ---- top-level render ---------------------------------------------------
 let LOGS = [], DAILY = [];

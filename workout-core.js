@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 168
-     mc-strain.js @ line 920
-     mc-finish.js @ line 1235
-     mc-supabase.js @ line 2175
-     mc-sync.js @ line 3199
-     mc-biometric.js @ line 4371
-     program-overrides.js @ line 4475
-     mc-hints.js @ line 5454
-     mc-card-actions.js @ line 5582
-     program-manager.js @ line 6751
-     mc-live-tracker.js @ line 8629
+     mc-strain.js @ line 928
+     mc-finish.js @ line 1243
+     mc-supabase.js @ line 2183
+     mc-sync.js @ line 3207
+     mc-biometric.js @ line 4379
+     program-overrides.js @ line 4483
+     mc-hints.js @ line 5462
+     mc-card-actions.js @ line 5590
+     program-manager.js @ line 6795
+     mc-live-tracker.js @ line 8673
 */
 
 /* ---- mc-replace.js ---- */
@@ -866,6 +866,14 @@ try {
 
   if (typeof window !== 'undefined') {
     window.MC_LOG = window.MC_LOG || {};
+    // UX review #2: how the three headline figures on Stats and History are
+    // counted, worded once beside the readers that count them, so both pages'
+    // "how this is counted" sheets say the same thing.
+    window.MC_LOG.EXPLAIN = {
+      workouts: { title: 'Workouts', lines: ['Every workout you finished, including ones older than your newest 200, which move to the archive and still count.', 'A session you started but did not finish is not counted here.'] },
+      sets: { title: 'Sets logged', lines: ['Every set saved with a finished workout, added up across all of them.', 'A set you ticked and then unticked before finishing is not saved, so it is not counted.'] },
+      prs: { title: 'PRs set', lines: ['The personal records each workout recorded when you finished it, added up.', 'A record is a heavier set of a lift than any earlier session of that lift.'] }
+    };
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
     window.MC_LOG.setName = setName;
@@ -5773,22 +5781,32 @@ try {
   function buildChrome() {
     menuOverlay = document.createElement('div');
     menuOverlay.className = 'mc-menu-overlay';
+    // UX review #2: one sheet anatomy — a header with the exercise's name and a
+    // 48px close, then the actions grouped by what they change. Text rows, no
+    // emoji (direction D). Every row still carries the same data-act, so the
+    // handler below is unchanged.
     var tempoItem = tempoEnabled()
-      ? '<button class="mc-item" data-act="tempo"><span class="mc-ico">⏱️</span>Add Tempo</button>'
+      ? '<button class="mc-item" data-act="tempo">Tempo</button>'
       : '';
+    menuOverlay.setAttribute('data-mc-sheet-name', 'ex-menu');
     menuOverlay.innerHTML =
       '<div class="mc-sheet" role="menu">' +
-        '<div class="mc-sheet-title" id="mcSheetTitle">Exercise</div>' +
-        '<button class="mc-item" data-act="trends"><span class="mc-ico">📈</span>Exercise progress</button>' +
-        '<button class="mc-item" data-act="replace"><span class="mc-ico">🔁</span>Replace exercise</button>' +
-        '<button class="mc-item" data-act="reorder"><span class="mc-ico">↕️</span>Reorder exercises</button>' +
+        '<div class="mc-sheet-head">' +
+          '<div class="mc-sheet-title" id="mcSheetTitle">Exercise</div>' +
+          '<button class="mc-item mc-sheet-x" data-act="cancel" aria-label="Close">\u2715</button>' +
+        '</div>' +
+        '<div class="mc-group">Today</div>' +
+        '<button class="mc-item" data-act="replace">Replace exercise</button>' +
+        '<div class="mc-group">This exercise</div>' +
+        '<button class="mc-item" data-act="trends">Progress</button>' +
+        '<button class="mc-item" data-act="notes">Notes</button>' +
         tempoItem +
-        '<button class="mc-item" data-act="notes"><span class="mc-ico">📝</span>Notes</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-drop" style="display:none"><span class="mc-ico">↘️</span>Drop set</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-cluster" style="display:none"><span class="mc-ico">🧩</span>Cluster set</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-ss" style="display:none"><span class="mc-ico">⚡</span><span class="mc-ss-label">Make superset</span></button>' +
-        '<button class="mc-item mc-item-pm" data-act="pm" style="display:none"><span class="mc-ico">🛠️</span>Program Manager edit</button>' +
-        '<button class="mc-item mc-item-cancel" data-act="cancel">Cancel</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-drop" style="display:none">Drop set</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-cluster" style="display:none">Cluster set</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-ss" style="display:none"><span class="mc-ss-label">Make superset</span></button>' +
+        '<div class="mc-group">Workout</div>' +
+        '<button class="mc-item" data-act="reorder">Reorder exercises</button>' +
+        '<button class="mc-item mc-item-pm" data-act="pm" style="display:none">Program Manager edit</button>' +
       '</div>';
     document.body.appendChild(menuOverlay);
     sheetTitle = menuOverlay.querySelector('#mcSheetTitle');
@@ -5876,6 +5894,12 @@ try {
 
   function openMenu(card) {
     activeCard = card;
+    // The link names the card by its position on the page, so a reload or a
+    // shared link re-opens this same exercise's menu (mc-sheet.js registry).
+    var all = Array.prototype.slice.call(document.querySelectorAll('.ex-card, .ex-item, .lift-card'));
+    var at = all.indexOf(card);
+    if (at >= 0) menuOverlay.setAttribute('data-mc-sheet-params', 'ex=' + (at + 1));
+    else menuOverlay.removeAttribute('data-mc-sheet-params');
     sheetTitle.textContent = cardName(card) || 'Exercise';
     var pmOn = pmActive();
     // owner-only item ("Program Manager edit"): visible only while PM unlocked
@@ -6735,6 +6759,26 @@ try {
     // a couple of delayed passes catch render()/setTimeout-based pages
     setTimeout(scan, 300);
     setTimeout(scan, 800);
+    registerDeepLink(0);
+  }
+
+  // UX review #2: ?sheet=ex-menu&ex=N re-opens the Nth exercise's menu, so
+  // the menu survives a reload and Back. mc-sheet.js arrives through mc-nav.js
+  // and may load after this module, so wait a little for it.
+  function registerDeepLink(tries) {
+    if (!window.MC_SHEET || !MC_SHEET.register) {
+      if (tries < 20) setTimeout(function () { registerDeepLink(tries + 1); }, 150);
+      return;
+    }
+    MC_SHEET.register('ex-menu', function (q) {
+      var n = parseInt(q.get('ex'), 10);
+      (function attempt(left) {
+        var all = document.querySelectorAll('.ex-card, .ex-item, .lift-card');
+        var card = n > 0 ? all[n - 1] : null;
+        if (card) { openMenu(card); return; }
+        if (left > 0) setTimeout(function () { attempt(left - 1); }, 200);
+      })(15);
+    });
   }
 
   // R6: the open exercise's "today" row (mc-setlog.js) offers Replace and
