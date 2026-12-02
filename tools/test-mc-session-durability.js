@@ -73,13 +73,23 @@
                is broken and nothing below means anything.
 
    Usage:
-     node tools/test-mc-session-durability.js <baseUrl>
+     node tools/test-mc-session-durability.js <baseUrl> [--part=a|b]
      MC_CHROMIUM=/path/to/chromium node tools/test-mc-session-durability.js ...
+
+   --part runs one half, so CI can run the two halves as parallel jobs
+   (tools/ci-browser-gates.sh). With no --part every check runs, as before.
+   CONTROL runs in both halves: each half has to prove its own harness works.
+   tools/check-ci-shards.js fails if CI stops running either half.
    ========================================================================== */
 const { chromium } = require('playwright');
 
 const BASE = (process.argv[2] || '').replace(/\/$/, '');
-if (!BASE) { console.error('usage: node tools/test-mc-session-durability.js <baseUrl>'); process.exit(1); }
+if (!BASE) { console.error('usage: node tools/test-mc-session-durability.js <baseUrl> [--part=a|b]'); process.exit(1); }
+const PARTS = ['a', 'b'];
+const PART = ((process.argv.find((a) => a.startsWith('--part=')) || '').split('=')[1]) || null;
+if (PART && !PARTS.includes(PART)) { console.error('unknown --part=' + PART + '; expected one of ' + PARTS.join(', ')); process.exit(2); }
+// Which half the steps below belong to; null = both. Set between steps.
+let section = null;
 const EXE = process.env.MC_CHROMIUM || undefined;
 const BLOCK = /fonts\.(googleapis|gstatic)\.com|supabase\.co|jsdelivr/;
 
@@ -113,13 +123,14 @@ const sessionOf = (p, pid) => p.evaluate((k) => (JSON.parse(localStorage.getItem
 const lastLog = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('mc_workout_log_v1') || '[]')[0]) || null);
 
 async function step(name, fn) {
+  if (PART && section && section !== PART) return;
   try { await fn(); } catch (e) { bad(name + ' — threw: ' + String(e.message).split('\n')[0].slice(0, 160)); }
 }
 
 (async () => {
   const browser = await chromium.launch(EXE ? { executablePath: EXE } : {});
   const errs = [];
-  console.log('test-mc-session-durability against ' + BASE + '\n');
+  console.log('test-mc-session-durability against ' + BASE + (PART ? ' (part ' + PART + ' of ' + PARTS.join('/') + ')' : '') + '\n');
 
   await step('CONTROL', async () => {
     const c = await ctx(browser); const p = await page(c, errs, 'control');
@@ -132,6 +143,7 @@ async function step(name, fn) {
     await c.close();
   });
 
+  section = 'a';
   const TABBED = ['mm-p2.html?day=1&week=1', 'kitchen-sink.html?day=1&week=1', 'iron-engine.html?day=1&week=1',
     'hv-block.html?day=1&week=1', 'cat-strength.html?day=legs&week=1', 'psu-strength.html', 'bro-split.html'];
   for (const pg of TABBED) {
@@ -476,6 +488,9 @@ async function step(name, fn) {
     });
   }
 
+  // Second half (--part=b). The split point keeps the two halves near equal
+  // in CI time; move it if one half grows much longer than the other.
+  section = 'b';
   for (const pg of ['mm-p1.html', 'kitchen-sink.html', '2on-1off.html']) {
     await step('DAY-LIST ' + pg, async () => {
       const c = await ctx(browser, WAKE_STUB); const p = await page(c, errs, 'daylist-' + pg);

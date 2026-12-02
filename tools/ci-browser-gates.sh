@@ -22,9 +22,14 @@
 # ratchets ran only when every earlier gate had passed; on their own shard
 # they always run, which reports more, never less.
 #
-# Shard sizes, measured on run 46941171965 (minutes, gates only; each job adds
-# ~1 minute of setup): journeys ~5.5, layout ~7, durability ~7, flagship ~5,
-# contrast ~4. Rebalance by moving a gate between shards, nothing else.
+# Shard sizes, measured on run 46970074477 (minutes, gates only; each job adds
+# ~1 minute of setup): journeys ~5.6, layout ~7.4, durability ~6.9, flagship
+# ~5, contrast ~4.3, min-journeys ~6.4, min-durability ~7.7. The slowest set
+# the whole run at ~8.3, so test-mc-session-durability.js (~5 min, run on both
+# trees) now runs in two halves (--part=a / --part=b) on separate shards, and
+# check-set-rows.js measures its pages four at a time. Rebalance by moving a
+# gate between shards, or the split point inside session-durability;
+# check-ci-shards.js fails if either half stops running on either tree.
 
 set -u
 URL="${2:-http://localhost:8080}"
@@ -39,8 +44,8 @@ gate() {
   fi
 }
 
-SHARDS="journeys layout durability flagship contrast"
-MIN_SHARDS="min-journeys min-durability"
+SHARDS="journeys layout durability-a durability-b flagship contrast"
+MIN_SHARDS="min-journeys min-durability-a min-durability-b"
 
 shard_journeys() {
   gate smoke-test-pages tools/smoke-test-pages.js "$URL"
@@ -108,7 +113,7 @@ shard_layout() {
   gate check-visual-ratchet tools/check-visual-ratchet.js "$URL"
 }
 
-shard_durability() {
+shard_durability-a() {
   # Session durability (flagship readiness R1). Every gate above logs a
   # set and reloads at most; none logs a set and then does something
   # ELSE, and every R1 defect lived there: a week-tab round trip
@@ -123,7 +128,11 @@ shard_durability() {
   # a running rest never took the lock on a set-row page, because it was
   # inferred from a hidden float's class, and nothing was wired at all
   # when the session was entered from the day list.
-  gate test-mc-session-durability tools/test-mc-session-durability.js "$URL"
+  #
+  # It runs in two halves, one per durability shard: this one is part a
+  # (CONTROL through RELOAD-DAY), shard_durability-b runs part b. CONTROL
+  # runs in both.
+  gate "test-mc-session-durability --part=a" tools/test-mc-session-durability.js "$URL" --part=a
   # Concurrent-write durability on mc_setlog_v1 (engine-repair roadmap
   # Phase 0.1 / audit L-01, FIX-01). The journey gate drives ONE tab;
   # this one drives two, because two tabs of the same program page used
@@ -133,6 +142,12 @@ shard_durability() {
   # it, so the gate fails on an unfixed build every run rather than
   # whenever scheduling happens to expose the race.
   gate test-mc-setlog-concurrency tools/test-mc-setlog-concurrency.js "$URL"
+}
+
+shard_durability-b() {
+  # The second half of test-mc-session-durability.js (DAY-LIST through TUT);
+  # see shard_durability-a for what the gate is for.
+  gate "test-mc-session-durability --part=b" tools/test-mc-session-durability.js "$URL" --part=b
   # Hostile-shape resilience (Phase 0.3 / audit L-03, FIX-04). Seeds a
   # corrupt store before the page loads. The shape that matters is not
   # malformed text -- every JSON.parse here is already wrapped, and that
@@ -227,24 +242,30 @@ shard_contrast() {
 
 # The minified tree: the journeys most likely to break if minification
 # changed behaviour (verify.yml's `minified` job explains the choice).
+# test-mc-exercise-identity.js runs in min-durability-a, not here: it is not a
+# journey, but min-journeys was the slowest shard once session durability
+# was split, and it fits there.
 shard_min-journeys() {
   for g in tools/smoke-test-pages.js tools/check-journey.js \
-           tools/check-tap-intent.js tools/test-mc-overlay-stack.js \
-           tools/test-mc-exercise-identity.js; do
+           tools/check-tap-intent.js tools/test-mc-overlay-stack.js; do
     gate "$g (minified)" "$g" "$URL"
   done
 }
-shard_min-durability() {
-  for g in tools/test-mc-session-durability.js tools/test-mc-crash-journal.js \
-           GO_LIVE/flagship-audit/scenarios/fa-repro.js; do
+shard_min-durability-a() {
+  gate "tools/test-mc-session-durability.js --part=a (minified)" tools/test-mc-session-durability.js "$URL" --part=a
+  for g in tools/test-mc-crash-journal.js tools/test-mc-exercise-identity.js; do
     gate "$g (minified)" "$g" "$URL"
   done
+}
+shard_min-durability-b() {
+  gate "tools/test-mc-session-durability.js --part=b (minified)" tools/test-mc-session-durability.js "$URL" --part=b
+  gate "GO_LIVE/flagship-audit/scenarios/fa-repro.js (minified)" GO_LIVE/flagship-audit/scenarios/fa-repro.js "$URL"
 }
 
 case "${1:-}" in
   --list) echo "$SHARDS"; echo "$MIN_SHARDS"; exit 0 ;;
   all) for s in $SHARDS; do "shard_$s"; done ;;
-  journeys|layout|durability|flagship|contrast|min-journeys|min-durability) "shard_$1" ;;
+  journeys|layout|durability-a|durability-b|flagship|contrast|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
   *) echo "usage: $0 <shard|all|--list> [url]   shards: $SHARDS $MIN_SHARDS" >&2; exit 2 ;;
 esac
 exit $EXIT
