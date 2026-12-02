@@ -98,6 +98,18 @@
       appendDiagnosticsSection(body, true);
       return;
     }
+    // Settings' Account & data rows open the sheet with one panel alone,
+    // the same way Diagnostics does. The full sheet still carries both.
+    if (sheetView === 'backup') {
+      body.innerHTML = '<div class="acct-title">Backup &amp; restore</div>';
+      appendBackupSection(body, true);
+      return;
+    }
+    if (sheetView === 'install') {
+      body.innerHTML = '<div class="acct-title">Install app</div>';
+      appendInstallSection(body, true);
+      return;
+    }
     if (currentUserObj) {
       body.innerHTML =
         '<div class="acct-title">Account</div>' +
@@ -134,11 +146,11 @@
   // Add to Home Screen (L2 Sub-Phase B) — mc-install.js captures the native
   // Android prompt at page load (it only fires once per session, so it can't
   // be captured lazily here); this just renders whatever state it stashed.
-  function appendInstallSection(body) {
+  function appendInstallSection(body, alone) {
     if (!window.MC_INSTALL) return;
     var wrap = document.createElement('div');
     wrap.innerHTML =
-      '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:18px 0 14px;"></div>' +
+      (alone ? '' : '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:18px 0 14px;"></div>') +
       '<div class="acct-sub">Install — add MC Training to your home screen for a full-screen, app-like experience.</div>' +
       '<div id="acctInstallBody"></div>';
     body.appendChild(wrap);
@@ -225,6 +237,8 @@
   // Save changes. This sheet keeps one row into it, so the one settings
   // surface every athlete can reach still leads there.
   function appendWorkoutSection(body) {
+    // Opened from Settings itself (its Account row): no link back to the page.
+    if (/workout-settings\.html$/.test(location.pathname)) return;
     var wrap = document.createElement('div');
     wrap.innerHTML =
       '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:18px 0 14px;"></div>' +
@@ -409,12 +423,12 @@
   // asks for persistent storage after a first finished workout; nothing ever
   // said whether it was granted, and a refusal is exactly when a backup file
   // matters most.
-  function appendBackupSection(body) {
+  function appendBackupSection(body, alone) {
     if (!window.MCExport) return;
     var wrap = document.createElement('div');
     var last = MCExport.lastBackupLabel ? MCExport.lastBackupLabel() : null;
     wrap.innerHTML =
-      '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:18px 0 14px;"></div>' +
+      (alone ? '' : '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:18px 0 14px;"></div>') +
       '<div class="acct-sub">Back up your data as a file, or restore from one — works whether you’re signed in or not.</div>' +
       (last ? '<div class="acct-sub" id="acctLastBackup" style="margin-top:6px;">Last backup on this device: <b>' + last + '</b></div>' : '') +
       '<div class="acct-sub" id="acctPersist" style="margin-top:6px;display:none;"></div>' +
@@ -522,7 +536,9 @@
 
   window.MC_ACCOUNT = {
     open: function () { openSheet(); },
-    openDiagnostics: function () { openSheet('diagnostics'); }
+    openDiagnostics: function () { openSheet('diagnostics'); },
+    openBackup: function () { openSheet('backup'); },
+    openInstall: function () { openSheet('install'); }
   };
 
   function init() {

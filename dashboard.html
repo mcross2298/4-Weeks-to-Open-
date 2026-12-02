@@ -136,7 +136,11 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:calc
    and stays sticky; the greeting scrolls away with the page. */
 #scr-dashboard > .dash-bar{justify-content:flex-end;gap:8px;}
 #scr-dashboard > .dash-bar > div:first-child{overflow:visible;}
-.dash-hello{padding:2px 18px 16px;}
+.dash-hello{padding:2px 18px 16px;display:flex;align-items:center;gap:12px;}
+.dash-hello .topbar-left{flex:1;min-width:0;}
+/* The way into Settings from Home (settings review, Phase 1): one tap, on the
+   greeting row because the sticky bar already holds five 48px controls. */
+.dash-settings{text-decoration:none;}
 .dash-hello .topbar-left{overflow:visible;}
 .dash-hello .avatar{width:48px;height:48px;cursor:pointer;}
 .avatar{
@@ -1477,6 +1481,9 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
         <div class="topbar-sub" id="todayDate"></div>
       </div>
     </div>
+    <a class="topbar-icon dash-settings" href="workout-settings.html" title="Settings" aria-label="Settings">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="#cfc9bf" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke="#cfc9bf" stroke-width="2" stroke-linejoin="round"/></svg>
+    </a>
   </div>
 
   <div id="offlineBar" class="offline-bar">📵 Offline — showing cached content</div>
