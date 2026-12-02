@@ -237,6 +237,24 @@
 .mcl-strip-bar i.on{background:#34d399;}
 html[data-theme="light"] .mcl-strip-bar i{background:rgba(28,26,23,0.12);}
 html[data-theme="light"] .mcl-strip-bar i.on{background:#047857;}
+/* UX hybrid A, PR 4: finished exercises fold into one row (mc-setlog.js
+   refold()). A folded unit is hidden outright; the row is a 48px button. */
+.mcl-folded{display:none!important;}
+.mcl-fold{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px;margin:0 0 10px;
+  border-radius:12px;border:1px dashed rgba(52,211,153,0.4);background:rgba(52,211,153,0.05);
+  color:#d1fae5;font-family:inherit;font-size:var(--fs-md);font-weight:700;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;box-sizing:border-box;}
+.mcl-fold:active{transform:scale(0.98);}
+.mcl-fold-ico{display:flex;color:#34d399;flex-shrink:0;}
+.mcl-fold-lbl{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mcl-fold-dots{display:flex;gap:4px;flex-shrink:0;}
+.mcl-fold-dots i{width:7px;height:7px;border-radius:50%;background:#34d399;}
+.mcl-fold-chev{flex-shrink:0;font-size:var(--fs-xl);color:var(--ink-7,#8a8377);transition:transform .2s;}
+.mcl-fold[aria-expanded="true"] .mcl-fold-chev{transform:rotate(90deg);}
+html[data-theme="light"] .mcl-fold{background:rgba(5,150,105,0.06);border-color:rgba(5,150,105,0.4);color:#065f46;}
+html[data-theme="light"] .mcl-fold-ico{color:#047857;}
+html[data-theme="light"] .mcl-fold-dots i{background:#047857;}
+@media (prefers-reduced-motion:reduce){.mcl-fold-chev{transition:none;}}
 
 /* Manual "Collapse" chip in the Log Sets header — only shown once every set
    on the card is logged (.mcl-toggle.mcl-alldone, set in updateCount()), so
