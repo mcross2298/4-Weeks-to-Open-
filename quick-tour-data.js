@@ -33,7 +33,8 @@
       narration:"Start at the top: your Current Program hero card, with the search icon right beside the calendar and theme toggle. Below the hero, the Training Tools grid — Library, Logs, Build Your Own, Program Guide, and this tour. And pinned to the bottom: Dashboard, Programs, Conditioning, Nutrition and History. That bar is the same on every screen and follows you everywhere.",
       steps:[
         {tx:"<b>Top-right — Search:</b> tap the 🔍 icon on any tab to search across every program and the full exercise catalog at once — tap a result to jump straight there."},
-        {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits."},
+        {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits. Its card breathes with a soft glow in the program's colour, the one card on the app that moves, so you can always spot what you're running."},
+        {tx:"<b>Just below it:</b> two quiet rows, <b>Trained this week</b> and <b>Last session</b> (date and sets). Tap Last session to open your logs."},
         {tx:"<b>Middle — Training Tools:</b> your 2×2 grid of power tools (plus this Quick Tour)."},
         {tx:"<b>Bottom tabs:</b> <span class='tap'>Dashboard</span> · <span class='tap'>Programs</span> · <span class='tap'>Conditioning</span> · <span class='tap'>Nutrition</span> · <span class='tap'>History</span> — the same five on every screen, always one tap away. The tab you're on is lit in gold. <b>Stats</b> is in Training Tools here, and at the top of History."},
         {tx:"<b>A finished workout</b> (tap one in History) shows every lift beside the <b>last time</b> you did it — top set, total reps, and how much the top weight moved. Tap the line to open that earlier workout, or the lift's name to open its history."},
@@ -60,7 +61,7 @@
       steps:[
         {tx:"On the dashboard, tap <span class='tap'>See all</span> (top-right of <b>Current Program</b>)."},
         {tx:"In the sheet, tap a program — the checkmark confirms your pick."},
-        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly."}
+        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly, and the program's card on the Programs tab and in the Home rail starts to glow with a <b>Current</b> dot."}
       ],
       cta:{ico:'📌',label:'Try it now',name:'Open the dashboard & pin a program',href:'dashboard.html'}
     },
@@ -79,7 +80,7 @@
         /* MARKET:STRIP influencer-tour END */
         ". Tap one, pick a split, and you're on the workout page with every exercise laid out.",
       steps:[
-        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar."},
+        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar. The program you're running is pinned at the top under <b>Your program</b>, with the week you're on and what's next. Tap it to carry on."},
         {tx:"Tap a <b>category card</b>"+
           /* MARKET:STRIP influencer-tour START */
           " (e.g. Daily Pump)"+
@@ -98,7 +99,7 @@
       narration:"Set a program active and the Home screen becomes it. Under the week heading there's a row of seven pills — one per day of that week. A number means you haven't trained it, a check means it's banked, and a moon means it's a rest day. The card underneath is that day: what you're training, how many exercises and sets, roughly how long, and a Start button. Finish the workout and it moves you to the next day on its own. The arrows either side of the week heading page forward and back through the whole block, and tapping any pill jumps straight to that day. The program's own page is still there for everything about the program rather than about today — see the next module.",
       steps:[
         {tx:"Make <b>Strength &amp; Supersets</b> your active program, then open <b>Home</b>."},
-        {tx:"Tap any <b>day pill</b> under the week heading to jump the card to that day."},
+        {tx:"Tap any <b>day pill</b> under the week heading to preview that day: what it trains, how many exercises and sets, and whether it's done. Tap <span class='tap'>Make this today</span> to move the card there, or <span class='tap'>View workout</span> to read it first."},
         {tx:"Under the card, the <b>block row</b> says where you are — <b>Week 4 of 6 · Day 22 of 42</b> — how many days you've trained this week against the same point last week, and a ring for how much of the block is done. Tap it, or the streak strip, to see the whole block: every day marked done, missed, rest or today. Tap a done day to open that workout."},
         {tx:"Use <span class='tap'>‹</span> and <span class='tap'>›</span> to page through the weeks of the block. The last week of a block is a <b>deload</b> — it carries a badge beside the week number, and that week is built lighter: each exercise keeps about two-thirds of its working sets, drop sets are left out, and every set stops 2–3 reps short of failure, with the card saying so. It's the program's own plan, not something you have to remember to take."},
         {tx:"Tap <span class='tap'>Start Day N</span> and a quick <b>Readiness Brief</b> opens first — your Recovery Score ring (if you've logged one, see Module 1) alongside a front/back map showing how recovered today's actual muscle groups are. A \"Today: Chest · Back\" line names which ones, and everything else on the map dims — it's not blank, it just isn't part of today. Tap <b>Begin</b> to head into the workout, or <b>Skip</b> — it never blocks you, just a heads-up before you load the bar. When something is genuinely off — a muscle group still overreached or a low Recovery Score — a third <b>Lighter</b> button appears: one tap and every exercise in that session is built with one working set fewer, and each card says why. It only shows up when there is a reason for it, and not on a deload day, which already cuts deeper."},
@@ -133,7 +134,7 @@
       scene:{glyph:'✅',caption:'Tap the exercise → enter weight & reps → tap ✓ → rest timer fires',color:'rgba(52,211,153,0.35)',glow:'rgba(52,211,153,0.12)'},
       narration:"Open a training day and you get the whole session as a tidy list — one row per exercise, each showing its number, its name and a running set count. Tap the exercise you’re on and it opens in place, logger and all; everything else stays folded away, so you only ever see the one you’re actually lifting. Punch in your weight and reps, then tap the check. Two things happen: the set locks in, and your prescribed rest timer kicks off automatically. Finish an exercise and the app moves with you — that one folds back up with a green ✓ and the next one opens on its own, no tap needed. Last time's top weight shows right on the card, so you always know what to beat. Drop sets and AMRAP rows are built in too — look for the ∞ symbol.",
       steps:[
-        {tx:"Tap any <b>exercise row</b> in the day to open it — the logger comes up with it. Only one exercise is open at a time; the rest stay folded to a single row showing <b>“2/5 Sets”</b> so you can see your progress through the day at a glance. To fold the open one back up, tap its <b>header</b> (the number and rep line at the top of the card) or <span class='tap'>Hide</span> in the Log Sets row — your logged sets stay put. On programs where tapping the exercise name renames it, that still works; tap the number or rep line instead."},
+        {tx:"Tap any <b>exercise row</b> in the day to open it — the logger comes up with it. Only one exercise is open at a time; the rest stay folded to a single row showing <b>“2/5 Sets”</b> and a thin bar underneath, one segment per set, that fills green as you log them, so you can see your progress through the day at a glance. To fold the open one back up, tap its <b>header</b> (the number and rep line at the top of the card) or <span class='tap'>Hide</span> in the Log Sets row — your logged sets stay put. On programs where tapping the exercise name renames it, that still works; tap the number or rep line instead."},
         {tx:"A <span class='tap'>ⓘ</span> in the card's header means that exercise has a <b>coaching cue</b> from the program — tap it to read the cue, tap again to tuck it away. Cards without a cue don't show the button at all, so if it's there, there's something to read."},
         {tx:"Type your <b>Weight</b> and <b>Reps</b> for the set. On a phone keyboard, <b>Next</b> jumps from weight to reps and <b>Done</b> logs the set."},
         {tx:"Tap the <span class='tap'>✓</span> checkbox — the set saves and the <b>rest timer auto-starts</b>."},
@@ -177,7 +178,7 @@
       scene:{glyph:'🏆',caption:'Live timer + sets done → Summary → Finish → PRs logged',color:'rgba(212,175,55,0.32)',glow:'rgba(212,175,55,0.14)'},
       narration:"The moment you check your first set, a timer and a sets-done counter come alive at the top. Tap Summary anytime to see your session take shape. When you're done, hit Finish Workout — the app saves the session, counts your sets, and flags any personal records you just set. That's how PRs get earned.",
       steps:[
-        {tx:"Check off sets — the <b>sticky stat strip</b> tracks duration + total sets live."},
+        {tx:"Check off sets — the <b>sticky stat strip</b> tracks duration + total sets live. The small gold ring beside the count fills as you go, the same ring Home uses for your week."},
         {tx:"Tap <span class='tap'>Summary</span> to expand your in-progress session card."},
         {tx:"Tap <span class='tap'>Finish / Exit</span>, then <b>Log workout</b> on the confirm dialog — <b>PRs are detected and saved automatically</b>. Changed your mind, or opened it by accident? <b>Exit &amp; discard</b> asks you to confirm exactly how many sets you're about to lose, then backs out with nothing saved to your history. Discarded by mistake? The dashboard offers a one-tap <b>Restore discarded workout</b> banner right after — it goes away once you log a new workout, so use it right away."},
         {tx:"The Session Complete screen adds a gold <b>Strain ring</b> with your estimated <b>calories burned</b> in the middle — a real estimate from the weight you actually moved, your logged bodyweight, and session length, not a flat guess. The ring reads your <b>strain for the day (0–21)</b> against your own recent training, not anyone else's — it needs a few sessions of history before it can compare, so it starts quiet on a brand-new account and fills in as you log more."},

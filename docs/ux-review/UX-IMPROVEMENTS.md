@@ -532,3 +532,59 @@ Screenshots are in `screens/after-5/`.
 | Tap intent | 52/52 |
 | Session durability | 89/89 |
 | Journey | 9/9, with only the known sandbox back-link width artifact |
+
+---
+
+## Plan of record: Hybrid A (2026-12-02)
+
+The owner reviewed the gap list (what the five UX PRs left unbuilt), three alternatives (Finish Instrument, Plate, Scoreboard) and five hybrid mixes, and chose **Mix A, "keep the signature, lose the noise"**:
+
+- **Kept from the existing design:** program-tinted cards with their coloured top edge, the gold gradient Start, the week ring, the gold MC avatar, the coloured day pills, the day hero's hatched art band.
+- **Changed:** emoji to line icons, spaced capital labels to sentence case, a quieter workout-day header.
+- **Added:** glow option 4 (only the current program breathes) on the Programs cards, the Home rail and Home's current card; a pinned "Your program" card on Programs; two Home status rows; on the workout day, a ring set counter and set bars.
+- **Left out:** the inner light and the edge sweep (a second motion beside the glow), full-bleed bands (Mix B), the docked Start.
+- **Later, own PR:** collapsing finished exercises, because it changes how every card engine renders.
+
+Build order: **PR 1** Home + Programs · **PR 2** workout day · **PR 3** colour-role gate, day-pill preview sheet, 48px backlog · **PR 4** collapse finished exercises.
+
+## Build log: Hybrid A, PR 1, Home and Programs (2026-12-02)
+
+- **Current-program glow.** `.is-current` on the active program's Programs card and rail tile (`data-prog`, set by `markCurrentProgram()` on every `renderHero()` pass), plus a "Current" dot in the program's tag colour. Home's day hero (`#dmHero .mdh`) and `#heroCard` breathe in the program's colour. The breathe reuses the per-program `--fs-rest/--fs-peak/--fs-ring` the generated card CSS already declares; a custom or published program gets gold defaults. It stops under `prefers-reduced-motion` and `data-motion="off"`, where the card keeps a static halo.
+- **The S&S pulse is gone.** `ssEdge` (in `#e11d48`, not S&S's own `#c9505a`) and an icon pulse ran on Strength & Supersets whether or not it was yours, which is the glow the owner saw on their phone. Unused `.ss-glow`/`.ss-sheen`/`.ss-flag` rules went with it.
+- **Your program, pinned.** `#yourProgSlot` above the flagship list: the name, "Week W of N · next: Day D · Title" from `MC_PROGRAM_PROGRESS` (the record Home's day module reads), and a week bar. A program without a schedule shows its day/week count or its meta. Tapping it runs `openActiveProgram()`. The program's own card in the list also glows, so there are two moving cards on that screen; both pulse in sync, at the same 4.6 s.
+- **Home status rows.** "Trained this week" takes `MC_RECAP.weeklyStats().sessions`, the number the pulse strip prints, so the two can't disagree. "Last session" is the newest workout's date and set count, linking to History.
+- **Sentence case:** the "Continue where you left off" eyebrow, the tier labels (the ★ and the 📣/🧩 emoji went too), the Flagship tag, the card meta line, the day hero eyebrow and the week bar's Day/Rest labels on Home. `mc-week-bar.js` now emits "Day"/"Rest"; the program landing still uppercases them in CSS, unchanged.
+- **Line icons:** the day hero's glyph is a line icon in the day's accent (dumbbell, pulse for conditioning, moon for rest, walk for active rest) wherever `mc-icons.js` is loaded; a page without it keeps the data's emoji. `moon` and `walk` were added to `MC_ICONS`. The empty-state ⚡ is a dumbbell.
+- **Gold Start on Home's day hero**, scoped to `#dmHero`, so the program landing keeps its ink Start (P2).
+- **Docs:** `quick-tour-data.js` and `quick-tour-overview.html` describe the glow, the pinned card and the status rows.
+
+**Not in PR 1:** the bottom-nav labels are still uppercase. `mc-nav.js` draws them on every page, so they belong with PR 3's fleet-wide pass.
+Screenshots: `screens/after-hybrid-a/` (fixture athlete, 390×844, dark and Sand).
+
+## Build log: Hybrid A, PR 2, the workout day (2026-12-02)
+
+Shared modules first, so every logging page changes together. The Modality Matrix engine follows, since its header was the one in the owner's screenshot.
+
+- **Ring set counter.** The toolbar's `done/total` (`#fwProgress`) wears a small gold ring, a CSS conic gradient on `::before` filled by `--mcs-pct`. `mc-finish.js` writes that variable inside its existing write-on-change branch, so the perf gate's no-unconditional-write rule holds (mm-p1: 6 mutation records/s against a budget of 15).
+- **Set bars.** Every exercise's resting strip (`.mcl-strip`) carries one segment per planned set, up to 12, filled green as sets are ticked. `paintStripBar()` in `mc-setlog.js` rebuilds the bar only when the row count changes (+ Set / Skip) and toggles a segment only when its state moves. Light theme uses `#047857`.
+- **Back pill no longer overlaps the eyebrow.** During a session the pill sits at 54px + inset and has been 48px tall since R6, so it ended at 102px; the header reserved only 94px. Header and hero padding is now 112px + inset (`mc-summary.css`). This moves every session page's header 18px down, which is why the kitchen-sink visual baselines need a CI re-baseline.
+- **Sentence case on the workout day**, scoped to `body.mcs-stat-active` (every logging page) so landings keep their look: the header eyebrow, the hint line, the week-tab theme labels, the schedule line (no longer a boxed badge), the toolbar's elapsed/rest labels and the Log Sets/Hide toggle.
+- **Line icons:** the rest chip's ⏱️ (`makeRestTimer()`), Short on time? and its 30/45-minute items, and Start guided mode's 🎯. The SVG is inlined (mc-icons.js's `timer`/`target` paths), because most workout pages don't load `mc-icons.js`.
+- **Modality Matrix engine (`mm-engine.js`, mm-p1/p2/p3):** the day tiles, rest card and conditioning row draw line icons in place of the data's emoji (data unchanged); the eyebrow loses ⬡, the byline loses ✍️ and the gold, and the week theme note is a plain quote with a gold rule instead of a blue box.
+- Tour copy describes the set bar and the ring.
+
+**Verified locally:** `test-mc-session-durability` 89/89, `test-mc-crash-journal` 4/4, `test-mc-exercise-identity` 61/61, `test-mc-pr-scope`, `fa-repro` 23/23, `check-tap-intent` 54/54, `test-mc-overlay-stack` 18/18, `check-set-rows`, `test-mc-swap-vs-override`, the concurrency, store-resilience and crash-recovery suites, `check-journey` 9/9 journeys and 3/3 subsystems (only the two known sandbox `back link` width checks), the perf budget on all three probe pages, `check-touch-targets`, contrast light 168 / dark 56, and the static gates.
+
+**Not verified locally:** the kitchen-sink visual ratchet. It fails on `main` in this sandbox too (fonts and Chromium build), so only CI can measure it. The header moves 18px down, so those baselines are re-written from CI by the one-shot job.
+
+**Left for PR 3:** emoji inside other engines' day cards and program data (2,595 literals tree-wide), and the uppercase bottom-nav labels.
+
+## Build log: Hybrid A, PR 3, the leftovers (2026-12-02)
+
+- **Day tiles on every program's workout page** draw a line icon instead of the data's emoji: dumbbell, pulse on a conditioning card, moon on a rest card. `lineDayIcons()` in `mc-card-actions.js` runs on the shared scan, including a day list with no exercise cards. It marks each tile once (`data-mcl-icon`), so later passes write nothing. Checked on all 23 pages that draw `.day-icon`, in their own tile colours. The data is unchanged.
+- **Home's bottom bar** matches `mc-nav.js` on every other page: sentence case at `--fs-nav`. The 8.5px narrow-phone step went with the capitals that needed it.
+- **Day preview sheet.** Tapping a week-bar day on Home opens `?sheet=day&day=N` instead of moving "today" on the spot. It shows what the day trains, its exercise/set counts, the muscles worked and whether it's done. Actions: Make this today, View workout, View log, or Start on the current day. The new `MC_SHEET.choose()` is `explain()` with action buttons, resolving with the chosen key. Back closes it, the link reopens it, and Make this today moves the cursor.
+- **Colour-role gate** (`tools/check-color-roles.js`, in `verify.yml`). A rule may not colour a figure (`stat-v`, `-num`, `-val`, `-weight`, `-kcal`, …) with the accent, gold, a program variable or a program hex. Position markers (`ex-num`, `sec-num`, …) and timers are exempt. Five real hits were fixed to ink: the Home week-ring number (the ring stays gold), the Max-Out result, and PMC Split 7's hero stats. The budget is 0. It was proven to fail on a planted `.zz-weight{color:var(--accent)}`.
+- **48px backlog: 664 → 124** under-48 controls across 432 renders. One `base.css` block raises the most common shapes: conditioning Start/Reset/steppers, giant-set round buttons, week/day tabs, the builder's week picker, the PMC picker rows. It uses `body .x`, the same reach the `.tabs-bar .tab` rule uses. The two tour pages' contents links went to 48px. Budgets are re-seeded; every change is a decrease. What's left is mostly the tour dots (`W3-2`, a known geometric ceiling) and single-page links.
+
+**Found, not fixed (separate bug):** `pmc-workout.html` opened with no workout chosen shows an unstyled picker. Its `.picker-*` CSS lives on `cat-pmc.html`, not on that page. This predates the redesign.

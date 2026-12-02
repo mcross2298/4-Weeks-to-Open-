@@ -228,6 +228,15 @@
 .mcl-strip-count{flex-shrink:0;font-size:var(--fs-sm);font-weight:800;color:var(--muted);white-space:nowrap;}
 .mcl-strip.is-done .mcl-strip-count{color:#34d399;}
 .mcl-strip-chev{flex-shrink:0;font-size:var(--fs-xl);font-weight:700;color:var(--ink-7,#8a8377);}
+/* UX hybrid A, PR 2: segmented set bar along the strip's bottom edge, one
+   segment per planned set (capped at 12), green as sets are ticked. */
+.mcl-strip{position:relative;}
+.mcl-strip-bar{position:absolute;left:48px;right:38px;bottom:5px;display:flex;gap:3px;pointer-events:none;}
+.mcl-strip-bar:empty{display:none;}
+.mcl-strip-bar i{flex:1 1 0;height:3px;border-radius:2px;background:rgba(255,255,255,0.12);}
+.mcl-strip-bar i.on{background:#34d399;}
+html[data-theme="light"] .mcl-strip-bar i{background:rgba(28,26,23,0.12);}
+html[data-theme="light"] .mcl-strip-bar i.on{background:#047857;}
 
 /* Manual "Collapse" chip in the Log Sets header — only shown once every set
    on the card is logged (.mcl-toggle.mcl-alldone, set in updateCount()), so

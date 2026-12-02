@@ -162,7 +162,7 @@
     var fn = cond ? 'MM.toggleCond' : 'MM.toggleDay';
     return '<div class="day-card mc-day-row" data-d="'+dIdx+'">' +
       '<div class="day-header" onclick="'+fn+'(this.parentElement,'+dIdx+')">' +
-        '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
+        '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
         '<div class="day-info">' +
           '<div class="day-session">'+esc(day.session)+'</div>' +
           '<div class="day-meta">'+meta+'</div>' +
@@ -180,6 +180,19 @@
       : 'Tap any field to edit \u00B7 Back returns to the session list';
   }
 
+  // UX hybrid A, PR 2: line icons instead of the data's emoji on the day
+  // tiles, the rest card and the conditioning row. The data is unchanged.
+  var LINE = {
+    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    pulse: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+  };
+  function lineIcon(name){
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+LINE[name]+'</svg>';
+  }
+  function dayGlyph(day){ return lineIcon(day.type === "cond" ? "pulse" : "dumbbell"); }
+
   function backBtn(){
     return '<button type="button" class="mc-day-back" onclick="MM.showDayList()">\u2190 All days</button>';
   }
@@ -192,12 +205,12 @@
     if(openDayIdx !== null && openDayIdx !== dIdx) return "";   // one workout, one screen
 
     if(day.type === "rest"){
-      return '<div class="rest-card"><span style="font-size:20px">😴</span><div><div class="rest-label">REST DAY</div><div class="rest-sub">Full Recovery &amp; Growth</div></div></div>';
+      return '<div class="rest-card"><span class="rest-ico">'+lineIcon("moon")+'</span><div><div class="rest-label">Rest day</div><div class="rest-sub">Full Recovery &amp; Growth</div></div></div>';
     }
     if(day.type === "cond"){
       return backBtn() + '<div class="cond-day-card open" data-d="'+dIdx+'">' +
         '<div class="day-header" onclick="MM.toggleCond(this.parentElement,'+dIdx+')">' +
-          '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
+          '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
           '<div class="day-info">' +
             '<div class="day-session">'+esc(day.session)+'</div>' +
             '<div class="day-meta">'+esc(day.label)+' · Conditioning Corner · 4-On 1-Off 2-On</div>' +
@@ -205,24 +218,24 @@
           '<div class="day-toggle" id="cond-tog-'+dIdx+'">▲</div>' +
         '</div>' +
         '<div class="exercises" id="cond-ex-'+dIdx+'" style="padding:12px 16px;">' +
-          '<div class="cond-activity"><span class="cond-act-icon">🏃</span><div><div class="cond-act-name">Choose Your Session</div><div class="cond-act-desc">Browse the Conditioning Corner for HIIT, circuits, lactate threshold work, and more.</div></div></div>' +
+          '<div class="cond-activity"><span class="cond-act-icon">'+lineIcon("pulse")+'</span><div><div class="cond-act-name">Choose Your Session</div><div class="cond-act-desc">Browse the Conditioning Corner for HIIT, circuits, lactate threshold work, and more.</div></div></div>' +
           '<a href="dashboard.html?tab=conditioning" class="cond-link-row"><span>Browse Conditioning Corner →</span></a>' +
         '</div>' +
       '</div>';
     }
     var exHtml = day.exercises.map(function(ex,eIdx){return renderExercise(ex,dIdx,eIdx);}).join("");
     var wt = WEEK_THEMES[currentWeek];
-    var themeBar = '<div class="week-theme-bar"><span class="wtb-icon">'+wt.icon+'</span><div><div class="wtb-label">'+esc(wt.label)+'</div><div class="wtb-text">'+esc(wt.text)+'</div></div></div>';
+    var themeBar = '<div class="week-theme-bar"><div><div class="wtb-label">'+esc(wt.label)+'</div><div class="wtb-text">'+esc(wt.text)+'</div></div></div>';
     // VOC-B2: the week tabs switch schemes correctly, but a collapsed day
     // card gave no hint of what changed — the athlete had to expand it and
     // diff "5×5" against memory. A one-line note on the header (visible
     // before any tap) names this week's theme so the 4 feature lifts'
     // delta is signposted up front; the full per-week explanation stays
     // in the existing themeBar once expanded.
-    var weekNote = ' · This week: '+wt.icon+' '+esc(weekShortLabel(wt));
+    var weekNote = ' · This week: '+esc(weekShortLabel(wt));
     return backBtn() + '<div class="day-card open" data-d="'+dIdx+'">' +
       '<div class="day-header" onclick="MM.toggleDay(this.parentElement,'+dIdx+')">' +
-        '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
+        '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
         '<div class="day-info">' +
           '<div class="day-session">'+esc(day.session)+'</div>' +
           '<div class="day-meta">'+esc(day.label)+' · '+day.exCount+' exercises · '+esc(day.meta)+weekNote+'</div>' +
@@ -298,10 +311,10 @@
     document.getElementById("app").innerHTML =
       '<div class="header"><a href="'+p.backHref+'" class="back-link">← The Modality Matrix</a>' +
       '<div class="header-inner">' +
-        '<div class="eyebrow">⬡ The Modality Matrix · Phase '+p.phase+'</div>' +
+        '<div class="eyebrow">The Modality Matrix · Phase '+p.phase+'</div>' +
         '<div class="title">'+esc(p.title)+'</div>' +
-        '<span class="schedule">5-Week Block · 4-On / 1-Off / 2-On · '+esc(p.modality)+'</span>' +
-        '<div style="font-size:12px;font-weight:700;color:var(--accent);opacity:0.85;margin-top:8px;">✍️ Designed by Mike Cross</div>' +
+        '<span class="schedule">5-week block · 4-on / 1-off / 2-on · '+esc(p.modality)+'</span>' +
+        '<div class="mm-byline">Designed by Mike Cross</div>' +
       '</div></div>' +
       '<div class="week-selector" id="weekSel">'+renderWeekTabs()+'</div>' +
       '<div class="content"><div class="hint">'+hintText()+'</div>'+daysHtml+'</div>';

@@ -6,14 +6,14 @@
      mc-log-read.js @ line 202
      mc-strain.js @ line 962
      mc-finish.js @ line 1277
-     mc-supabase.js @ line 2217
-     mc-sync.js @ line 3241
-     mc-biometric.js @ line 4413
-     program-overrides.js @ line 4517
-     mc-hints.js @ line 5501
-     mc-card-actions.js @ line 5629
-     program-manager.js @ line 6844
-     mc-live-tracker.js @ line 8722
+     mc-supabase.js @ line 2222
+     mc-sync.js @ line 3246
+     mc-biometric.js @ line 4418
+     program-overrides.js @ line 4522
+     mc-hints.js @ line 5506
+     mc-card-actions.js @ line 5634
+     program-manager.js @ line 6876
+     mc-live-tracker.js @ line 8754
 */
 
 /* ---- mc-replace.js ---- */
@@ -1573,7 +1573,12 @@ try {
     // 'done / total sets' left only 4px of slack and a three-digit total would
     // have overflowed. The button's aria-label carries the full meaning.
     var txt=done+'/'+total;
-    if(el&&el.textContent!==txt)el.textContent=txt;
+    if(el&&el.textContent!==txt){
+      el.textContent=txt;
+      // UX hybrid A, PR 2: the toolbar's ring fills with the same ratio. Set
+      // inside the on-change branch, so it obeys the write-on-change rule.
+      el.style.setProperty('--mcs-pct',String(total>0?Math.round(done*100/total):0));
+    }
     // P2-07: an aria-label OVERRIDES the element's own text, so the numbers
     // above were never announced — a screen reader heard "sets completed" with
     // no count at all. This is the same defect card-integration R3 fixed on
@@ -6612,7 +6617,7 @@ try {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mc-qp-trigger';
-    btn.innerHTML = '⏱ <span>Short on time?</span>';
+    btn.innerHTML = '<svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg> <span>Short on time?</span>';
     btn.addEventListener('click', openQuickPumpSheet);
     // M4: in the card list, not floating over it. As a fixed z1180 pill this
     // outranked even the modal layer and was measured covering set rows and the
@@ -6643,8 +6648,8 @@ try {
         '<div class="mc-sheet" role="menu">' +
           '<div class="mc-sheet-title">Abbreviate this workout</div>' +
           '<div class="mc-qp-legend">Trim it down to fit your time, keeping station-anchored pairs together.</div>' +
-          '<button class="mc-item" data-qp="30"><span class="mc-ico">⏱</span>30 minutes</button>' +
-          '<button class="mc-item" data-qp="45"><span class="mc-ico">⏱</span>45 minutes</button>' +
+          '<button class="mc-item" data-qp="30"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>30 minutes</button>' +
+          '<button class="mc-item" data-qp="45"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>45 minutes</button>' +
           '<button class="mc-item mc-item-cancel" data-qp="cancel">Cancel</button>' +
         '</div>';
       document.body.appendChild(qpOverlay);
@@ -6732,7 +6737,8 @@ try {
 
   function scan() {
     var cards = document.querySelectorAll(CARD_SEL);
-    if (!cards.length) return;
+    // The day list (no exercise cards yet) still has day tiles to draw.
+    if (!cards.length) { withoutObserver(lineDayIcons); return; }
     // One suppressed unit: inject buttons, re-apply saved order, then notes.
     // Re-entrant withoutObserver keeps applyOrder's internal suppression safe.
     beginReadPass();
@@ -6750,8 +6756,34 @@ try {
       Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderNote);
       if (tempoEnabled()) Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderTempo);
       Array.prototype.forEach.call(document.querySelectorAll(CARD_SEL), renderSwapPill);
+      lineDayIcons();
     });
     } finally { endReadPass(); }
+  }
+
+  // UX hybrid A, PR 3: every engine's day tile (.day-icon) shows a line icon
+  // in place of the emoji its data carries (dumbbell; pulse on a conditioning
+  // card; moon on a rest card). The data is untouched. A tile is looked at
+  // once: data-mcl-icon marks it, so a later scan pass writes nothing.
+  var DAY_EMOJI = /^(?:[☀-➿⬀-⯿⌀-⏿]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]|[︎️‍\s])+$/;
+  var DAY_LINE = {
+    dumbbell: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    pulse: '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+  };
+  function lineDayIcons() {
+    var els = document.querySelectorAll('.day-icon:not([data-mcl-icon])');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], t = (el.textContent || '').trim();
+      el.setAttribute('data-mcl-icon', '1');
+      if (!t || el.querySelector('svg,img') || !DAY_EMOJI.test(t)) continue;
+      var card = el.closest('.day-card,.cond-day-card,.rest-card,[class*="rest"],[class*="cond"]');
+      var cls = card ? String(card.className) : '';
+      var kind = (/rest/i.test(cls) || /😴|🌙|💤|🛌/.test(t)) ? 'moon'
+               : (/cond/i.test(cls) || /🏃|🚴|❤/.test(t)) ? 'pulse' : 'dumbbell';
+      el.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + DAY_LINE[kind] + '</svg>';
+    }
   }
 
   function scheduleScan() {

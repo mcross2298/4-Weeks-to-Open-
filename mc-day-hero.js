@@ -71,10 +71,22 @@
   // The synthetic media band. `glyph` is the day's emoji/icon; the stripe and
   // gradient are derived from the day's hue so every day of a program is
   // recognisably the same family without needing an asset each.
-  function artBand(glyph, doneBadge) {
+  // UX hybrid A (2026-12-02): where mc-icons.js is loaded the glyph is drawn
+  // as a line icon in the day's accent instead of the data's emoji, so the
+  // hero matches the rest of Home. The `icon:` field in the data is untouched;
+  // a page without MC_ICONS keeps the emoji.
+  function glyphHtml(glyph, kind) {
+    if (window.MC_ICONS && kind) {
+      var svg = window.MC_ICONS.html(kind);
+      if (svg) return '<div class="mdh-art-glyph is-line" aria-hidden="true">' + svg + '</div>';
+    }
+    return glyph ? '<div class="mdh-art-glyph" aria-hidden="true">' + escapeHtml(glyph) + '</div>' : '';
+  }
+
+  function artBand(glyph, doneBadge, kind) {
     return '<div class="mdh-art">' +
       '<div class="mdh-art-scrim"></div>' +
-      (glyph ? '<div class="mdh-art-glyph" aria-hidden="true">' + escapeHtml(glyph) + '</div>' : '') +
+      glyphHtml(glyph, kind) +
       (doneBadge ? '<div class="mdh-done-badge"><span class="mdh-done-tick" aria-hidden="true">✓</span>Completed</div>' : '') +
       '</div>';
   }
@@ -131,7 +143,7 @@
       : '';
 
     return '<div class="mdh mdh-rest" style="--mdh-accent:' + accent + ';--mdh-accent-rgb:' + hexToRgb(accent) + ';">' +
-      artBand(glyph, false) +
+      artBand(glyph, false, isFullRest ? 'moon' : 'walk') +
       '<div class="mdh-body">' +
       '<div class="mdh-eyebrow">Day ' + info.day + ' · Week ' + info.week + '</div>' +
       '<h2 class="mdh-title">' + escapeHtml(title) + '</h2>' +
@@ -176,7 +188,7 @@
 
     return '<div class="mdh' + (done ? ' is-done' : '') + '" style="--mdh-accent:' + escapeHtml(accent) +
       ';--mdh-accent-rgb:' + hexToRgb(accent) + ';">' +
-      artBand(meta.icon || '🏋️', done) +
+      artBand(meta.icon || '🏋️', done, /condition|cardio|hiit|interval/i.test(meta.title || '') ? 'pulse' : 'dumbbell') +
       '<div class="mdh-body">' +
       '<div class="mdh-eyebrow">Day ' + info.day + ' · Week ' + info.week + '</div>' +
       '<h2 class="mdh-title">' + escapeHtml(meta.title || ('Day ' + info.day)) + '</h2>' +

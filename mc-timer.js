@@ -401,7 +401,9 @@ function makeRestTimer(restStr, exerciseName) {
     'data-secs="' + secs + '" data-name="' + name + '" ' +
     'aria-label="' + target + '. Tap to start or stop the rest timer." ' +
     'title="Tap to start rest timer">' +
-    '<span class="rest-timer-icon">⏱️</span>' +
+    // UX hybrid A, PR 2: a line timer (the mc-icons.js 'timer' path, inlined
+    // because most workout pages do not load mc-icons.js) instead of the emoji.
+    '<span class="rest-timer-icon"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>' +
     '<span class="rest-timer-label">' + target + '</span>' +
     '</button>';
 }

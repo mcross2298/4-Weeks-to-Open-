@@ -531,6 +531,13 @@ jobs:
         # this is a SOURCE check; nothing else in this list can see it.
         run: node tools/check-design-tokens.js
 
+      - name: Colour roles — a figure is ink (UX hybrid A, PR 3)
+        # Identity (a program's colour) and action (accent/gold) never paint a
+        # number. A SOURCE check, like the two above: a figure in the wrong
+        # colour renders, throws nothing and reads as deliberate. Budget 0 in
+        # tools/color-role-budget.json; position markers and timers are exempt.
+        run: node tools/check-color-roles.js
+
       - name: Market-extraction leak check (content-manifest.json)
         run: python3 tools/build-market.py --check
 

@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3818
-     mc-classify.js @ line 4478
-     mc-suggest.js @ line 4614
-     mc-chart.js @ line 5243
-     mc-exercise-trends.js @ line 5530
-     mc-cues-data.js @ line 5860
-     mc-cues.js @ line 6010
-     mc-rep-progress.js @ line 6100
-     mc-superset-hop.js @ line 6247
+     mc-session.js @ line 3845
+     mc-classify.js @ line 4505
+     mc-suggest.js @ line 4641
+     mc-chart.js @ line 5270
+     mc-exercise-trends.js @ line 5557
+     mc-cues-data.js @ line 5887
+     mc-cues.js @ line 6037
+     mc-rep-progress.js @ line 6127
+     mc-superset-hop.js @ line 6274
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2229,6 +2229,26 @@ try {
     var h = card.querySelector('.mcl-hist-' + cssId(exId));
     if (h) h.textContent = histText(exId, card);
   }
+  // UX hybrid A, PR 2: the strip's segmented set bar. Rebuilt only when the
+  // row count changes (+ Set / Skip) and repainted only when a segment's state
+  // moves, so a re-render pass with nothing new writes nothing (the A-2 rule
+  // the perf gate holds: no unconditional DOM writes on a scan).
+  function paintStripBar(stripEl, done, total) {
+    var bar = stripEl.querySelector('.mcl-strip-bar');
+    if (!bar) return;
+    var n = Math.max(0, Math.min(total, 12));
+    if (bar.childElementCount !== n) {
+      var html = '';
+      for (var i = 0; i < n; i++) html += '<i></i>';
+      bar.innerHTML = html;
+    }
+    var filled = total > 12 ? Math.round(done * 12 / total) : done;
+    for (var j = 0; j < bar.children.length; j++) {
+      var seg = bar.children[j], on = j < filled;
+      if (seg.classList.contains('on') !== on) seg.classList.toggle('on', on);
+    }
+  }
+
   // Collapsed-header "done / total" so set progress reads without expanding.
   function updateCount(card, exId) {
     var cid = cssId(exId);
@@ -2260,6 +2280,7 @@ try {
     var stripEl = card.querySelector('.mcl-strip');
     if (stripEl) {
       stripEl.classList.toggle('is-done', allDone);
+      paintStripBar(stripEl, done, rows.length);
       var dotEl = stripEl.querySelector('.mcl-strip-dot');
       if (dotEl) {
         var idxEl2 = card.querySelector('.a-idx');
@@ -2419,7 +2440,10 @@ try {
       '<span class="mcl-strip-dot" aria-hidden="true">' + escHtml(idxTxt || '•') + '</span>' +
       '<span class="mcl-strip-name">' + escHtml(exNameText) + '</span>' +
       '<span class="mcl-strip-count mcl-strip-count-' + cid + '">0/' + total + ' Sets</span>' +
-      '<span class="mcl-strip-chev" aria-hidden="true">›</span>';
+      '<span class="mcl-strip-chev" aria-hidden="true">›</span>' +
+      // UX hybrid A, PR 2: one segment per planned set, filled as sets are
+      // ticked, so progress reads from the resting strip at a glance.
+      '<span class="mcl-strip-bar" aria-hidden="true"></span>';
     strip.addEventListener('click', function (e) {
       e.stopPropagation(); e.preventDefault();
       clearTimeout(card.__mclCollapseTimer);
@@ -2428,6 +2452,9 @@ try {
       setActiveCard(card);
     });
     card.appendChild(strip);
+    // The count above starts at 0/total and updateCount() corrects it; the
+    // set bar starts the same way, so an unvisited card shows its segments.
+    paintStripBar(strip, 0, total);
     // R3: a freshly built card rests collapsed unless it is the one the
     // athlete is already on. Guarded on first build only (__mclR3Init) so a
     // later re-render pass never re-collapses a card mid-set.

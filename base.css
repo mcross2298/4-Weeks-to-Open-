@@ -427,6 +427,17 @@ body{background:var(--body-bg);min-height:100vh;color:var(--text);padding-bottom
    `.tabs-bar`, and none of them sets a height (12-13px padding made 42px), so
    one rule here lifts all of them without touching thirty inline copies. */
 .tabs-bar .tab{min-height:48px;box-sizing:border-box;}
+/* UX hybrid A, PR 3: the owner's 48px floor for the undersized controls
+   check-touch-targets.js counted most often (conditioning timers' Start/Reset
+   and steppers, giant-set round buttons, week/day tabs, the program builder's
+   week picker, the PMC workout picker rows). `body` raises specificity just
+   enough to beat a page's own single-class rule, the same reach the .tabs-bar
+   rule above uses; the visible shape is unchanged, only the box grows. */
+body .cd-btn,body .rn-ctrl,body .rope-btn,body .bp-ctrl,body .complete-btn,
+body .round-btn,body .day-tab,body .week-tab,body .wr-tab,body .wk-btn,
+body .rep-step-btn,body .burn-step-btn,body .step-btn{min-height:48px;box-sizing:border-box;}
+body .rep-step-btn,body .burn-step-btn,body .step-btn,body .wk-btn{min-width:48px;}
+body .picker-workout{min-height:48px;display:flex;align-items:center;box-sizing:border-box;}
 /* The back-link floats absolutely; hero headers need top room so it
    doesn't overlap the eyebrow/title (the .header class reserves 76px). */
 .back-link + .hero{padding-top:64px;}

@@ -297,7 +297,12 @@
     // 'done / total sets' left only 4px of slack and a three-digit total would
     // have overflowed. The button's aria-label carries the full meaning.
     var txt=done+'/'+total;
-    if(el&&el.textContent!==txt)el.textContent=txt;
+    if(el&&el.textContent!==txt){
+      el.textContent=txt;
+      // UX hybrid A, PR 2: the toolbar's ring fills with the same ratio. Set
+      // inside the on-change branch, so it obeys the write-on-change rule.
+      el.style.setProperty('--mcs-pct',String(total>0?Math.round(done*100/total):0));
+    }
     // P2-07: an aria-label OVERRIDES the element's own text, so the numbers
     // above were never announced — a screen reader heard "sets completed" with
     // no count at all. This is the same defect card-integration R3 fixed on

@@ -54,7 +54,9 @@
     if (info.complete) cls.push('is-done');
     if (info.rest) cls.push('is-rest');
 
-    var label = info.rest ? 'REST' : 'DAY';
+    // Sentence case in the source; the stylesheet uppercases it where a page
+    // still wants capitals (UX hybrid A plain-cases it on Home only).
+    var label = info.rest ? 'Rest' : 'Day';
     var mark = info.complete ? CHECK : (info.rest ? MOON : String(info.day));
 
     // The pill's accessible name says the whole thing once. A visible "DAY"
