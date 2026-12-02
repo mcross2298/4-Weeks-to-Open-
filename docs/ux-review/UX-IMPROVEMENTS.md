@@ -560,3 +560,21 @@ Build order: **PR 1** Home + Programs · **PR 2** workout day · **PR 3** colour
 
 **Not in PR 1:** the bottom-nav labels are still uppercase. `mc-nav.js` draws them on every page, so they belong with PR 3's fleet-wide pass.
 Screenshots: `screens/after-hybrid-a/` (fixture athlete, 390×844, dark and Sand).
+
+## Build log: Hybrid A, PR 2, the workout day (2026-12-02)
+
+Shared modules first, so every logging page changes together. The Modality Matrix engine follows, since its header was the one in the owner's screenshot.
+
+- **Ring set counter.** The toolbar's `done/total` (`#fwProgress`) wears a small gold ring, a CSS conic gradient on `::before` filled by `--mcs-pct`. `mc-finish.js` writes that variable inside its existing write-on-change branch, so the perf gate's no-unconditional-write rule holds (mm-p1: 6 mutation records/s against a budget of 15).
+- **Set bars.** Every exercise's resting strip (`.mcl-strip`) carries one segment per planned set, up to 12, filled green as sets are ticked. `paintStripBar()` in `mc-setlog.js` rebuilds the bar only when the row count changes (+ Set / Skip) and toggles a segment only when its state moves. Light theme uses `#047857`.
+- **Back pill no longer overlaps the eyebrow.** During a session the pill sits at 54px + inset and has been 48px tall since R6, so it ended at 102px; the header reserved only 94px. Header and hero padding is now 112px + inset (`mc-summary.css`). This moves every session page's header 18px down, which is why the kitchen-sink visual baselines need a CI re-baseline.
+- **Sentence case on the workout day**, scoped to `body.mcs-stat-active` (every logging page) so landings keep their look: the header eyebrow, the hint line, the week-tab theme labels, the schedule line (no longer a boxed badge), the toolbar's elapsed/rest labels and the Log Sets/Hide toggle.
+- **Line icons:** the rest chip's ⏱️ (`makeRestTimer()`), Short on time? and its 30/45-minute items, and Start guided mode's 🎯. The SVG is inlined (mc-icons.js's `timer`/`target` paths), because most workout pages don't load `mc-icons.js`.
+- **Modality Matrix engine (`mm-engine.js`, mm-p1/p2/p3):** the day tiles, rest card and conditioning row draw line icons in place of the data's emoji (data unchanged); the eyebrow loses ⬡, the byline loses ✍️ and the gold, and the week theme note is a plain quote with a gold rule instead of a blue box.
+- Tour copy describes the set bar and the ring.
+
+**Verified locally:** `test-mc-session-durability` 89/89, `test-mc-crash-journal` 4/4, `test-mc-exercise-identity` 61/61, `test-mc-pr-scope`, `fa-repro` 23/23, `check-tap-intent` 54/54, `test-mc-overlay-stack` 18/18, `check-set-rows`, `test-mc-swap-vs-override`, the concurrency, store-resilience and crash-recovery suites, `check-journey` 9/9 journeys and 3/3 subsystems (only the two known sandbox `back link` width checks), the perf budget on all three probe pages, `check-touch-targets`, contrast light 168 / dark 56, and the static gates.
+
+**Not verified locally:** the kitchen-sink visual ratchet. It fails on `main` in this sandbox too (fonts and Chromium build), so only CI can measure it. The header moves 18px down, so those baselines are re-written from CI by the one-shot job.
+
+**Left for PR 3:** emoji inside other engines' day cards and program data (2,595 literals tree-wide), and the uppercase bottom-nav labels.

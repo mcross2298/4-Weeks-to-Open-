@@ -984,7 +984,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mc-qp-trigger';
-    btn.innerHTML = '⏱ <span>Short on time?</span>';
+    btn.innerHTML = '<svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg> <span>Short on time?</span>';
     btn.addEventListener('click', openQuickPumpSheet);
     // M4: in the card list, not floating over it. As a fixed z1180 pill this
     // outranked even the modal layer and was measured covering set rows and the
@@ -1015,8 +1015,8 @@
         '<div class="mc-sheet" role="menu">' +
           '<div class="mc-sheet-title">Abbreviate this workout</div>' +
           '<div class="mc-qp-legend">Trim it down to fit your time, keeping station-anchored pairs together.</div>' +
-          '<button class="mc-item" data-qp="30"><span class="mc-ico">⏱</span>30 minutes</button>' +
-          '<button class="mc-item" data-qp="45"><span class="mc-ico">⏱</span>45 minutes</button>' +
+          '<button class="mc-item" data-qp="30"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>30 minutes</button>' +
+          '<button class="mc-item" data-qp="45"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>45 minutes</button>' +
           '<button class="mc-item mc-item-cancel" data-qp="cancel">Cancel</button>' +
         '</div>';
       document.body.appendChild(qpOverlay);

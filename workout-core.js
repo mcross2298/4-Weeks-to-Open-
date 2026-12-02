@@ -6,14 +6,14 @@
      mc-log-read.js @ line 202
      mc-strain.js @ line 962
      mc-finish.js @ line 1277
-     mc-supabase.js @ line 2217
-     mc-sync.js @ line 3241
-     mc-biometric.js @ line 4413
-     program-overrides.js @ line 4517
-     mc-hints.js @ line 5501
-     mc-card-actions.js @ line 5629
-     program-manager.js @ line 6844
-     mc-live-tracker.js @ line 8722
+     mc-supabase.js @ line 2222
+     mc-sync.js @ line 3246
+     mc-biometric.js @ line 4418
+     program-overrides.js @ line 4522
+     mc-hints.js @ line 5506
+     mc-card-actions.js @ line 5634
+     program-manager.js @ line 6849
+     mc-live-tracker.js @ line 8727
 */
 
 /* ---- mc-replace.js ---- */
@@ -1573,7 +1573,12 @@ try {
     // 'done / total sets' left only 4px of slack and a three-digit total would
     // have overflowed. The button's aria-label carries the full meaning.
     var txt=done+'/'+total;
-    if(el&&el.textContent!==txt)el.textContent=txt;
+    if(el&&el.textContent!==txt){
+      el.textContent=txt;
+      // UX hybrid A, PR 2: the toolbar's ring fills with the same ratio. Set
+      // inside the on-change branch, so it obeys the write-on-change rule.
+      el.style.setProperty('--mcs-pct',String(total>0?Math.round(done*100/total):0));
+    }
     // P2-07: an aria-label OVERRIDES the element's own text, so the numbers
     // above were never announced — a screen reader heard "sets completed" with
     // no count at all. This is the same defect card-integration R3 fixed on
@@ -6612,7 +6617,7 @@ try {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mc-qp-trigger';
-    btn.innerHTML = '⏱ <span>Short on time?</span>';
+    btn.innerHTML = '<svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg> <span>Short on time?</span>';
     btn.addEventListener('click', openQuickPumpSheet);
     // M4: in the card list, not floating over it. As a fixed z1180 pill this
     // outranked even the modal layer and was measured covering set rows and the
@@ -6643,8 +6648,8 @@ try {
         '<div class="mc-sheet" role="menu">' +
           '<div class="mc-sheet-title">Abbreviate this workout</div>' +
           '<div class="mc-qp-legend">Trim it down to fit your time, keeping station-anchored pairs together.</div>' +
-          '<button class="mc-item" data-qp="30"><span class="mc-ico">⏱</span>30 minutes</button>' +
-          '<button class="mc-item" data-qp="45"><span class="mc-ico">⏱</span>45 minutes</button>' +
+          '<button class="mc-item" data-qp="30"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>30 minutes</button>' +
+          '<button class="mc-item" data-qp="45"><span class="mc-ico"><svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M10 3h4"/></svg></span>45 minutes</button>' +
           '<button class="mc-item mc-item-cancel" data-qp="cancel">Cancel</button>' +
         '</div>';
       document.body.appendChild(qpOverlay);

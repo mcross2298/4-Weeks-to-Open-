@@ -161,7 +161,7 @@
     entryBtn.className = 'mcgd-entry';
     entryBtn.setAttribute('role', 'button');
     entryBtn.setAttribute('tabindex', '0');
-    entryBtn.textContent = '🎯 Start Guided Mode';
+    entryBtn.innerHTML = '<svg class="mc-ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg><span>Start guided mode</span>';
     entryBtn.addEventListener('click', start);
     entryBtn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } });
     found[0].parentNode.insertBefore(entryBtn, found[0]);
