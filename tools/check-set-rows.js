@@ -109,6 +109,30 @@ function loggerPages() {
               bad.push(c.className.split(' ')[0] + ' off screen [' + Math.round(b.left) + ',' + Math.round(b.right) + '] on "' + nameOf(c) + '"');
             }
           }
+          // 3. (B-03) No exercise name is broken mid-word for want of room.
+          //    The name column must be at least as wide as the name's longest
+          //    word. Measured in the element's own computed font, so it is a
+          //    comparison inside one render, not a stored width. A word wider
+          //    than half the screen is left alone: that one cannot fit a phone
+          //    whatever the layout does.
+          //    Scoped to the shared .a-hdr card header (all five card engines
+          //    and the hand-written pages S4b migrated). The frequency family's
+          //    single-line .ex-item rows also crush long names, but for a
+          //    different reason (checkbox, name, sets, a rest block and the
+          //    meatball on one flex line); that is a layout decision for those
+          //    pages and is tracked as audit finding B-12, not silently passed.
+          const ctx2 = document.createElement('canvas').getContext('2d');
+          for (const n of [...document.querySelectorAll('.a-hdr .ex-name,.a-hdr .ss-name')].filter(shown)) {
+            const s = getComputedStyle(n);
+            ctx2.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+            const words = n.textContent.trim().split(/\s+|(?<=[-\/])/).filter(Boolean);
+            if (!words.length) continue;
+            const widest = Math.max(...words.map((w) => ctx2.measureText(w).width));
+            const room = n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+            if (widest <= W / 2 && room + 1 < widest) {
+              bad.push('name column ' + Math.round(room) + 'px < its longest word ' + Math.round(widest) + 'px on "' + n.textContent.trim().slice(0, 40) + '"');
+            }
+          }
           return { rows: rows.length, bad };
         }, { W, MIN_INPUT });
         if (r.rows) { measured++; rowsSeen += r.rows; }
