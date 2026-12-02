@@ -435,3 +435,43 @@ In Sand, History's gradient surfaces go from 49 to 1.
 - `check-tap-intent` passes 52/52.
 - `check-design-tokens`, `check-dangling-refs`, `check-exports`, `check-docs-currency`, `build-sw --check`, `apply-head-contract --check` and `build-market --check` pass.
 - The screenshot baselines are rewritten from CI by the one-shot job, because tabular figures change digit widths.
+
+---
+
+## Build log: Improvement #1, Home ordered by frequency (H1) (2026-12-02)
+
+Branch `ux/home-h1`. The owner chose H1.
+
+- **Today's session leads Home.** The nutrition Today strip, the notification ask, the backup reminder and the recovery strip were all above Current Program. They now follow it, in their old order. Nothing positions itself relative to them; that was checked by grep before moving them.
+- **Resume sits with today's card.** `mc-resume.js` inserts its banner directly under the day hero (`.hero-wrap`) instead of above the Current Program header. The old placement remains as a fallback.
+- **The History calendar header is a real control:** `role="button"`, focusable, Enter/Space, `aria-controls`, a state in its label, and 48px. Before, it was a clickable `<div>` only a pointer could reach.
+- **Docs:** `quick-tour-data.js` and `quick-tour-overview.html` said the Today strip sits *above* Current Program. Both now say *just below*, per the Documentation currency rule.
+
+**Measured** (fixture athlete, 390×844, dark): the bottom of the Start Day button is at **937px before → 712px after**. It was below the fold and is now fully on the first screen.
+
+**Gates run locally:** `check-touch-targets` (dashboard 0 under 48), `check-fixture` 26/26, `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `check-dangling-refs`, contrast and `check-docs-currency` all pass. No console errors.
+
+**Deliberately not done:** merging the backup and kcal into one status line. That needs `mc-backup-status`/`mc-recap` markup changes for a small gain. Both now sit below today's session, which was the point.
+
+---
+
+## Build log: Improvement #2, drill-in sheets and deep links (option 4) (2026-12-02)
+
+Branch `ux/drill-ins`. The owner chose option 4: facts and actions open a sheet, while programs and workouts stay pages.
+
+- **One sheet anatomy** for every `.mc-menu-overlay` sheet (`mc-card-actions.css`): on a phone it is a bottom sheet, edge to edge, with rounded top corners, a grabber, an 88vh cap and safe-area padding, and a hairline edge instead of a shadow. From 640px it becomes a centered card. The notes and tempo editors share it.
+- **The exercise ⋯ menu** has a header with the exercise's name and a 48px ✕. The rows are grouped **Today / This exercise / Workout**, as text with no emoji. Every row keeps its `data-act`, so the action handler is unchanged. The PM-mode replacement bug is not touched.
+- **Named, linkable sheets** (`mc-sheet.js`): a sheet with `data-mc-sheet-name` puts `?sheet=<name>` (plus its params) in the URL when it opens, and closing it puts the URL back. `MC_SHEET.register(name, open)` re-opens it when a page loads with that link. `MC_SHEET.explain(title, lines, name, params)` is a plain explanation sheet with a header ✕.
+  - `?sheet=ex-menu&ex=N` re-opens the Nth exercise's menu.
+  - `?sheet=stat&id=workouts|sets|prs` opens a figure's explanation on Stats or History.
+- **Tap any headline figure:** the three stat boxes on Stats and History are buttons that open "how this is counted". The wording lives once, in `MC_LOG.EXPLAIN`, beside the readers that count the figures, so both pages say the same thing. Quick Tour updated.
+
+**Verified by driving it in headless Chromium:**
+- Opening the ⋯ menu sets `?day=1&sheet=ex-menu&ex=1`.
+- Back closes it and restores `?day=1`.
+- Loading that link re-opens the same exercise's menu.
+- Stat sheets open, close (the URL cleans up) and deep-link on both pages.
+- The ✕ is 48×48.
+- No console errors.
+
+**Gates run locally:** `test-mc-session-durability` 89/89 (sheets and Back included), `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `fa-repro` 23/23, `check-journey` 9/9 journeys (only the two known sandbox back-link width checks), `check-touch-targets`, light contrast, `build-bundles --check`, `build-sw --check`, `check-dangling-refs`, `check-exports`, `check-design-tokens`, `check-docs-currency`, `check-log-readers` and `check-single-impl` all pass.

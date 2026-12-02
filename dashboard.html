@@ -1478,54 +1478,6 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
     <div class="ms-badge" id="msBadge"></div>
   </div>
 
-  <!-- Cross-app "Today" strip (roadmap B3) — signed in with the cookbook
-       linked, summarizes today's planned meals + macro target in one glance.
-       Hidden entirely with no bridge data, so a trainee who's never linked
-       the cookbook sees nothing extra on Home. -->
-  <div class="today-strip" id="todayStrip" onclick="switchTab('nutrition')" role="button" tabindex="0" aria-label="Open Nutrition tab"></div>
-
-  <!-- Roadmap Phase 4 step 5: the welcome-moment ask. The CSS and the handler
-       for this chip have existed since the push work landed, but the ELEMENT
-       never did — getElementById('pushChip') returned null on every load, so
-       the dashboard has never once asked for notification permission. Verified
-       in a browser, not inferred. A real <button>, so Enter and Space work. -->
-  <button type="button" class="push-chip" id="pushChip" onclick="onEnablePush()">
-    <span class="push-chip-icon" aria-hidden="true">🔔</span>
-    <span class="push-chip-text">Get told the moment you beat a lift
-      <span class="push-chip-sub">Personal records and a Sunday nudge if the week slipped. One tap, no email.</span>
-    </span>
-    <span class="push-chip-btn">Turn on</span>
-  </button>
-
-  <!-- Flagship readiness R7 / D-36: the backup reminder. A signed-out
-       athlete's training lives on this phone alone. Shown only with 3+
-       finished workouts, no backup file in 14 days, not dismissed in the last
-       7, and nobody signed in (signed-in athletes sync). -->
-  <div class="backup-nudge" id="backupNudge" role="region" aria-label="Back up your training">
-    <div class="bn-text"><b>Back up your training</b>
-      <span class="bn-sub" id="bnSub">Your workouts are only on this device.</span></div>
-    <div class="bn-btns">
-      <button type="button" class="bn-btn bn-go" id="bnGo">Back up now</button>
-      <button type="button" class="bn-btn" id="bnLater">Later</button>
-    </div>
-  </div>
-
-  <!-- Daily Vitals strip (flagship-immersive-roadmap.md H3) — manual
-       sleep/resting-HR/readiness entry, its own Recovery ring. Hidden with
-       no entry logged yet, same convention as the two strips above. -->
-  <div class="vitals-strip" id="vitalsStrip">
-    <!-- command-center-roadmap.md PR 2: the ring and its line open what the
-         score is made of (mc-recovery-sheet.js). -->
-    <button type="button" class="vt-open" id="vtOpen" aria-label="Recovery score. Explain this figure.">
-      <span class="vt-ring" id="vtRing"></span>
-      <span class="vt-body">
-        <span class="vt-line" id="vtLine"></span>
-        <span class="vt-sub" id="vtSub">Recovery</span>
-      </span>
-    </button>
-    <button type="button" class="vt-log" id="vtLog">Log</button>
-  </div>
-
   <!-- Current Program -->
   <div class="sec-header">
     <div class="sec-title">Current Program</div>
@@ -1578,6 +1530,58 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
       </div>
     </div>
 
+  </div>
+
+  <!-- UX review #1 (H1): today's session leads Home. The nutrition strip,
+       the notification ask, the backup reminder and the recovery strip were
+       above the Current Program section, pushing Start below the fold on a
+       390x844 phone; they follow it now, in their old order. -->
+  <!-- Cross-app "Today" strip (roadmap B3) — signed in with the cookbook
+       linked, summarizes today's planned meals + macro target in one glance.
+       Hidden entirely with no bridge data, so a trainee who's never linked
+       the cookbook sees nothing extra on Home. -->
+  <div class="today-strip" id="todayStrip" onclick="switchTab('nutrition')" role="button" tabindex="0" aria-label="Open Nutrition tab"></div>
+
+  <!-- Roadmap Phase 4 step 5: the welcome-moment ask. The CSS and the handler
+       for this chip have existed since the push work landed, but the ELEMENT
+       never did — getElementById('pushChip') returned null on every load, so
+       the dashboard has never once asked for notification permission. Verified
+       in a browser, not inferred. A real <button>, so Enter and Space work. -->
+  <button type="button" class="push-chip" id="pushChip" onclick="onEnablePush()">
+    <span class="push-chip-icon" aria-hidden="true">🔔</span>
+    <span class="push-chip-text">Get told the moment you beat a lift
+      <span class="push-chip-sub">Personal records and a Sunday nudge if the week slipped. One tap, no email.</span>
+    </span>
+    <span class="push-chip-btn">Turn on</span>
+  </button>
+
+  <!-- Flagship readiness R7 / D-36: the backup reminder. A signed-out
+       athlete's training lives on this phone alone. Shown only with 3+
+       finished workouts, no backup file in 14 days, not dismissed in the last
+       7, and nobody signed in (signed-in athletes sync). -->
+  <div class="backup-nudge" id="backupNudge" role="region" aria-label="Back up your training">
+    <div class="bn-text"><b>Back up your training</b>
+      <span class="bn-sub" id="bnSub">Your workouts are only on this device.</span></div>
+    <div class="bn-btns">
+      <button type="button" class="bn-btn bn-go" id="bnGo">Back up now</button>
+      <button type="button" class="bn-btn" id="bnLater">Later</button>
+    </div>
+  </div>
+
+  <!-- Daily Vitals strip (flagship-immersive-roadmap.md H3) — manual
+       sleep/resting-HR/readiness entry, its own Recovery ring. Hidden with
+       no entry logged yet, same convention as the two strips above. -->
+  <div class="vitals-strip" id="vitalsStrip">
+    <!-- command-center-roadmap.md PR 2: the ring and its line open what the
+         score is made of (mc-recovery-sheet.js). -->
+    <button type="button" class="vt-open" id="vtOpen" aria-label="Recovery score. Explain this figure.">
+      <span class="vt-ring" id="vtRing"></span>
+      <span class="vt-body">
+        <span class="vt-line" id="vtLine"></span>
+        <span class="vt-sub" id="vtSub">Recovery</span>
+      </span>
+    </button>
+    <button type="button" class="vt-log" id="vtLog">Log</button>
   </div>
 
   <!-- Client assignment banner (roadmap 4.5) — only appears when a PM has
