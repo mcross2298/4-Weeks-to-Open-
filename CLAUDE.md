@@ -111,6 +111,7 @@ node tools/test-mc-biomech.js          # substitute-picker movement-pattern cove
 node tools/test-mc-catalog-integrity.js # exercise-catalog.js equipment/master field corrections (audit F-08)
 node tools/test-mc-day-key.js          # dated set-log day key + the legacy-label upgrade (Phase 5.1, FIX-06)
 # these need a static server + Playwright (see verify.yml)
+# CI runs them through tools/ci-browser-gates.sh <shard> <url> (5 parallel shards; `all` runs every one)
 node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys name the exercise, not its position (Phase 2.1, EN-1/EN-8); whole-name keys, readable History, planned-load prefill (R4)
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-overlay-stack.js http://localhost:8080      # two surfaces at once: hop buffer vs Finish sheet, nav vs Session Complete, row tap vs hop (collision review)
@@ -156,6 +157,7 @@ node tools/test-mc-push.js             # a subscription made under an old VAPID 
 node tools/test-check-deploy-artifact.js # the Rolodex leak scan: only a 404 is absent, a 5xx/network error is retried then 'unverified' (live QA, 2026-11-19)
 node tools/check-docs-currency.js      # the tour renders; every non-licensed program has its guide; module list pinned
 node tools/check-store-coverage.js     # store-registry.json vs mc-sync.js STORES / mc-export.js KEYS
+node tools/check-ci-shards.js         # every browser-gate shard in tools/ci-browser-gates.sh is in a verify.yml matrix
 node tools/check-settings-scope.js     # every Settings switch tagged This phone / Account, matching store-registry.json's sync flag
 node tools/check-topbar-inset.js       # sticky .topbar pins at top:0, absorbs the inset as padding, opaque
 node tools/check-design-tokens.js      # font-weight on-scale; radius/size/hex ratchets; no cool dark neutral; no glob-closed CSS comment
@@ -170,7 +172,20 @@ and `tools/add-pwa-meta.py` are manual / one-off tools — not wired into any
 workflow below, so a green CI run does not exercise them.
 
 **Workflows** (`.github/workflows/`):
-- **`verify.yml`** — the canonical gate list (everything above, plus a
+- **`verify.yml`** — the canonical gate list. **Its browser gates run as
+  parallel shards** (2026-12): `tools/ci-browser-gates.sh` holds every browser
+  gate grouped into five shards (`journeys`, `layout`, `durability`,
+  `flagship`, `contrast`) plus two for the minified tree, and `verify.yml`
+  runs each as its own job. Serially they made every PR wait ~29.5 min.
+  Rebalance by moving a gate between shards in that script;
+  `tools/check-ci-shards.js` fails if a shard drops out of the matrices. The
+  ruleset on `main` **requires the check names** `verify / Headless render
+  smoke test` and `verify / Minified build (the code pages.yml deploys)`, so
+  those stay as summary jobs over the shards; rename them only together with
+  the ruleset. Playwright is **pinned** (`1.65.2`, with `pixelmatch`/`pngjs`)
+  in `verify.yml`, `live-qa.yml` and `market-deploy.yml` together; upgrade
+  it in its own PR, since a new Chromium can move the pixel and contrast
+  ratchets. The gate list (everything above, plus a
   headless-Chromium render smoke test, a contrast ratchet
   (`tools/check-contrast.js`, light-mode budgets in `tools/contrast-budgets.json`;
   `--dark` runs the same probe against dark's own `tools/contrast-budgets-dark.json`,

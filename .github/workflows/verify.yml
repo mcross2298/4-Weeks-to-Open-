@@ -543,6 +543,11 @@ jobs:
         # tools/color-role-budget.json; position markers and timers are exempt.
         run: node tools/check-color-roles.js
 
+      - name: Browser-gate shards all run (tools/ci-browser-gates.sh vs this file's matrices)
+        # The browser gates run as parallel shards. A shard defined but left out
+        # of a matrix would never run and nothing would say so; this says so.
+        run: node tools/check-ci-shards.js
+
       - name: Market-extraction leak check (content-manifest.json)
         run: python3 tools/build-market.py --check
 
@@ -563,8 +568,66 @@ jobs:
           done
           python3 tools/sync-shared-modules.py --check --cookbook-dir /tmp/cookbook-mirror
 
-  minified:
-    name: Minified build (the code pages.yml deploys)
+  # ── Browser gates ──────────────────────────────────────────────────────────
+  # Every browser gate lives in tools/ci-browser-gates.sh, grouped into shards
+  # that run here as parallel jobs. Until 2026-12 they ran one after another in
+  # a single step, which made every PR wait 29.5 minutes; split, the longest
+  # shard is ~8. Each gate still runs on every PR, with the same arguments.
+  #
+  # The ruleset on main requires the check names "Headless render smoke test"
+  # and "Minified build (the code pages.yml deploys)", so those two names are
+  # kept as summary jobs that pass only when every one of their shards passed.
+  # Renaming either needs the ruleset changed in the same breath, or every PR
+  # waits forever on a check that never reports.
+  #
+  # Playwright and its helpers are PINNED (here, live-qa.yml and
+  # market-deploy.yml together): a text-derived width or a pixel baseline is
+  # reproducible within one browser build, not across two (see CLAUDE.md,
+  # "Fonts in browser gates"), and `@latest` let a Chromium release move the
+  # ratchets with no change in this repo. Upgrade deliberately, in its own PR.
+
+  browser:
+    name: Browser gates (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    # A shard takes ~5-8 minutes. Without a limit a hung browser gate holds
+    # the runner for GitHub's 6-hour default (PR #369 sat 2.5 hours on one).
+    timeout-minutes: 30
+    strategy:
+      # One shard failing must not cancel the others: a run should report
+      # every failure, as the single serial step did.
+      fail-fast: false
+      matrix:
+        shard: [journeys, layout, durability, flagship, contrast]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Playwright (pinned; scratch prefix, no package.json -- see CLAUDE.md)
+        run: |
+          npm install --no-save --prefix /tmp/pw-ci playwright@1.65.2 pixelmatch@8.0.0 pngjs@7.0.0
+          /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser gates — ${{ matrix.shard }}
+        run: |
+          # Request logging off: one line per GET filled the Actions log, whose
+          # API returns only the last 5,000 lines, so a failing gate's own
+          # output was pushed out of reach (#372, flagship readiness N1).
+          python3 -m http.server 8080 > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 0.5; done
+          bash tools/ci-browser-gates.sh "${{ matrix.shard }}" http://localhost:8080
+
+  smoke:
+    name: Headless render smoke test
+    # Summary of the browser shards, under the name the ruleset requires.
+    needs: browser
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every browser shard passed
+        run: |
+          echo "browser shards: ${{ needs.browser.result }}"
+          [ "${{ needs.browser.result }}" = "success" ]
+
+  minified-gates:
+    name: Minified build gates (${{ matrix.shard }})
     # Phase T2.3. pages.yml minifies the deploy artifact with
     # tools/minify-deploy.js; the repository itself is never minified. So the
     # code a phone runs is not the code every other gate here reads. This job
@@ -572,238 +635,41 @@ jobs:
     # and drives the journeys that would break first if minification changed
     # behaviour: the page smoke test, the complete-workout journeys, the session
     # durability journeys, the flagship scenarios and the crash journal.
+    # Split in two shards (min-journeys, min-durability) for the same reason as
+    # the browser gates above.
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [min-journeys, min-durability]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Minify a copy of the tree and drive it
+      - name: Install Playwright and terser (pinned)
         run: |
-          npm install --no-save --prefix /tmp/pw-ci playwright@latest pixelmatch pngjs
+          npm install --no-save --prefix /tmp/pw-ci playwright@1.65.2 pixelmatch@8.0.0 pngjs@7.0.0
           /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
           # Keep this version equal to pages.yml's.
           npm install --no-save --prefix /tmp/min-ci terser@5.36.0
+      - name: Minify a copy of the tree and drive it — ${{ matrix.shard }}
+        run: |
           mkdir -p /tmp/min-tree
           git ls-files | tar cf - -T - | tar xf - -C /tmp/min-tree
           NODE_PATH=/tmp/min-ci/node_modules node tools/minify-deploy.js /tmp/min-tree --report
           (cd /tmp/min-tree && python3 -m http.server 8080 > /dev/null 2>&1 &)
           for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 0.5; done
-          EXIT=0
-          for g in tools/smoke-test-pages.js tools/check-journey.js tools/test-mc-session-durability.js \
-                   tools/test-mc-crash-journal.js tools/test-mc-exercise-identity.js \
-                   tools/test-mc-overlay-stack.js tools/check-tap-intent.js \
-                   GO_LIVE/flagship-audit/scenarios/fa-repro.js; do
-            if ! NODE_PATH=/tmp/pw-ci/node_modules node "$g" http://localhost:8080; then echo "FAILED: $g (minified)"; EXIT=1; fi
-          done
-          exit $EXIT
+          # The gates are read from the checkout; only the SERVED tree is minified.
+          bash tools/ci-browser-gates.sh "${{ matrix.shard }}" http://localhost:8080
 
-  smoke:
-    name: Headless render smoke test
-    # Separate job so the ~3-4 min Playwright install runs in parallel with the
-    # fast checks above rather than serialising behind them.
+  minified:
+    name: Minified build (the code pages.yml deploys)
+    # Summary of the minified shards, under the name the ruleset requires.
+    needs: minified-gates
+    if: always()
     runs-on: ubuntu-latest
-    # It normally takes ~20 minutes. Without a limit a hung browser gate holds
-    # the runner for GitHub's 6-hour default (PR #369 sat 2.5 hours on one).
-    timeout-minutes: 60
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Headless render smoke test (blocking)
-        # CI-only tooling, installed into a scratch prefix outside the repo —
-        # no package.json here, deliberately (see CLAUDE.md).
+      - name: Every minified shard passed
         run: |
-          npm install --no-save --prefix /tmp/pw-ci playwright@latest pixelmatch pngjs
-          /tmp/pw-ci/node_modules/.bin/playwright install --with-deps chromium
-          # Request logging off: one line per GET filled the Actions log, whose
-          # API returns only the last 5,000 lines, so a failing gate's own
-          # output was pushed out of reach (#372, flagship readiness N1).
-          python3 -m http.server 8080 > /dev/null 2>&1 &
-          SERVER_PID=$!
-          for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 0.5; done
-          NODE_PATH=/tmp/pw-ci/node_modules node tools/smoke-test-pages.js http://localhost:8080
-          EXIT=$?
-          [ "$EXIT" -eq 0 ] || echo "FAILED: smoke-test-pages"
-          # Complete-workout journey gate. Every other check here inspects the
-          # app AT REST -- none of them ever logs a set. Three defects shipped
-          # through all of them and were caught only by driving a full session
-          # (roadmap M5), including one that is not a bug in any single file:
-          # two independently-correct changes that collide only on one engine
-          # family. Drives one page per card engine, and asserts the session can
-          # be completed, no control is unreachable, nothing overflows, and the
-          # controls the session shell owns clear the 44pt touch floor.
-          # Budgets in tools/journey-budgets.json; re-baseline deliberately with
-          # `node tools/check-journey.js <url> --update`.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-journey.js http://localhost:8080; then echo "FAILED: check-journey"; EXIT=1; fi
-          # One tap, one intent; dialogs above every fixed bar (QA collision
-          # audit, qa-collision-audit.md). check-journey drives a session but
-          # never taps a control and then looks at the CARD, or opens a dialog
-          # while the nav / superset hop bar is up. 12 of its 16 checks failed
-          # on the tree before that audit.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-tap-intent.js http://localhost:8080; then echo "FAILED: check-tap-intent"; EXIT=1; fi
-          # UX review #3: every page in dark 390, dark 430 and Sand 390 —
-          # controls under 48px and icon-only controls under 3:1, ratcheted
-          # per page in tools/touch-budgets.json. The journey gate measures 9
-          # session pages; this one measures the other 135 too.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-touch-targets.js http://localhost:8080; then echo "FAILED: check-touch-targets"; EXIT=1; fi
-          # App audit B-02: every page that logs sets, at 320px, at rest and
-          # with ?day=1 — boxes at least 44px wide, every logger control on
-          # screen. pmc-s7-giant.html shipped with 10px boxes and an
-          # off-screen check because no gate opened every logger page.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-set-rows.js http://localhost:8080; then echo "FAILED: check-set-rows"; EXIT=1; fi
-          # App audit B-04: a card with both a PM name override and today's swap
-          # shows the swap its sets are saved under, whichever module paints first.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-swap-vs-override.js http://localhost:8080; then echo "FAILED: test-mc-swap-vs-override"; EXIT=1; fi
-          # SP4: Home, History, Stats and Settings with the made-up athlete loaded.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-fixture.js http://localhost:8080; then echo "FAILED: check-fixture"; EXIT=1; fi
-          # Concurrent-write durability on mc_setlog_v1 (engine-repair roadmap
-          # Phase 0.1 / audit L-01, FIX-01). The journey gate drives ONE tab;
-          # this one drives two, because two tabs of the same program page used
-          # to destroy half a session silently -- ten sets accepted, five
-          # persisted, no error anywhere. Its LOCK pass is the deterministic
-          # half: it holds the store's own Web Lock and asserts a write waits on
-          # it, so the gate fails on an unfixed build every run rather than
-          # whenever scheduling happens to expose the race.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-setlog-concurrency.js http://localhost:8080; then echo "FAILED: test-mc-setlog-concurrency"; EXIT=1; fi
-          # Hostile-shape resilience (Phase 0.3 / audit L-03, FIX-04). Seeds a
-          # corrupt store before the page loads. The shape that matters is not
-          # malformed text -- every JSON.parse here is already wrapped, and that
-          # case is kept only as a control. It is valid JSON of the wrong shape,
-          # which went straight through the try/catch and left the dashboard,
-          # the stats page and the history page half-rendered. Six failing page
-          # loads on the pre-fix tree, zero after.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-store-resilience.js http://localhost:8080; then echo "FAILED: test-mc-store-resilience"; EXIT=1; fi
-          # Crash durability and cloud recovery (Phase 0.2 / audit L-02,
-          # FIX-02). Never asserts that a process kill loses nothing -- browser
-          # storage is flushed to disk asynchronously and no web app defeats
-          # that. It asserts the part that WAS a design choice: an empty device
-          # must recover the session from the cloud rows that already exist,
-          # ticks included. Its graceful-close control runs in the same pass,
-          # so a broken harness cannot read as a pass.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-crash-recovery.js http://localhost:8080; then echo "FAILED: test-mc-crash-recovery"; EXIT=1; fi
-          # Crash journal (flagship readiness R1 step 9, Phase T2.2). A SIGKILL
-          # 300 ms after a tick loses it from localStorage; the IndexedDB
-          # journal must put it back on the next load, and an untick likewise.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-crash-journal.js http://localhost:8080; then echo "FAILED: test-mc-crash-journal"; EXIT=1; fi
-          # Exercise identity (Phase 2.1 / audit EN-1, EN-8). A history key must
-          # name the EXERCISE, never its POSITION. 170 of 456 cards measured
-          # across the fleet carried a positional data-id, and on the page that
-          # serves all 30 PMC workouts from one document 31 of 32 distinct keys
-          # were shared by DIFFERENT exercises -- the worst carrying eight, so a
-          # squat's logged weight sat in the same bucket as a lat pulldown's.
-          # Needs a browser: the identity is derived from the rendered card.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-exercise-identity.js http://localhost:8080; then echo "FAILED: test-mc-exercise-identity"; EXIT=1; fi
-          # A personal record belongs to the LIFT, not to the page it was logged
-          # on. mc-finish.js derived "previous best" from this page's set-log key
-          # alone, so one exercise carried a separate, invisible history per
-          # program: seeding a 300 lb best under one page and logging 150 lb of
-          # the same lift on another banked prs:1 -- and, in the other
-          # direction, real PRs went unflagged when the prior best lived
-          # elsewhere. Needs a browser because the defect was in which KEYS the
-          # arithmetic was handed, so it has to drive the real completion point.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-pr-scope.js http://localhost:8080; then echo "FAILED: test-mc-pr-scope"; EXIT=1; fi
-          # Restore fidelity (GO LIVE clean-room run, DEF-CR-01). A restored set
-          # must show what the athlete PERFORMED, not what the program
-          # prescribed. Two restore paths had drifted: mc-setlog.js's cloud
-          # rehydrate repainted values, cleared the ghost and set aria;
-          # mc-session.js's LOCAL reload -- the path every refresh and every SW
-          # update reload takes -- set the tick class and nothing else. So a
-          # completed 205 lb x 9 came back as 205 x 5, styled .mcl-ghost, and
-          # because the ghost is a live input, unchecking and re-checking that
-          # row committed the prescription for real. 44 assertions failed on the
-          # pre-fix tree across all four engine families, 0 after. Needs a
-          # browser: the defect lives between two modules and a rendered
-          # input's ghost state, which is why every other gate here missed it.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-restore-fidelity.js http://localhost:8080; then echo "FAILED: test-mc-restore-fidelity"; EXIT=1; fi
-          # Overlay stacking (collision review, 2026-10-27). Every gate above
-          # measures one surface at a time; these three defects existed only
-          # with two on screen together, found on the owner's phone: a tap on
-          # a collapsed superset row started a round rest with no set logged,
-          # the hop buffer (a bare z-index 1000) covered the Finish sheet's
-          # buttons, and the bottom nav covered Session Complete's Done.
-          # Hit-tests each control at its centre; 10 of 18 checks fail on the
-          # pre-fix tree.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-overlay-stack.js http://localhost:8080; then echo "FAILED: test-mc-overlay-stack"; EXIT=1; fi
-          # Session durability (flagship readiness R1). Every gate above logs a
-          # set and reloads at most; none logs a set and then does something
-          # ELSE, and every R1 defect lived there: a week-tab round trip
-          # deleted the live session on all seven tabbed engines, a running
-          # rest was never stored, a draft typed with the field focused was
-          # lost, an unticked set was banked anyway, a custom workout's Finish
-          # banked zero sets, and restoring an older backup erased newer
-          # workouts. 18 of 22 checks fail on the pre-R1 tree; its refresh
-          # control passes on both, so a broken harness cannot read as a pass.
-          # R2 adds the wake lock, the rest-end bar and a day-list entry on
-          # three engine families (9 of 11 new checks fail on the pre-R2 tree):
-          # a running rest never took the lock on a set-row page, because it was
-          # inferred from a hidden float's class, and nothing was wired at all
-          # when the session was entered from the day list.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-session-durability.js http://localhost:8080; then echo "FAILED: test-mc-session-durability"; EXIT=1; fi
-          # Offline with the REAL service worker (flagship readiness R3). sw.js
-          # only acts on the production origin, so this serves a copy of the
-          # checkout AS that origin (throwaway self-signed certificate, a local
-          # HTTPS server, Chromium's host resolver) and drives the real SW:
-          # History/Stats/Library offline, no error noise going offline, and a
-          # simulated deploy that must neither evict the prefetched program nor
-          # leave "Available offline" claiming pages the cache no longer holds.
-          # It does not use the static server above; it starts its own.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js; then echo "FAILED: fa-offline-sw"; EXIT=1; fi
-          # The flagship-readiness acceptance scenarios (flagship-readiness-
-          # roadmap.md), wired in now that every check in them passes: the
-          # roadmap kept them out of CI on purpose (W-I1, "red from birth gets
-          # turned off") until their fixes landed. fa-repro: 23 journeys across
-          # R1-R5 (sessions, tabs, rest, drafts, untick, swaps, history names,
-          # keys, import, Back, sheets). Its Node-only sibling fa-engines runs
-          # in the static job.
-          if ! NODE_PATH=/tmp/pw-ci/node_modules node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080; then echo "FAILED: fa-repro"; EXIT=1; fi
-          # Light-mode contrast ratchet (audit G-04/G-3.1). Shares this job
-          # because it needs the same Playwright install. Per-page budgets in
-          # tools/contrast-budgets.json can only shrink; re-baseline with
-          # `node tools/check-contrast.js <url> --update` if a change is
-          # deliberate.
-          if [ "$EXIT" -eq 0 ]; then
-            NODE_PATH=/tmp/pw-ci/node_modules node tools/check-contrast.js http://localhost:8080
-            EXIT=$?
-          fi
-          # Dark-mode contrast ratchet (W-I3, VOC/VOA Kaizen audit) — the
-          # light-mode pass's sibling, same PROBE/ratchet mechanics, dark's
-          # own budgets in tools/contrast-budgets-dark.json.
-          #
-          # SEEDED 2026-09-21, so this step now FAILS the build like its
-          # light-mode sibling rather than only reporting. It was held open
-          # because an agent sandbox could not reach fonts.googleapis.com and
-          # a fallback-font run measures different text metrics; tools/
-          # font-cache.js retires that constraint by fetching the faces with
-          # Node and routing them into the browser, so the baseline is a real
-          # webfont measurement. 141 pages, 74 findings.
-          if [ "$EXIT" -eq 0 ]; then
-            NODE_PATH=/tmp/pw-ci/node_modules node tools/check-contrast.js http://localhost:8080 --dark
-            EXIT=$?
-          fi
-          # Runtime performance budget (audit K-3.1/A-15) — the S1 −99.5%
-          # runtime win (2983.8 → 15 mutation records/s on mm-p1.html) can
-          # never silently regress again the way S5c-0 nearly did (15 → 53.9
-          # records/s, caught only by a manual re-measurement). Three probe
-          # pages, one per rendering engine shape; budgets in
-          # tools/perf-budgets.json, re-baseline with
-          # `node tools/measure-session.js <url> --page <p> --update-check
-          # tools/perf-budgets.json` if a change is deliberate.
-          if [ "$EXIT" -eq 0 ]; then
-            for PAGE in mm-p1.html bro-split.html psu-strength.html; do
-              NODE_PATH=/tmp/pw-ci/node_modules node tools/measure-session.js http://localhost:8080 \
-                --page "$PAGE" --seconds 6 --check tools/perf-budgets.json
-              EXIT=$?
-              [ "$EXIT" -eq 0 ] || break
-            done
-          fi
-          # Kitchen-sink visual ratchet (audit DG-9) — the contrast ratchet's
-          # sibling, for structure/layout rather than per-element color.
-          # Baselines in tools/visual-baselines/; re-baseline with
-          # `node tools/check-visual-ratchet.js <url> --update` if a change
-          # is deliberate.
-          if [ "$EXIT" -eq 0 ]; then
-            NODE_PATH=/tmp/pw-ci/node_modules node tools/check-visual-ratchet.js http://localhost:8080
-            EXIT=$?
-          fi
-          kill "$SERVER_PID" 2>/dev/null || true
-          exit $EXIT
+          echo "minified shards: ${{ needs.minified-gates.result }}"
+          [ "${{ needs.minified-gates.result }}" = "success" ]
