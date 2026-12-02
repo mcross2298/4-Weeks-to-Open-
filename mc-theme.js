@@ -257,7 +257,9 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       var isLight = html.getAttribute('data-theme') === 'light';
-      meta.setAttribute('content', cfg.primaryBg || (isLight ? '#f5f2ec' : '#0a0a0a'));
+      // UX #5: and with the palette the head boot set (mc_look_v1).
+      var pal = html.getAttribute('data-palette');
+      meta.setAttribute('content', cfg.primaryBg || (isLight ? (pal === 'hc' ? '#ffffff' : '#f5f2ec') : (pal === 'graphite' ? '#171512' : '#0a0a0a')));
     }
   }
 

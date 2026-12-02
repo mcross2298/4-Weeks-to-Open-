@@ -75,6 +75,7 @@ END = '<!-- MC:HEAD END -->'
 # an owner ThemeConfig is in play.
 DARK_BG = '#0a0a0a'
 LIGHT_BG = '#f5f2ec'
+GRAPHITE_BG = '#171512'
 
 # Runs where it sits — after the theme-color tag it rewrites, before any body
 # content paints. Inline on purpose: an external script in <head> would cost a
@@ -126,11 +127,27 @@ THEME_BOOT = (
     # go Sand while those cards stayed dark stranded white text on cream
     # (audit G-3.1). Locking here rather than fighting mc-light.css on
     # specificity means the light sheet simply never engages on them.
-    "var _lk=document.documentElement.getAttribute('data-theme-lock');"
-    "var _l=!_lk&&localStorage.getItem('mc_theme_mode')==='light';"
-    "if(_l)document.documentElement.setAttribute('data-theme','light');"
+    # UX #5: mc_look_v1 {mode:'day'|'night'|'auto', day:'sand'|'hc',
+    # night:'onyx'|'graphite'|'hc'}. 'auto' follows the phone's own
+    # light/dark setting, live. Otherwise mc_theme_mode stays the switch
+    # (Settings writes both), so a device with no look saved, and every gate
+    # that seeds mc_theme_mode, behaves exactly as before. A palette is a
+    # data-palette attribute; program colours are never touched by it.
+    "var _he0=document.documentElement;"
+    "var _lk=_he0.getAttribute('data-theme-lock');"
+    "var _lv=null;try{_lv=JSON.parse(localStorage.getItem('mc_look_v1')||'null');}catch(e){}"
+    "if(!_lv||typeof _lv!=='object')_lv={};"
+    "var _mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');"
+    "var _ap=function(){"
+    "var _l=!_lk&&(_lv.mode==='auto'?!!(_mq&&_mq.matches):localStorage.getItem('mc_theme_mode')==='light');"
+    "if(_l)_he0.setAttribute('data-theme','light');else _he0.removeAttribute('data-theme');"
+    "var _pl=_l?_lv.day:_lv.night;"
+    "if(_pl==='hc'||(!_l&&_pl==='graphite'))_he0.setAttribute('data-palette',_pl);else _he0.removeAttribute('data-palette');"
     "var _m=document.querySelector('meta[name=\"theme-color\"]');"
-    "if(_m)_m.setAttribute('content',_l?'" + LIGHT_BG + "':'" + DARK_BG + "');"
+    "if(_m)_m.setAttribute('content',_l?(_pl==='hc'?'#ffffff':'" + LIGHT_BG + "'):(_pl==='graphite'?'" + GRAPHITE_BG + "':'" + DARK_BG + "'));"
+    "};"
+    "_ap();"
+    "if(_lv.mode==='auto'&&_mq&&_mq.addEventListener)_mq.addEventListener('change',_ap);"
     '}catch(e){}'
     'try{'
     # SP3: the athlete's display choices (Settings -> Appearance), applied on

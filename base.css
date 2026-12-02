@@ -1159,6 +1159,33 @@ html[data-theme="light"]{
   --accent-rgb:130,105,25;
 }
 
+/* ── PALETTES (UX #5, mc_look_v1) ─────────────────────────────────────
+   Set by the head boot as data-palette. Warm graphite is a NIGHT look only:
+   it lifts the true-black canvas to a warm charcoal for athletes who find
+   OLED black harsh. High contrast exists for both: stronger text, muted and
+   rules. Neither touches --accent or any program colour. */
+html[data-palette="graphite"]:not([data-theme="light"]){
+  --ink-0:#171512;--ink-1:#1d1b17;--ink-2:#24221e;--ink-3:#2d2a25;--ink-4:#3a3631;
+  --border-faint:rgba(255,255,255,0.08);--border-dim:rgba(255,255,255,0.12);--hairline:rgba(255,255,255,0.1);
+}
+html[data-palette="hc"]:not([data-theme="light"]){
+  --ink-5:#7a7369;--ink-6:#a39c90;--ink-7:#cfc9bf;--ink-8:#e6e1d7;--ink-11:#ffffff;
+  --text:#ffffff;--muted:#d8d2c6;--muted2:#b3ac9f;
+  --border-faint:rgba(255,255,255,0.22);--border-dim:rgba(255,255,255,0.34);--hairline:rgba(255,255,255,0.3);
+}
+html[data-palette="hc"][data-theme="light"]{
+  --ink-3:#000000;--ink-5:#3a3631;--ink-6:#3d3934;--ink-7:#2e2b27;--ink-10:#ffffff;--body-bg:#ffffff;
+  --text:#000000;--muted:#2a2724;--muted2:#4a453f;
+  --border-faint:rgba(0,0,0,0.2);--border-dim:rgba(0,0,0,0.32);--hairline:rgba(0,0,0,0.28);
+}
+/* Secondary text that several screens set as a literal grey, out of reach of
+   the tokens above. High contrast is the athlete asking for stronger text,
+   so here, and only here, those greys yield to --muted. Accent and program
+   colours are not in this list. */
+html[data-palette="hc"] :is(.topbar-sub,.hero-sub,.stat-lbl,.wk-lbl,.wk-normal,.sec-title,.mwb-day-lbl,.mdh-tag-sep,.mc-nav-tab span,.tabs-bar .tab:not(.active),.mdh-stat-l,.mdh-stats span){color:var(--muted)!important;}
+html[data-palette="hc"] .screen > .hero-eyebrow{color:var(--muted)!important;}
+html[data-palette="hc"] :focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px;}
+
 html[data-theme="light"] .title{color:#1c1a17;}
 html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(var(--accent-rgb),0.14),rgba(245,242,236,0.4));}
 html[data-theme="light"] .wtab{color:#8a8377;}

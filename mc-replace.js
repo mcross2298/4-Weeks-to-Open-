@@ -76,9 +76,18 @@
     if (window.MCSetlogUtil && MCSetlogUtil.rekeyCard) MCSetlogUtil.rekeyCard(card);
   }
 
+  // B-04: the name text each card had after the last pass, so the MC_SCAN hook
+  // below re-reads the swap stores only when a card's name actually changed.
+  const _seen = new WeakMap();
+  function remember() {
+    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+      const n = card.querySelector('.ex-name, .lift-name');
+      if (n) _seen.set(card, n.textContent);
+    });
+  }
   function applyReplacements() {
     const replacements = effectiveMap();
-    if (!Object.keys(replacements).length) return;
+    if (!Object.keys(replacements).length) { remember(); return; }
     document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
       const nameEl = card.querySelector('.ex-name, .lift-name');
       if (!nameEl) return;
@@ -98,7 +107,32 @@
         }
       }
     });
+    remember();
   }
+  // B-04: re-apply on the shared scan pass, not only after render(). A PM
+  // override can land after this module's own DOMContentLoaded pass (the
+  // published layer is fetched from Supabase) and repaint a card's name; the
+  // swap is keyed by the name the athlete saw, so it has to be looked up again
+  // once that name is on screen. program-overrides.js subscribes first (it
+  // defines MC_SCAN and loads after this file), so within one pass it paints
+  // the PM name and this then applies the swap over it. Cheap when nothing
+  // changed: one query, and the stores are read only if some card's name text
+  // differs from the last pass. Writes go through withoutObserver so this
+  // never schedules itself.
+  function scanPass() {
+    let dirty = false;
+    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+      if (dirty) return;
+      const n = card.querySelector('.ex-name, .lift-name');
+      if (n && _seen.get(card) !== n.textContent) dirty = true;
+    });
+    if (!dirty) return;
+    if (window.MC_SCAN && MC_SCAN.withoutObserver) MC_SCAN.withoutObserver(applyReplacements);
+    else applyReplacements();
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.MC_SCAN && MC_SCAN.subscribe) MC_SCAN.subscribe(scanPass);
+  });
   // Run after render.
   //
   // This is an ORDERING CONTRACT, not just a feature check (audit G-09): the

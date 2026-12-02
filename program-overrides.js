@@ -610,7 +610,12 @@
 
     // page-level name > global name > keep original
     var effName = (o && o.name) || gName;
-    if (effName) setText(nameEl, effName);
+    // App audit B-04 (owner decision 2026-12-01): today's swap wins on the
+    // card. mc-replace.js marks a swapped card with data-mc-swap-name and
+    // mc-setlog.js saves its sets under that name, so painting the PM name
+    // back over it made the card and its history disagree. The PM name
+    // returns on its own once the swap is cleared (no attribute → next pass).
+    if (effName && !card.getAttribute('data-mc-swap-name')) setText(nameEl, effName);
 
     if (o) {
       if (o.sets) {
