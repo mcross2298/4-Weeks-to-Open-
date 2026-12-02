@@ -74,6 +74,9 @@
 .editable{cursor:text;border-bottom:1px dashed rgba(52,211,153,0.4);padding-bottom:1px;display:inline-block;color:#ede7d9;}
 .editable:hover{background:rgba(52,211,153,0.08);border-radius:3px;}
 html[data-theme="light"] .tabs-bar{background:#f5f2ec;}
+/* App audit B-09 (owner decision 2026-12-01, the #432 fix): the active week tab kept
+   its dark-theme #34d399 on the cream bar, 1.72:1. Same hue, darkened: 6.88:1. */
+html[data-theme="light"] .tab.active{color:#065f46;border-bottom-color:#065f46;}
 html[data-theme="light"] .phase-note{background:rgba(52,211,153,0.08);color:#0d6e4f;}
 html[data-theme="light"] .phase-note strong{color:#1c1a17;}
 </style>
