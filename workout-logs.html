@@ -188,7 +188,9 @@ html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:va
 <body>
 
 <div class="topbar">
-  <a href="dashboard.html" class="back" onclick="sessionStorage.removeItem('mc_back_to')">←</a>
+  <!-- Settings review Phase 2 (3A): History is a bottom tab, so it opens the
+       side menu here like the other tabs; the Dashboard tab is the way Home. -->
+  <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="topbar-info">
     <div class="topbar-title">Workout Logs</div>
     <div class="topbar-sub">Completed workouts</div>
@@ -776,6 +778,7 @@ render();
 })();
 </script>
 <script src="mc-nav.js"></script>
+<script src="mc-drawer.js"></script>
 <script src="mc-haptics.js"></script>
 <!-- The muscle taxonomy is catalog-first (mc-classify.js / mc-muscle-map.js,
      roadmap Phase 2.2), and a catalog that is not loaded is not authoritative.

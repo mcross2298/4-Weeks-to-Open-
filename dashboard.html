@@ -138,9 +138,14 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:calc
 #scr-dashboard > .dash-bar > div:first-child{overflow:visible;}
 .dash-hello{padding:2px 18px 16px;display:flex;align-items:center;gap:12px;}
 .dash-hello .topbar-left{flex:1;min-width:0;}
-/* The way into Settings from Home (settings review, Phase 1): one tap, on the
-   greeting row because the sticky bar already holds five 48px controls. */
-.dash-settings{text-decoration:none;}
+/* The side menu's button (settings review Phase 2, option 1A): it took the
+   Phase 1 Settings gear's place on the greeting row, because the sticky bar
+   already holds five 48px controls. Settings is in the menu's System group. */
+/* With ☰ added, the Programs / Conditioning / Nutrition bars hold three 48px
+   controls; the title block takes what is left and its subtitle ellipsises
+   (Nutrition's pushed the theme toggle 22px off a 320px screen without this). */
+.tab-title{flex:1;min-width:0;}
+.tab-title .topbar-title,.tab-title .topbar-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .dash-hello .topbar-left{overflow:visible;}
 .dash-hello .avatar{width:48px;height:48px;cursor:pointer;}
 .avatar{
@@ -1481,9 +1486,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
         <div class="topbar-sub" id="todayDate"></div>
       </div>
     </div>
-    <a class="topbar-icon dash-settings" href="workout-settings.html" title="Settings" aria-label="Settings">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="#cfc9bf" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke="#cfc9bf" stroke-width="2" stroke-linejoin="round"/></svg>
-    </a>
+    <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 
   <div id="offlineBar" class="offline-bar">📵 Offline — showing cached content</div>
@@ -1713,7 +1716,8 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 ══════════════════════════════════════ -->
 <div class="screen" id="scr-programs">
   <div class="topbar">
-    <div>
+    <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tab-title">
       <div class="topbar-title">Programs</div>
       <div class="topbar-sub" id="flagCount"></div>
     </div>
@@ -1788,7 +1792,8 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 ══════════════════════════════════════ -->
 <div class="screen" id="scr-conditioning">
   <div class="topbar">
-    <div>
+    <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tab-title">
       <div class="topbar-title">Conditioning</div>
       <div class="topbar-sub">Cardio · conditioning · core</div>
     </div>
@@ -1815,7 +1820,8 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 ══════════════════════════════════════ -->
 <div class="screen" id="scr-nutrition">
   <div class="topbar">
-    <div>
+    <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tab-title">
       <div class="topbar-title">Nutrition</div>
       <div class="topbar-sub">Daily macros · goals · food log</div>
     </div>
@@ -3138,6 +3144,7 @@ function maybeCheckStreak(){
 <script>window.addEventListener('load',function(){setTimeout(function(){if(window.MC_AUTO)MC_AUTO.run();},2500);});</script>
 <script src="mc-backup-status.js"></script>
 <script src="mc-export.js"></script>
+<script src="mc-drawer.js"></script>
 <script src="mc-account.js"></script>
 <script src="mc-error-beacon.js"></script>
 <script src="mc-report.js"></script>

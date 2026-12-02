@@ -152,3 +152,51 @@ covers the phone it was made on.
   program's own `href`; the gate checks History files every fixture workout
   under a program, and fails on the old code.
 
+
+## Settings review against the finance app (2026-12-02)
+
+The owner reviewed Settings and the side menu against the household finance
+app, which they named the reference standard. Options were drawn as
+before/after mockups and chosen through check-ins.
+
+### `SR1` — Settings page ✅ shipped (#479)
+
+- Each switch says whose setting it is: **This phone**, **Account** or
+  **Saves now**. The tag comes from `store-registry.json`'s `sync` flag.
+  `tools/check-settings-scope.js` fails if a tag and the registry disagree.
+- Section chips at the top, and Backup and Install rows. Staged Cancel /
+  Save changes is kept (owner decision, 2026-11-21).
+
+### `SR2` — side menu ✅ (this change)
+
+Decisions on record (owner, 2026-12-02):
+
+- **The ☰ button is on hub screens only.** That means Home's greeting row,
+  the Programs, Conditioning and Nutrition top bars, History and Stats.
+  **Workout pages get no ☰:** M4 already retired a floating top control
+  there because the session bar covered it.
+- **1A:** ☰ replaces SR1's Settings gear on Home's greeting row. Settings is
+  now under System in the menu.
+- **3A:** History's ← becomes ☰. Stats keeps ← and gets ☰ before its theme
+  toggle. This was a recommendation the owner did not overrule. Change it
+  here if they do.
+- **The bottom tabs stay, and Home keeps every card.** The menu repeats no
+  tab destination.
+- **Contents, in order:**
+  - Home
+  - Train: Quick Pump, Max-Out Calculator, Bonus workouts
+  - Track: Stats, MC Wrapped
+  - System: Settings, Account, Quick Tour, Program guide, Report a problem
+- **The header shows the name and a sync line.** Storage full comes first,
+  then sets waiting in the outbox, then signed out, then signed in with the
+  time since the last sync. Tapping the sync line opens the account sheet.
+
+Implementation:
+
+- `mc-drawer.js` (`MC_DRAWER`) is adopted by `mc-sheet.js` through
+  `data-mc-sheet`, which gives it a dialog role, focus, Escape, Back and
+  scroll lock.
+- Account and Report lazily load `mc-account.js` and `mc-report.js`.
+- `tools/check-drawer.js` pins three things: the button counts per hub, the
+  item list, and that every link opens a real page. It fails if any other
+  page carries the button.

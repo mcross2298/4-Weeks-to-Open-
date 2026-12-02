@@ -148,7 +148,9 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
     <div class="topbar-title">Stats</div>
     <div class="topbar-sub">Your training, charted</div>
   </div>
-  <div class="topbar-icon mc-theme-toggle" onclick="if(window.MC_APPEARANCE)MC_APPEARANCE.toggle();" style="cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Toggle light/dark mode" role="button" tabindex="0" aria-label="Toggle light/dark mode" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+  <!-- Settings review Phase 2 (3A): Stats keeps its way back, and opens the side menu. -->
+  <button type="button" class="mc-drawer-btn" style="margin-left:auto;" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="topbar-icon mc-theme-toggle" onclick="if(window.MC_APPEARANCE)MC_APPEARANCE.toggle();" style="margin-left:0;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="Toggle light/dark mode" role="button" tabindex="0" aria-label="Toggle light/dark mode" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
     <svg class="theme-icon-dark" width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke="#cfc9bf" stroke-width="2" stroke-linejoin="round"/></svg>
     <svg class="theme-icon-light" width="17" height="17" viewBox="0 0 24 24" fill="none" style="display:none;"><circle cx="12" cy="12" r="4.5" stroke="#cfc9bf" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" stroke="#cfc9bf" stroke-width="2" stroke-linecap="round"/></svg>
   </div>
@@ -249,6 +251,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
 </div>
 
 <script src="mc-nav.js"></script>
+<script src="mc-drawer.js"></script>
 <script src="mc-chart.js"></script>
 <!-- The muscle taxonomy is catalog-first (mc-classify.js / mc-muscle-map.js,
      roadmap Phase 2.2), and a catalog that is not loaded is not authoritative.
