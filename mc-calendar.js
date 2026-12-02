@@ -159,7 +159,9 @@
 
     var chevron = collapsed ? '▸' : '▾';
     var head =
-      '<div class="sec-header cal-toggle-header" style="margin-bottom:0;cursor:pointer;" id="calToggleHeader" aria-expanded="' + (!collapsed) + '">' +
+      // UX review #1: a real control (role, focus, Enter/Space, 48px), not a
+      // clickable div that only a pointer could reach.
+      '<div class="sec-header cal-toggle-header" style="margin-bottom:0;cursor:pointer;min-height:48px;" id="calToggleHeader" role="button" tabindex="0" aria-controls="calendarCard" aria-label="Training calendar, ' + (collapsed ? 'collapsed' : 'expanded') + '" aria-expanded="' + (!collapsed) + '">' +
         '<div class="sec-title">History <span class="cal-chevron">' + chevron + '</span></div>' +
         '<a class="sec-link" href="workout-logs.html" style="text-decoration:none;" onclick="event.stopPropagation()">All logs →</a>' +
       '</div>';
@@ -191,7 +193,13 @@
 
     // wire header toggle
     var toggleHeader = host.querySelector('#calToggleHeader');
-    if (toggleHeader) toggleHeader.onclick = function () { toggle(); };
+    if (toggleHeader) {
+      toggleHeader.onclick = function () { toggle(); };
+      toggleHeader.onkeydown = function (e) {
+        if (e.target !== toggleHeader) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      };
+    }
 
     // wire interactions (only when expanded)
     host.querySelectorAll('.cal-nav').forEach(function (b) {
