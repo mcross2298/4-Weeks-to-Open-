@@ -8,7 +8,11 @@
 //   - a listed shard has no shard_<name> function, or no dispatcher entry;
 //   - a gate file a shard runs does not exist;
 //   - a full-tree gate runs in two shards (one copy is waste, and the next
-//     rebalance tends to delete the wrong one).
+//     rebalance tends to delete the wrong one);
+//   - a gate run in parts (`--part=x`) is missing one of its parts on either
+//     tree, or also runs whole there. The parts are the ones the gate itself
+//     lists as `const PARTS = [...]`, so a third part added there fails here
+//     until a shard runs it.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -45,19 +49,45 @@ const bodyOf = (s) => {
 };
 
 const seen = new Map();
+// tree -> file -> Set of parts run ('' = the whole gate)
+const partsRun = { full: new Map(), min: new Map() };
 for (const s of listed) {
   if (!dispatch.includes(s)) errors.push(`shard "${s}" is missing from the script's case dispatcher`);
   const body = bodyOf(s);
   if (body == null) { errors.push(`shard "${s}" has no shard_${s}() function`); continue; }
-  const code = body.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
-  const files = [...code.matchAll(/((?:tools|GO_LIVE)\/[\w./-]+\.js)(?![\w.])/g)].map((m) => m[1]);
-  if (!files.length) errors.push(`shard "${s}" runs no gate`);
-  for (const f of new Set(files)) {
+  const lines = body.split('\n').filter((l) => !/^\s*#/.test(l));
+  const runs = [];
+  for (const l of lines) {
+    const part = (l.match(/--part=(\w+)/) || [])[1] || '';
+    for (const m of l.matchAll(/((?:tools|GO_LIVE)\/[\w./-]+\.js)(?![\w.])/g)) runs.push({ f: m[1], part });
+  }
+  if (!runs.length) errors.push(`shard "${s}" runs no gate`);
+  const tree = full.includes(s) ? 'full' : 'min';
+  const keys = new Set();
+  for (const { f, part } of runs) {
+    const key = part ? `${f} --part=${part}` : f;
+    if (keys.has(key)) continue;
+    keys.add(key);
     if (!fs.existsSync(path.join(root, f))) errors.push(`shard "${s}" runs ${f}, which does not exist`);
-    if (full.includes(s)) {
-      if (seen.has(f)) errors.push(`${f} runs in both "${seen.get(f)}" and "${s}"`);
-      else seen.set(f, s);
+    if (!partsRun[tree].has(f)) partsRun[tree].set(f, new Set());
+    partsRun[tree].get(f).add(part);
+    if (tree === 'full') {
+      if (seen.has(key)) errors.push(`${key} runs in both "${seen.get(key)}" and "${s}"`);
+      else seen.set(key, s);
     }
+  }
+}
+for (const tree of ['full', 'min']) {
+  for (const [f, parts] of partsRun[tree]) {
+    const named = [...parts].filter(Boolean);
+    if (!named.length) continue;
+    if (parts.has('')) errors.push(`${f} runs whole and in parts on the ${tree} tree`);
+    const src = fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : '';
+    const decl = src.match(/const PARTS = \[([^\]]*)\]/);
+    if (!decl) { errors.push(`${f} is run with --part but declares no const PARTS = [...]`); continue; }
+    const want = decl[1].split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+    for (const w of want) if (!parts.has(w)) errors.push(`${f} --part=${w} runs on no ${tree}-tree shard, so those checks never run there`);
+    for (const n of named) if (!want.includes(n)) errors.push(`${f} --part=${n} is not one of its PARTS (${want.join(', ')})`);
   }
 }
 
@@ -65,4 +95,4 @@ if (errors.length) {
   console.error('check-ci-shards: FAIL\n  ' + errors.join('\n  '));
   process.exit(1);
 }
-console.log(`check-ci-shards: OK — ${full.length} full-tree shards (${seen.size} gates, each once), ${mini.length} minified shards, all in verify.yml's matrices`);
+console.log(`check-ci-shards: OK — ${full.length} full-tree shards (${seen.size} gate runs, each once, every part covered), ${mini.length} minified shards, all in verify.yml's matrices`);

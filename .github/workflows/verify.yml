@@ -598,7 +598,7 @@ jobs:
       # every failure, as the single serial step did.
       fail-fast: false
       matrix:
-        shard: [journeys, layout, durability, flagship, contrast]
+        shard: [journeys, layout, durability-a, durability-b, flagship, contrast]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -648,14 +648,14 @@ jobs:
     # and drives the journeys that would break first if minification changed
     # behaviour: the page smoke test, the complete-workout journeys, the session
     # durability journeys, the flagship scenarios and the crash journal.
-    # Split in two shards (min-journeys, min-durability) for the same reason as
-    # the browser gates above.
+    # Split in three shards (min-journeys, min-durability-a, min-durability-b)
+    # for the same reason as the browser gates above.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [min-journeys, min-durability]
+        shard: [min-journeys, min-durability-a, min-durability-b]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

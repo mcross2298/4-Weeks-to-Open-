@@ -45,6 +45,8 @@ const W = 320, H = 700;
 // check]; at 320 on a healthy page they measure 65-80px. 44 is the floor for a
 // box a thumb has to type into, and far above the 10px the defect produced.
 const MIN_INPUT = 44;
+// Page states measured at once. CI's runner has 4 cores.
+const CONCURRENCY = 4;
 const STATES = ['', '?day=1'];
 
 function loggerPages() {
@@ -61,17 +63,39 @@ function loggerPages() {
   const pages = loggerPages();
   if (!pages.length) { console.error('TOOL FAULT: found no page that loads the set logger'); process.exit(2); }
   const browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});
-  const ctx = await browser.newContext({ viewport: { width: W, height: H } });
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const fonts = await fontCache.prepare();
-  await fonts.install(ctx);
+
+  // A pool of CONCURRENCY workers, each page state in a context of its own
+  // (check-touch-targets.js's shape). One shared context, one page at a
+  // time took about 3 minutes in CI; a fresh context also measures every
+  // page from empty storage, whatever order the pages load in.
+  const jobs = [];
+  for (const pg of pages) for (const q of STATES) jobs.push({ pg, q });
+  const results = new Array(jobs.length);
+  let next = 0;
+  async function worker() {
+    while (next < jobs.length) {
+      const n = next++;
+      results[n] = await measureState(jobs[n].pg, jobs[n].q);
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  await browser.close();
 
   const fails = [];
   let measured = 0, rowsSeen = 0;
-  for (const pg of pages) {
-    for (const q of STATES) {
+  for (const r of results) {
+    if (r.rows) { measured++; rowsSeen += r.rows; }
+    fails.push(...r.fails);
+  }
+
+  async function measureState(pg, q) {
+      const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+      await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+      await fonts.install(ctx);
       const p = await ctx.newPage();
       const label = pg + q;
+      const out = { rows: 0, fails: [] };
       try {
         await p.goto(BASE + '/' + pg + q, { waitUntil: 'load', timeout: 20000 });
         await p.waitForTimeout(900);
@@ -135,17 +159,16 @@ function loggerPages() {
           }
           return { rows: rows.length, bad };
         }, { W, MIN_INPUT });
-        if (r.rows) { measured++; rowsSeen += r.rows; }
+        out.rows = r.rows;
         // One line per distinct problem, so a page with 30 identical rows
         // reports the shape once and stays readable in a CI log.
-        [...new Set(r.bad)].slice(0, 6).forEach((b) => fails.push(label + ': ' + b));
+        [...new Set(r.bad)].slice(0, 6).forEach((b) => out.fails.push(label + ': ' + b));
       } catch (e) {
-        fails.push(label + ': threw: ' + String(e.message).slice(0, 600));
+        out.fails.push(label + ': threw: ' + String(e.message).slice(0, 600));
       }
-      await p.close();
-    }
+      await ctx.close();
+      return out;
   }
-  await browser.close();
 
   console.log('check-set-rows against ' + BASE + ' at ' + W + 'px: ' + pages.length + ' logger pages, ' +
     measured + ' states with set rows, ' + rowsSeen + ' rows measured');
