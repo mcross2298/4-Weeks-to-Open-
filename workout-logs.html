@@ -57,15 +57,16 @@ html[data-theme="light"] .hero-title{color:#1c1a17;}
 html[data-theme="light"] .hero-sub{color:#6b6459;}
 html[data-theme="light"] .stats-bar{background:rgba(28,26,23,0.08);border-bottom-color:rgba(28,26,23,0.08);}
 html[data-theme="light"] .stat{background:#f5f2ec;}
-html[data-theme="light"] .stat-num{color:var(--accent,#826919);}
+html[data-theme="light"] .stat-num{color:var(--text);}
 html[data-theme="light"] .back{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);color:var(--accent,#826919);}
 html[data-theme="light"] .wl-tab{background:rgba(28,26,23,0.04);border-color:rgba(28,26,23,0.12);color:#4a453f;}
 html[data-theme="light"] .wl-tab.active{background:rgba(212,175,55,0.14);border-color:rgba(130,105,25,0.4);color:var(--accent,#826919);}
 html[data-theme="light"] .log-card{background:#faf7f0;border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .log-name{color:#1c1a17;}
-html[data-theme="light"] .set-row{background:rgba(28,26,23,0.04);}
+html[data-theme="light"] body .set-row{background:rgba(28,26,23,0.04);}
 html[data-theme="light"] .set-ex{color:#1c1a17;}
-html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:var(--accent,#826919);}
+html[data-theme="light"] .set-data{color:var(--text);}
+html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:var(--accent,#826919);}
 
 .hero{background:linear-gradient(135deg,#0a1628,#020b18);border-bottom:1px solid rgba(212,175,55,0.15);padding:20px 18px 22px;margin-bottom:0;}
 .hero-eyebrow{font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.25em;color:#d4af37;text-transform:uppercase;margin-bottom:8px;}
@@ -75,7 +76,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 /* Stats bar */
 .stats-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);}
 .stat{background:#0a0a0a;padding:14px 12px;text-align:center;}
-.stat-num{font-size:calc(var(--fs-3xl) + 2px);font-weight:900;color:#d4af37;letter-spacing:-0.02em;}
+.stat-num{font-size:calc(var(--fs-3xl) + 2px);font-weight:700;color:var(--text);letter-spacing:-0.02em;}
 .stat-label{font-size:var(--fs-2xs);font-weight:700;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-top:2px;}
 
 /* Content */
@@ -87,16 +88,16 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 .log-card{background:#111;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;margin-bottom:10px;position:relative;overflow:hidden;}
 .log-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--prog-color,#d4af37);border-radius:0 2px 2px 0;}
 .log-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
-.log-name{font-size:var(--fs-lg);font-weight:800;color:#fff;line-height:1.3;}
+.log-name{font-size:var(--fs-lg);font-weight:700;color:#fff;line-height:1.3;}
 .log-date{font-size:var(--fs-2xs);color:var(--muted);font-weight:600;white-space:nowrap;margin-left:8px;flex-shrink:0;}
 .log-meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
-.log-tag{font-size:var(--fs-2xs);font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid rgba(255,255,255,0.07);letter-spacing:0.05em;}
+.log-tag{font-size:var(--fs-2xs);font-weight:600;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid rgba(255,255,255,0.07);letter-spacing:0.05em;}
 .log-tag.gold{background:rgba(212,175,55,0.1);color:#d4af37;border-color:rgba(212,175,55,0.25);}
 .log-sets{display:flex;flex-direction:column;gap:6px;}
 .set-row{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#0d0d0d;border-radius:8px;}
 .set-ex{font-size:var(--fs-xs);font-weight:700;color:#ede7d9;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .set-swap{font-weight:600;color:var(--muted,#8a8377);}
-.set-data{font-size:var(--fs-xs);color:#d4af37;font-weight:700;white-space:nowrap;}
+.set-data{font-size:var(--fs-xs);color:var(--text);font-weight:600;white-space:nowrap;}
 .set-pr{font-size:var(--fs-2xs);font-weight:900;background:rgba(212,175,55,0.15);color:#d4af37;border-radius:4px;padding:1px 5px;letter-spacing:0.06em;border:1px solid rgba(212,175,55,0.25);}
 .log-duration{font-size:var(--fs-2xs);color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:5px;}
 
@@ -109,7 +110,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 
 /* Clear btn */
 .clear-btn{
-  display:block;width:100%;padding:12px;
+  display:block;width:100%;min-height:48px;padding:12px;
   background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
   border-radius:12px;color:#f87171;font-size:var(--fs-sm);font-weight:700;
   cursor:pointer;font-family:inherit;margin-top:16px;letter-spacing:0.03em;
@@ -119,7 +120,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 
 /* Sessions / Programs tabs */
 .wl-tabs{display:flex;gap:8px;padding:14px 18px 0;}
-.wl-tab{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);
+.wl-tab{flex:1;min-height:48px;padding:10px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);
   background:#111;color:var(--muted);font-size:var(--fs-sm);font-weight:800;text-align:center;
   cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;}
 .wl-tab.active{background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.4);color:#d4af37;}
@@ -135,7 +136,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 .prog-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
   background:var(--prog-color,#d4af37);border-radius:0 2px 2px 0;}
 .prog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.prog-name{font-size:var(--fs-lg);font-weight:800;color:#fff;}
+.prog-name{font-size:var(--fs-lg);font-weight:700;color:#fff;}
 .prog-meta{font-size:var(--fs-2xs);color:var(--muted);font-weight:600;margin-top:4px;}
 .prog-chev{font-size:var(--fs-xs);color:var(--muted);transition:transform 0.2s;flex-shrink:0;}
 .prog-card.open .prog-chev{transform:rotate(180deg);}
@@ -197,7 +198,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 </div>
 
 <div class="hero">
-  <div class="hero-eyebrow">📊 Training History</div>
+  <div class="hero-eyebrow">Training history</div>
   <h1 class="hero-title">Workout Logs</h1>
   <p class="hero-sub">Every completed workout with sets logged, weights used, and personal records.</p>
 </div>
@@ -210,8 +211,8 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 <div id="backupStatus" style="display:none;"></div>
 
 <div class="wl-tabs">
-  <button class="wl-tab active" id="wlTabSessions" onclick="switchTab('sessions')">📅 Sessions</button>
-  <button class="wl-tab" id="wlTabPrograms" onclick="switchTab('programs')">🏋️ Programs</button>
+  <button class="wl-tab active" id="wlTabSessions" onclick="switchTab('sessions')"><i data-mc-icon="calendar"></i>Sessions</button>
+  <button class="wl-tab" id="wlTabPrograms" onclick="switchTab('programs')"><i data-mc-icon="dumbbell"></i>Programs</button>
 </div>
 
 <div class="content">
@@ -229,6 +230,7 @@ html[data-theme="light"] .set-data,html[data-theme="light"] .set-pr,html[data-th
 <script src="mc-pm-data.js"></script>
 <script src="mc-program-store.js"></script>
 <script src="mc-program-pub.js"></script>
+<script src="mc-icons.js"></script>
 <script src="mc-log-read.js"></script>
 <script>
 const WL_KEY = 'mc_workout_log_v1';
@@ -391,7 +393,7 @@ function renderSessionCard(kind, idx, prog){
           <div class="log-date">${e.date}</div>
         </div>
         <div class="log-meta-row">
-          <span class="log-tag gold">${prog.name}</span>
+          <span class="log-tag gold">${window.MC_ICONS?MC_ICONS.strip(prog.name):prog.name}</span>
           <span class="log-tag">${e.doneSets} sets</span>
           <span class="log-tag">${e.doneReps} reps</span>
           <span class="log-tag gold">${e.pct}% complete</span>
@@ -417,10 +419,10 @@ function renderSessionCard(kind, idx, prog){
         <div class="log-date">${log.time||''}</div>
       </div>
       <div class="log-meta-row">
-        <span class="log-tag gold">${prog.name}</span>
+        <span class="log-tag gold">${window.MC_ICONS?MC_ICONS.strip(prog.name):prog.name}</span>
         <span class="log-tag">${logSets.length} set${logSets.length!==1?'s':''}</span>
-        ${log.duration?`<span class="log-tag">⏱ ${log.duration}</span>`:''}
-        ${log.prs?`<span class="log-tag gold">🏆 ${log.prs} PR${log.prs>1?'s':''}</span>`:''}
+        ${log.duration?`<span class="log-tag">${window.MC_ICONS?MC_ICONS.html('timer'):''} ${log.duration}</span>`:''}
+        ${log.prs?`<span class="log-tag gold">${window.MC_ICONS?MC_ICONS.html('trophy'):''} ${log.prs} PR${log.prs>1?'s':''}</span>`:''}
       </div>
       <div class="log-sets">${setsHtml}${moreSets}</div>
     </div>`;
@@ -451,7 +453,7 @@ function openDetail(kind, idx){
     <div class="wl-sheet-title">${e.program||e.pid}</div>
     <div class="wl-sheet-sub">${e.date} · ${statusLine}</div>
     <div class="wl-sheet-tags">
-      <span class="log-tag gold">${prog.name}</span>
+      <span class="log-tag gold">${window.MC_ICONS?MC_ICONS.strip(prog.name):prog.name}</span>
       <span class="log-tag">${e.exDone}/${e.exTotal} exercises</span>
       <span class="log-tag">${e.doneSets} sets</span>
       <span class="log-tag">${e.doneReps} reps</span>
@@ -578,14 +580,14 @@ function renderSessionsTab(){
   }
 
   let html = `<div class="lp-hint">Tip: long-press any card to delete it</div>` +
-             renderBucket('🏋️ Program Workouts', buckets.program) +
-             renderBucket('📋 Individual / Standalone', buckets.standalone);
+             renderBucket('Program workouts', buckets.program) +
+             renderBucket('Individual / standalone', buckets.standalone);
 
   // Bug: this used to only ever appear when LOGS had entries and only ever
   // cleared WL_KEY — a session tracked live but never explicitly Finished
   // (mc_daily_v1) stuck around forever with no way to clear it at all once
   // LOGS was already empty.
-  if(LOGS.length || DAILY.length) html += `<button class="clear-btn" onclick="clearLogs()">🗑 Clear All Workout Logs</button>`;
+  if(LOGS.length || DAILY.length) html += `<button class="clear-btn" onclick="clearLogs()">Clear all workout logs</button>`;
   content.innerHTML = html;
 }
 
@@ -676,7 +678,7 @@ function renderProgramsTab(){
       <div class="prog-card${isOpen?' open':''}" style="--prog-color:${g.prog.color}" onclick="toggleProgram('${g.prog.id}')">
         <div class="prog-header">
           <div style="flex:1;">
-            <div class="prog-name">${g.prog.name}</div>
+            <div class="prog-name">${window.MC_ICONS?MC_ICONS.strip(g.prog.name):g.prog.name}</div>
             ${progressHtml}
           </div>
           <div class="prog-chev">▾</div>

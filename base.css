@@ -402,6 +402,8 @@ body[data-workout-layout="swipe"] [data-mc-cards] > .a-card{
    regardless of which of the two ends up being the real scroll boundary. */
 html{overscroll-behavior-y:contain;}
 body{background:var(--body-bg);min-height:100vh;color:var(--text);padding-bottom:48px;
+  /* UX review #4: fixed-width digits, so figures line up and timers do not jitter */
+  font-variant-numeric:tabular-nums;
   /* stop a downward pull at the top from reloading the page mid-workout */
   overscroll-behavior-y:contain;}
 
@@ -734,7 +736,7 @@ body{background:var(--body-bg);min-height:100vh;color:var(--text);padding-bottom
    Workout Summary (appended by mc-summary.js's injectSummaryButton()) is
    the secondary action, last in the stack. */
 .fw-bar{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(10,10,10,0.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,0.07);z-index:var(--z-fw-bar);display:flex;flex-direction:column;gap:6px;}
-.fw-btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:12px;color:#000;font-size:var(--fs-lg);font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:0.03em;-webkit-tap-highlight-color:transparent;}
+.fw-btn{width:100%;min-height:48px;padding:14px;background:var(--accent);border:none;border-radius:12px;color:#000;font-size:var(--fs-lg);font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:0.03em;-webkit-tap-highlight-color:transparent;}
 .fw-btn:active{opacity:0.85;transform:scale(0.98);}
 .fw-progress{font-size:var(--fs-2xs);font-weight:700;color:var(--muted2);white-space:nowrap;letter-spacing:0.04em;text-align:center;}
 /* --z-modal — see the stacking-contract block at the top of this file for
@@ -1345,8 +1347,8 @@ body.mc-has-nav .timer-float{height:64px;padding-bottom:0;}
    ========================================================================== */
 .mc-day-back{
   display:inline-flex; align-items:center; gap:6px;
-  min-height:44px; padding:0 16px; margin:0 0 12px;
-  border-radius:22px; cursor:pointer;
+  min-height:48px; padding:0 16px; margin:0 0 12px;
+  border-radius:24px; cursor:pointer;
   font-family:inherit; font-size:13px; font-weight:700;
   color:var(--accent);
   background:rgba(var(--accent-rgb),0.14);

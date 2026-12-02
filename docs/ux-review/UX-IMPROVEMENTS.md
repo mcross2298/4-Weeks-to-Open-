@@ -330,3 +330,108 @@ Tree-wide, there are 2,595 emoji literals in 173 `.html`/`.js` files (comments s
 - **Program identity** moves from glow to flat solid color: a spine, a band on the program's own page, and a tab, with an ink ring in day palettes. No program color value changes.
 
 **Not borrowed:** navy, the finance palettes and the system font stack (`DESIGN_ROADMAP.md`, Sep 2, 2026, keeps the two identities separate). Archivo and Manrope stay; the weights they are set at are what changes.
+
+---
+
+## Build log: Improvement #3, every page and every theme, gated (2026-12-01)
+
+The owner approved direction D and #3 first. Branch `ux/theme-coverage`.
+
+**The gate, `tools/check-touch-targets.js`.** It renders every page in three variants (dark 390, dark 430 and Sand 390), with the fixture athlete loaded and the real fonts routed. It counts two things per page:
+- Controls under 48px. Height is measured on every control; width only on icon-only controls, because a width that depends on text doesn't reproduce across Chromium builds.
+- Icon-only controls under 3:1 against their background, scored against the worst stop of any gradient behind them.
+
+It is a ratchet, with budgets in `tools/touch-budgets.json`, and it's wired into `verify.yml` beside `check-tap-intent`. It takes about 2.5 minutes for 432 renders, run 4 at a time. I proved it fails on two planted regressions before landing: History's tabs back to 40px, and the back icon back to its cream stroke.
+
+| Measured on the same tree, before → after | Before | After |
+|---|---|---|
+| Controls under 48px (432 renders) | 1,696 | **802** |
+| Icon-only controls under 3:1 | 14 | **0** |
+| Clean renders | 165 | **246** |
+| Light-mode contrast findings (`check-contrast.js`) | 251 | **169** |
+| `pm-mode-overview.html` light findings | 82 | **0** (budget lowered by hand) |
+
+No page got worse.
+
+**Fixed:**
+
+*Sand*
+- The program-page back icon on 14 pages. It was a hardcoded cream stroke at 1.05:1; it now uses `currentColor`, with a color per theme.
+- PM Mode. The top bar painted the page's own dark `--bg` behind a title that `mc-light.css` had turned dark. The page's `:root` `--text` was never switched for Sand, so `mc-light.css`'s `var(--text)` drew 71 bold phrases white on cream. The section chips had light text on a light background. The hero now keeps its text light, in the `quick-tour-overview` fix shape.
+
+*48px floor*
+- Shared: `.fw-btn`, `.mc-day-back` (44 → 48), the conditioning bar buttons (`mc-cond.js`), the first-use hint ✕ (`mc-hints.js`, 48 pages) and the bundles regenerated from them.
+- Single pages: Exercise Library's favorites (202 per page) and filter chips. That page's rule carried a second `min-height:44px` that overrode the first. Also History's tabs and Clear All, Stats' week arrows, mode toggle, top icon and Log weight, and Home's week arrows, nutrition strip, readiness strip and Browse all.
+- Small groups of pages: PM Mode's chips, the week tabs on five split pages, the guide and instructions links on seven landings, and the four non-`base.css` landings' back links and schedule toggle.
+- Program-page tier chip (21px tall): it keeps its size, and a 48px wrapper carries the tap and the button role.
+
+**Not fixed here; ratcheted, and listed by the gate with `--verbose`:**
+- The remaining 802 controls, mostly single-page components such as `.picker-workout` and `.round-btn`.
+- The tour dots (`.dot-nav`), a geometric ceiling already on record (`W3-2`).
+- 26 older `min-height:44px` floors from W-I2.
+
+**Freeze check: PASS.** No diff in `mc-pm-data.js`, `pmc-data.js`, `mc-data.js`, `mm-data.js`, `exercise-catalog.js`, `program-overrides.json`, `mc-theme.js`, `mc-setlog.js` or `mc-suggest.js`. `check-program-colors` and `check-day-colors` pass with unchanged inputs.
+
+### Definition of done (#3)
+
+| Check | Result |
+|---|---|
+| Touch targets ≥48px on changed screens | **PASS** on every screen fixed. 802 remain elsewhere, ratcheted (WARN fleet-wide) |
+| WCAG AA contrast in every theme | **PASS**, no page over budget (light 169, dark 56). The palette matrix arrives with #5 |
+| No flash of the wrong theme on cold load | **PASS by construction**: the head boot is on all 145 pages. Not re-tested on a device |
+| No half-themed page | **WARN**: PM Mode and the program back icon are fixed; the 17 branded-hero pages CLAUDE.md records are still ratcheted |
+| Accent never used as data | **FAIL**, out of scope; this is #4 |
+| Safe-area insets respected | **PASS**: no inset code touched; `check-topbar-inset` unchanged |
+| Drill-ins dismiss, return focus, survive Back | N/A (#2) |
+| Loading / empty / offline states | N/A |
+| Token and design-token gates | **PASS** (`check-design-tokens`) |
+| No broken links / leaks | **PASS** (`build-market.py --check`, `check-dangling-refs`) |
+| Freeze check | **PASS** |
+| No finance-repo private data read or copied | **PASS** |
+| Before / after / benchmark screenshots | **PASS**: `screens/after/` has 28 shots, 7 screens × 2 themes × 2 widths |
+| No console errors on changed pages | **PASS**: 0 of 36 renders |
+
+Other gates run: `check-tap-intent` 52/52, `test-mc-overlay-stack` 18/18, `test-mc-session-durability` 89/89, `build-bundles --check`, `build-sw --check`, `apply-head-contract --check`, `check-docs-currency`, `check-single-impl` and `check-gesture-contract`. `check-journey` fails the same two `back link` width checks with and without this change; that is the sandbox Chromium artifact CLAUDE.md records (F3-5).
+
+---
+
+## Build log: Improvement #4, real, not cartoon (2026-12-01)
+
+The owner chose direction D and the hybrid color rule. Branch `ux/real-not-cartoon`.
+
+**What changed:**
+- **`mc-icons.js`** (`MC_ICONS`): one 24px line-icon set (1.8 stroke, `currentColor`) for chrome, written in place via `data-mc-icon`. `MC_ICONS.strip()` drops a leading emoji from a label that comes from data, such as a program name, without changing the data. Program `icon:` fields are untouched. The module is not user-facing, so it is pinned in `check-docs-currency`'s `KNOWN_MODULES` and the tour has no new step.
+- **Stats:**
+  - Section titles, the eyebrow, PR markers, the readiness title and the link cards use line icons.
+  - The decorative muscle emoji beside each readiness label is gone.
+  - Figures are ink, not the pinned program's accent.
+- **History:**
+  - Eyebrow, tabs, section labels, duration and PR tags use icons or plain text.
+  - Figures and set weights are ink.
+  - Rows are flat in Sand; `mc-light.css` painted a gradient on every row.
+- **Home and Programs:**
+  - The constant `flagBreathe` glow is removed from the rail and the flagship cards. Each program keeps its solid top border and tint, from the generated CSS, which is untouched.
+  - The Max-Out and Wrapped tools, the coach note and the nutrition strip use line icons.
+- **Weight diet:** the heaviest components the probe named go to 600/700 (cards, tags, section titles, PR rows and labels).
+- **Tabular figures** on `body` in `base.css`.
+- **Settings:** switches are action gold in every program, not the pinned program's color.
+
+**Measured** with the same probe and fixture as Addendum 2, dark 390, before → after:
+
+| Screen | Emoji | Text ≥800 | Glows | Tabular figures |
+|---|---|---|---|---|
+| Home | 6 → 2 | 31% → 15% | 8 → 2 | 0% → 33% |
+| Programs | 0 → 0 | 19% → 1% | 6 → 1 | — |
+| History | 20 → 0 | 36% → 5% | 0 | 0% → 100% |
+| Stats | 43 → 0 | 41% → 10% | 0 | 0% → 100% |
+
+In Sand, History's gradient surfaces go from 49 to 1.
+
+**Not changed in #4:** emoji inside program data and on the session surface (workout cards), which R1–R6's durability gates cover. That is a follow-up.
+
+**Gates:**
+- Contrast is unchanged in both themes (light 169, dark 56, none over budget).
+- `check-touch-targets` budgets are tightened to 664.
+- `check-tap-intent` passes 52/52.
+- `check-design-tokens`, `check-dangling-refs`, `check-exports`, `check-docs-currency`, `build-sw --check`, `apply-head-contract --check` and `build-market --check` pass.
+- The screenshot baselines are rewritten from CI by the one-shot job, because tabular figures change digit widths.

@@ -165,7 +165,7 @@
     st.id = 'mcPulseCss';
     st.textContent =
       '#weeklyPulseStrip:empty{display:none;}' +
-      '.pulse-strip{display:flex;align-items:center;gap:8px;margin:0 18px 24px;padding:12px 14px;' +
+      '.pulse-strip{display:flex;align-items:center;gap:8px;margin:0 18px 24px;min-height:48px;padding:12px 14px;' +
         'background:var(--card-bg,#0f0f0f);border:1px solid rgba(255,255,255,0.07);border-radius:14px;' +
         'text-decoration:none;}' +
       '.pulse-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}' +

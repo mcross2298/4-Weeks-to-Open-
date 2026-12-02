@@ -88,7 +88,7 @@ body{background:var(--bg);min-height:100vh;color:var(--text);overflow-x:hidden;p
 .jump-row{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
 .jump-row::-webkit-scrollbar{display:none;}
 .jump{
-  flex-shrink:0;font-size:12px;font-weight:800;color:#d9d3c8;text-decoration:none;
+  flex-shrink:0;min-height:48px;display:inline-flex;align-items:center;font-size:12px;font-weight:800;color:#d9d3c8;text-decoration:none;
   background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:7px 13px;
 }
 .jump:active{border-color:var(--gold);color:var(--gold);}
@@ -192,6 +192,22 @@ html[data-theme="light"] .card-tx b,
 html[data-theme="light"] h1{color:#1c1a17;}
 html[data-theme="light"] .sec span,
 html[data-theme="light"] .ticks span{color:#4b453f;}
+/* UX review #3: the top bar painted the page's dark --bg in Sand while
+   mc-light.css turned its title dark, so the title vanished. The bar takes
+   the Sand ground; the back button follows the other Sand panels. */
+html[data-theme="light"] .topbar{background:#f5f2ec;}
+/* The page's :root declares dark --text, and mc-light.css colours bold runs
+   with var(--text) — so in Sand they resolved to white on cream. */
+html[data-theme="light"]{--text:#1c1a17;}
+html[data-theme="light"] .jump{color:#4b453f;}
+html[data-theme="light"] .back{background:#faf7f0;border-color:rgba(28,26,23,0.10);color:#0e7490;}
+/* The hero keeps its dark branded gradient in both themes, so its text is
+   pinned light in both (the quick-tour-overview.html fix shape). These must
+   stay after the generic light h1 rule above, which also matches .hero h1. */
+html[data-theme="light"] .hero h1{color:#faf7f0;}
+html[data-theme="light"] .hero p{color:#d9d3c8;}
+html[data-theme="light"] .hero .eyebrow,
+html[data-theme="light"] .hero .stat-chip{color:#22d3ee;}
 </style>
 <link rel="stylesheet" href="mc-light.css">
 </head>

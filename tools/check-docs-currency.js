@@ -195,6 +195,7 @@ const KNOWN_MODULES = [
   'mc-guided.js',
   'mc-haptics.js',
   'mc-hints.js',
+  'mc-icons.js',   // not user-facing: line icons for chrome (UX review #4)
   'mc-input-sheet.js',
   'mc-install.js',
   'mc-interval.js',
