@@ -127,7 +127,14 @@ if (!base) {
     const current = PNG.sync.read(shot);
     const baseline = PNG.sync.read(fs.readFileSync(baselinePath));
 
+    // On any failure, keep what this run SAW next to the baseline. A baseline
+    // can only be written by CI's own Chromium, so this screenshot is the one
+    // a deliberate change needs; verify.yml uploads it (and the diff) as an
+    // artifact, and rebaseline-visual.yml commits a fresh --update run.
+    const keepActual = () => fs.writeFileSync(path.join(BASELINE_DIR, entry.name + '.actual.png'), shot);
+
     if (current.width !== baseline.width || current.height !== baseline.height) {
+      keepActual();
       console.error('::error file=' + pg + '::visual ratchet — page dimensions changed (' +
         baseline.width + 'x' + baseline.height + ' -> ' + current.width + 'x' + current.height +
         '). If deliberate, re-baseline with --update.');
@@ -141,6 +148,7 @@ if (!base) {
     const pct = (mismatched / (width * height)) * 100;
 
     if (pct > MISMATCH_PCT) {
+      keepActual();
       const diffPath = path.join(BASELINE_DIR, entry.name + '.diff.png');
       fs.writeFileSync(diffPath, PNG.sync.write(diff));
       console.error('::error file=' + pg + '::visual ratchet regressed — ' + mismatched +

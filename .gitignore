@@ -3,3 +3,7 @@ New folder/
 Deploy-Guide.docx
 __pycache__/
 *.pyc
+
+# Visual ratchet failure output (uploaded by CI as an artifact, never committed)
+tools/visual-baselines/*.diff.png
+tools/visual-baselines/*.actual.png

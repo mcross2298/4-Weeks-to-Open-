@@ -1,0 +1,78 @@
+name: Re-baseline visual ratchet
+
+# Accept a DELIBERATE layout change on a PR branch: re-run the kitchen-sink
+# visual ratchet with --update inside CI, commit the new baselines to that
+# branch, then re-run PR checks on the new head.
+#
+# Why a workflow: a pixel baseline is only valid from the browser build that
+# enforces it (CLAUDE.md, "Fonts in browser gates"), so an agent sandbox or a
+# laptop cannot write one. Until 2026-12 each deliberate change meant adding a
+# temporary job to pr.yml, pushing, running it, and removing it again — about
+# three full CI rounds per change, four times in two days.
+#
+# Look first: a failing ratchet uploads what it saw (`visual-ratchet-<run>`
+# artifact on the PR checks run, `<page>.actual.png` and `<page>.diff.png`).
+# This workflow accepts whatever the page renders now; it does not judge it.
+#
+# Run it: Actions tab -> "Re-baseline visual ratchet" -> Run workflow, choosing
+# the PR branch. From a session:
+#   gh api -X POST repos/<owner>/<repo>/actions/workflows/rebaseline-visual.yml/dispatches -f ref=<branch>
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the baselines to the branch
+  actions: write    # re-run PR checks on the new head
+
+concurrency:
+  group: rebaseline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebaseline:
+    name: Re-baseline tools/visual-baselines/
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Refuse the default branch
+        # Baselines change through a reviewed PR, never straight onto main.
+        if: github.ref_name == github.event.repository.default_branch
+        run: |
+          echo "::error::Run this on a PR branch, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Playwright (pinned, Ubuntu packages cached)
+        # The same setup the ratchet is enforced with, so the baseline is
+        # written by the browser build that will check it.
+        uses: ./.github/actions/setup-playwright
+
+      - name: Write baselines from this environment
+        run: |
+          python3 -m http.server 8080 > /dev/null 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:8080/index.html >/dev/null && break; sleep 0.5; done
+          NODE_PATH=/tmp/pw-ci/node_modules node tools/check-visual-ratchet.js http://localhost:8080 --update
+
+      - name: Commit, push, and re-run PR checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- tools/visual-baselines/)" ]; then
+            echo "No baseline changed in this environment; nothing to commit."
+            exit 0
+          fi
+          git status --short -- tools/visual-baselines/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- 'tools/visual-baselines/*.png' ':!tools/visual-baselines/*.diff.png' ':!tools/visual-baselines/*.actual.png'
+          git commit -m "Re-baseline tools/visual-baselines/ from real CI (rebaseline-visual.yml, run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref_name }}"
+          # A push made with this token starts no workflow, so the new head
+          # would sit with no checks. workflow_dispatch is the documented
+          # exception: re-run PR checks on the branch, which now points at
+          # the baseline commit.
+          gh workflow run pr.yml --ref "${{ github.ref_name }}"
+          echo "PR checks dispatched on ${{ github.ref_name }}."

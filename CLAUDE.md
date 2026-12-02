@@ -182,10 +182,19 @@ workflow below, so a green CI run does not exercise them.
   ruleset on `main` **requires the check names** `verify / Headless render
   smoke test` and `verify / Minified build (the code pages.yml deploys)`, so
   those stay as summary jobs over the shards; rename them only together with
-  the ruleset. Playwright is **pinned** (`1.65.2`, with `pixelmatch`/`pngjs`)
-  in `verify.yml`, `live-qa.yml` and `market-deploy.yml` together; upgrade
-  it in its own PR, since a new Chromium can move the pixel and contrast
-  ratchets. The gate list (everything above, plus a
+  the ruleset. Playwright is **pinned in one place**,
+  `.github/actions/setup-playwright` (`1.65.2`, with `pixelmatch`/`pngjs`),
+  which every workflow uses and which caches Playwright's Ubuntu packages
+  (the mirror once took 6.5 min of a 30 s install); upgrade it in its own PR,
+  since a new Chromium can move the pixel and contrast ratchets.
+  **Accepting a deliberate visual change:** a failing visual ratchet uploads a
+  `visual-ratchet-<run>` artifact (`<page>.actual.png`, `<page>.diff.png`);
+  look at it, then run the **"Re-baseline visual ratchet"** workflow
+  (`rebaseline-visual.yml`) on the PR branch — `gh api -X POST
+  repos/mcross2298/4-Weeks-to-Open-/actions/workflows/rebaseline-visual.yml/dispatches
+  -f ref=<branch>`. It writes the baselines with CI's own browser, commits
+  them and re-runs PR checks. **Never add a temporary re-baseline job to
+  `pr.yml` again**; that was three CI rounds per change. The gate list (everything above, plus a
   headless-Chromium render smoke test, a contrast ratchet
   (`tools/check-contrast.js`, light-mode budgets in `tools/contrast-budgets.json`;
   `--dark` runs the same probe against dark's own `tools/contrast-budgets-dark.json`,
