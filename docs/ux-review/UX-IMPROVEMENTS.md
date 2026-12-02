@@ -588,3 +588,19 @@ Shared modules first, so every logging page changes together. The Modality Matri
 - **48px backlog: 664 → 124** under-48 controls across 432 renders. One `base.css` block raises the most common shapes: conditioning Start/Reset/steppers, giant-set round buttons, week/day tabs, the builder's week picker, the PMC picker rows. It uses `body .x`, the same reach the `.tabs-bar .tab` rule uses. The two tour pages' contents links went to 48px. Budgets are re-seeded; every change is a decrease. What's left is mostly the tour dots (`W3-2`, a known geometric ceiling) and single-page links.
 
 **Found, not fixed (separate bug):** `pmc-workout.html` opened with no workout chosen shows an unstyled picker. Its `.picker-*` CSS lives on `cat-pmc.html`, not on that page. This predates the redesign.
+
+## Build log: Hybrid A, PR 4, finished exercises fold into one row (2026-12-02)
+
+The owner compared "fold into one row" and "dim each" on a live two-phone demo and chose the fold.
+
+- **What it does.** Once two or more finished units share a list, they hide behind one "N exercises done" row (48px, dashed green, ✓ icon, a dot per exercise) placed before the list's first unit. Tapping the row shows them as the ✓ strips they always were; tapping again hides them. On mm-p1 Day 1, with six exercises done, the current lift moves from about 360px down the list to about 68px.
+- **Where it lives.** `refold()` in `mc-setlog.js`, with its CSS in `mc-setlog.css`, so all 79 logging pages get it at once. It runs, debounced, from `setCollapsed()` and `updateCount()`, the two places a card's finished or collapsed state changes. It writes only when something changes.
+- **Rules:**
+  - A unit is a card, or a whole superset/tri-set (`.ss-card`) once every leg is done.
+  - The row counts exercises, so a finished tri-set adds three.
+  - Only finished, collapsed, inactive units fold. Opening one, for example to untick a set, takes it out of the fold with no extra code.
+  - A list in reorder mode (`.mc-reordering`) never folds.
+  - A fold row whose list re-rendered away is removed.
+- **Verified by driving it** on mm-p1: it folds at two finished exercises, counts a tri-set as three, opens and closes, an untick pulls the card back out, and it survives a reload. No page errors.
+- **Gates:** `test-mc-session-durability` 89/89, `test-mc-crash-journal`, `check-tap-intent` 54/54, `test-mc-overlay-stack` 18/18, `test-mc-exercise-identity`, `test-mc-pr-scope`, `test-mc-swap-vs-override`, `test-mc-setlog-concurrency`, plus the static gates. The remaining browser gates are listed in the PR.
+- Quick Tour describes the fold.

@@ -1905,6 +1905,7 @@
     if (stripEl) {
       stripEl.classList.toggle('is-done', allDone);
       paintStripBar(stripEl, done, rows.length);
+      scheduleRefold();
       var dotEl = stripEl.querySelector('.mcl-strip-dot');
       if (dotEl) {
         var idxEl2 = card.querySelector('.a-idx');
@@ -1993,6 +1994,103 @@
     card.classList.toggle('mcl-collapsed', val);
     var strip = card.querySelector('.mcl-strip');
     if (strip) strip.setAttribute('aria-expanded', String(!val));
+    scheduleRefold();
+  }
+
+  // ---- UX hybrid A, PR 4: fold finished exercises into one row -------------
+  // A finished exercise already rests as a green ✓ strip (R3). Six of them is
+  // ~360px of done work between the header and the lift you are on. Once two or
+  // more finished units share a list, they hide behind ONE "N done" row placed
+  // before the list's first unit; tapping it shows them, each as the strip it
+  // always was. Owner decision 2026-12-02 (fold, not dim), from the live demo.
+  //   • A unit is a card, or a whole superset (.ss-card) once every leg is done.
+  //   • Only units that are finished, collapsed and not active fold, so opening
+  //     one (to untick a set) takes it out of the fold with no extra code.
+  //   • A list in reorder mode (.mc-reordering) never folds: every card shows.
+  //   • Writes only when something changes (A-2's rule, held by the perf gate).
+  var FOLD_MIN = 2;
+  var refoldTimer = null;
+  function scheduleRefold() {
+    if (refoldTimer) return;
+    refoldTimer = setTimeout(function () { refoldTimer = null; try { refold(); } catch (e) {} }, 0);
+  }
+  function legsOfUnit(u) {
+    if (u.classList.contains('ss-card')) return Array.prototype.slice.call(u.querySelectorAll('.ss-ex'));
+    return [u];
+  }
+  function isFinishedUnit(u) {
+    var legs = legsOfUnit(u);
+    if (!legs.length) return false;
+    for (var i = 0; i < legs.length; i++) {
+      var m = legs[i], s = m.querySelector('.mcl-strip');
+      if (!s || !s.classList.contains('is-done') || !m.classList.contains('mcl-collapsed') || m.classList.contains('active')) return false;
+    }
+    return true;
+  }
+  var FOLD_CHECK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function paintFoldRow(row, n, open) {
+    var label = n + ' exercises done';
+    var aria = n + ' finished exercises, ' + (open ? 'tap to hide them' : 'tap to show them');
+    if (row.getAttribute('data-n') !== String(n)) {
+      row.setAttribute('data-n', String(n));
+      var dots = '';
+      for (var i = 0; i < Math.min(n, 12); i++) dots += '<i></i>';
+      row.innerHTML = '<span class="mcl-fold-ico">' + FOLD_CHECK + '</span><span class="mcl-fold-lbl">' + label +
+        '</span><span class="mcl-fold-dots" aria-hidden="true">' + dots + '</span><span class="mcl-fold-chev" aria-hidden="true">›</span>';
+    }
+    if (row.getAttribute('aria-expanded') !== String(open)) row.setAttribute('aria-expanded', String(open));
+    if (row.getAttribute('aria-label') !== aria) row.setAttribute('aria-label', aria);
+  }
+  function refold() {
+    var units = [];
+    Array.prototype.forEach.call(document.querySelectorAll(UNIT_SEL_R3), function (c) {
+      if (!c.querySelector('.mcl-strip')) return;
+      var u = groupOf(c);
+      if (units.indexOf(u) < 0) units.push(u);
+    });
+    var parents = [], lists = [];
+    units.forEach(function (u) {
+      var p = u.parentElement;
+      if (!p) return;
+      var k = parents.indexOf(p);
+      if (k < 0) { parents.push(p); lists.push([u]); } else lists[k].push(u);
+    });
+    // a fold row whose list no longer has units (a re-render) goes too
+    Array.prototype.forEach.call(document.querySelectorAll('.mcl-fold'), function (r) {
+      if (parents.indexOf(r.parentElement) < 0) r.remove();
+    });
+    parents.forEach(function (p, k) {
+      var list = lists[k];
+      var done = list.filter(isFinishedUnit);
+      var fold = !p.classList.contains('mc-reordering') && done.length >= FOLD_MIN;
+      var row = null;
+      for (var c = p.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('mcl-fold')) { row = c; break; }
+      if (!fold) {
+        if (row) row.remove();
+        list.forEach(function (u) { if (u.classList.contains('mcl-folded')) u.classList.remove('mcl-folded'); });
+        return;
+      }
+      if (!row) {
+        row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'mcl-fold';
+        row.addEventListener('click', function (e) {
+          e.stopPropagation();
+          p.__mclFoldOpen = !p.__mclFoldOpen;
+          refold();
+        });
+      }
+      if (list[0].previousElementSibling !== row) p.insertBefore(row, list[0]);
+      var open = !!p.__mclFoldOpen;
+      // the row counts exercises, so a finished tri-set is three, not one
+      var nEx = done.reduce(function (s, u) { return s + legsOfUnit(u).length; }, 0);
+      paintFoldRow(row, nEx, open);
+      list.forEach(function (u) {
+        var want = !open && done.indexOf(u) >= 0;
+        if (u.classList.contains('mcl-folded') !== want) u.classList.toggle('mcl-folded', want);
+      });
+    });
   }
 
   // ---- A-14: split the collapsed strip from the expensive logger body ----
