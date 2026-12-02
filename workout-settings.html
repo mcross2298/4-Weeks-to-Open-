@@ -82,6 +82,25 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   background:var(--text);color:var(--body-bg);font-size:var(--fs-md);font-weight:var(--fw-bold);padding:10px 16px;border-radius:var(--r-md);
   opacity:0;pointer-events:none;transition:opacity .2s ease;}
 .ws-toast.show{opacity:1;}
+/* Section chips (the finance app's Settings pattern): each jumps to its section. */
+.ws-toc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:-12px -16px 20px;padding:0 16px;}
+.ws-toc::-webkit-scrollbar{display:none;}
+.ws-chip{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--ws-edge);
+  color:var(--text);text-decoration:none;font-size:var(--fs-md);font-weight:var(--fw-semi);}
+.ws-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.ws-group{scroll-margin-top:16px;}
+/* Whose setting a row is: this phone's, or the account's (synced). */
+.ws-tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:var(--fw-bold);
+  vertical-align:2px;white-space:nowrap;background:var(--ws-off);color:var(--text);}
+.ws-tag-account{background:transparent;box-shadow:inset 0 0 0 1px var(--muted);}
+.ws-tag-now{background:transparent;box-shadow:inset 0 0 0 1px var(--accent);}
+/* Look folds to the look in use until Change look. */
+.ws-look-sum{display:flex;align-items:center;gap:16px;min-height:72px;padding:14px 0;}
+.ws-change{flex-shrink:0;min-height:48px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--ws-edge);background:transparent;
+  color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold);cursor:pointer;}
+.ws-change:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+#wsLook[hidden]{display:none;}
+#wsLook:not([hidden]){border-top:1px solid var(--hairline);}
 </style>
 <link rel="stylesheet" href="mc-light.css">
 </head>
@@ -91,17 +110,19 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
   </a>
   <h1 class="ws-title">Settings</h1>
+  <nav class="ws-toc" aria-label="Settings sections">
+    <a class="ws-chip" href="#workout">Workout</a>
+    <a class="ws-chip" href="#notifications">Notifications</a>
+    <a class="ws-chip" href="#appearance">Look</a>
+    <a class="ws-chip" href="#account">Account &amp; data</a>
+    <a class="ws-chip" href="#help">Help</a>
+  </nav>
   <form id="wsForm" onsubmit="return false"></form>
-  <section class="ws-group" id="appearance" aria-labelledby="wsgLook">
-    <h2 class="ws-label" id="wsgLook">Appearance</h2>
-    <div class="ws-card" id="wsLook"></div>
-  </section>
-  <p class="ws-note">Appearance is saved on this phone only. Accent colour shows on Home, History, Stats and the builders; the rest applies on every screen.</p>
   <section class="ws-group" id="notifications" aria-labelledby="wsgNotify">
     <h2 class="ws-label" id="wsgNotify">Notifications</h2>
     <div class="ws-card">
       <button type="button" class="ws-row" role="switch" id="wsPush" aria-checked="false">
-        <span class="ws-text"><span class="ws-name">Notifications</span><span class="ws-sub" id="wsPushSub">Pushes to this phone. Choose which ones below.</span></span>
+        <span class="ws-text"><span class="ws-name">Notifications<span class="ws-tag ws-tag-now" data-scope="now">Saves now</span></span><span class="ws-sub" id="wsPushSub">Pushes to this phone. Choose which ones below.</span></span>
         <span class="ws-switch" aria-hidden="true"></span></button>
     </div>
   </section>
@@ -111,6 +132,31 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     <div class="ws-card" id="wsAlerts"></div>
   </section>
   <p class="ws-note">Saved to your account, so they apply on every phone you're signed in on.</p>
+  <section class="ws-group" id="appearance" aria-labelledby="wsgLook">
+    <h2 class="ws-label" id="wsgLook">Look</h2>
+    <div class="ws-card">
+      <div class="ws-look-sum">
+        <span class="ws-text"><span class="ws-name"><span id="wsLookName"></span><span class="ws-tag" data-scope="phone">This phone</span></span><span class="ws-sub" id="wsLookSub"></span></span>
+        <button type="button" class="ws-change" id="wsLookOpen" aria-expanded="false" aria-controls="wsLook">Change look</button>
+      </div>
+      <div id="wsLook" hidden></div>
+    </div>
+  </section>
+  <p class="ws-note">Accent colour shows on Home, History, Stats and the builders; the rest applies on every screen.</p>
+  <section class="ws-group" id="account" aria-labelledby="wsgAccount">
+    <h2 class="ws-label" id="wsgAccount">Account &amp; data</h2>
+    <div class="ws-card">
+      <button type="button" class="ws-row" id="wsAccount">
+        <span class="ws-text"><span class="ws-name">Account</span><span class="ws-sub" id="wsAccountSub">Sign in to sync your training across your phones.</span></span>
+        <span class="ws-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="ws-row" id="wsBackup">
+        <span class="ws-text"><span class="ws-name">Backup &amp; restore</span><span class="ws-sub" id="wsBackupSub">Save your training as a file, or restore from one.</span></span>
+        <span class="ws-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="ws-row" id="wsInstall">
+        <span class="ws-text"><span class="ws-name">Install app</span><span class="ws-sub" id="wsInstallSub">Add MC Training to your home screen.</span></span>
+        <span class="ws-chev" aria-hidden="true">›</span></button>
+    </div>
+  </section>
   <section class="ws-group" id="help" aria-labelledby="wsgHelp">
     <h2 class="ws-label" id="wsgHelp">Help</h2>
     <div class="ws-card">
@@ -134,8 +180,10 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
 </div>
 <div class="ws-toast" id="wsToast" role="status" aria-live="polite"></div>
 
+<script src="mc-install.js"></script>
 <script src="mc-sheet.js"></script>
 <script src="mc-log-read.js"></script>
+<script src="mc-export.js"></script>
 <script src="mc-auto.js"></script>
 <script src="mc-report.js"></script>
 <script src="mc-supabase.js"></script>
@@ -150,30 +198,37 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
 (function () {
   var GROUPS = [
     { label: 'Rest timer', rows: [
-      { k: 'autoRest', dflt: true, name: 'Start rest after logging', sub: 'Tick a set and the rest countdown starts. Off: tap the rest timer yourself.' },
-      { k: 'sound', dflt: true, name: 'Rest countdown sounds', sub: 'A tone as rest ends. On silent, the screen flashes green at 0 instead.' },
-      { k: 'cue10s', dflt: true, name: '10-second warning', sub: 'A short cue 10 seconds before rest ends.' },
-      { k: 'haptics', dflt: true, name: 'Vibrate when rest ends', sub: 'Android only — iPhone does not let web apps vibrate.' }
+      { k: 'autoRest', scope: 'phone', dflt: true, name: 'Start rest after logging', sub: 'Tick a set and the rest countdown starts. Off: tap the rest timer yourself.' },
+      { k: 'sound', scope: 'phone', dflt: true, name: 'Rest countdown sounds', sub: 'A tone as rest ends. On silent, the screen flashes green at 0 instead.' },
+      { k: 'cue10s', scope: 'phone', dflt: true, name: '10-second warning', sub: 'A short cue 10 seconds before rest ends.' },
+      { k: 'haptics', scope: 'phone', dflt: true, name: 'Vibrate when rest ends', sub: 'Android only — iPhone does not let web apps vibrate.' }
     ]},
     { label: 'Navigation', rows: [
-      { k: 'autoMoveLog', dflt: true, name: 'Auto move after logging', sub: 'Finish an exercise and the next one opens.' },
-      { k: 'autoMoveRest', dflt: false, name: 'Auto move after rest', sub: 'When rest reaches 0, jump to your next set.' }
+      { k: 'autoMoveLog', scope: 'phone', dflt: true, name: 'Auto move after logging', sub: 'Finish an exercise and the next one opens.' },
+      { k: 'autoMoveRest', scope: 'phone', dflt: false, name: 'Auto move after rest', sub: 'When rest reaches 0, jump to your next set.' }
     ]},
     { label: 'Display', rows: [
-      { k: 'showMax', dflt: false, name: 'Show max weight logged', sub: 'Your heaviest logged weight on each exercise, next to Last.' },
-      { k: 'keepAwake', dflt: true, name: 'Keep screen on during workouts', sub: 'From your first set until you finish. Off: only while a rest counts down.' }
+      { k: 'showMax', scope: 'phone', dflt: false, name: 'Show max weight logged', sub: 'Your heaviest logged weight on each exercise, next to Last.' },
+      { k: 'keepAwake', scope: 'phone', dflt: true, name: 'Keep screen on during workouts', sub: 'From your first set until you finish. Off: only while a rest counts down.' }
     ]}
   ];
   var KEY = 'mc_prefs_v1';
+  // Every row says whose it is, the finance app's pattern. tools/check-settings-scope.js
+  // holds each tag to store-registry.json: mc_prefs_v1 does not sync (This phone),
+  // mc_notify_v1 does (Account).
+  var SCOPE = { phone: 'This phone', account: 'Account' };
+  function tagHtml(scope) {
+    return '<span class="ws-tag' + (scope === 'account' ? ' ws-tag-account' : '') + '" data-scope="' + scope + '">' + SCOPE[scope] + '</span>';
+  }
   // SP2: one switch per push type (mc-push-route.js's TYPES; the test holds
   // the two lists equal). mc_notify_v1 syncs, and push-notify and
   // weekly-checkin read it, so a muted push stays muted on every phone.
   // Unset is on.
   var NKEY = 'mc_notify_v1';
   var NOTIFY = [
-    { k: 'pr', name: 'New records', sub: 'When you beat your best weight on a lift.' },
-    { k: 'streak', name: 'Streaks', sub: 'When you reach seven prescribed sessions in a row.' },
-    { k: 'checkin', name: 'Weekly check-in', sub: 'Sunday\u2019s recap: workouts, bodyweight and nutrition.' }
+    { k: 'pr', scope: 'account', name: 'New records', sub: 'When you beat your best weight on a lift.' },
+    { k: 'streak', scope: 'account', name: 'Streaks', sub: 'When you reach seven prescribed sessions in a row.' },
+    { k: 'checkin', scope: 'account', name: 'Weekly check-in', sub: 'Sunday\u2019s recap: workouts, bodyweight and nutrition.' }
   ];
 
   function readStore() {
@@ -195,11 +250,11 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var form = document.getElementById('wsForm');
   form.innerHTML = GROUPS.map(function (g, gi) {
-    return '<section class="ws-group" aria-labelledby="wsg' + gi + '">' +
+    return '<section class="ws-group"' + (gi === 0 ? ' id="workout"' : '') + ' aria-labelledby="wsg' + gi + '">' +
       '<h2 class="ws-label" id="wsg' + gi + '">' + esc(g.label) + '</h2><div class="ws-card">' +
       g.rows.map(function (r) {
         return '<button type="button" class="ws-row" role="switch" id="ws-' + r.k + '" data-k="' + r.k + '" aria-checked="' + draft[r.k] + '">' +
-          '<span class="ws-text"><span class="ws-name">' + esc(r.name) + '</span><span class="ws-sub">' + esc(r.sub) + '</span></span>' +
+          '<span class="ws-text"><span class="ws-name">' + esc(r.name) + tagHtml(r.scope) + '</span><span class="ws-sub">' + esc(r.sub) + '</span></span>' +
           '<span class="ws-switch" aria-hidden="true"></span></button>';
       }).join('') + '</div></section>';
   }).join('');
@@ -256,10 +311,41 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     '<div class="ws-pick"><span class="ws-name" id="wsl-accent">Accent colour</span>' +
       '<div class="ws-seg" role="radiogroup" aria-labelledby="wsl-accent">' + swatches + '</div></div>' +
     '<button type="button" class="ws-row" role="switch" id="wsMotion" aria-checked="' + (aDraft.motion === 'off') + '">' +
-      '<span class="ws-text"><span class="ws-name">Reduce motion</span><span class="ws-sub">Turns off animations and smooth scrolling. Your phone\u2019s own setting does this too.</span></span>' +
+      '<span class="ws-text"><span class="ws-name">Reduce motion' + tagHtml('phone') + '</span><span class="ws-sub">Turns off animations and smooth scrolling. Your phone\u2019s own setting does this too.</span></span>' +
       '<span class="ws-switch" aria-hidden="true"></span></button>';
   }
-  function paintLook() { look.innerHTML = lookHtml(); }
+  function optLabel(k, v) {
+    var c = CHOICES.filter(function (x) { return x.k === k; })[0];
+    var o = c && c.opts.filter(function (x) { return x[0] === v; })[0];
+    return o ? o[1] : '';
+  }
+  function accentName(v) {
+    if (!v) return 'App accent';
+    var id = Object.keys(presets).filter(function (i) { return presets[i].accent === v; })[0];
+    return id ? presets[id].name : 'Custom accent';
+  }
+  // The folded line: the look being worn (the draft, so a try-on shows here too).
+  function paintSummary() {
+    var day = isDay(aDraft);
+    document.getElementById('wsLookName').textContent =
+      optLabel('theme', aDraft.theme) + ' \u00b7 ' + (day ? optLabel('day', aDraft.day) : optLabel('night', aDraft.night));
+    document.getElementById('wsLookSub').textContent = [
+      accentName(aDraft.accent),
+      (aDraft.density ? optLabel('density', aDraft.density) : 'Default') + ' spacing',
+      aDraft.text === 'large' ? 'Larger text' : 'Default text',
+      aDraft.motion === 'off' ? 'Reduced motion' : ''
+    ].filter(Boolean).join(' \u00b7 ');
+  }
+  function paintLook() { look.innerHTML = lookHtml(); paintSummary(); }
+  var lookOpen = document.getElementById('wsLookOpen');
+  function unfold(open) {
+    look.hidden = !open;
+    lookOpen.setAttribute('aria-expanded', String(open));
+    lookOpen.textContent = open ? 'Done' : 'Change look';
+  }
+  lookOpen.addEventListener('click', function () { unfold(look.hidden); });
+  // A deep link to #appearance (the tour, older links) lands unfolded.
+  if (location.hash === '#appearance') unfold(true);
   // Live try-on: what is picked shows on this page at once. Nothing is stored
   // until Save; leaving without saving loads the next page in the saved look.
   function isDay(st) { return st.theme === 'day' || (st.theme === 'auto' && !!(mq && mq.matches)); }
@@ -284,7 +370,7 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   var alerts = document.getElementById('wsAlerts');
   alerts.innerHTML = NOTIFY.map(function (r) {
     return '<button type="button" class="ws-row" role="switch" id="wsn-' + r.k + '" data-n="' + r.k + '" aria-checked="' + nDraft[r.k] + '">' +
-      '<span class="ws-text"><span class="ws-name">' + esc(r.name) + '</span><span class="ws-sub">' + esc(r.sub) + '</span></span>' +
+      '<span class="ws-text"><span class="ws-name">' + esc(r.name) + tagHtml(r.scope) + '</span><span class="ws-sub">' + esc(r.sub) + '</span></span>' +
       '<span class="ws-switch" aria-hidden="true"></span></button>';
   }).join('');
 
@@ -346,6 +432,35 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     if (window.MC_ACCOUNT) MC_ACCOUNT.openDiagnostics();
   });
 
+  // Account & data: the account sheet's panels, one at a time, so they are
+  // in Settings as well as behind the avatar on Home.
+  var acctRow = document.getElementById('wsAccount'), backupRow = document.getElementById('wsBackup'), installRow = document.getElementById('wsInstall');
+  if (!window.MC_ACCOUNT) { acctRow.hidden = backupRow.hidden = installRow.hidden = true; }
+  acctRow.addEventListener('click', function () { if (window.MC_ACCOUNT) MC_ACCOUNT.open(); });
+  backupRow.addEventListener('click', function () { if (window.MC_ACCOUNT && MC_ACCOUNT.openBackup) MC_ACCOUNT.openBackup(); });
+  installRow.addEventListener('click', function () { if (window.MC_ACCOUNT && MC_ACCOUNT.openInstall) MC_ACCOUNT.openInstall(); });
+  if (!window.MCExport) backupRow.hidden = true;
+  if (!window.MC_INSTALL) installRow.hidden = true;
+  function paintAccountData() {
+    var last = null;
+    try { last = window.MCExport && MCExport.lastBackup && MCExport.lastBackup() ? MCExport.lastBackupLabel() : null; } catch (e) {}
+    document.getElementById('wsBackupSub').textContent = last
+      ? 'Last backup on this phone: ' + last + '.'
+      : 'No backup saved on this phone yet. A file keeps your training safe.';
+    if (window.MC_INSTALL) document.getElementById('wsInstallSub').textContent = MC_INSTALL.isInstalled()
+      ? 'Installed on this phone.'
+      : 'Add MC Training to your home screen. It opens full-screen and works offline.';
+  }
+  paintAccountData();
+  if (window.MC_INSTALL && MC_INSTALL.onChange) MC_INSTALL.onChange(paintAccountData);
+  window.addEventListener('focus', paintAccountData);
+  if (window.MC_SB && MC_SB.ready) {
+    MC_SB.ready.then(function (c) { return c ? MC_SB.currentUser() : null; }).then(function (u) {
+      document.getElementById('wsAccountSub').textContent = u
+        ? 'Signed in as ' + (u.email || 'your account') + '. Your training syncs across your phones.'
+        : 'Not signed in. Your training stays on this phone.';
+    }).catch(function () {});
+  }
   var toast = document.getElementById('wsToast');
   function say(msg) {
     toast.textContent = msg; toast.classList.add('show');
