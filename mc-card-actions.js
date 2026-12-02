@@ -192,22 +192,32 @@
   function buildChrome() {
     menuOverlay = document.createElement('div');
     menuOverlay.className = 'mc-menu-overlay';
+    // UX review #2: one sheet anatomy — a header with the exercise's name and a
+    // 48px close, then the actions grouped by what they change. Text rows, no
+    // emoji (direction D). Every row still carries the same data-act, so the
+    // handler below is unchanged.
     var tempoItem = tempoEnabled()
-      ? '<button class="mc-item" data-act="tempo"><span class="mc-ico">⏱️</span>Add Tempo</button>'
+      ? '<button class="mc-item" data-act="tempo">Tempo</button>'
       : '';
+    menuOverlay.setAttribute('data-mc-sheet-name', 'ex-menu');
     menuOverlay.innerHTML =
       '<div class="mc-sheet" role="menu">' +
-        '<div class="mc-sheet-title" id="mcSheetTitle">Exercise</div>' +
-        '<button class="mc-item" data-act="trends"><span class="mc-ico">📈</span>Exercise progress</button>' +
-        '<button class="mc-item" data-act="replace"><span class="mc-ico">🔁</span>Replace exercise</button>' +
-        '<button class="mc-item" data-act="reorder"><span class="mc-ico">↕️</span>Reorder exercises</button>' +
+        '<div class="mc-sheet-head">' +
+          '<div class="mc-sheet-title" id="mcSheetTitle">Exercise</div>' +
+          '<button class="mc-item mc-sheet-x" data-act="cancel" aria-label="Close">\u2715</button>' +
+        '</div>' +
+        '<div class="mc-group">Today</div>' +
+        '<button class="mc-item" data-act="replace">Replace exercise</button>' +
+        '<div class="mc-group">This exercise</div>' +
+        '<button class="mc-item" data-act="trends">Progress</button>' +
+        '<button class="mc-item" data-act="notes">Notes</button>' +
         tempoItem +
-        '<button class="mc-item" data-act="notes"><span class="mc-ico">📝</span>Notes</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-drop" style="display:none"><span class="mc-ico">↘️</span>Drop set</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-cluster" style="display:none"><span class="mc-ico">🧩</span>Cluster set</button>' +
-        '<button class="mc-item mc-item-int" data-act="int-ss" style="display:none"><span class="mc-ico">⚡</span><span class="mc-ss-label">Make superset</span></button>' +
-        '<button class="mc-item mc-item-pm" data-act="pm" style="display:none"><span class="mc-ico">🛠️</span>Program Manager edit</button>' +
-        '<button class="mc-item mc-item-cancel" data-act="cancel">Cancel</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-drop" style="display:none">Drop set</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-cluster" style="display:none">Cluster set</button>' +
+        '<button class="mc-item mc-item-int" data-act="int-ss" style="display:none"><span class="mc-ss-label">Make superset</span></button>' +
+        '<div class="mc-group">Workout</div>' +
+        '<button class="mc-item" data-act="reorder">Reorder exercises</button>' +
+        '<button class="mc-item mc-item-pm" data-act="pm" style="display:none">Program Manager edit</button>' +
       '</div>';
     document.body.appendChild(menuOverlay);
     sheetTitle = menuOverlay.querySelector('#mcSheetTitle');
@@ -295,6 +305,12 @@
 
   function openMenu(card) {
     activeCard = card;
+    // The link names the card by its position on the page, so a reload or a
+    // shared link re-opens this same exercise's menu (mc-sheet.js registry).
+    var all = Array.prototype.slice.call(document.querySelectorAll('.ex-card, .ex-item, .lift-card'));
+    var at = all.indexOf(card);
+    if (at >= 0) menuOverlay.setAttribute('data-mc-sheet-params', 'ex=' + (at + 1));
+    else menuOverlay.removeAttribute('data-mc-sheet-params');
     sheetTitle.textContent = cardName(card) || 'Exercise';
     var pmOn = pmActive();
     // owner-only item ("Program Manager edit"): visible only while PM unlocked
@@ -1027,7 +1043,17 @@
     if (host.querySelector(':scope > .mc-meatball')) return;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var nameEl = card.querySelector(NAME_SEL);
-    if (nameEl) nameEl.style.paddingRight = '44px';
+    // App audit B-03: an .a-hdr header already reserves the meatball's room
+    // (base.css: padding-right 62px, 118px with ⓘ). Padding the name as well
+    // reserved it twice, and an inline style outranks base.css's
+    // `.a-card .ex-name.a-name{padding-right:0}` — at 320px a long name was
+    // left 40-46px and broke mid-word ("Plate-Loade/d"). Only a card without
+    // that header needs the name to clear the absolute meatball itself.
+    // (The frequency family's .ex-item rows are a separate case: their row
+    // pads 44px for a 48px meatball, and dropping this padding there let the
+    // rest chip touch the meatball — check-journey SPACING-8. Their row
+    // layout is its own decision; see the audit's B-12 issue.)
+    if (nameEl && !nameEl.closest('.a-hdr')) nameEl.style.paddingRight = '44px';
     var btn = document.createElement('button');
     btn.className = 'mc-meatball';
     btn.type = 'button';
@@ -1154,6 +1180,26 @@
     // a couple of delayed passes catch render()/setTimeout-based pages
     setTimeout(scan, 300);
     setTimeout(scan, 800);
+    registerDeepLink(0);
+  }
+
+  // UX review #2: ?sheet=ex-menu&ex=N re-opens the Nth exercise's menu, so
+  // the menu survives a reload and Back. mc-sheet.js arrives through mc-nav.js
+  // and may load after this module, so wait a little for it.
+  function registerDeepLink(tries) {
+    if (!window.MC_SHEET || !MC_SHEET.register) {
+      if (tries < 20) setTimeout(function () { registerDeepLink(tries + 1); }, 150);
+      return;
+    }
+    MC_SHEET.register('ex-menu', function (q) {
+      var n = parseInt(q.get('ex'), 10);
+      (function attempt(left) {
+        var all = document.querySelectorAll('.ex-card, .ex-item, .lift-card');
+        var card = n > 0 ? all[n - 1] : null;
+        if (card) { openMenu(card); return; }
+        if (left > 0) setTimeout(function () { attempt(left - 1); }, 200);
+      })(15);
+    });
   }
 
   // R6: the open exercise's "today" row (mc-setlog.js) offers Replace and

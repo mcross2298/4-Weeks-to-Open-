@@ -58,15 +58,35 @@
     return String(Math.round(n));
   }
 
+  // UX review #2: tap a headline figure to see how it is counted. The sheet
+  // is named, so ?sheet=stat&id=sets links straight to it.
+  function openStatExplain(id) {
+    var ex = window.MC_LOG && MC_LOG.EXPLAIN && MC_LOG.EXPLAIN[id];
+    if (ex && window.MC_SHEET && MC_SHEET.explain) MC_SHEET.explain(ex.title, ex.lines, 'stat', 'id=' + id);
+  }
+  function wireStatExplain(host) {
+    if (host.dataset.statWired) return;
+    host.dataset.statWired = '1';
+    host.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-stat]');
+      if (b) openStatExplain(b.getAttribute('data-stat'));
+    });
+    (function reg(t) {
+      if (window.MC_SHEET && MC_SHEET.register) { MC_SHEET.register('stat', function (q) { openStatExplain(q.get('id')); }); return; }
+      if (t < 20) setTimeout(function () { reg(t + 1); }, 150);
+    })(0);
+  }
+
   function renderTop(all) {
     var host = document.getElementById('statsTop');
     if (!host) return;
     var sets = 0, prs = 0;
     all.forEach(function (e) { sets += setsOf(e).length; prs += e.prs || 0; });
     host.innerHTML =
-      '<div class="stat-cell"><div class="stat-num">' + all.length + '</div><div class="stat-lbl">Workouts</div></div>' +
-      '<div class="stat-cell"><div class="stat-num">' + sets + '</div><div class="stat-lbl">Sets Logged</div></div>' +
-      '<div class="stat-cell"><div class="stat-num">' + prs + '</div><div class="stat-lbl">PRs Set</div></div>';
+      '<button type="button" class="stat-cell" data-stat="workouts" aria-label="' + all.length + ' workouts. How this is counted."><div class="stat-num">' + all.length + '</div><div class="stat-lbl">Workouts</div></button>' +
+      '<button type="button" class="stat-cell" data-stat="sets" aria-label="' + sets + ' sets logged. How this is counted."><div class="stat-num">' + sets + '</div><div class="stat-lbl">Sets Logged</div></button>' +
+      '<button type="button" class="stat-cell" data-stat="prs" aria-label="' + prs + ' PRs set. How this is counted."><div class="stat-num">' + prs + '</div><div class="stat-lbl">PRs Set</div></button>';
+    wireStatExplain(host);
   }
 
   function renderHeatmap() {
