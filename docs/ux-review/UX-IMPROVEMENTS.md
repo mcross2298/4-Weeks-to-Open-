@@ -2,7 +2,7 @@
 
 Audited 2026-11-30 against `main @ 963364b`. **This is a proposal only.** Nothing in the app was changed. The one repo edit outside `docs/` puts `docs` on `content-manifest.json`'s `scratch` list, so the review never ships to either build.
 
-Mocks and the visual review: [`mocks/index.html`](mocks/index.html) (open it with the local server running; image paths are relative). Screenshots: `screens/before/` (38), `screens/benchmark/` (5, fictional fixture only).
+Mocks and the visual review: [`mocks/index.html`](mocks/index.html) (open it with the local server running; image paths are relative). Screenshots: `screens/before/` (38), `screens/benchmark/` removed on 2026-12-01 (app audit B-10): this repository is public, so household-app screens are not kept in it, fixture or not. §4 and Addendum 2 describe the patterns in words.
 
 **What "verified" means here.** Everything marked *measured* was read from the code or a headless render in this session. Anything that came from the brief and was not re-checked is marked *(brief)*. Effort scores are estimates, not measurements.
 
@@ -280,7 +280,7 @@ Not applicable. Nothing was built (the Phase 1 answer was "proposal doc only"). 
 | Contrast, light / dark (ratchet) | PASS: 251 / 56 findings, none over budget |
 | Console errors on audited pages | PASS: 0 on 16 renders |
 | No finance-repo private data read or copied | PASS: only design docs, CSS, theme/view code and the fictional fixture harness were opened; no `seed()`, `reference/`, `GO_LIVE/evidence/` or `supabase/` |
-| Before + benchmark screenshots | PASS: 38 + 5 |
+| Before + benchmark screenshots | PASS: 38 + 5 (the 5 benchmark shots were later removed, app audit B-10) |
 
 ## 9. Next action
 
