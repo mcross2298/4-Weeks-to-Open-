@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+# The browser gates, grouped into shards that verify.yml runs as parallel jobs.
+#
+#   bash tools/ci-browser-gates.sh <shard> <url>      run one shard
+#   bash tools/ci-browser-gates.sh all <url>          run every shard, in order
+#   bash tools/ci-browser-gates.sh --list             print the shard names
+#
+# Until 2026-12 every gate below ran one after another in a single step, and
+# that one step was the whole length of a PR run: 29.5 minutes, while every
+# other job had finished by minute 15. Splitting it changes WHEN a gate runs,
+# never WHETHER: each gate is still run, with the same arguments, against the
+# same static server. tools/check-ci-shards.js fails the static job if a shard
+# here is missing from verify.yml's matrix, or the matrix names one this file
+# does not define, so a gate cannot drop out of CI by being moved.
+#
+# The min-* shards run the subset verify.yml's `minified` job
+# drives against the terser-built tree; see that job's comment.
+#
+# A shard keeps going after a failing gate, so one run reports every failure,
+# and prints `FAILED: <gate>` for each (the Actions log API truncates, so the
+# name has to be greppable). Before the split, the contrast, perf and visual
+# ratchets ran only when every earlier gate had passed; on their own shard
+# they always run, which reports more, never less.
+#
+# Shard sizes, measured on run 46941171965 (minutes, gates only; each job adds
+# ~1 minute of setup): journeys ~5.5, layout ~7, durability ~7, flagship ~5,
+# contrast ~4. Rebalance by moving a gate between shards, nothing else.
+
+set -u
+URL="${2:-http://localhost:8080}"
+EXIT=0
+
+# Run one gate; record a failure and keep going.
+gate() {
+  local label="$1"; shift
+  if ! NODE_PATH="${NODE_PATH:-/tmp/pw-ci/node_modules}" node "$@"; then
+    echo "FAILED: $label"
+    EXIT=1
+  fi
+}
+
+SHARDS="journeys layout durability flagship contrast"
+MIN_SHARDS="min-journeys min-durability"
+
+shard_journeys() {
+  gate smoke-test-pages tools/smoke-test-pages.js "$URL"
+  # Complete-workout journey gate. Every other check here inspects the
+  # app AT REST -- none of them ever logs a set. Three defects shipped
+  # through all of them and were caught only by driving a full session
+  # (roadmap M5), including one that is not a bug in any single file:
+  # two independently-correct changes that collide only on one engine
+  # family. Drives one page per card engine, and asserts the session can
+  # be completed, no control is unreachable, nothing overflows, and the
+  # controls the session shell owns clear the 44pt touch floor.
+  # Budgets in tools/journey-budgets.json; re-baseline deliberately with
+  # `node tools/check-journey.js <url> --update`.
+  gate check-journey tools/check-journey.js "$URL"
+  # One tap, one intent; dialogs above every fixed bar (QA collision
+  # audit, qa-collision-audit.md). check-journey drives a session but
+  # never taps a control and then looks at the CARD, or opens a dialog
+  # while the nav / superset hop bar is up. 12 of its 16 checks failed
+  # on the tree before that audit.
+  gate check-tap-intent tools/check-tap-intent.js "$URL"
+  # Overlay stacking (collision review, 2026-10-27). Every gate above
+  # measures one surface at a time; these three defects existed only
+  # with two on screen together, found on the owner's phone: a tap on
+  # a collapsed superset row started a round rest with no set logged,
+  # the hop buffer (a bare z-index 1000) covered the Finish sheet's
+  # buttons, and the bottom nav covered Session Complete's Done.
+  # Hit-tests each control at its centre; 10 of 18 checks fail on the
+  # pre-fix tree.
+  gate test-mc-overlay-stack tools/test-mc-overlay-stack.js "$URL"
+  # App audit B-04: a card with both a PM name override and today's swap
+  # shows the swap its sets are saved under, whichever module paints first.
+  gate test-mc-swap-vs-override tools/test-mc-swap-vs-override.js "$URL"
+  # SP4: Home, History, Stats and Settings with the made-up athlete loaded.
+  gate check-fixture tools/check-fixture.js "$URL"
+}
+
+shard_layout() {
+  # UX review #3: every page in dark 390, dark 430 and Sand 390 —
+  # controls under 48px and icon-only controls under 3:1, ratcheted
+  # per page in tools/touch-budgets.json. The journey gate measures 9
+  # session pages; this one measures the other 135 too.
+  gate check-touch-targets tools/check-touch-targets.js "$URL"
+  # App audit B-02: every page that logs sets, at 320px, at rest and
+  # with ?day=1 — boxes at least 44px wide, every logger control on
+  # screen. pmc-s7-giant.html shipped with 10px boxes and an
+  # off-screen check because no gate opened every logger page.
+  gate check-set-rows tools/check-set-rows.js "$URL"
+  # Runtime performance budget (audit K-3.1/A-15) — the S1 −99.5%
+  # runtime win (2983.8 → 15 mutation records/s on mm-p1.html) can
+  # never silently regress again the way S5c-0 nearly did (15 → 53.9
+  # records/s, caught only by a manual re-measurement). Three probe
+  # pages, one per rendering engine shape; budgets in
+  # tools/perf-budgets.json, re-baseline with
+  # `node tools/measure-session.js <url> --page <p> --update-check
+  # tools/perf-budgets.json` if a change is deliberate.
+  for PAGE in mm-p1.html bro-split.html psu-strength.html; do
+    gate "measure-session $PAGE" tools/measure-session.js "$URL" \
+      --page "$PAGE" --seconds 6 --check tools/perf-budgets.json
+  done
+  # Kitchen-sink visual ratchet (audit DG-9) — the contrast ratchet's
+  # sibling, for structure/layout rather than per-element color.
+  # Baselines in tools/visual-baselines/; re-baseline with
+  # `node tools/check-visual-ratchet.js <url> --update` if a change
+  # is deliberate.
+  gate check-visual-ratchet tools/check-visual-ratchet.js "$URL"
+}
+
+shard_durability() {
+  # Session durability (flagship readiness R1). Every gate above logs a
+  # set and reloads at most; none logs a set and then does something
+  # ELSE, and every R1 defect lived there: a week-tab round trip
+  # deleted the live session on all seven tabbed engines, a running
+  # rest was never stored, a draft typed with the field focused was
+  # lost, an unticked set was banked anyway, a custom workout's Finish
+  # banked zero sets, and restoring an older backup erased newer
+  # workouts. 18 of 22 checks fail on the pre-R1 tree; its refresh
+  # control passes on both, so a broken harness cannot read as a pass.
+  # R2 adds the wake lock, the rest-end bar and a day-list entry on
+  # three engine families (9 of 11 new checks fail on the pre-R2 tree):
+  # a running rest never took the lock on a set-row page, because it was
+  # inferred from a hidden float's class, and nothing was wired at all
+  # when the session was entered from the day list.
+  gate test-mc-session-durability tools/test-mc-session-durability.js "$URL"
+  # Concurrent-write durability on mc_setlog_v1 (engine-repair roadmap
+  # Phase 0.1 / audit L-01, FIX-01). The journey gate drives ONE tab;
+  # this one drives two, because two tabs of the same program page used
+  # to destroy half a session silently -- ten sets accepted, five
+  # persisted, no error anywhere. Its LOCK pass is the deterministic
+  # half: it holds the store's own Web Lock and asserts a write waits on
+  # it, so the gate fails on an unfixed build every run rather than
+  # whenever scheduling happens to expose the race.
+  gate test-mc-setlog-concurrency tools/test-mc-setlog-concurrency.js "$URL"
+  # Hostile-shape resilience (Phase 0.3 / audit L-03, FIX-04). Seeds a
+  # corrupt store before the page loads. The shape that matters is not
+  # malformed text -- every JSON.parse here is already wrapped, and that
+  # case is kept only as a control. It is valid JSON of the wrong shape,
+  # which went straight through the try/catch and left the dashboard,
+  # the stats page and the history page half-rendered. Six failing page
+  # loads on the pre-fix tree, zero after.
+  gate test-mc-store-resilience tools/test-mc-store-resilience.js "$URL"
+  # Crash durability and cloud recovery (Phase 0.2 / audit L-02,
+  # FIX-02). Never asserts that a process kill loses nothing -- browser
+  # storage is flushed to disk asynchronously and no web app defeats
+  # that. It asserts the part that WAS a design choice: an empty device
+  # must recover the session from the cloud rows that already exist,
+  # ticks included. Its graceful-close control runs in the same pass,
+  # so a broken harness cannot read as a pass.
+  gate test-mc-crash-recovery tools/test-mc-crash-recovery.js "$URL"
+  # Crash journal (flagship readiness R1 step 9, Phase T2.2). A SIGKILL
+  # 300 ms after a tick loses it from localStorage; the IndexedDB
+  # journal must put it back on the next load, and an untick likewise.
+  gate test-mc-crash-journal tools/test-mc-crash-journal.js "$URL"
+}
+
+shard_flagship() {
+  # The flagship-readiness acceptance scenarios (flagship-readiness-
+  # roadmap.md), wired in now that every check in them passes: the
+  # roadmap kept them out of CI on purpose (W-I1, "red from birth gets
+  # turned off") until their fixes landed. fa-repro: 23 journeys across
+  # R1-R5 (sessions, tabs, rest, drafts, untick, swaps, history names,
+  # keys, import, Back, sheets). Its Node-only sibling fa-engines runs
+  # in the static job.
+  gate fa-repro GO_LIVE/flagship-audit/scenarios/fa-repro.js "$URL"
+  # Offline with the REAL service worker (flagship readiness R3). sw.js
+  # only acts on the production origin, so this serves a copy of the
+  # checkout AS that origin (throwaway self-signed certificate, a local
+  # HTTPS server, Chromium's host resolver) and drives the real SW:
+  # History/Stats/Library offline, no error noise going offline, and a
+  # simulated deploy that must neither evict the prefetched program nor
+  # leave "Available offline" claiming pages the cache no longer holds.
+  # It does not use the static server; it starts its own.
+  gate fa-offline-sw GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js
+  # Exercise identity (Phase 2.1 / audit EN-1, EN-8). A history key must
+  # name the EXERCISE, never its POSITION. 170 of 456 cards measured
+  # across the fleet carried a positional data-id, and on the page that
+  # serves all 30 PMC workouts from one document 31 of 32 distinct keys
+  # were shared by DIFFERENT exercises -- the worst carrying eight, so a
+  # squat's logged weight sat in the same bucket as a lat pulldown's.
+  # Needs a browser: the identity is derived from the rendered card.
+  gate test-mc-exercise-identity tools/test-mc-exercise-identity.js "$URL"
+  # A personal record belongs to the LIFT, not to the page it was logged
+  # on. mc-finish.js derived "previous best" from this page's set-log key
+  # alone, so one exercise carried a separate, invisible history per
+  # program: seeding a 300 lb best under one page and logging 150 lb of
+  # the same lift on another banked prs:1 -- and, in the other
+  # direction, real PRs went unflagged when the prior best lived
+  # elsewhere. Needs a browser because the defect was in which KEYS the
+  # arithmetic was handed, so it has to drive the real completion point.
+  gate test-mc-pr-scope tools/test-mc-pr-scope.js "$URL"
+  # Restore fidelity (GO LIVE clean-room run, DEF-CR-01). A restored set
+  # must show what the athlete PERFORMED, not what the program
+  # prescribed. Two restore paths had drifted: mc-setlog.js's cloud
+  # rehydrate repainted values, cleared the ghost and set aria;
+  # mc-session.js's LOCAL reload -- the path every refresh and every SW
+  # update reload takes -- set the tick class and nothing else. So a
+  # completed 205 lb x 9 came back as 205 x 5, styled .mcl-ghost, and
+  # because the ghost is a live input, unchecking and re-checking that
+  # row committed the prescription for real. 44 assertions failed on the
+  # pre-fix tree across all four engine families, 0 after. Needs a
+  # browser: the defect lives between two modules and a rendered
+  # input's ghost state, which is why every other gate here missed it.
+  gate test-mc-restore-fidelity tools/test-mc-restore-fidelity.js "$URL"
+}
+
+shard_contrast() {
+  # Light-mode contrast ratchet (audit G-04/G-3.1). Per-page budgets in
+  # tools/contrast-budgets.json can only shrink; re-baseline with
+  # `node tools/check-contrast.js <url> --update` if a change is
+  # deliberate.
+  gate check-contrast tools/check-contrast.js "$URL"
+  # Dark-mode contrast ratchet (W-I3, VOC/VOA Kaizen audit) — the
+  # light-mode pass's sibling, same PROBE/ratchet mechanics, dark's
+  # own budgets in tools/contrast-budgets-dark.json.
+  #
+  # SEEDED 2026-09-21, so this step now FAILS the build like its
+  # light-mode sibling rather than only reporting. It was held open
+  # because an agent sandbox could not reach fonts.googleapis.com and
+  # a fallback-font run measures different text metrics; tools/
+  # font-cache.js retires that constraint by fetching the faces with
+  # Node and routing them into the browser, so the baseline is a real
+  # webfont measurement. 141 pages, 74 findings.
+  gate "check-contrast --dark" tools/check-contrast.js "$URL" --dark
+}
+
+# The minified tree: the journeys most likely to break if minification
+# changed behaviour (verify.yml's `minified` job explains the choice).
+shard_min-journeys() {
+  for g in tools/smoke-test-pages.js tools/check-journey.js \
+           tools/check-tap-intent.js tools/test-mc-overlay-stack.js \
+           tools/test-mc-exercise-identity.js; do
+    gate "$g (minified)" "$g" "$URL"
+  done
+}
+shard_min-durability() {
+  for g in tools/test-mc-session-durability.js tools/test-mc-crash-journal.js \
+           GO_LIVE/flagship-audit/scenarios/fa-repro.js; do
+    gate "$g (minified)" "$g" "$URL"
+  done
+}
+
+case "${1:-}" in
+  --list) echo "$SHARDS"; echo "$MIN_SHARDS"; exit 0 ;;
+  all) for s in $SHARDS; do "shard_$s"; done ;;
+  journeys|layout|durability|flagship|contrast|min-journeys|min-durability) "shard_$1" ;;
+  *) echo "usage: $0 <shard|all|--list> [url]   shards: $SHARDS $MIN_SHARDS" >&2; exit 2 ;;
+esac
+exit $EXIT
