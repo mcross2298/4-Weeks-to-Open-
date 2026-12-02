@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="MC Training"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
 <meta name="theme-color" content="#0a0a0a"/>
-<script>/* MC head boot (audit G-02/G-03) — PWA cold-launch guard + theme, before first paint */try{if((window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches))&&!sessionStorage.getItem('mc_launched')){sessionStorage.setItem('mc_launched','1');var _p=(location.pathname.split('/').pop()||'').toLowerCase();if(_p!==''&&_p!=='index.html'&&_p!=='dashboard.html'&&!/[?&]from=push(&|$)/.test(location.search)){var _hasLive=false;try{var _sess=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');var _rec=_sess[_p.replace('.html','')];_hasLive=!!(_rec&&(Date.now()-(_rec.lastTs||0))<43200000);}catch(e){}if(!_hasLive)location.replace('dashboard.html');}}}catch(e){}try{var _lk=document.documentElement.getAttribute('data-theme-lock');var _l=!_lk&&localStorage.getItem('mc_theme_mode')==='light';if(_l)document.documentElement.setAttribute('data-theme','light');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content',_l?'#f5f2ec':'#0a0a0a');}catch(e){}try{var _pt=JSON.parse(localStorage.getItem('mc_personal_theme_v1')||'{}')||{};var _he=document.documentElement;if(_pt.density==='compact'||_pt.density==='spacious')_he.setAttribute('data-density',_pt.density);if(_pt.motion==='off')_he.setAttribute('data-motion','off');if(_pt.text==='large')_he.setAttribute('data-text','large');}catch(e){}try{var _erK='mc_errors_v1',_erMax=20;function _erRec(e){try{var a=JSON.parse(localStorage.getItem(_erK)||'[]');if(!Array.isArray(a))a=[];a.unshift(e);if(a.length>_erMax)a.length=_erMax;localStorage.setItem(_erK,JSON.stringify(a));}catch(_){}}function _erP(){return location.pathname.split('/').pop()||''}function _erX(o){try{return String((o&&o.stack)||'').slice(0,1200)}catch(_){return ''}}window.addEventListener('error',function(ev){_erRec({t:Date.now(),k:'error',m:(ev&&ev.message)||'Unknown error',s:(ev&&ev.filename)||'',l:(ev&&ev.lineno)||0,x:_erX(ev&&ev.error),p:_erP()});});window.addEventListener('unhandledrejection',function(ev){var r=ev&&ev.reason;_erRec({t:Date.now(),k:'unhandledrejection',m:(r&&(r.message||String(r)))||'Unhandled rejection',x:_erX(r),p:_erP()});});window.MC_ERRLOG={rec:function(k,m,x){_erRec({t:Date.now(),k:String(k||'note'),m:String(m||'').slice(0,500),x:String(x||'').slice(0,1200),p:_erP()})}};}catch(e){}</script>
+<script>/* MC head boot (audit G-02/G-03) — PWA cold-launch guard + theme, before first paint */try{if((window.navigator.standalone===true||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches))&&!sessionStorage.getItem('mc_launched')){sessionStorage.setItem('mc_launched','1');var _p=(location.pathname.split('/').pop()||'').toLowerCase();if(_p!==''&&_p!=='index.html'&&_p!=='dashboard.html'&&!/[?&]from=push(&|$)/.test(location.search)){var _hasLive=false;try{var _sess=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');var _rec=_sess[_p.replace('.html','')];_hasLive=!!(_rec&&(Date.now()-(_rec.lastTs||0))<43200000);}catch(e){}if(!_hasLive)location.replace('dashboard.html');}}}catch(e){}try{var _he0=document.documentElement;var _lk=_he0.getAttribute('data-theme-lock');var _lv=null;try{_lv=JSON.parse(localStorage.getItem('mc_look_v1')||'null');}catch(e){}if(!_lv||typeof _lv!=='object')_lv={};var _mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');var _ap=function(){var _l=!_lk&&(_lv.mode==='auto'?!!(_mq&&_mq.matches):localStorage.getItem('mc_theme_mode')==='light');if(_l)_he0.setAttribute('data-theme','light');else _he0.removeAttribute('data-theme');var _pl=_l?_lv.day:_lv.night;if(_pl==='hc'||(!_l&&_pl==='graphite'))_he0.setAttribute('data-palette',_pl);else _he0.removeAttribute('data-palette');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content',_l?(_pl==='hc'?'#ffffff':'#f5f2ec'):(_pl==='graphite'?'#171512':'#0a0a0a'));};_ap();if(_lv.mode==='auto'&&_mq&&_mq.addEventListener)_mq.addEventListener('change',_ap);}catch(e){}try{var _pt=JSON.parse(localStorage.getItem('mc_personal_theme_v1')||'{}')||{};var _he=document.documentElement;if(_pt.density==='compact'||_pt.density==='spacious')_he.setAttribute('data-density',_pt.density);if(_pt.motion==='off')_he.setAttribute('data-motion','off');if(_pt.text==='large')_he.setAttribute('data-text','large');}catch(e){}try{var _erK='mc_errors_v1',_erMax=20;function _erRec(e){try{var a=JSON.parse(localStorage.getItem(_erK)||'[]');if(!Array.isArray(a))a=[];a.unshift(e);if(a.length>_erMax)a.length=_erMax;localStorage.setItem(_erK,JSON.stringify(a));}catch(_){}}function _erP(){return location.pathname.split('/').pop()||''}function _erX(o){try{return String((o&&o.stack)||'').slice(0,1200)}catch(_){return ''}}window.addEventListener('error',function(ev){_erRec({t:Date.now(),k:'error',m:(ev&&ev.message)||'Unknown error',s:(ev&&ev.filename)||'',l:(ev&&ev.lineno)||0,x:_erX(ev&&ev.error),p:_erP()});});window.addEventListener('unhandledrejection',function(ev){var r=ev&&ev.reason;_erRec({t:Date.now(),k:'unhandledrejection',m:(r&&(r.message||String(r)))||'Unhandled rejection',x:_erX(r),p:_erP()});});window.MC_ERRLOG={rec:function(k,m,x){_erRec({t:Date.now(),k:String(k||'note'),m:String(m||'').slice(0,500),x:String(x||'').slice(0,1200),p:_erP()})}};}catch(e){}</script>
 <!-- MC:HEAD END -->
 <link rel="stylesheet" href="base.css?v=68"/>
 <script src="mc-theme.js"></script>
@@ -215,8 +215,16 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   var presets = (window.MC_THEME && MC_THEME.presets) || {};
   var pStored = readPersonal();
   var themeMode = (function () { try { return localStorage.getItem('mc_theme_mode') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } })();
+  // UX #5: mc_look_v1 holds the mode (Night, Day or Match phone) and which
+  // look each one wears. mc_theme_mode stays the resolved switch the head
+  // boot and older readers use, so it is written alongside.
+  var LKEY = 'mc_look_v1';
+  var lookStored = (function () { try { var v = JSON.parse(localStorage.getItem(LKEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
+  var mq = window.matchMedia && matchMedia('(prefers-color-scheme: light)');
   var aSaved = {
-    theme: themeMode,
+    theme: lookStored.mode === 'auto' ? 'auto' : (themeMode === 'light' ? 'day' : 'night'),
+    day: lookStored.day === 'hc' ? 'hc' : 'sand',
+    night: lookStored.night === 'graphite' || lookStored.night === 'hc' ? lookStored.night : 'onyx',
     accent: pStored.accent || '',
     density: pStored.density === 'compact' || pStored.density === 'spacious' ? pStored.density : '',
     text: pStored.text === 'large' ? 'large' : '',
@@ -224,7 +232,9 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   };
   var aDraft = JSON.parse(JSON.stringify(aSaved));
   var CHOICES = [
-    { k: 'theme', name: 'Theme', opts: [['dark', 'Dark'], ['light', 'Light']] },
+    { k: 'theme', name: 'Mode', sub: 'Match phone follows your phone\u2019s own light and dark setting.', opts: [['night', 'Night'], ['day', 'Day'], ['auto', 'Match phone']] },
+    { k: 'night', name: 'Night look', sub: 'Program colours stay the same in every look.', opts: [['onyx', 'Onyx'], ['graphite', 'Warm graphite'], ['hc', 'High contrast']] },
+    { k: 'day', name: 'Day look', opts: [['sand', 'Sand'], ['hc', 'High contrast']] },
     { k: 'density', name: 'Spacing', sub: 'How much room cards and lists take.', opts: [['', 'Default'], ['compact', 'Compact'], ['spacious', 'Spacious']] },
     { k: 'text', name: 'Text size', sub: 'About 15% larger across the app.', opts: [['', 'Default'], ['large', 'Larger']] }
   ];
@@ -250,11 +260,24 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
       '<span class="ws-switch" aria-hidden="true"></span></button>';
   }
   function paintLook() { look.innerHTML = lookHtml(); }
+  // Live try-on: what is picked shows on this page at once. Nothing is stored
+  // until Save; leaving without saving loads the next page in the saved look.
+  function isDay(st) { return st.theme === 'day' || (st.theme === 'auto' && !!(mq && mq.matches)); }
+  function showLook(st) {
+    var he = document.documentElement, day = isDay(st), pal = day ? st.day : st.night;
+    if (day) he.setAttribute('data-theme', 'light'); else he.removeAttribute('data-theme');
+    if (pal === 'hc' || (!day && pal === 'graphite')) he.setAttribute('data-palette', pal); else he.removeAttribute('data-palette');
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', day ? (pal === 'hc' ? '#ffffff' : '#f5f2ec') : (pal === 'graphite' ? '#171512' : '#0a0a0a'));
+    if (st.density) he.setAttribute('data-density', st.density); else he.removeAttribute('data-density');
+    if (st.text) he.setAttribute('data-text', st.text); else he.removeAttribute('data-text');
+    if (st.motion) he.setAttribute('data-motion', st.motion); else he.removeAttribute('data-motion');
+  }
   paintLook();
   look.addEventListener('click', function (e) {
     var opt = e.target.closest('.ws-opt');
-    if (opt) { aDraft[opt.dataset.a] = opt.dataset.v; paintLook(); refresh(); return; }
-    if (e.target.closest('#wsMotion')) { aDraft.motion = aDraft.motion === 'off' ? '' : 'off'; paintLook(); refresh(); }
+    if (opt) { aDraft[opt.dataset.a] = opt.dataset.v; paintLook(); showLook(aDraft); refresh(); return; }
+    if (e.target.closest('#wsMotion')) { aDraft.motion = aDraft.motion === 'off' ? '' : 'off'; paintLook(); showLook(aDraft); refresh(); }
   });
   function dirtyLook() { return Object.keys(aDraft).filter(function (k) { return aDraft[k] !== aSaved[k]; }); }
 
@@ -292,6 +315,7 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
   // account sheet on Home, or the rest row mid-workout), so a mid-session
   // visit returns to the session; Home otherwise.
   function leave() {
+    showLook(aSaved);
     var ref = null;
     try { ref = document.referrer ? new URL(document.referrer) : null; } catch (e) {}
     if (ref && ref.origin === location.origin && history.length > 1) history.back();
@@ -382,8 +406,11 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     try {
       if (changed.length) localStorage.setItem(KEY, JSON.stringify(p));
       if (nChanged.length) localStorage.setItem(NKEY, JSON.stringify(n));
-      if (lChanged.indexOf('theme') >= 0) localStorage.setItem('mc_theme_mode', aDraft.theme);
-      if (lChanged.some(function (k) { return k !== 'theme'; })) {
+      if (lChanged.some(function (k) { return k === 'theme' || k === 'day' || k === 'night'; })) {
+        localStorage.setItem(LKEY, JSON.stringify({ mode: aDraft.theme, day: aDraft.day, night: aDraft.night }));
+        localStorage.setItem('mc_theme_mode', isDay(aDraft) ? 'light' : 'dark');
+      }
+      if (lChanged.some(function (k) { return k !== 'theme' && k !== 'day' && k !== 'night'; })) {
         var pt = readPersonal();
         ['accent', 'density', 'text', 'motion'].forEach(function (k) { if (aDraft[k]) pt[k] = aDraft[k]; else delete pt[k]; });
         localStorage.setItem(PKEY, JSON.stringify(pt));
@@ -397,8 +424,7 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     nChanged.forEach(function (k) { nSaved[k] = nDraft[k]; });
     if (lChanged.length) {
       lChanged.forEach(function (k) { aSaved[k] = aDraft[k]; });
-      var he = document.documentElement;
-      if (aSaved.theme === 'light') he.setAttribute('data-theme', 'light'); else he.removeAttribute('data-theme');
+      showLook(aSaved);
       try { if (window.MC_THEME) MC_THEME.apply(); document.dispatchEvent(new CustomEvent('mc:theme-changed')); } catch (e) {}
     }
     changed.forEach(function (k) {

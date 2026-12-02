@@ -450,6 +450,13 @@
       "export": false,
       "note": "One-shot reload guard for this tab."
     },
+    "mc_look_v1": {
+      "owner": "workout-settings.html",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Day/Night looks (UX #5): mode night|day|auto (Match phone) plus the day and night palette. Device preference like mc_theme_mode, which Settings keeps as the resolved switch. Read by the head boot on every page."
+    },
     "mc_theme_mode": {
       "owner": "mc-appearance.js",
       "storage": "local",
