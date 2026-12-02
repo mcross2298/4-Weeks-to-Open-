@@ -1043,7 +1043,17 @@
     if (host.querySelector(':scope > .mc-meatball')) return;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var nameEl = card.querySelector(NAME_SEL);
-    if (nameEl) nameEl.style.paddingRight = '44px';
+    // App audit B-03: an .a-hdr header already reserves the meatball's room
+    // (base.css: padding-right 62px, 118px with ⓘ). Padding the name as well
+    // reserved it twice, and an inline style outranks base.css's
+    // `.a-card .ex-name.a-name{padding-right:0}` — at 320px a long name was
+    // left 40-46px and broke mid-word ("Plate-Loade/d"). Only a card without
+    // that header needs the name to clear the absolute meatball itself.
+    // (The frequency family's .ex-item rows are a separate case: their row
+    // pads 44px for a 48px meatball, and dropping this padding there let the
+    // rest chip touch the meatball — check-journey SPACING-8. Their row
+    // layout is its own decision; see the audit's B-12 issue.)
+    if (nameEl && !nameEl.closest('.a-hdr')) nameEl.style.paddingRight = '44px';
     var btn = document.createElement('button');
     btn.className = 'mc-meatball';
     btn.type = 'button';

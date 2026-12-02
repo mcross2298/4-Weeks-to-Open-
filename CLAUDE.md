@@ -121,6 +121,7 @@ node tools/test-mc-crash-journal.js http://localhost:8080       # SIGKILL 300 ms
 node tools/test-mc-session-durability.js http://localhost:8080  # week round trip, mid-rest refresh, focused draft, untick, Finish, import, wake lock, rest-end bar, add set/skip, reorder, sheets, Back (flagship readiness R1/R2/R5)
 node tools/check-tap-intent.js http://localhost:8080          # an in-card control never also checks the card off; dialogs above nav/hop bar; Session Complete fits 320x568 (QA collision audit)
 node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1; ratchet in tools/touch-budgets.json (UX review #3)
+node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
 node GO_LIVE/flagship-audit/scenarios/fa-engines.js                       # progression/max math + deletion-record merge (R1/R4)

@@ -39,6 +39,18 @@
 .ex-item > .mcl-toggle,
 .ex-item > .mcl-wrap{flex:0 0 100%;width:100%;}
 .ex-item > .mcl-toggle{margin-top:8px;}
+/* App audit B-02 (2026-12-01): the same rule for ANY card that hosts the
+   logger, not just .ex-item. pmc-s7-giant.html's .ex-card is a flex row, so
+   the strip, toggle and rows became columns beside the name — measured at
+   320px: name 0px wide, weight/reps boxes 10px, set check 36px off screen.
+   .mcl-host is set by mc-setlog.js on every card it builds into, so a future
+   flex-row card is covered without a page-by-page fix. On a block card these
+   declarations do nothing. tools/check-set-rows.js holds every logger page to
+   it at 320px. */
+.mcl-host{flex-wrap:wrap;}
+.mcl-host > .mcl-strip,
+.mcl-host > .mcl-toggle,
+.mcl-host > .mcl-wrap{flex:0 0 100%;width:100%;}
 
 /* EN-7 (roadmap Phase 4 step 4): the per-row RPE column is gone — one effort
    question on the finished exercise instead of a seven-step chip on every row.
