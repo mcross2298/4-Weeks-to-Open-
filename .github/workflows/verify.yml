@@ -634,6 +634,9 @@ jobs:
           # per page in tools/touch-budgets.json. The journey gate measures 9
           # session pages; this one measures the other 135 too.
           if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-touch-targets.js http://localhost:8080; then echo "FAILED: check-touch-targets"; EXIT=1; fi
+          # App audit B-04: a card with both a PM name override and today's swap
+          # shows the swap its sets are saved under, whichever module paints first.
+          if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/test-mc-swap-vs-override.js http://localhost:8080; then echo "FAILED: test-mc-swap-vs-override"; EXIT=1; fi
           # SP4: Home, History, Stats and Settings with the made-up athlete loaded.
           if ! NODE_PATH=/tmp/pw-ci/node_modules node tools/check-fixture.js http://localhost:8080; then echo "FAILED: check-fixture"; EXIT=1; fi
           # Concurrent-write durability on mc_setlog_v1 (engine-repair roadmap

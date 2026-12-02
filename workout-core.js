@@ -3,17 +3,17 @@
    Flagship readiness J (D-40): 12 shared modules in one request.
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
-     mc-log-read.js @ line 168
-     mc-strain.js @ line 928
-     mc-finish.js @ line 1243
-     mc-supabase.js @ line 2183
-     mc-sync.js @ line 3207
-     mc-biometric.js @ line 4379
-     program-overrides.js @ line 4483
-     mc-hints.js @ line 5462
-     mc-card-actions.js @ line 5590
-     program-manager.js @ line 6795
-     mc-live-tracker.js @ line 8673
+     mc-log-read.js @ line 202
+     mc-strain.js @ line 962
+     mc-finish.js @ line 1277
+     mc-supabase.js @ line 2217
+     mc-sync.js @ line 3241
+     mc-biometric.js @ line 4413
+     program-overrides.js @ line 4517
+     mc-hints.js @ line 5501
+     mc-card-actions.js @ line 5629
+     program-manager.js @ line 6834
+     mc-live-tracker.js @ line 8712
 */
 
 /* ---- mc-replace.js ---- */
@@ -96,9 +96,18 @@ try {
     if (window.MCSetlogUtil && MCSetlogUtil.rekeyCard) MCSetlogUtil.rekeyCard(card);
   }
 
+  // B-04: the name text each card had after the last pass, so the MC_SCAN hook
+  // below re-reads the swap stores only when a card's name actually changed.
+  const _seen = new WeakMap();
+  function remember() {
+    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+      const n = card.querySelector('.ex-name, .lift-name');
+      if (n) _seen.set(card, n.textContent);
+    });
+  }
   function applyReplacements() {
     const replacements = effectiveMap();
-    if (!Object.keys(replacements).length) return;
+    if (!Object.keys(replacements).length) { remember(); return; }
     document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
       const nameEl = card.querySelector('.ex-name, .lift-name');
       if (!nameEl) return;
@@ -118,7 +127,32 @@ try {
         }
       }
     });
+    remember();
   }
+  // B-04: re-apply on the shared scan pass, not only after render(). A PM
+  // override can land after this module's own DOMContentLoaded pass (the
+  // published layer is fetched from Supabase) and repaint a card's name; the
+  // swap is keyed by the name the athlete saw, so it has to be looked up again
+  // once that name is on screen. program-overrides.js subscribes first (it
+  // defines MC_SCAN and loads after this file), so within one pass it paints
+  // the PM name and this then applies the swap over it. Cheap when nothing
+  // changed: one query, and the stores are read only if some card's name text
+  // differs from the last pass. Writes go through withoutObserver so this
+  // never schedules itself.
+  function scanPass() {
+    let dirty = false;
+    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+      if (dirty) return;
+      const n = card.querySelector('.ex-name, .lift-name');
+      if (n && _seen.get(card) !== n.textContent) dirty = true;
+    });
+    if (!dirty) return;
+    if (window.MC_SCAN && MC_SCAN.withoutObserver) MC_SCAN.withoutObserver(applyReplacements);
+    else applyReplacements();
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.MC_SCAN && MC_SCAN.subscribe) MC_SCAN.subscribe(scanPass);
+  });
   // Run after render.
   //
   // This is an ORDERING CONTRACT, not just a feature check (audit G-09): the
@@ -5092,7 +5126,12 @@ try {
 
     // page-level name > global name > keep original
     var effName = (o && o.name) || gName;
-    if (effName) setText(nameEl, effName);
+    // App audit B-04 (owner decision 2026-12-01): today's swap wins on the
+    // card. mc-replace.js marks a swapped card with data-mc-swap-name and
+    // mc-setlog.js saves its sets under that name, so painting the PM name
+    // back over it made the card and its history disagree. The PM name
+    // returns on its own once the swap is cleared (no attribute → next pass).
+    if (effName && !card.getAttribute('data-mc-swap-name')) setText(nameEl, effName);
 
     if (o) {
       if (o.sets) {
