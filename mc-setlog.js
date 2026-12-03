@@ -3272,7 +3272,9 @@
 
     sessionId: SESSION_ID,   // A-5: lets mc-finish.js purge exactly this
                               // page-load's Supabase workout_logs rows on discard
-    activateCard: setActiveCard,  // §3.4: lets mc-session.js re-open the card
+    activateCard: setActiveCard,
+    closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
+  // §3.4: lets mc-session.js re-open the card
                                     // the athlete was on when a session restores
     plannedSetCount: plannedSetCount,  // S5c-0: lets mc-finish.js size a workout
                                     // from the prescription, not from rendered

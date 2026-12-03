@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3942
-     mc-classify.js @ line 4602
-     mc-suggest.js @ line 4738
-     mc-chart.js @ line 5367
-     mc-exercise-trends.js @ line 5654
-     mc-cues-data.js @ line 5984
-     mc-cues.js @ line 6134
-     mc-rep-progress.js @ line 6224
-     mc-superset-hop.js @ line 6371
+     mc-session.js @ line 3944
+     mc-classify.js @ line 4604
+     mc-suggest.js @ line 4740
+     mc-chart.js @ line 5369
+     mc-exercise-trends.js @ line 5656
+     mc-cues-data.js @ line 5986
+     mc-cues.js @ line 6136
+     mc-rep-progress.js @ line 6226
+     mc-superset-hop.js @ line 6373
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -3648,7 +3648,9 @@ try {
 
     sessionId: SESSION_ID,   // A-5: lets mc-finish.js purge exactly this
                               // page-load's Supabase workout_logs rows on discard
-    activateCard: setActiveCard,  // §3.4: lets mc-session.js re-open the card
+    activateCard: setActiveCard,
+    closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
+  // §3.4: lets mc-session.js re-open the card
                                     // the athlete was on when a session restores
     plannedSetCount: plannedSetCount,  // S5c-0: lets mc-finish.js size a workout
                                     // from the prescription, not from rendered

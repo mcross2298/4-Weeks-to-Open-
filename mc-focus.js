@@ -217,65 +217,14 @@
       'html[data-theme="light"] .mcf-seg span.is-cur{background:var(--accent);}' +
       'html[data-theme="light"] .mcf-log{color:var(--body-bg);}' +
       'html[data-theme="light"] .mcf-log.is-next{color:var(--text);}' +
-      // ---- Tonal Bands (owner's pick, 2026-12-03) ----------------------
-      // No outline anywhere in the view: shading does the separating. The
-      // card dissolves into the ground; the set the athlete owes sits in a
-      // band a step lighter (.mcf-now, or the whole leg, .mcf-band-leg, in a
-      // superset / tri-set); fields are solid fills; a logged set is a green
-      // tint with a filled ✓. Colours are three overlays, so the light theme
-      // is the same rules over a cream ground.
-      'body.mcf-on{--mcf-band:rgba(255,255,255,0.055);--mcf-fill:rgba(255,255,255,0.08);' +
-        '--mcf-fill-2:rgba(255,255,255,0.14);}' +
-      'html[data-theme="light"] body.mcf-on{--mcf-band:rgba(28,26,23,0.05);' +
-        '--mcf-fill:rgba(28,26,23,0.07);--mcf-fill-2:rgba(28,26,23,0.12);}' +
+      // The Tonal Bands look itself (no outlines, the band, filled fields)
+      // lives in mc-setlog.css, because the list wears it too (decision 9)
+      // and that sheet is in the head of every logger page. Here: only what
+      // the full-screen shell adds on top of it.
       'body.mcf-on #mcfBar,body.mcf-on #mcfActs{border:0;}' +
       'body.mcf-on .mcf-btn{border-color:transparent;background:var(--mcf-fill);}' +
       'body.mcf-on .mcf-log.is-next{border:0;background:var(--mcf-fill-2);}' +
-      'body.mcf-on .mcf-cur{border:0!important;box-shadow:none!important;' +
-        'background:var(--body-bg)!important;}' +
-      'body.mcf-on .mcf-cur::before,body.mcf-on .mcf-cur::after,' +
-      'body.mcf-on .mcf-cur .ss-ex::after,body.mcf-on .mcf-cur .ss-ex::before{display:none!important;}' +
-      'body.mcf-on .mcf-cur .ss-header{background:transparent;border:0;}' +
-      // .active is mc-setlog.js's last-touched leg; the band is the owed one.
-      'body.mcf-on .mcf-cur .ss-ex{border:0;border-radius:0;background:transparent!important;}' +
-      'body.mcf-on .mcf-cur .ss-divider{background:transparent;border:0;}' +
-      'body.mcf-on .mcf-cur .mcl-wrap,body.mcf-on .mcf-cur .mcl-effort{border:0;}' +
-      'body.mcf-on .mcf-cur .mcl-row{border:0;border-radius:14px;}' +
-      'body.mcf-on .mcf-cur .ss-ex.mcf-band-leg,body.mcf-on .mcf-cur .mcf-band-leg{background:var(--mcf-band)!important;}' +
-      'body.mcf-on .mcf-cur .mcf-now{background:var(--mcf-band);}' +
-      'body.mcf-on .mcf-cur .mcf-band-leg .mcf-now{background:transparent;}' +
-      'body.mcf-on .mcf-cur .mcl-inp{border-color:transparent;border-radius:14px;background:var(--mcf-fill);}' +
-      'body.mcf-on .mcf-cur .mcl-inp.mcl-ghost{border-style:solid;border-color:transparent;}' +
-      'body.mcf-on .mcf-cur .mcf-now .mcl-inp{background:var(--mcf-fill-2);}' +
-      'body.mcf-on .mcf-cur .mcl-inp:focus{border-color:transparent;' +
-        'box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb,212,175,55),0.6);}' +
-      'body.mcf-on .mcf-cur .mcl-row.done-row .mcl-inp{background:transparent;border-color:transparent;}' +
-      'body.mcf-on .mcf-cur .mcl-ck{border-color:transparent;border-radius:var(--r-pill);background:var(--mcf-fill);}' +
-      'body.mcf-on .mcf-cur .mcf-now .mcl-ck{background:var(--mcf-fill-2);color:var(--text);}' +
-      'body.mcf-on .mcf-cur .mcl-ck.done{border-color:transparent;background:var(--success);color:var(--ink-0);}' +
-      'body.mcf-on .mcf-cur .mcl-act,body.mcf-on .mcf-cur .mcl-effort-btn,' +
-      'body.mcf-on .mcf-cur .mcl-rest-adj,body.mcf-on .mcf-cur .mcl-rest-tool{' +
-        'border-color:transparent;border-style:solid;background:var(--mcf-fill);}' +
-      'body.mcf-on .mcf-cur .mcl-rest{border:0;}' +
-      // The card's own header chips: number badge, scheme, rest, ⋯.
-      'body.mcf-on .mcf-cur .ex-num,body.mcf-on .mcf-cur .ss-num,body.mcf-on .mcf-cur .a-num,' +
-      'body.mcf-on .mcf-cur .ex-sets,body.mcf-on .mcf-cur .a-tag,body.mcf-on .mcf-cur .ex-tag{' +
-        'border-color:transparent!important;}' +
-      'body.mcf-on .mcf-cur .rest-timer,body.mcf-on .mcf-cur .mc-meatball{' +
-        'border-color:transparent!important;background:var(--mcf-fill)!important;}' +
-      // The engines' own chips (driven on all nine journey pages): index,
-      // rep scheme, the rep ladder, rest-between, AMRAP, the Log Sets toggle,
-      // notes, the frequency rows' checkbox. Each keeps its fill; the live
-      // rep chip keeps its accent as a tint rather than a ring.
-      'body.mcf-on .mcf-cur .a-idx,body.mcf-on .mcf-cur .a-reps,body.mcf-on .mcf-cur .a-rep,' +
-      'body.mcf-on .mcf-cur .ss-rests,body.mcf-on .mcf-cur .ss-btw,body.mcf-on .mcf-cur .mcl-amrap,' +
-      'body.mcf-on .mcf-cur .mcl-toggle,body.mcf-on .mcf-cur .a-notes,body.mcf-on .mcf-cur .checkbox{' +
-        'border-color:transparent!important;}' +
-      'body.mcf-on .mcf-cur .mcl-toggle{background:transparent;}' +
-      'body.mcf-on .mcf-cur .a-notes,body.mcf-on .mcf-cur .checkbox,' +
-      'body.mcf-on .mcf-cur .a-rep{background:var(--mcf-fill);}' +
-      'body.mcf-on .mcf-cur .a-rep.live{background:rgba(var(--accent-rgb,212,175,55),0.22);}' +
-      'html[data-theme="light"] body.mcf-on .mcf-cur .mcl-ck.done{color:#ffffff;background:#047857;}' +
+      'body.mcf-on .mcf-cur{background:var(--body-bg)!important;box-shadow:none!important;}' +
       'html[data-motion="off"] .mcf-btn:active,html[data-motion="off"] .mcf-log:active{transform:none;}' +
       '@media (prefers-reduced-motion:reduce){.mcf-btn:active,.mcf-log:active{transform:none;}}';
     document.head.appendChild(st);
@@ -320,7 +269,7 @@
       prev: acts.querySelector('.mcf-prev'), next: acts.querySelector('.mcf-next'),
       log: acts.querySelector('.mcf-log')
     };
-    ui.x.addEventListener('click', function () { close('ui'); });
+    ui.x.addEventListener('click', function () { close('x'); });
     ui.prev.addEventListener('click', function () { step(-1); });
     ui.next.addEventListener('click', function () { step(1); });
     ui.log.addEventListener('click', onLog);
@@ -427,6 +376,11 @@
     last.sig = '';
     paint();
   }
+  function markResume(unit) {
+    var prev = document.querySelectorAll('.mcf-resume');
+    for (var i = 0; i < prev.length; i++) if (prev[i] !== unit) prev[i].classList.remove('mcf-resume');
+    if (unit) unit.classList.add('mcf-resume');
+  }
   function open(unit) {
     unit = topOf(unit) || unit;
     if (!unit || !unit.querySelector('.mcl-strip')) return false;
@@ -443,6 +397,7 @@
     }
     measure();
     promote(unit);
+    markResume(null);
     measure();
     return true;
   }
@@ -460,9 +415,15 @@
     if (how !== 'pop') {
       try { if (history.state && history.state.mcSheet === STATE) history.replaceState({ mcSpent: 1 }, ''); } catch (e) {}
     }
-    // Back in the list with the exercise still open where it sits, so ✕ is
-    // a look at the day, not the end of the lift: its header (or its strip,
-    // once folded) brings the full-screen view back.
+    // ✕ and Back fold the exercise back to its row (decision 9): the list
+    // is the overview, and a row tap opens full screen again at the next
+    // set. An unfinished one is marked to resume. MC_FOCUS.close() (gates,
+    // other modules) leaves the card open in the list, as before.
+    if (was && (how === 'x' || how === 'pop')) {
+      var U = window.MCSetlogUtil;
+      if (U && U.closeUnit) U.closeUnit(was);
+      markResume(isDone(was) ? null : was);
+    }
     if (was) {
       try { was.scrollIntoView({ block: 'center' }); } catch (e) {}
     }
@@ -521,18 +482,24 @@
     }
     var us = units(), i = us.indexOf(cur);
     if (i >= 0 && i < us.length - 1) step(1);
-    else close('ui');
+    else close('x');
   }
 
   // ---- entry: a tap on an exercise strip ------------------------------------
   // Capture phase, because the strip's own handler stops propagation. The
   // open waits a tick so setActiveCard() has expanded the unit first.
+  // The strip's chevron (⌄, a 48px zone at its end) is "log here": the
+  // strip's own handler opens the exercise in the list as it always has,
+  // and the full-screen view stays shut (decision 9: ticking from the list
+  // stays possible).
   document.addEventListener('click', function (e) {
     var s = e.target && e.target.closest && e.target.closest('.mcl-strip');
     if (!s) return;
     var u = topOf(s);
     if (!u) return;
+    var here = !!e.target.closest('.mcl-strip-chev');
     setTimeout(function () {
+      if (here) { if (!isCollapsed(u) && u.classList.contains('mcf-resume')) markResume(null); return; }
       if (!isCollapsed(u)) open(u);
     }, 0);
   }, true);

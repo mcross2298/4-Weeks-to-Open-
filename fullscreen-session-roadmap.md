@@ -35,6 +35,14 @@ overview; the full-screen view is where sets are logged.
    and reps fields are solid fills, a logged set is a green tint with a
    filled ✓. The list keeps its cards. Open Field (dividers only) and Hero
    Set (one giant set with steppers) were not picked.
+9. **No cards anywhere, and ✕ folds the exercise** (owner, same day, from
+   the "leaving full screen" options page). The Tonal Bands look covers the
+   whole workout page: every exercise is a full-width row with no outline,
+   the day container loses its frame and rail, and an exercise opened in
+   the list wears the same bands as full screen. ✕ and Back fold the
+   exercise back to its row, edged in gold until finished; a row tap opens
+   full screen at the next set. Ticking from the list stays possible: the
+   ⌄ at a row's end opens the exercise in place.
 
 ## Constraints
 
@@ -68,6 +76,15 @@ overview; the full-screen view is where sets are logged.
   group, re-checked on every paint. Colours are three overlays
   (`--mcf-band`, `--mcf-fill`, `--mcf-fill-2`) redefined for the light
   theme, so both themes share one set of rules.
+- **F1c — No cards; ✕ folds** (this PR, decision 9). The look moved from
+  `mc-focus.js` into `mc-setlog.css`, which is in the head of exactly the
+  79 logger pages, so the list paints borderless with no flash and the list
+  and full screen share one set of rules. Rows bleed to the screen edges
+  with `width:100vw; margin-left:calc(50% - 50vw)` under 640px (both page
+  shapes: units 16px in, and units 29px in inside a `.day-card`).
+  `MCSetlogUtil.closeUnit` is exported for ✕; `MC_FOCUS.close()` (gates,
+  other modules) still leaves the card open. The strip's chevron is the
+  48px ⌄ zone.
 - **F2 — Rest Takeover.** While the view is open and a rest runs, the
   screen shows the `TMR` countdown large, ±15 s, Skip, and the next set.
 - **F3 — field check.** Drive every card engine full-screen (grouped cards,
