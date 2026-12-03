@@ -152,6 +152,13 @@
       'body.mcf-on{overflow:hidden;}' +
       'body.mcf-on .mc-nav,body.mcf-on .sshop-buffer,body.mcf-on .fw-bar,' +
       'body.mcf-on .mc-theme-toggle-float{display:none!important;}' +
+      // F3 field check: a first-run tip (mc-hints.js) is drawn in PAGE
+      // coordinates beside the control it explains, so once that card is
+      // promoted it points at nothing and floats over the set rows. On a
+      // 320x568 phone its ✕ (which takes taps on purpose) landed on the set
+      // ✓ column of pmc-workout's first exercise: the first tap on ✓
+      // dismissed the tip and logged nothing. Tips are list furniture.
+      'body.mcf-on .mc-hint{display:none!important;}' +
       '#mcfScrim{position:fixed;left:0;right:0;bottom:0;top:var(--mcf-top,0px);' +
         'background:var(--body-bg);z-index:var(--z-focus,90);display:none;}' +
       'body.mcf-on #mcfScrim{display:block;}' +
