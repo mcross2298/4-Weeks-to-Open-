@@ -372,7 +372,7 @@ async function runInsetPass(ctx, entry) {
       out.skipped = 'Emulation.setSafeAreaInsetsOverride unavailable in this Chromium';
       await pg.close(); return out;
     }
-    await pg.goto(baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await gotoPaced(pg, baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
     await pg.waitForTimeout(2200);
 
     // Confirm the override actually took, or the whole pass is meaningless --
@@ -496,7 +496,7 @@ async function runJourney(ctx, entry, vpName) {
   const r = { page: entry.page, engine: entry.engine, viewport: vpName,
               errors, failures: [], atRest: null, inSession: null };
   try {
-    await pg.goto(baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await gotoPaced(pg, baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
     await pg.waitForTimeout(2500);
     r.atRest = await pg.evaluate(MEASURE, CRITICAL);
 
@@ -652,7 +652,7 @@ function runChromeJobs(browser) {
       const pg = await ctx.newPage();
       let m = {};
       try {
-        await pg.goto(baseUrl + '/' + page, { waitUntil: 'domcontentloaded', timeout: 25000 });
+        await gotoPaced(pg, baseUrl + '/' + page, { waitUntil: 'domcontentloaded', timeout: 25000 });
         await pg.waitForTimeout(1200);
         m = await pg.evaluate(MEASURE_CHROME, CHROME_SELECTORS);
       } catch (e) { /* a broken page load surfaces via smoke-test-pages.js; skip here */ }
@@ -760,7 +760,7 @@ async function runFocusPass(ctx, entry) {
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e && e.message || e)));
   try {
-    await pg.goto(baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await gotoPaced(pg, baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
     await pg.waitForTimeout(1000);
     if (!await subsysReveal(pg)) {
       await pg.close();
@@ -898,7 +898,7 @@ async function runIntervalPass(ctx) {
   pg.on('pageerror', e => errors.push(String(e && e.message || e)));
   try {
     const url = baseUrl + '/conditioning-timer.html?id=' + INTERVAL_ROUTINE;
-    await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    await gotoPaced(pg, url, { waitUntil: 'domcontentloaded', timeout: 25000 });
     await pg.waitForTimeout(900);
 
     const intro = await pg.evaluate(() => {
@@ -947,7 +947,7 @@ async function runIntervalPass(ctx) {
       await pg.waitForTimeout(300);
 
       // a reload mid-run must resume in place, not drop back to the intro
-      await pg.reload({ waitUntil: 'domcontentloaded' });
+      await loadPaced(pg, () => pg.reload({ waitUntil: 'domcontentloaded' }), 'conditioning-timer.html (reload)');
       await pg.waitForTimeout(800);
       const after = await pg.evaluate(() => ({
         intro: getComputedStyle(document.getElementById('ivIntro')).display,
@@ -1021,6 +1021,28 @@ async function journeyContext(browser, viewport) {
   await ctx.route('**://cdn.jsdelivr.net/**', r => r.abort());
   return ctx;
 }
+
+/* GitHub Pages answers 429 Too Many Requests once one client has loaded enough
+   pages, for about five minutes (#489: measured 17:03:33-17:08:18 by live-qa.yml's
+   settle step, right after this gate's parallel passes). A page served as a 429
+   is GitHub's error page, not the app, and a pass then reports a missing element
+   as a defect. So every load goes through here: if the page or any file it loads
+   came back 429, wait 15 s and load it again, for up to 10 minutes. Nothing
+   changes when no 429 is seen, which is every run against CI's local server. */
+async function loadPaced(pg, load, what) {
+  for (let i = 1; ; i++) {
+    let limited = false;
+    const seen = (r) => { if (r.status() === 429) limited = true; };
+    pg.on('response', seen);
+    let resp;
+    try { resp = await load(); } finally { pg.off('response', seen); }
+    if (!limited && !(resp && resp.status() === 429)) return resp;
+    if (i >= 40) throw new Error(what + ' still answered 429 after 10 minutes of waiting');
+    console.log('  rate-limited (HTTP 429) loading ' + what + '; waiting 15 s (try ' + i + ')');
+    await pg.waitForTimeout(15000);
+  }
+}
+const gotoPaced = (pg, url, opts) => loadPaced(pg, () => pg.goto(url, opts), url.replace(baseUrl, ''));
 
 async function pool(jobs, n) {
   const out = new Array(jobs.length);
