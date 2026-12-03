@@ -42,7 +42,9 @@ overview; the full-screen view is where sets are logged.
    the list wears the same bands as full screen. ✕ and Back fold the
    exercise back to its row, edged in gold until finished; a row tap opens
    full screen at the next set. Ticking from the list stays possible: the
-   ⌄ at a row's end opens the exercise in place.
+   ⌄ at a row's end opens the exercise in place, and a full-width
+   ⌃ Collapse at its foot folds it back (the owner asked for the mirror
+   of ⌄ where the thumb is after logging).
 
 ## Constraints
 

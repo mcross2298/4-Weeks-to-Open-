@@ -2575,6 +2575,22 @@
         '<button type="button" class="mcl-act mcl-act-skip" data-mcl-act="skip" aria-label="Skip this exercise">Skip</button>';
     }
     wrap.appendChild(actions);
+    // ⌃ Collapse: the way back to the row from the bottom of an exercise
+    // opened in the list (its ⌄ opens it; fullscreen-session-roadmap decision
+    // 9). Hidden in the full-screen view, where ✕ does this. Same fold as a
+    // header tap, then the row is brought back on screen.
+    var fold = document.createElement('button');
+    fold.type = 'button';
+    fold.className = 'mcl-collapse';
+    fold.setAttribute('aria-label', 'Collapse this exercise');
+    fold.innerHTML = '<span class="mcl-collapse-chev" aria-hidden="true">›</span>Collapse';
+    fold.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      var top = card.closest('.ss-card') || card;
+      closeUnit(card);
+      try { top.scrollIntoView({ block: 'nearest' }); } catch (err) {}
+    });
+    wrap.appendChild(fold);
     actions.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mcl-act]');
       if (!b) return;

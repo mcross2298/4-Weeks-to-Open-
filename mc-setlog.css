@@ -434,3 +434,15 @@ body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)) :is(.rest
 body .mcl-toggle{background:transparent;}
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)) :is(.a-notes,.checkbox,.a-rep){background:var(--mcf-fill);}
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)) .a-rep.live{background:rgba(var(--accent-rgb,212,175,55),0.22);}
+
+/* ⌃ Collapse at the foot of an exercise opened in the list: a full-width
+   48px fill, the mirror of the row's ⌄. Not in full screen (✕ does it). */
+.mcl-collapse{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;
+  margin:8px 0 2px;padding:0 12px;border:0;border-radius:var(--r-md);background:var(--mcf-fill);
+  color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:800;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.mcl-collapse:active{transform:scale(0.98);}
+.mcl-collapse-chev{display:inline-block;transform:rotate(-90deg);font-size:var(--fs-xl);line-height:1;}
+.mcf-cur .mcl-collapse{display:none;}
+html[data-motion="off"] .mcl-collapse:active{transform:none;}
+@media (prefers-reduced-motion:reduce){.mcl-collapse:active{transform:none;}}
