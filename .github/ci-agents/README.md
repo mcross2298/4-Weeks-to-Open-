@@ -325,6 +325,20 @@ and app: **repeat rate** (carried items ÷ all items), **no-change rate**, and
 with a repeat rate above 40%, or one that covered fewer than half its areas,
 gets a concrete prompt or playbook change proposed in the retro PR.
 
+**7. An idea not approved within 21 days is closed.** Owner rule, chosen
+2026-12-01 (#474). Each week the **digest** closes every open `ci-idea`
+issue that has no `ci-approved` label and was opened 21 or more days earlier.
+It closes it as **not planned** (`state_reason: not_planned`), with a one-line
+comment: `Closed: not approved within 21 days (rule 7). The scout may re-file
+it if new evidence appears.` Nothing else is closed this way: an approved idea
+waits for the builder however old it is, and an owner-filed initiative or a
+`live-qa`, `field-report` or `field-error` issue is not an idea. For an idea,
+this replaces rule 3's forced question at 3 weeks: the digest closes it, it
+does not ask. A re-filed idea is a new issue that links the closed one and
+says what evidence is new; the same problem with no new evidence is not
+re-filed. Why: in W44–W48, 13 ideas arrived, 2 were approved and 1 was built,
+and the queue only emptied by hand. Approval was the bottleneck, not building.
+
 ## Retro — how the monthly numbers are counted
 
 Added by the 2026-11 retro, which ran on the pipeline's first day and found
