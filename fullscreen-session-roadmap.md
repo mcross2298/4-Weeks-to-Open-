@@ -112,5 +112,26 @@ overview; the full-screen view is where sets are logged.
   controls through Show sets, which is the athlete's path mid-rest.
 - **F3 — field check.** Drive every card engine full-screen (grouped cards,
   frequency `.ex-item` rows, swaps, + Set / Skip), light theme, 320 px.
+  **Shipped (2026-12-03).** Every logger page was driven in dark at 390 px
+  and light at 320 px: open each unit full screen, log through it (supersets
+  until the round rest starts), and check for sideways overflow, a control
+  under 48 px, a control covered at its centre, and page errors. 874 units in
+  140 groups. Two defects, both fixed:
+  1. **A first-run tip covered the ✓ column** (pmc-workout at 320, the
+     `mc-hints.js` card-menu tip), so the first tap on a set was swallowed.
+     Full screen now hides `.mc-hint`; the tip shows again after close.
+  2. **Light theme drew every set field, ✓ and action as a grey outline
+     around a near-clear tint** (73 of 73 light runs that reached rows).
+     `mc-light.css`'s `html[data-theme="light"] .mcl-*` rules outrank the
+     body-scoped Tonal Bands rules in `mc-setlog.css`, so the bands never
+     applied on the cream ground. `mc-setlog.css` now restates the fills one
+     step more specific; `mc-light.css` keeps its text colours. Light contrast
+     fell on four pages (legacy-prep 9 → 0, mc-s2-chest-bis 6 → 0,
+     mc-s2-legs2 3 → 0, mc-s4-bis-tris 3 → 0), and their budgets were
+     lowered by hand.
+  Pages with no logger rows, by design: the cat-gainz and cat-pmc hubs,
+  History (`workout-logs`) and `mc-cardio`. cat-strength's day rows are on
+  its Program list tab, so a probe has to open that tab first; once it does,
+  the page is clean in both modes.
 
 Multi-phase rule: an `AskUserQuestion` check-in between phases.

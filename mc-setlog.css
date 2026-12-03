@@ -422,6 +422,22 @@ body .mcl-ck{border-color:transparent;border-radius:var(--r-pill);background:var
 body .mcf-now .mcl-ck{background:var(--mcf-fill-2);color:var(--text);}
 body .mcl-ck.done{border-color:transparent;background:var(--success);color:var(--ink-0);}
 html[data-theme="light"] body .mcl-ck.done{color:#ffffff;background:#047857;}
+/* Light theme, the same fills (F3 field check). mc-light.css outlines these
+   controls with html[data-theme="light"] .mcl-inp / .mcl-ck / .mcl-act /
+   .mcl-effort-btn, which outrank the body-scoped rules above, so on the cream
+   ground every set field came back as a grey ring around a 4% tint: 73 of 73
+   light-theme runs that reached rows. One step more specific here; mc-light.css keeps
+   its text colours (ghost #6b6459, done #047857). */
+html[data-theme="light"] body .mcl-inp,
+html[data-theme="light"] body .mcl-inp.mcl-ghost{border-color:transparent;background:var(--mcf-fill);}
+html[data-theme="light"] body .mcf-now .mcl-inp{background:var(--mcf-fill-2);}
+html[data-theme="light"] body .mcl-inp:focus{border-color:transparent;background:var(--mcf-fill-2);}
+html[data-theme="light"] body .mcl-row.done-row .mcl-inp{border-color:transparent;background:transparent;}
+html[data-theme="light"] body .mcl-ck{border-color:transparent;background:var(--mcf-fill);}
+html[data-theme="light"] body .mcf-now .mcl-ck{background:var(--mcf-fill-2);}
+html[data-theme="light"] body .mcl-ck.done{border-color:transparent;}
+html[data-theme="light"] body :is(.mcl-act,.mcl-effort-btn){border-color:transparent;}
+html[data-theme="light"] body .mcl-effort-btn:not(.set){background:var(--mcf-fill);}
 body .mcl-act,body .mcl-effort-btn,body .mcl-rest-adj,body .mcl-rest-tool{
   border-color:transparent;border-style:solid;background:var(--mcf-fill);}
 body .mcl-rest{border:0;}
