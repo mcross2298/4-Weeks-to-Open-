@@ -826,6 +826,44 @@ async function runFocusPass(ctx, entry) {
         if (/^Log /.test(on.logText) && after !== on.ticked + 1)
           fail.push('the Log button ("' + on.logText + '") did not tick exactly one set (' + on.ticked + ' → ' + after + ')');
 
+        // F2 · Rest Takeover: a rest that starts while the view is open takes
+        // the screen. Its controls must be on top and full size, ±15s must
+        // move TMR's own clock, and Skip rest must hand the screen back with
+        // the Log button on top again. Measured only when the tick started a
+        // rest (autoRest is the default, but a unit can carry none).
+        const rest = await pg.evaluate(() => {
+          const T = typeof TMR !== 'undefined' ? TMR : null;
+          if (!T || !T.isRunning()) return null;
+          const out = { take: document.body.classList.contains('mcf-take'), small: [], covered: [], rem: T.remaining() };
+          document.querySelectorAll('#mcfRest button').forEach(b => {
+            const r = b.getBoundingClientRect();
+            const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            if (r.height < 48 || r.width < 48) out.small.push(b.textContent + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+            if (!(h && (h === b || b.contains(h)))) out.covered.push(b.textContent);
+          });
+          return out;
+        });
+        if (rest) {
+          if (!rest.take) fail.push('a rest started in the full-screen view and the Rest Takeover did not show');
+          else {
+            if (rest.small.length) fail.push('Rest Takeover controls under 48px: ' + rest.small.join(', '));
+            if (rest.covered.length) fail.push('Rest Takeover controls covered: ' + rest.covered.join(', '));
+            await pg.click('#mcfRest .mcfr-plus');
+            await pg.waitForTimeout(200);
+            const rem2 = await pg.evaluate(() => TMR.remaining());
+            if (!(rem2 > rest.rem + 10)) fail.push('+15s on the Rest Takeover did not lengthen the rest (' + rest.rem + 's → ' + rem2 + 's)');
+            await pg.click('#mcfRest .mcfr-skip');
+            await pg.waitForTimeout(400);
+            const back = await pg.evaluate(() => {
+              const l = document.querySelector('#mcfActs .mcf-log'), r = l && l.getBoundingClientRect();
+              const h = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { run: TMR.isRunning(), take: document.body.classList.contains('mcf-take'), logTop: !!(h && (h === l || l.contains(h))) };
+            });
+            if (back.run || back.take) fail.push('Skip rest did not end the rest and lift the takeover');
+            else if (!back.logTop) fail.push('after Skip rest the Log button is not on top');
+          }
+        }
+
         await pg.click('#mcfBar .mcf-x');
         await pg.waitForTimeout(500);
         const off = await pg.evaluate(() => ({
