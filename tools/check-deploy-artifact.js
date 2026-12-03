@@ -19,8 +19,19 @@
 
    Usage:
      node tools/check-deploy-artifact.js <baseUrl> [--timeout-ms N] [--poll-ms N]
+                                         [--unverified-out FILE]
+     node tools/check-deploy-artifact.js <baseUrl> --recheck FILE
 
-   Exit code is 0 only if every check passes. */
+   Exit codes (#440):
+     0  every check passed.
+     1  a real failure: a file is served that must not be (a leak), the shell
+        did not boot, or a precached asset is missing. Never waited on.
+     3  nothing failed, but some files could not be verified absent (the
+        site kept answering 5xx/429/network errors). With --unverified-out
+        their paths are written to FILE, one per line, so the workflow can
+        wait and re-check only those.
+   --recheck FILE re-scans only the paths in FILE (nothing else): 0 if all
+   are now absent, 1 if any is served, 3 if any is still unverified. */
 
 const fs = require('fs');
 const path = require('path');
@@ -35,6 +46,8 @@ function opt(name, dflt) {
 // than assume a fixed sleep is either long enough or not wastefully long.
 const TIMEOUT_MS = parseInt(opt('timeout-ms', '300000'), 10);
 const POLL_MS = parseInt(opt('poll-ms', '10000'), 10);
+const UNVERIFIED_OUT = opt('unverified-out', null);
+const RECHECK = opt('recheck', null);
 
 const ROOT = path.join(__dirname, '..');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'content-manifest.json'), 'utf8'));
@@ -81,6 +94,41 @@ async function checkAbsent(url, { attempts = 4, backoffMs = 2000, fetchStatusFn 
   return { verdict: 'unknown', status };
 }
 
+// One leak pass over `files`: which are served (a leak) and which could not
+// be verified either way. Split out so the re-check runs exactly this.
+async function scanAbsent(files, base, check = checkAbsent) {
+  const reachable = [], unverified = [];
+  for (const f of files) {
+    const { verdict, status } = await check(base + '/' + f);
+    if (verdict === 'reachable') reachable.push({ f, status });
+    else if (verdict === 'unknown') unverified.push({ f, status });
+  }
+  return { reachable, unverified };
+}
+
+// A leak or any other failure is 1 and is never waited on; only a scan whose
+// one problem is files it could not verify is 3, which the workflow re-checks.
+function exitCodeFor({ otherFailures = 0, reachable = [], unverified = [] }) {
+  if (otherFailures || reachable.length) return 1;
+  return unverified.length ? 3 : 0;
+}
+
+function unverifiedLine(u) {
+  return `${u.f} could not be verified absent: the live site kept answering ${u.status === null ? 'with a network error' : u.status} after retries`;
+}
+
+async function recheck(file) {
+  const files = fs.readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+  console.log('re-checking ' + files.length + ' unverified file(s): ' + files.join(', '));
+  const { reachable, unverified } = await scanAbsent(files, baseUrl);
+  for (const r of reachable) console.error(`  - ${r.f} is reachable on the live Rolodex site (status ${r.status}) — should be scratch/licensed-excluded`);
+  for (const u of unverified) console.error('  - ' + unverifiedLine(u));
+  if (UNVERIFIED_OUT) fs.writeFileSync(UNVERIFIED_OUT, unverified.map((u) => u.f).join('\n') + (unverified.length ? '\n' : ''));
+  const code = exitCodeFor({ reachable, unverified });
+  if (!code) console.log('OK — all ' + files.length + ' re-checked file(s) are confirmed unreachable.');
+  process.exit(code);
+}
+
 async function waitUntilLive(url, timeoutMs, pollMs) {
   const deadline = Date.now() + timeoutMs;
   let last = null;
@@ -96,9 +144,10 @@ async function waitUntilLive(url, timeoutMs, pollMs) {
 
 async function main() {
   if (!baseUrl || baseUrl.startsWith('--')) {
-    console.error('usage: node tools/check-deploy-artifact.js <baseUrl> [--timeout-ms N] [--poll-ms N]');
+    console.error('usage: node tools/check-deploy-artifact.js <baseUrl> [--timeout-ms N] [--poll-ms N] [--unverified-out FILE] | --recheck FILE');
     process.exit(1);
   }
+  if (RECHECK) return recheck(RECHECK);
   const { chromium } = require('playwright');
   const failures = [];
   const dashboardUrl = baseUrl + '/dashboard.html';
@@ -153,19 +202,18 @@ async function main() {
   // introduce (a stale cache serving a pre-strip commit, a strip regression).
   const mustBeAbsent = [...new Set([...SCRATCH, ...LICENSED])]
     .filter((f) => !f.includes('/') && !REGENERATED_BY_EXTRACT.has(f));
-  for (const f of mustBeAbsent) {
-    const { verdict, status } = await checkAbsent(baseUrl + '/' + f);
-    if (verdict === 'reachable') {
-      failures.push(`${f} is reachable on the live Rolodex site (status ${status}) — should be scratch/licensed-excluded`);
-    } else if (verdict === 'unknown') {
-      failures.push(`${f} could not be verified absent: the live site kept answering ${status === null ? 'with a network error' : status} after retries — re-run this job`);
-    }
-  }
+  const { reachable, unverified } = await scanAbsent(mustBeAbsent, baseUrl);
+  const otherFailures = failures.length;
+  for (const r of reachable) failures.push(`${r.f} is reachable on the live Rolodex site (status ${r.status}) — should be scratch/licensed-excluded`);
+  for (const u of unverified) failures.push(unverifiedLine(u));
+  if (UNVERIFIED_OUT) fs.writeFileSync(UNVERIFIED_OUT, unverified.map((u) => u.f).join('\n') + (unverified.length ? '\n' : ''));
 
+  const code = exitCodeFor({ otherFailures, reachable, unverified });
   if (failures.length) {
     console.error('\nFAILURES (' + failures.length + '):');
     for (const f of failures) console.error('  - ' + f);
-    process.exit(1);
+    if (code === 3) console.error('\nOnly unverified files: nothing leaked. Exit 3, so the workflow re-checks them later.');
+    process.exit(code);
   }
   console.log(`\nOK — shell boots clean, ${mustBeAbsent.length} scratch/licensed files confirmed unreachable, precache sample resolves.`);
 }
@@ -177,4 +225,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { absenceVerdict, checkAbsent };
+module.exports = { absenceVerdict, checkAbsent, scanAbsent, exitCodeFor };

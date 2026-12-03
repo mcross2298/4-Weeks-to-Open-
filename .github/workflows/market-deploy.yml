@@ -98,6 +98,11 @@ jobs:
     needs: deploy
     if: github.repository == 'mcross2298/4-Weeks-to-Open-'
     runs-on: ubuntu-latest
+    # issues: write only here, for the one issue a still-unverified scan
+    # files (#440). The deploy job keeps the workflow's read-only token.
+    permissions:
+      contents: read
+      issues: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -106,8 +111,52 @@ jobs:
         uses: ./.github/actions/setup-playwright
 
       - name: Post-deploy artifact verification (hard gate)
+        id: scan
         # CI-only tooling, installed into a scratch prefix outside the repo —
         # same pattern as the browser gates in verify.yml.
+        #
+        # #440: exit 3 means nothing leaked but some files could not be
+        # verified absent (Pages kept answering 503 past the in-run retries).
+        # That passes this step and hands the paths to the re-check below,
+        # instead of a red run that says "re-run this job" to nobody. A leak
+        # or any other failure is exit 1 and fails here at once.
         run: |
+          set +e
           NODE_PATH=/tmp/pw-ci/node_modules node tools/check-deploy-artifact.js \
-            "https://mcross2298.github.io/MC-Training-Rolodex"
+            "https://mcross2298.github.io/MC-Training-Rolodex" --unverified-out unverified.txt
+          code=$?
+          set -e
+          if [ "$code" = 3 ]; then
+            echo "recheck=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::$(wc -l < unverified.txt) file(s) could not be verified absent; re-checking them in 10 minutes."
+            exit 0
+          fi
+          exit "$code"
+
+      - name: Re-check the unverified files, 10 minutes later
+        id: recheck
+        if: steps.scan.outputs.recheck == 'true'
+        # A Pages 503 burst outlasted the scan's ~14 s of retries on 5 of 11
+        # runs from 15 Nov, and the next deploy went green each time. Waiting
+        # minutes, then asking about only those paths, settles most of them.
+        run: |
+          sleep 600
+          set +e
+          NODE_PATH=/tmp/pw-ci/node_modules node tools/check-deploy-artifact.js \
+            "https://mcross2298.github.io/MC-Training-Rolodex" --recheck unverified.txt --unverified-out still.txt
+          code=$?
+          set -e
+          [ "$code" = 3 ] && echo "still=$(wc -l < still.txt)" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: Report files still unverified
+        if: failure() && steps.recheck.outputs.still != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.recheck.outputs.still }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          LIST=$(sed 's/.*/- `&`/' still.txt)
+          printf 'The Rolodex leak scan could not verify that %s file(s) are absent from the public build, even after a re-check 10 minutes later. GitHub Pages kept answering errors (5xx/429) for them, so the scan could not tell either way.\n\nNothing was found served: a served file fails the run at once and is not reported here. Re-run the `verify-deploy` job; if these still cannot be verified, check the live Rolodex site by hand.\n\n%s\n\nRun: %s\n\nClose this once a scan verifies them.' \
+            "$N" "$LIST" "$RUN_URL" \
+            | bash tools/qa-issue.sh rolodex-unverified "Rolodex leak scan could not verify $N file(s)"
