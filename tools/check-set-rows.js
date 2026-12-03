@@ -139,14 +139,20 @@ function loggerPages() {
           //    comparison inside one render, not a stored width. A word wider
           //    than half the screen is left alone: that one cannot fit a phone
           //    whatever the layout does.
-          //    Scoped to the shared .a-hdr card header (all five card engines
-          //    and the hand-written pages S4b migrated). The frequency family's
-          //    single-line .ex-item rows also crush long names, but for a
-          //    different reason (checkbox, name, sets, a rest block and the
-          //    meatball on one flex line); that is a layout decision for those
-          //    pages and is tracked as audit finding B-12, not silently passed.
+          //    Covers the shared .a-hdr card header (all five card engines and
+          //    the hand-written pages S4b migrated) and, since #476, the
+          //    frequency family's .ex-item rows. Those put checkbox, name, sets,
+          //    a rest block and the meatball on one flex line and crushed long
+          //    names to 20-45px (audit B-12); the owner chose to give the name
+          //    its own line (mc-setlog.css), and this holds it there.
+          //    The list view keeps every frequency row but one collapsed, which
+          //    hides its name, so each is opened just long enough to measure it
+          //    (collapsing is only the class) and closed again.
           const ctx2 = document.createElement('canvas').getContext('2d');
-          for (const n of [...document.querySelectorAll('.a-hdr .ex-name,.a-hdr .ss-name')].filter(shown)) {
+          const opened = [...document.querySelectorAll('.ex-item.mcl-host.mcl-collapsed')].filter((e) => e.getClientRects().length);
+          opened.forEach((e) => e.classList.remove('mcl-collapsed'));
+          const names = [...document.querySelectorAll('.a-hdr .ex-name,.a-hdr .ss-name,.ex-item.mcl-host > .ex-name')].filter(shown);
+          for (const n of names) {
             const s = getComputedStyle(n);
             ctx2.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
             const words = n.textContent.trim().split(/\s+|(?<=[-\/])/).filter(Boolean);
@@ -157,6 +163,7 @@ function loggerPages() {
               bad.push('name column ' + Math.round(room) + 'px < its longest word ' + Math.round(widest) + 'px on "' + n.textContent.trim().slice(0, 40) + '"');
             }
           }
+          opened.forEach((e) => e.classList.add('mcl-collapsed'));
           return { rows: rows.length, bad };
         }, { W, MIN_INPUT });
         out.rows = r.rows;

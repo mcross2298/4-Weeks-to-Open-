@@ -1049,10 +1049,11 @@
     // `.a-card .ex-name.a-name{padding-right:0}` — at 320px a long name was
     // left 40-46px and broke mid-word ("Plate-Loade/d"). Only a card without
     // that header needs the name to clear the absolute meatball itself.
-    // (The frequency family's .ex-item rows are a separate case: their row
-    // pads 44px for a 48px meatball, and dropping this padding there let the
-    // rest chip touch the meatball — check-journey SPACING-8. Their row
-    // layout is its own decision; see the audit's B-12 issue.)
+    // (The frequency family's .ex-item rows are a separate case: dropping
+    // this padding there let the rest chip touch the meatball, check-journey
+    // SPACING-8. Since #476 their name has a line of its own and mc-setlog.css
+    // overrides this padding on those rows; the row's 64px gutter clears the
+    // meatball instead.)
     if (nameEl && !nameEl.closest('.a-hdr')) nameEl.style.paddingRight = '44px';
     var btn = document.createElement('button');
     btn.className = 'mc-meatball';
