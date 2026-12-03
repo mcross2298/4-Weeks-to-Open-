@@ -510,6 +510,7 @@ copied below word for word, not summarized.
 | Ops plan | [`ops-signals-roadmap.md`](ops-signals-roadmap.md) |
 | Settings plan | [`settings-pathways-roadmap.md`](settings-pathways-roadmap.md) |
 | Home plan | [`command-center-roadmap.md`](command-center-roadmap.md) |
+| Foundational Fitness plan | [`foundational-fitness-roadmap.md`](foundational-fitness-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 
