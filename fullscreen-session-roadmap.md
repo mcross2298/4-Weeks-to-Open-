@@ -87,8 +87,29 @@ overview; the full-screen view is where sets are logged.
   `MCSetlogUtil.closeUnit` is exported for ✕; `MC_FOCUS.close()` (gates,
   other modules) still leaves the card open. The strip's chevron is the
   48px ⌄ zone.
-- **F2 — Rest Takeover.** While the view is open and a rest runs, the
-  screen shows the `TMR` countdown large, ±15 s, Skip, and the next set.
+- **F2 — Rest Takeover** (owner go-ahead 2026-12-03, after #486 merged).
+  While the view is open and a rest runs, everything below the top bar is
+  the rest: the `TMR` countdown large (it scales with the screen's height,
+  56–96px), a progress bar, −15s / +15s, an **Up next** panel (the set owed
+  in this exercise with its weight × reps, the movement's letter and name in
+  a group, or the next exercise's first set), **Skip rest** in the Log
+  button's place and **Show sets**. It keeps no clock: every figure is read
+  from `TMR`, ±15s is `TMR.adjust()`, Skip is `TMR.stop()`, and the end of a
+  rest is `TMR`'s own (it reads "Go / Rest is over" in green, and `TMR`
+  ends it 4 s later). While it shows, the Log row, `#timerFloat` and Video
+  view (`#timerVideo`) step aside. **Show sets** lifts it for *that* rest
+  only, keyed by `TMR.startTime`, so leaving and reopening the exercise
+  mid-rest keeps the sets up and the next rest takes the screen again.
+  A rest that starts in the list does not open full screen; opening full
+  screen while one runs shows the takeover. On a 320×568 phone the column
+  scrolls rather than squeezes (rows never shrink; it is centred with
+  `margin:auto`, not `justify-content:center`, which clips the top).
+  Gates: `check-journey.js`'s full-screen pass now requires the takeover
+  when a tick starts a rest, its buttons ≥ 48px and on top, +15s moving
+  `TMR`, and Skip handing the Log button back (proven to fail with the
+  takeover disabled, on both row shapes). `check-tap-intent.js`'s CLOSE pass
+  and `test-mc-session-durability.js`'s ADJUST step reach the card's own
+  controls through Show sets, which is the athlete's path mid-rest.
 - **F3 — field check.** Drive every card engine full-screen (grouped cards,
   frequency `.ex-item` rows, swaps, + Set / Skip), light theme, 320 px.
 

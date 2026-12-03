@@ -33,6 +33,11 @@
    Replaces guided mode (mc-guided.js, retired with this file): one exercise
    at a time, auto-advance, nothing else on screen.
 
+   F2 · Rest Takeover: while the view is open and TMR runs a rest, the
+   screen below the top bar is the rest (#mcfRest): the countdown, ±15s,
+   what is up next, Skip rest and Show sets. It keeps no clock of its own;
+   it reads TMR on the same 250ms poll and calls TMR.adjust() / TMR.stop().
+
    window.MC_FOCUS:
      open(unit)  open full-screen on a card / superset (its strip's job)
      close()     back to the list (the exercise stays open there)
@@ -225,6 +230,46 @@
       'body.mcf-on .mcf-btn{border-color:transparent;background:var(--mcf-fill);}' +
       'body.mcf-on .mcf-log.is-next{border:0;background:var(--mcf-fill-2);}' +
       'body.mcf-on .mcf-cur{background:var(--body-bg)!important;box-shadow:none!important;}' +
+      // ---- F2 · Rest Takeover: while a rest runs, the screen below the top
+      // bar is the countdown and what comes next. The card, the Log button
+      // and the rest timer's own bar / video view step aside; nothing here
+      // keeps a clock of its own (every figure is read from TMR).
+      '#mcfRest{position:fixed;left:0;right:0;top:var(--mcf-card-top,120px);bottom:0;' +
+        'z-index:var(--z-focus-card,91);background:var(--body-bg);display:none;' +
+        'flex-direction:column;align-items:stretch;justify-content:flex-start;gap:16px;box-sizing:border-box;' +
+        'padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow-y:auto;}' +
+      'body.mcf-take #mcfRest{display:flex;}' +
+      // Centred while it fits, scrolled (never squeezed) when it does not:
+      // a 320x568 phone with the session toolbar up has ~400px here.
+      '#mcfRest>*{flex-shrink:0;}' +
+      '#mcfRest>:first-child{margin-top:auto;}#mcfRest>:last-child{margin-bottom:auto;}' +
+      '@media (max-height:700px){#mcfRest{gap:12px;}}' +
+      'body.mcf-take #mcfActs,body.mcf-take #timerFloat,body.mcf-take #timerVideo{display:none!important;}' +
+      '.mcfr-lbl{text-align:center;font-size:var(--fs-sm);font-weight:800;letter-spacing:0.12em;' +
+        'text-transform:uppercase;color:var(--muted);}' +
+      '.mcfr-time{text-align:center;font-size:clamp(56px,13vh,96px);line-height:1;font-weight:900;color:var(--text);' +
+        'font-variant-numeric:tabular-nums;letter-spacing:-0.02em;}' +
+      '.mcfr-time.is-up{color:var(--success);}' +
+      '.mcfr-bar{height:8px;border-radius:var(--r-pill);background:var(--mcf-fill);overflow:hidden;}' +
+      '.mcfr-bar span{display:block;height:100%;width:100%;background:var(--accent);border-radius:inherit;' +
+        'transition:width 1s linear;}' +
+      '.mcfr-bar.is-up span{background:var(--success);}' +
+      '.mcfr-adj{display:grid;grid-template-columns:1fr 1fr;gap:8px;}' +
+      '.mcfr-adj .mcf-btn{height:56px;font-size:var(--fs-lg);}' +
+      '.mcfr-next{background:var(--mcf-band);border-radius:var(--r-md);padding:12px 16px;}' +
+      '.mcfr-next-lbl{font-size:var(--fs-sm);font-weight:800;color:var(--muted);letter-spacing:0.04em;}' +
+      '.mcfr-next-name{font-size:var(--fs-lg);font-weight:800;color:var(--text);margin-top:4px;' +
+        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.mcfr-next-set{font-size:var(--fs-xl);font-weight:900;color:var(--text);margin-top:4px;' +
+        'font-variant-numeric:tabular-nums;}' +
+      '.mcfr-next-set:empty{display:none;}' +
+      '.mcfr-skip{width:100%;}' +
+      '.mcfr-peek{appearance:none;-webkit-appearance:none;font:inherit;margin:0;min-height:48px;' +
+        'border:0;background:transparent;color:var(--muted);font-size:var(--fs-md);font-weight:800;' +
+        'cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}' +
+      '.mcfr-peek:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}' +
+      'html[data-motion="off"] .mcfr-bar span{transition:none;}' +
+      '@media (prefers-reduced-motion:reduce){.mcfr-bar span{transition:none;}}' +
       'html[data-motion="off"] .mcf-btn:active,html[data-motion="off"] .mcf-log:active{transform:none;}' +
       '@media (prefers-reduced-motion:reduce){.mcf-btn:active,.mcf-log:active{transform:none;}}';
     document.head.appendChild(st);
@@ -258,11 +303,37 @@
         '<button type="button" class="mcf-btn mcf-next" aria-label="Next exercise">›</button>' +
       '</div>';
 
+    var rest = document.createElement('div');
+    rest.id = 'mcfRest';
+    rest.setAttribute('role', 'region');
+    rest.setAttribute('aria-label', 'Rest');
+    rest.innerHTML =
+      '<div class="mcfr-lbl">Rest</div>' +
+      // TMR announces the start, 10 s and the end to screen readers; a
+      // per-second live region here would talk over it.
+      '<div class="mcfr-time" aria-hidden="true">0s</div>' +
+      '<div class="mcfr-bar" aria-hidden="true"><span></span></div>' +
+      '<div class="mcfr-adj">' +
+        '<button type="button" class="mcf-btn mcfr-minus" aria-label="15 seconds less rest">−15s</button>' +
+        '<button type="button" class="mcf-btn mcfr-plus" aria-label="15 seconds more rest">+15s</button>' +
+      '</div>' +
+      '<div class="mcfr-next">' +
+        '<div class="mcfr-next-lbl">Up next</div>' +
+        '<div class="mcfr-next-name"></div>' +
+        '<div class="mcfr-next-set"></div>' +
+      '</div>' +
+      '<button type="button" class="mcf-log mcfr-skip">Skip rest</button>' +
+      '<button type="button" class="mcfr-peek">Show sets</button>';
+
     document.body.appendChild(scrim);
     document.body.appendChild(bar);
     document.body.appendChild(acts);
+    document.body.appendChild(rest);
 
     ui = {
+      rest: rest, rTime: rest.querySelector('.mcfr-time'), rBar: rest.querySelector('.mcfr-bar'),
+      rLbl: rest.querySelector('.mcfr-lbl'),
+      rName: rest.querySelector('.mcfr-next-name'), rSet: rest.querySelector('.mcfr-next-set'),
       scrim: scrim, bar: bar, acts: acts,
       x: bar.querySelector('.mcf-x'), pos: bar.querySelector('.mcf-pos'),
       name: bar.querySelector('.mcf-name'), seg: bar.querySelector('.mcf-seg'),
@@ -273,8 +344,89 @@
     ui.prev.addEventListener('click', function () { step(-1); });
     ui.next.addEventListener('click', function () { step(1); });
     ui.log.addEventListener('click', onLog);
+    rest.querySelector('.mcfr-minus').addEventListener('click', function () { tmrDo('adjust', -15); });
+    rest.querySelector('.mcfr-plus').addEventListener('click', function () { tmrDo('adjust', 15); });
+    rest.querySelector('.mcfr-skip').addEventListener('click', function () { tmrDo('stop'); });
+    rest.querySelector('.mcfr-peek').addEventListener('click', function () {
+      var T = tmr();
+      peekFor = T ? T.startTime : null; paintRest();
+      // The set just logged is the one most likely to need a fix.
+      var c = cur && cur.querySelector('.mcl-ck.done');
+      var all = cur ? cur.querySelectorAll('.mcl-ck.done') : [];
+      if (all.length) c = all[all.length - 1];
+      try { if (c) c.scrollIntoView({ block: 'center' }); } catch (e) {}
+    });
     return ui;
   }
+
+  // ---- F2 · Rest Takeover ----------------------------------------------------
+  // Shown while the view is open and TMR runs a rest, unless the athlete
+  // chose Show sets for THIS rest (kept by its start time, so leaving and
+  // reopening the exercise mid-rest does not bring it back; the next rest
+  // takes the screen again). Every figure comes from TMR (the app's one rest
+  // timer); the buttons call its own adjust() / stop().
+  var peekFor = null;
+  function tmr() { return typeof TMR !== 'undefined' ? TMR : null; }
+  function tmrDo(fn, arg) {
+    var T = tmr();
+    if (T && typeof T[fn] === 'function') T[fn](arg);
+    paintRest();
+  }
+  function restRunning() {
+    var T = tmr();
+    return !!(T && T.isRunning && T.isRunning());
+  }
+  // What the athlete does after this rest: the set owed in this unit, or the
+  // next exercise's first open set once this one is finished.
+  function upNext() {
+    var us = units(), u = cur, s = u && nextSet(u);
+    if (!s) {
+      var i = us.indexOf(cur);
+      u = i >= 0 ? us[i + 1] : null;
+      if (!u) return { name: 'Last exercise of the day', set: '' };
+      s = nextSet(u);
+    }
+    var name = nameOf(u);
+    if (s && s.leg !== u) {
+      var ln = s.leg.querySelector('.ss-name');
+      var lt = s.leg.querySelector('.ss-num');
+      if (ln) name = (lt ? lt.textContent.trim() + ' · ' : '') + ln.textContent.replace(/\s+/g, ' ').trim();
+    }
+    var set = '';
+    if (s) {
+      var w = fieldVal(s.row, '.mcl-w'), r = fieldVal(s.row, '.mcl-r');
+      var num = s.row.querySelector('.mcl-num');
+      set = 'Set ' + (num ? num.textContent.trim() : String(s.idx + 1)) +
+        ((w && /\d/.test(w) && r && /\d/.test(r)) ? ' · ' + w + ' × ' + r : '');
+    }
+    return { name: name, set: set };
+  }
+  function paintRest() {
+    if (!ui) return;
+    var on = isOpen && restRunning();
+    var show = on && !(peekFor != null && peekFor === tmr().startTime);
+    if (document.body.classList.contains('mcf-take') !== show) {
+      document.body.classList.toggle('mcf-take', show);
+      if (show) measure();
+    }
+    if (!show) { last.rsig = ''; return; }
+    var T = tmr(), rem = T.remaining(), dur = T.duration || 0;
+    var up = rem != null && rem <= 0;
+    var t = up ? 'Go' : T.formatTime(rem);
+    var nx = upNext();
+    var pct = up || !dur ? 100 : Math.max(0, Math.min(100, Math.round(rem / dur * 100)));
+    var sig = t + '|' + pct + '|' + nx.name + '|' + nx.set;
+    if (sig === last.rsig) return;
+    last.rsig = sig;
+    ui.rTime.textContent = t;
+    ui.rTime.classList.toggle('is-up', up);
+    ui.rLbl.textContent = up ? 'Rest is over' : 'Rest';
+    ui.rBar.classList.toggle('is-up', up);
+    ui.rBar.firstChild.style.width = pct + '%';
+    ui.rName.textContent = nx.name;
+    ui.rSet.textContent = nx.set;
+  }
+  document.addEventListener('mc:rest-state', function () { if (isOpen) paintRest(); });
 
   function setVar(name, val) {
     if (last[name] === val) return;
@@ -399,6 +551,7 @@
     promote(unit);
     markResume(null);
     measure();
+    paintRest();
     return true;
   }
   function close(how) {
@@ -409,7 +562,8 @@
     if (was) was.classList.remove('mcf-cur');
     clearBand();
     clearAncestors();
-    document.body.classList.remove('mcf-on', 'mcf-rest');
+    document.body.classList.remove('mcf-on', 'mcf-rest', 'mcf-take');
+    last.rsig = '';
     cur = null;
     last.sig = '';
     if (how !== 'pop') {
@@ -445,6 +599,7 @@
     }
     measure();
     paint();
+    paintRest();
   }
 
   function stripOf(unit) {

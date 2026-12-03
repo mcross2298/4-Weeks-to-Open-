@@ -525,6 +525,11 @@ async function step(name, fn) {
     check((await p.locator('.ex-card').first().locator('.mcl-row').count()) === r0 + 1, 'ADJUST the added set is still there after a reload');
     const card2 = p.locator('.ex-card').nth(1);
     await card2.locator('.mcl-strip').click().catch(() => {}); await sleep(600);
+    // The rest started by the tick above survives the reload, and in the
+    // full-screen view a running rest takes the screen (fullscreen-session-
+    // roadmap F2). Show sets is the athlete's way to the card's own controls.
+    const peek = p.locator('#mcfRest .mcfr-peek');
+    if (await peek.isVisible().catch(() => false)) { await peek.click(); await sleep(300); }
     const skippedName = await card2.locator('.ex-name').first().textContent();
     await card2.locator('[data-mcl-act=skip]').click(); await sleep(1000);
     const sk = await p.evaluate(() => { const cd = document.querySelectorAll('.ex-card')[1];

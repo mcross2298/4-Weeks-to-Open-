@@ -193,6 +193,15 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
     };
     await tapIn('.mcl-strip');
     await tapIn('.mcl-ck');
+    // The tick starts a rest, and in the full-screen view the rest takes the
+    // screen (fullscreen-session-roadmap F2). Show sets is the athlete's way
+    // back to the card's own controls while it runs: take it, and hold it to
+    // revealing the card.
+    if (await p.evaluate(() => document.body.classList.contains('mcf-take'))) {
+      await p.locator('#mcfRest .mcfr-peek').tap(); await p.waitForTimeout(500);
+      check(!(await p.evaluate(() => document.body.classList.contains('mcf-take'))),
+        `${page}: Show sets lifts the rest takeover off the card`);
+    }
     const before = await state();
     const stay = [];
     for (const sel of ['.a-info', '.mcl-inp']) {
