@@ -423,6 +423,44 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
     await ctx.close();
   }
 
+  // Live QA 2026-W49: program-guide.html keeps a dark top bar, hero and
+  // program cards in light theme, but its text took light theme's dark ink:
+  // the bar's "Program Guide" read 1.14:1 in Sand, and Day High contrast
+  // (mc_look_v1, #470) took the card descriptions to 1.27:1. check-contrast.js
+  // seeds only mc_theme_mode, so no gate ever rendered a High contrast look.
+  for (const look of [null, { mode: 'day', day: 'hc', night: 'onyx' }]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx.addInitScript(l => { try { localStorage.setItem('mc_theme_mode', 'light'); if (l) localStorage.setItem('mc_look_v1', JSON.stringify(l)); } catch (e) {} }, look);
+    const p = await ctx.newPage();
+    await p.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+    await p.goto(baseUrl + '/program-guide.html', { waitUntil: 'load' }); await p.waitForTimeout(800);
+    const rows = await p.evaluate(() => {
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      // The hero is a gradient: measure against every stop and keep the worst.
+      const bgs = el => {
+        for (let e = el; e; e = e.parentElement) {
+          const cs = getComputedStyle(e), c = rgb(cs.backgroundColor);
+          if (c.length >= 3 && (c[3] === undefined || c[3] >= 1)) return [c];
+          const stops = (cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []).map(rgb);
+          if (stops.length) return stops;
+        }
+        return [[255, 255, 255]];
+      };
+      return [['.topbar-title', 4.5], ['.topbar-sub', 4.5], ['.hero-title', 3], ['.hero-sub', 3],
+        ['.prog-card .prog-name', 4.5], ['.prog-card .prog-meta', 4.5], ['.prog-card .prog-arrow', 3]].map(([sel, need]) => {
+        const el = document.querySelector(sel);
+        if (!el || !el.offsetParent) return { sel, ratio: null, need };
+        const a = lum(rgb(getComputedStyle(el).color));
+        const ratio = Math.min(...bgs(el).map(c => { const b = lum(c); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }));
+        return { sel, ratio: +ratio.toFixed(2), need };
+      });
+    });
+    const name = look ? 'Day High contrast' : 'Sand';
+    for (const r of rows) check(r.ratio != null && r.ratio >= r.need, `${name} program-guide.html ${r.sel}: ${r.ratio}:1 (needs ${r.need})`);
+    await ctx.close();
+  }
+
   // Live QA 2026-W48: the global search's input is flex:1 with no
   // min-width:0, so it kept its intrinsic width and pushed ✕ Close past the
   // right edge at 320 (309-345px of a 320px screen). On an installed iPhone

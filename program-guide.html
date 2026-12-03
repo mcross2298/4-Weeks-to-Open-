@@ -60,6 +60,19 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding-bottom:40px;}
 .no-guide{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.04);background:#0d0d0d;opacity:0.5;position:relative;overflow:hidden;}
 .no-guide::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#334155;border-radius:0 2px 2px 0;}
 .no-guide-tag{font-size:11px;background:#1a1a1a;color:var(--muted);border-radius:6px;padding:2px 8px;font-weight:700;letter-spacing:0.06em;}
+/* Light theme (live QA 2026-W49): the top bar, hero and program cards keep
+   their dark surfaces, so the text on them keeps the dark theme's light ink.
+   Light theme flips --text/--muted to dark ink, and mc-light.css sets every
+   .topbar-title and .topbar-sub dark, which put "Program Guide" at 1.14:1 on
+   this bar. Day High contrast (#470) darkens --muted further and forces
+   .topbar-sub and .hero-sub onto it, so the card descriptions read 1.27:1.
+   Re-pointing the tokens on the dark surfaces covers both: those rules
+   resolve var(--muted) here, to light ink. HC light redefines --ink-5..7,
+   so it takes --ink-8. */
+html[data-theme="light"] :is(.topbar,.hero,.prog-card,.no-guide){--text:var(--ink-11);--muted:var(--ink-7);--muted2:var(--ink-6);color:var(--text);}
+html[data-theme="light"][data-palette="hc"] :is(.topbar,.hero,.prog-card,.no-guide){--muted:var(--ink-8);--muted2:var(--ink-8);}
+html[data-theme="light"] .topbar .topbar-title{color:var(--text);}
+html[data-theme="light"] .topbar .topbar-sub{color:var(--muted);}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>

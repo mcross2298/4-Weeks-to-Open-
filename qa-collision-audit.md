@@ -280,3 +280,24 @@ least 48px at 320 and 390. **Scope:** `mc-global-search.js`. **Phases:** one.
 **Fix.** `min-width:0` on the input, and Close is 48×48. Check: a new pass in
 `tools/check-tap-intent.js` opens the search at 390 and 320, hit-tests Close,
 and taps it.
+
+## Cycle 7 (2026-W49): the Program Guide's dark surfaces took light theme's dark ink
+
+Found by the weekly live QA run, against a local `main` (the agent cannot reach
+the live host). **Objective:** text on the Program Guide's top bar, hero and
+program cards reads in every light look. **Scope:** `program-guide.html`.
+**Phases:** one.
+
+| Defect | Reach | Root cause | PR |
+|---|---|---|---|
+| In light theme the bar's "Program Guide" reads 1.14:1 and the hero title is near-black on navy. In Day High contrast the card descriptions also drop to 1.27:1 and the bar and hero subtitles to 1.33:1, so the look meant for stronger text makes the page unreadable. The guide is one tap from the new side menu (#485). | `program-guide.html`, light theme; worst in Day High contrast | The page keeps hardcoded dark surfaces (`#0a0a0a` bar, navy hero, `#111` cards) in light theme, but its text reads `--text`/`--muted`, which light theme flips to dark ink; `mc-light.css` also sets every `.topbar-title` dark. High contrast (#470) darkens `--muted` again and forces `.topbar-sub`/`.hero-sub` onto it with `!important`. Regressed by #470 for the High contrast part; the Sand title predates it. | `claude/live-qa-program-guide-light-ink` |
+
+**Fix.** On the page's dark surfaces only, light theme re-points `--text`,
+`--muted` and `--muted2` to the dark theme's light ink (`--ink-8` under High
+contrast, whose light block redefines `--ink-5`..`--ink-7`), and the bar's title
+reads `--text`. The surfaces and dark theme are unchanged. **Check:** a new pass
+in `tools/check-tap-intent.js` renders the page in Sand and Day High contrast and
+measures the bar, hero and first card, against every stop of the hero's
+gradient, and the light contrast budget for the page drops from 3 to 0 (measured). `check-contrast.js` seeds only `mc_theme_mode`, so no gate had ever
+rendered a High contrast look; measured fleet-wide by hand, Day High contrast
+raised its 3:1 findings on 5 pages and lowered them on none (program-guide 3 → 24); the other four are left for a separate look.
