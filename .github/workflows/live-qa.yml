@@ -55,10 +55,31 @@ jobs:
         # Every gate runs even after one fails, and each failure is named on
         # its own line, so the issue says WHICH gate failed without anyone
         # opening the log (verify.yml's FAILED: <gate> convention, N1).
+        #
+        # settle (#489): since check-journey grew in #486, the live site stops
+        # serving page content for about five minutes after it. Both the
+        # interval timer page and legacy-prep came back without their elements,
+        # and the first ten durability steps timed out, while the same code
+        # passed in CI, on the minified deploy tree, and served as this origin
+        # with the service worker. The likely cause is GitHub Pages limiting
+        # how fast one client may request pages (an inference: nothing logged
+        # the HTTP status). So before each gate, wait until a workout page
+        # answers 200 again, and print every other status seen, which turns the
+        # inference into a record on the next run.
         run: |
+          settle() {
+            for i in $(seq 1 40); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/mm-p1.html?settle=$(date +%s)" || echo 000)
+              [ "$code" = 200 ] && { [ "$i" -gt 1 ] && echo "settle: site answered 200 after $i tries"; return 0; }
+              echo "::warning::settle: $BASE/mm-p1.html answered HTTP $code (try $i); waiting 15 s before the next gate"
+              sleep 15
+            done
+            echo "::warning::settle: still not 200 after 10 minutes; running the gate anyway"
+          }
           FAILED=""
           for g in tools/smoke-test-pages.js tools/check-tap-intent.js tools/test-mc-overlay-stack.js tools/check-journey.js \
                    tools/test-mc-session-durability.js GO_LIVE/flagship-audit/scenarios/fa-repro.js; do
+            settle
             echo "::group::$g"
             if ! NODE_PATH=/tmp/pw-ci/node_modules node "$g" "$BASE"; then
               echo "FAILED: $g"; FAILED="$FAILED $g"
