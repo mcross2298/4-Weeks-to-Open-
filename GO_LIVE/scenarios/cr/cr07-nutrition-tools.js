@@ -3,7 +3,7 @@
    cr07-nutrition-tools.js — Beta User + Data Integrity, the non-logger half.
    Protocol §1 "Nutrition and integration" plus the Training Tools the
    Executive Summary sells: Max-Out Calculator, Quick Pump, Build Your Own,
-   Exercise Library, MC Wrapped, Guided Mode.
+   Exercise Library, MC Wrapped, the full-screen exercise view.
 
    These are driven because several of this repo's own past defects were
    features that LOADED correctly and did nothing: #pushChip's element was
@@ -188,35 +188,32 @@ function chk(id, label, got, want, note) {
     await c.close();
   }
 
-  /* ---- Guided Mode: reachable, and its exit is reachable ----------------- */
+  /* ---- Full-screen view (replaced Guided Mode, 2026-12-03): a strip tap
+     opens it, and its way OUT is present and 44px ------------------------- */
   {
     const c = await ctx(b); const page = await c.newPage(); const sink = newSink(); attach(page, sink);
     await page.goto(`${BASE}/mm-p1.html`, { waitUntil: 'domcontentloaded' }); await sleep(900);
     await D.openDay(page, 0); await sleep(700);
     const g = await page.evaluate(() => {
-      /* The entry is a <div role="button" tabindex="0">, not a <button> — a
-         selector of 'button, a' misses it entirely and reports the feature
-         absent when it is present and operable. */
-      const btn = [...document.querySelectorAll('button, a, [role=button]')].find(e => /guided/i.test(e.textContent || ''));
-      if (!btn) return { present: false };
-      const r = btn.getBoundingClientRect();
-      return { present: true, w: Math.round(r.width), h: Math.round(r.height), text: (btn.textContent || '').trim().slice(0, 30) };
+      const s = document.querySelector('.mcl-strip');
+      if (!s) return { present: false };
+      s.click();
+      return { present: true };
     });
-    chk('T-14', 'Guided Mode has an entry control on a workout page', g.present, true, JSON.stringify(g));
+    chk('T-14', 'a workout page offers an exercise strip to open full-screen', g.present, true, JSON.stringify(g));
     if (g.present) {
-      chk('T-15', 'the Guided Mode entry clears the 44px touch floor', g.w >= 44 && g.h >= 44, true, `${g.w}x${g.h}`);
-      await page.locator('button, a, [role=button]').filter({ hasText: /guided/i }).first().click({ timeout: 4000 }).catch(() => {});
-      await sleep(1000);
+      await sleep(600);
       const ex = await page.evaluate(() => {
-        const e = [...document.querySelectorAll('button, [role=button]')].find(x => /exit guided|✕ exit|end guided/i.test(x.textContent || ''));
-        if (!e) return { exit: false };
+        const e = document.querySelector('#mcfBar .mcf-x');
+        if (!e || !(window.MC_FOCUS && MC_FOCUS.isOpen())) return { exit: false };
         const r = e.getBoundingClientRect();
         return { exit: true, w: Math.round(r.width), h: Math.round(r.height) };
       });
+      chk('T-15', 'tapping it opens the full-screen view', ex.exit, true, JSON.stringify(ex));
       chk('T-16', 'and once inside, the way OUT is present and 44px',
           ex.exit && ex.w >= 44 && ex.h >= 44, true, JSON.stringify(ex));
     }
-    chk('T-17', 'Guided Mode throws nothing', productErrors(sink).thrown.length, 0, productErrors(sink).thrown.join(' | '));
+    chk('T-17', 'the full-screen view throws nothing', productErrors(sink).thrown.length, 0, productErrors(sink).thrown.join(' | '));
     await c.close();
   }
 

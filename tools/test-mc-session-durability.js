@@ -533,6 +533,9 @@ async function step(name, fn) {
         active: a ? (a.querySelector('.ex-name, .ss-name') || {}).textContent : null }; });
     check(sk.planned === 0 && !sk.checked, 'ADJUST Skip exercise drops it from the Finish total without marking it trained', JSON.stringify(sk));
     check(sk.active && sk.active !== skippedName, 'ADJUST a skip moves on to the next exercise', JSON.stringify(sk));
+    // The skip moved the full-screen view (mc-focus.js) on to the next
+    // exercise; the skipped one is back in the list, behind it. ✕ first.
+    await p.evaluate(() => { if (window.MC_FOCUS) window.MC_FOCUS.close(); }); await sleep(300);
     await card2.locator('.mcl-strip').click().catch(() => {}); await sleep(600);
     await card2.locator('[data-mcl-act=unskip]').click(); await sleep(900);
     check((await card2.locator('.mcl-row').count()) > 0, 'ADJUST Undo skip brings its sets back');

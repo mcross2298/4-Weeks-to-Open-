@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3943
-     mc-classify.js @ line 4603
-     mc-suggest.js @ line 4739
-     mc-chart.js @ line 5368
-     mc-exercise-trends.js @ line 5655
-     mc-cues-data.js @ line 5985
-     mc-cues.js @ line 6135
-     mc-rep-progress.js @ line 6225
-     mc-superset-hop.js @ line 6372
+     mc-session.js @ line 3960
+     mc-classify.js @ line 4620
+     mc-suggest.js @ line 4756
+     mc-chart.js @ line 5385
+     mc-exercise-trends.js @ line 5672
+     mc-cues-data.js @ line 6002
+     mc-cues.js @ line 6152
+     mc-rep-progress.js @ line 6242
+     mc-superset-hop.js @ line 6389
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2951,6 +2951,22 @@ try {
         '<button type="button" class="mcl-act mcl-act-skip" data-mcl-act="skip" aria-label="Skip this exercise">Skip</button>';
     }
     wrap.appendChild(actions);
+    // ⌃ Collapse: the way back to the row from the bottom of an exercise
+    // opened in the list (its ⌄ opens it; fullscreen-session-roadmap decision
+    // 9). Hidden in the full-screen view, where ✕ does this. Same fold as a
+    // header tap, then the row is brought back on screen.
+    var fold = document.createElement('button');
+    fold.type = 'button';
+    fold.className = 'mcl-collapse';
+    fold.setAttribute('aria-label', 'Collapse this exercise');
+    fold.innerHTML = '<span class="mcl-collapse-chev" aria-hidden="true">›</span>Collapse';
+    fold.addEventListener('click', function (e) {
+      e.stopPropagation(); e.preventDefault();
+      var top = card.closest('.ss-card') || card;
+      closeUnit(card);
+      try { top.scrollIntoView({ block: 'nearest' }); } catch (err) {}
+    });
+    wrap.appendChild(fold);
     actions.addEventListener('click', function (e) {
       var b = e.target.closest('[data-mcl-act]');
       if (!b) return;
@@ -3648,7 +3664,9 @@ try {
 
     sessionId: SESSION_ID,   // A-5: lets mc-finish.js purge exactly this
                               // page-load's Supabase workout_logs rows on discard
-    activateCard: setActiveCard,  // §3.4: lets mc-session.js re-open the card
+    activateCard: setActiveCard,
+    closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
+  // §3.4: lets mc-session.js re-open the card
                                     // the athlete was on when a session restores
     plannedSetCount: plannedSetCount,  // S5c-0: lets mc-finish.js size a workout
                                     // from the prescription, not from rendered
@@ -3925,16 +3943,15 @@ try {
   else init();
 })();
 
-// Tier 4 Phase 5 — guided linear workout mode (mc-guided.js) is a separate
-// opt-in script that attaches wherever this file's .ex-card/.ss-card +
-// mcl-count contract exists. Loading it here, rather than hand-adding a
-// <script> tag to every program page, gives every page that already does
-// set-logging guided-mode capability for free. This file's own behavior is
-// unchanged by the addition.
-if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-guided.js"]')) {
-  var _mcGuidedLoader = document.createElement('script');
-  _mcGuidedLoader.src = 'mc-guided.js';
-  document.head.appendChild(_mcGuidedLoader);
+// The full-screen exercise view (mc-focus.js, fullscreen-session-roadmap F1)
+// attaches wherever this file's strip + row contract exists, so it is loaded
+// here rather than hand-added to every program page — every page that logs
+// sets gets it. It replaced guided mode (mc-guided.js, retired 2026-12-03),
+// which was loaded from this same spot for the same reason.
+if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-focus.js"]')) {
+  var _mcFocusLoader = document.createElement('script');
+  _mcFocusLoader.src = 'mc-focus.js';
+  document.head.appendChild(_mcFocusLoader);
 }
 } catch (e) { try { e.message = "[mc-setlog.js] " + e.message; } catch (_) {} setTimeout(function () { throw e; }); }
 
