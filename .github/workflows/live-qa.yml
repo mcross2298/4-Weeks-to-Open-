@@ -56,16 +56,14 @@ jobs:
         # its own line, so the issue says WHICH gate failed without anyone
         # opening the log (verify.yml's FAILED: <gate> convention, N1).
         #
-        # settle (#489): since check-journey grew in #486, the live site stops
-        # serving page content for about five minutes after it. Both the
-        # interval timer page and legacy-prep came back without their elements,
-        # and the first ten durability steps timed out, while the same code
-        # passed in CI, on the minified deploy tree, and served as this origin
-        # with the service worker. The likely cause is GitHub Pages limiting
-        # how fast one client may request pages (an inference: nothing logged
-        # the HTTP status). So before each gate, wait until a workout page
-        # answers 200 again, and print every other status seen, which turns the
-        # inference into a record on the next run.
+        # settle (#489): GitHub Pages answers HTTP 429 Too Many Requests for
+        # about five minutes once one client has loaded enough pages. Measured
+        # here on 2026-12-03: 429 from 17:03:33 to 17:08:18, right after
+        # check-journey's parallel passes. Pages served during that window
+        # are GitHub's error page, so the gates read missing elements as app
+        # defects. Before each gate, wait until a workout page answers 200
+        # again, printing every other status. check-journey.js also waits
+        # out a 429 inside its own passes (loadPaced).
         run: |
           settle() {
             for i in $(seq 1 40); do
