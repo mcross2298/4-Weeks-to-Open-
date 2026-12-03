@@ -133,7 +133,7 @@ function groupBanner(tag){
 // TRI-SET (3 members) and SUPERSET (2 members) exercises used to render as
 // flat, independent .ex-cards with only a text banner above them — so none of
 // the app's grouped-exercise tooling (mc-superset-hop.js's A→B→A→B hop,
-// mc-guided.js treating the whole block as one step, mc-setlog.js's rest-timer
+// the full-screen view (mc-focus.js) showing the whole block as one step, mc-setlog.js's rest-timer
 // consolidation onto the final member) ever engaged, even though the banner
 // text promised "no rest between, rest after the full round." This wraps a
 // same-tag run in the same .ss-card/.ss-ex structure every other program's

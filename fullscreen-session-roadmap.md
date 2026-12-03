@@ -1,0 +1,63 @@
+# Full-screen exercise view — roadmap
+
+Opened 2026-12-03. Design record: `exercise-fullscreen.dc.html` (first-round
+comps, superseded) and the design canvas "Full-screen exercise view — design
+directions" (Hybrid, Rest Takeover, live demo).
+
+## Objective
+
+While working out, the exercise being performed takes the whole screen
+instead of a compact card in a scrolling list. The list stays as the
+overview; the full-screen view is where sets are logged.
+
+## Decisions on record (owner, 2026-12-03)
+
+1. **Entry:** tap an exercise in today's list. Nothing opens full-screen on
+   its own at page load or on a session restore.
+2. **Bottom nav hidden** while the full-screen view is open. A thin top bar
+   keeps Leave (✕), position and progress; the session toolbar (elapsed,
+   rest, End workout) stays above it.
+3. **Base layout: Hybrid** — every set of the lift is visible (the real
+   logger rows, enlarged), plus one pinned **Log** button in the thumb zone
+   that logs the next open set as shown. A row is tapped only to change it.
+4. **Supersets / tri-sets keep today's grouped card** (header, movements
+   stacked A / B / C with their own rows), shown inside the full-screen
+   shell. The Block Pager direction is dropped.
+5. **Always on.** No compact-card setting.
+6. **Guided mode is retired.** Full-screen replaces it (one exercise at a
+   time, auto-advance, rest front and centre).
+7. **Rest Takeover** (the screen becomes the rest countdown + what's next)
+   is phase 2.
+
+## Constraints
+
+- Same engines and stores: `mc_setlog_v1` ticks through `mc-setlog.js`'s own
+  ✓ buttons, ghosts, the one `TMR` rest timer, `planFor()`. Only layout
+  changes. Nothing changes a program, a load or a day.
+- The real card is promoted **in place** (`position: fixed`), never moved,
+  because `mc-setlog.js` walks siblings (`nextTopUnit()`) to find the next
+  exercise.
+- New fixed layers join `base.css`'s z scale (`--z-focus`, `--z-focus-card`,
+  between the session bar and the rest timer).
+- History follows `mc-sheet.js`'s contract: push on open, mark spent on an
+  on-screen close, Back closes, a reload spends the entry.
+- No polling at rest: the view polls only while it is open.
+- 48px controls, 8px spacing.
+
+## Phases
+
+- **F1 — full-screen shell + retire guided mode** (this PR).
+  `mc-focus.js` (`window.MC_FOCUS`), loaded from `mc-setlog.js`'s tail in
+  place of `mc-guided.js`. Top bar (✕, "n / N", exercise name, one segment
+  per exercise), the active unit promoted full-screen with enlarged rows,
+  bottom actions (Prev · Log next set · Next). Follows `mc-setlog.js`'s
+  auto-advance; closes when the unit is closed or the day is done.
+  `mc-guided.js` deleted with its loader, its `check-journey.js` subsystem
+  pass (replaced by a full-screen pass), and its module-list entries.
+  Quick Tour updated.
+- **F2 — Rest Takeover.** While the view is open and a rest runs, the
+  screen shows the `TMR` countdown large, ±15 s, Skip, and the next set.
+- **F3 — field check.** Drive every card engine full-screen (grouped cards,
+  frequency `.ex-item` rows, swaps, + Set / Skip), light theme, 320 px.
+
+Multi-phase rule: an `AskUserQuestion` check-in between phases.

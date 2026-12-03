@@ -236,6 +236,12 @@
                          non-fixed stack in the fleet); a full-screen dialog
                          is supposed to cover it, hence a slot below
                          --z-timer-float rather than above everything.
+       --z-focus         mc-focus.js's full-screen exercise view: the
+                         page-covering ground, and (--z-focus-card) the
+                         promoted card with its top bar and Log bar. Above
+                         the session toolbar's slot (the view starts below
+                         the toolbar, so it stays readable), under the rest
+                         timer, which still has to show mid-set.
        --z-timer-float   Rest timer floating bar, and mc-superset-hop.js's
                          "Next up" buffer, which stacks on it from below
        --z-fw-bar-nav    .fw-bar when mc-nav.css's bottom nav is also
@@ -305,6 +311,8 @@
   --z-banner:      50;
   --z-sw-update:   60;
   --z-session-bar: 70;
+  --z-focus:       90;
+  --z-focus-card:  91;
   --z-timer-float: 100;
   --z-fw-bar-nav:  120;
   --z-nav:         140;

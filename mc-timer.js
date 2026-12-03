@@ -147,7 +147,7 @@ document.addEventListener('pointerdown', _tmrPrime, { passive: true });
 
 // Looks at the DOM from the rest-timer's own card outward to find the next
 // exercise, so "Up Next" works on every page/mode without any page wiring —
-// no dependency on Guided Mode's step tracking.
+// no dependency on any per-mode step tracking.
 function getUpNext(el) {
   try {
     const unit = el && el.closest && el.closest('.ex-card, .ss-ex');

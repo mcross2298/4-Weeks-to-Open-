@@ -3549,14 +3549,13 @@
   else init();
 })();
 
-// Tier 4 Phase 5 — guided linear workout mode (mc-guided.js) is a separate
-// opt-in script that attaches wherever this file's .ex-card/.ss-card +
-// mcl-count contract exists. Loading it here, rather than hand-adding a
-// <script> tag to every program page, gives every page that already does
-// set-logging guided-mode capability for free. This file's own behavior is
-// unchanged by the addition.
-if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-guided.js"]')) {
-  var _mcGuidedLoader = document.createElement('script');
-  _mcGuidedLoader.src = 'mc-guided.js';
-  document.head.appendChild(_mcGuidedLoader);
+// The full-screen exercise view (mc-focus.js, fullscreen-session-roadmap F1)
+// attaches wherever this file's strip + row contract exists, so it is loaded
+// here rather than hand-added to every program page — every page that logs
+// sets gets it. It replaced guided mode (mc-guided.js, retired 2026-12-03),
+// which was loaded from this same spot for the same reason.
+if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-focus.js"]')) {
+  var _mcFocusLoader = document.createElement('script');
+  _mcFocusLoader.src = 'mc-focus.js';
+  document.head.appendChild(_mcFocusLoader);
 }

@@ -189,11 +189,11 @@ const KNOWN_MODULES = [
   'mc-error-beacon.js',
   'mc-export.js',
   'mc-finish.js',
+  'mc-focus.js',   // user-facing: the full-screen exercise view (Quick Tour slide)
   'mc-foodapi.js',
   'mc-freq-engine.js',
   'mc-global-search.js',
   'mc-group-split.js',
-  'mc-guided.js',
   'mc-haptics.js',
   'mc-hints.js',
   'mc-icons.js',   // not user-facing: line icons for chrome (UX review #4)

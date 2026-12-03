@@ -41,8 +41,8 @@
               standard (flagship readiness R6) -- see SWEEP below
 
    And a SUBSYSTEM pass (Phase 3.5) drives three features that ship on real
-   pages and are driven by nothing else in verify.yml -- guided mode, the
-   conditioning interval timer, and the voice module's injection. See its own
+   pages and are driven by nothing else in verify.yml -- the full-screen
+   exercise view (guided mode until 2026-12-03), the conditioning interval timer, and the voice module's injection. See its own
    header, below the chrome pass, for what driving them found that reading
    them had not.
 
@@ -401,7 +401,12 @@ async function runInsetPass(ctx, entry) {
       out.skipped = 'no exercise cards could be revealed at inset';
       await pg.close(); return out;
     }
+    // A strip tap opens the full-screen view (mc-focus.js). This journey
+    // measures the LIST surface, where the open exercise also sits after ✕;
+    // runFocusPass() below drives the full-screen surface itself.
     await pg.evaluate(() => { const s = document.querySelectorAll('.mcl-strip'); const t = s[1] || s[0]; if (t) t.click(); });
+    await pg.waitForTimeout(100);
+    await pg.evaluate(() => { if (window.MC_FOCUS) window.MC_FOCUS.close(); });
     await pg.waitForTimeout(1000);
     await pg.evaluate(() => { const w = document.querySelector('.mcl-wrap.open .mcl-w');
       if (w) { w.value = '185'; w.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -499,7 +504,12 @@ async function runJourney(ctx, entry, vpName) {
     if (!how) { r.failures.push('JOURNEY: no exercise cards could be revealed'); await pg.close(); return r; }
     r.driver = how;
 
+    // A strip tap opens the full-screen view (mc-focus.js). This journey
+    // measures the LIST surface, where the open exercise also sits after ✕;
+    // runFocusPass() below drives the full-screen surface itself.
     await pg.evaluate(() => { const s = document.querySelectorAll('.mcl-strip'); const t = s[1] || s[0]; if (t) t.click(); });
+    await pg.waitForTimeout(100);
+    await pg.evaluate(() => { if (window.MC_FOCUS) window.MC_FOCUS.close(); });
     await pg.waitForTimeout(1200);
     if (await pg.evaluate(() => document.querySelectorAll('.mcl-wrap.open .mcl-ck').length) === 0) {
       r.failures.push('JOURNEY: opening an exercise produced no set rows');
@@ -736,7 +746,15 @@ async function subsysReveal(pg) {
   return false;
 }
 
-async function runGuidedPass(ctx, entry) {
+/* The full-screen exercise view (mc-focus.js, fullscreen-session-roadmap F1)
+   replaced guided mode on 2026-12-03, and this pass replaced guided mode's.
+   It keeps that pass's two lessons: drive it on both row shapes, because a
+   selector that names one shape silently drops the other; and measure the
+   way OUT, because a mode that covers the page is only as good as its exit.
+   What it adds is the reason the view exists: the controls it promises are
+   really on top (elementFromPoint, the overlay-stack technique), the Log
+   button logs a real set, and the bottom nav is gone while it is open. */
+async function runFocusPass(ctx, entry) {
   const fail = [];
   const pg = await ctx.newPage();
   const errors = [];
@@ -746,62 +764,78 @@ async function runGuidedPass(ctx, entry) {
     await pg.waitForTimeout(1000);
     if (!await subsysReveal(pg)) {
       await pg.close();
-      return { name: 'guided ' + entry.page, skipped: 'could not reveal exercise rows' };
+      return { name: 'full-screen ' + entry.page, skipped: 'could not reveal exercise rows' };
     }
     await pg.waitForTimeout(600);
 
     const seen = await pg.evaluate(sel => ({
       rows: document.querySelectorAll(sel).length,
-      api: !!(window.MC_GUIDED && window.MC_GUIDED.start),
-      entry: !!document.querySelector('.mcgd-entry'),
+      api: !!(window.MC_FOCUS && window.MC_FOCUS.open),
+      strip: [...document.querySelectorAll(sel + ' .mcl-strip')].some(u => u.getClientRects().length),
     }), entry.shape);
 
     if (!seen.rows) { await pg.close();
-      return { name: 'guided ' + entry.page, skipped: 'page rendered no ' + entry.shape + ' rows' }; }
-    if (!seen.api) fail.push('mc-guided.js did not publish window.MC_GUIDED');
-    // The bug this pass exists for: rows are on the page, mc-setlog built a
-    // logger on them, and guided mode silently offers no way in.
-    if (!seen.entry) fail.push(entry.shape + ' rows render but no .mcgd-entry button was built — ' +
-      'guided mode is unreachable on this page (check mc-guided.js STEP_SEL)');
+      return { name: 'full-screen ' + entry.page, skipped: 'page rendered no ' + entry.shape + ' rows' }; }
+    if (!seen.api) fail.push('mc-focus.js did not publish window.MC_FOCUS');
+    if (!seen.strip) fail.push(entry.shape + ' rows render but none shows a .mcl-strip to tap — ' +
+      'the full-screen view is unreachable on this page');
 
-    if (seen.entry) {
-      const eBtn = await pg.$('.mcgd-entry');
-      const eBox = await eBtn.boundingBox();
-      if (eBox && Math.round(eBox.height) < GUIDED_FLOOR)
-        fail.push('.mcgd-entry is ' + Math.round(eBox.height) + 'px tall, under the ' + GUIDED_FLOOR + 'px floor');
-      await eBtn.click({ force: true });
-      await pg.waitForTimeout(600);
-
+    if (seen.api && seen.strip) {
+      await pg.evaluate(sel => { [...document.querySelectorAll(sel + ' .mcl-strip')]
+        .find(u => u.getClientRects().length).click(); }, entry.shape);
+      await pg.waitForTimeout(700);
       const on = await pg.evaluate(() => {
-        const ex = document.querySelector('.mcgd-exit');
-        const r = ex && ex.getBoundingClientRect();
+        const box = el => { if (!el) return null; const r = el.getBoundingClientRect();
+          return { w: Math.round(r.width), h: Math.round(r.height), x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+        const onTop = (el, b) => { if (!el || !b) return false; const h = document.elementFromPoint(b.x, b.y);
+          return !!(h && (h === el || el.contains(h))); };
+        const cur = window.MC_FOCUS.current();
+        const x = document.querySelector('#mcfBar .mcf-x');
+        const log = document.querySelector('#mcfActs .mcf-log');
+        const ck = cur && [...cur.querySelectorAll('.mcl-ck')].find(c => c.getClientRects().length);
+        const nav = document.querySelector('.mc-nav');
+        const bx = box(x), bl = box(log), bc = box(ck);
         return {
-          active: !!(window.MC_GUIDED && window.MC_GUIDED.isActive()),
-          current: document.querySelectorAll('.mc-guided-current').length,
-          dim: document.querySelectorAll('.mc-guided-dim').length,
-          exitShown: !!(ex && getComputedStyle(ex).display !== 'none'),
-          exitH: r ? Math.round(r.height) : 0,
-          exitW: r ? Math.round(r.width) : 0,
+          open: window.MC_FOCUS.isOpen(),
+          cur: !!cur,
+          x: bx, xTop: onTop(x, bx), log: bl, logTop: onTop(log, bl), logText: log ? log.textContent : '',
+          ck: bc, ckTop: onTop(ck, bc),
+          nav: !!(nav && nav.getClientRects().length && getComputedStyle(nav).display !== 'none'),
+          ticked: cur ? cur.querySelectorAll('.mcl-ck.done').length : 0,
         };
       });
-      if (!on.active) fail.push('start() left MC_GUIDED.isActive() false');
-      // exactly one focused step, and something dimmed behind it: a mode that
-      // focuses nothing, or dims everything including the current step, is broken
-      if (on.current !== 1) fail.push('after start, ' + on.current + ' steps carry .mc-guided-current (expected exactly 1)');
-      if (on.dim < 1) fail.push('after start, no step is dimmed — the focus effect is not applying');
-      if (!on.exitShown) fail.push('no visible .mcgd-exit — guided mode cannot be left');
-      if (on.exitShown && (on.exitH < GUIDED_FLOOR || on.exitW < GUIDED_FLOOR))
-        fail.push('.mcgd-exit is ' + on.exitW + 'x' + on.exitH + 'px, under the ' + GUIDED_FLOOR + 'px floor — ' +
-          'it is the only way out of a mode that dims the page');
+      if (!on.open || !on.cur) fail.push('tapping an exercise strip did not open the full-screen view');
+      if (on.open) {
+        if (!on.x || on.x.w < GUIDED_FLOOR || on.x.h < GUIDED_FLOOR)
+          fail.push('the ✕ is ' + (on.x ? on.x.w + 'x' + on.x.h : 'missing') + ', under the ' + GUIDED_FLOOR +
+            'px floor — it is the way back to the list');
+        if (!on.xTop) fail.push('something covers the ✕ (elementFromPoint at its centre is not it)');
+        if (!on.log || on.log.h < GUIDED_FLOOR) fail.push('the Log button is missing or under ' + GUIDED_FLOOR + 'px');
+        if (!on.logTop) fail.push('something covers the Log button');
+        if (!on.ck) fail.push('the promoted unit shows no set ✓');
+        else if (!on.ckTop) fail.push('a set ✓ in the promoted unit is covered — the card is not on top ' +
+          '(an ancestor trapping position:fixed? see mc-focus.js markAncestors)');
+        if (on.nav) fail.push('the bottom nav is still on screen in the full-screen view');
 
-      const xBtn = await pg.$('.mcgd-exit');
-      if (xBtn) { await xBtn.click({ force: true }); await pg.waitForTimeout(500); }
-      const off = await pg.evaluate(() => ({
-        active: !!(window.MC_GUIDED && window.MC_GUIDED.isActive()),
-        left: document.querySelectorAll('.mc-guided-current, .mc-guided-dim').length,
-      }));
-      if (off.active) fail.push('stop() left MC_GUIDED.isActive() true');
-      if (off.left) fail.push('exiting guided mode left ' + off.left + ' step(s) still dimmed/focused');
+        await pg.click('#mcfActs .mcf-log');
+        await pg.waitForTimeout(500);
+        const after = await pg.evaluate(() => {
+          const cur = window.MC_FOCUS.current();
+          return cur ? cur.querySelectorAll('.mcl-ck.done').length : -1;
+        });
+        if (/^Log /.test(on.logText) && after !== on.ticked + 1)
+          fail.push('the Log button ("' + on.logText + '") did not tick exactly one set (' + on.ticked + ' → ' + after + ')');
+
+        await pg.click('#mcfBar .mcf-x');
+        await pg.waitForTimeout(500);
+        const off = await pg.evaluate(() => ({
+          open: window.MC_FOCUS.isOpen(),
+          left: document.querySelectorAll('.mcf-cur, .mcf-anc').length,
+          body: document.body.classList.contains('mcf-on'),
+        }));
+        if (off.open || off.body) fail.push('✕ did not close the full-screen view');
+        if (off.left) fail.push('closing left ' + off.left + ' element(s) promoted or neutralised');
+      }
     }
 
     // the voice module rides along on any page carrying mc-card-actions.js
@@ -816,7 +850,7 @@ async function runGuidedPass(ctx, entry) {
   }
   errors.slice(0, 3).forEach(e => fail.push('ERROR: ' + e));
   await pg.close();
-  return { name: 'guided ' + entry.page, failures: fail };
+  return { name: 'full-screen ' + entry.page, failures: fail };
 }
 
 async function runIntervalPass(ctx) {
@@ -932,7 +966,7 @@ function subsystemJobs(browser) {
     const ctx = await subsysContext(browser);
     try { return await run(ctx); } finally { await ctx.close(); }
   };
-  return GUIDED_PAGES.map(entry => one(ctx => runGuidedPass(ctx, entry)))
+  return GUIDED_PAGES.map(entry => one(ctx => runFocusPass(ctx, entry)))
     .concat([one(ctx => runIntervalPass(ctx))]);
 }
 
@@ -1138,7 +1172,7 @@ async function pool(jobs, n) {
   } else {
     console.log('\ncheck-journey: subsystem pass clean on ' +
       (subsysResults.length - subsysSkipped.length) + ' of ' + subsysResults.length +
-      ' driven subsystem(s) (guided mode, interval timer, voice injection).');
+      ' driven subsystem(s) (full-screen view, interval timer, voice injection).');
   }
   // A skip asserts nothing. Name it, for the same reason the inset pass does.
   subsysSkipped.forEach(r => console.log('    - skipped ' + r.name + ': ' + r.skipped));

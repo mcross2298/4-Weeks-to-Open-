@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3943
-     mc-classify.js @ line 4603
-     mc-suggest.js @ line 4739
-     mc-chart.js @ line 5368
-     mc-exercise-trends.js @ line 5655
-     mc-cues-data.js @ line 5985
-     mc-cues.js @ line 6135
-     mc-rep-progress.js @ line 6225
-     mc-superset-hop.js @ line 6372
+     mc-session.js @ line 3942
+     mc-classify.js @ line 4602
+     mc-suggest.js @ line 4738
+     mc-chart.js @ line 5367
+     mc-exercise-trends.js @ line 5654
+     mc-cues-data.js @ line 5984
+     mc-cues.js @ line 6134
+     mc-rep-progress.js @ line 6224
+     mc-superset-hop.js @ line 6371
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -3925,16 +3925,15 @@ try {
   else init();
 })();
 
-// Tier 4 Phase 5 — guided linear workout mode (mc-guided.js) is a separate
-// opt-in script that attaches wherever this file's .ex-card/.ss-card +
-// mcl-count contract exists. Loading it here, rather than hand-adding a
-// <script> tag to every program page, gives every page that already does
-// set-logging guided-mode capability for free. This file's own behavior is
-// unchanged by the addition.
-if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-guided.js"]')) {
-  var _mcGuidedLoader = document.createElement('script');
-  _mcGuidedLoader.src = 'mc-guided.js';
-  document.head.appendChild(_mcGuidedLoader);
+// The full-screen exercise view (mc-focus.js, fullscreen-session-roadmap F1)
+// attaches wherever this file's strip + row contract exists, so it is loaded
+// here rather than hand-added to every program page — every page that logs
+// sets gets it. It replaced guided mode (mc-guided.js, retired 2026-12-03),
+// which was loaded from this same spot for the same reason.
+if (typeof document !== 'undefined' && !document.querySelector('script[src="mc-focus.js"]')) {
+  var _mcFocusLoader = document.createElement('script');
+  _mcFocusLoader.src = 'mc-focus.js';
+  document.head.appendChild(_mcFocusLoader);
 }
 } catch (e) { try { e.message = "[mc-setlog.js] " + e.message; } catch (_) {} setTimeout(function () { throw e; }); }
 

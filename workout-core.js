@@ -6621,8 +6621,8 @@ try {
     btn.addEventListener('click', openQuickPumpSheet);
     // M4: in the card list, not floating over it. As a fixed z1180 pill this
     // outranked even the modal layer and was measured covering set rows and the
-    // rest timer. mc-guided.js already establishes the pattern for an in-flow
-    // entry chip above the first card, so this uses it rather than inventing a
+    // rest timer. Guided mode's entry chip (retired 2026-12-03) established the
+    // pattern for an in-flow chip above the first card, so this uses it rather than inventing a
     // second placement. Falls back to body only if no card can be found, which
     // cannot happen given the >= 3 card guard above -- but a floating pill is
     // still better than a dropped control.
