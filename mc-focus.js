@@ -207,10 +207,8 @@
       '.mcf-cur .mcl-inp{min-height:56px;font-size:var(--fs-3xl);}' +
       '.mcf-cur .mcl-ck{width:56px;height:56px;}' +
       '.mcf-cur .mcl-num{font-size:var(--fs-lg);}' +
-      // Hide is the list's way to fold a card; full-screen, the rows stay
-      // open and ✕ is the way back. The toggle keeps its count + history line.
-      '.mcf-cur .mcl-toggle{pointer-events:none;}' +
-      '.mcf-cur .mcl-toggle .mcl-chev,.mcf-cur .mcl-toggle .mcl-lbl{display:none;}' +
+      // Hide keeps its job here (check-tap-intent.js CLOSE): it folds the
+      // exercise to its strip, which ends the view, the same as a header tap.
       'html[data-theme="light"] #mcfBar{border-bottom-color:rgba(0,0,0,0.08);}' +
       'html[data-theme="light"] #mcfActs{border-top-color:rgba(0,0,0,0.08);}' +
       'html[data-theme="light"] .mcf-btn{border-color:rgba(0,0,0,0.14);}' +
