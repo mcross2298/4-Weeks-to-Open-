@@ -364,7 +364,12 @@ html[data-theme="light"]{--mcf-band:rgba(28,26,23,0.05);--mcf-fill:rgba(28,26,23
 /* the unit: no outline, no shadow, no rail, a flat fill */
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)){
   border:0!important;box-shadow:none!important;border-radius:0!important;
-  background:var(--mcf-row)!important;margin-bottom:2px!important;}
+  background:var(--mcf-row)!important;margin-bottom:8px!important;}
+/* 8px between rows, the owner's spacing standard: each row is a tap target
+   (check-journey.js SPACING-8). A frequency row (.ex-item) keeps clear of
+   its absolutely placed ⋯: at full width its header fits on one line, which
+   slid the rest chip against it. */
+body .ex-item.mcl-host{padding-right:64px!important;}
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip))::before,
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip))::after,
 body .ss-card:has(.mcl-strip) .ss-ex::before,
