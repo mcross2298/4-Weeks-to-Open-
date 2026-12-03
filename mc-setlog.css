@@ -370,6 +370,16 @@ body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)){
    its absolutely placed ⋯: at full width its header fits on one line, which
    slid the rest chip against it. */
 body .ex-item.mcl-host{padding-right:64px!important;}
+/* #476 (owner decision, option 1): an open frequency row's name gets the whole
+   first line, and the sets chip and rest timer wrap to a second line under it.
+   On one line the name shared ~250px with a 69-85px sets chip and the 131px
+   rest block, so a long name was left 20-45px of text and broke mid-word
+   ("Bodyweight Pull-ups to Failure" at 390px). The row's 64px gutter above
+   already clears the ⋯ button, so the name's own inline 44px (mc-card-actions.js
+   injectMeatball) reserved it twice and is dropped here. 30px = the 20px
+   checkbox + the row's 10px gap, so line two lines up under the name. */
+body .ex-item.mcl-host > .ex-name{flex:1 1 calc(100% - 30px)!important;min-width:0;padding-right:0!important;}
+body .ex-item.mcl-host > .ex-sets{margin-left:30px;}
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip))::before,
 body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip))::after,
 body .ss-card:has(.mcl-strip) .ss-ex::before,
