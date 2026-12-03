@@ -217,6 +217,65 @@
       'html[data-theme="light"] .mcf-seg span.is-cur{background:var(--accent);}' +
       'html[data-theme="light"] .mcf-log{color:var(--body-bg);}' +
       'html[data-theme="light"] .mcf-log.is-next{color:var(--text);}' +
+      // ---- Tonal Bands (owner's pick, 2026-12-03) ----------------------
+      // No outline anywhere in the view: shading does the separating. The
+      // card dissolves into the ground; the set the athlete owes sits in a
+      // band a step lighter (.mcf-now, or the whole leg, .mcf-band-leg, in a
+      // superset / tri-set); fields are solid fills; a logged set is a green
+      // tint with a filled ✓. Colours are three overlays, so the light theme
+      // is the same rules over a cream ground.
+      'body.mcf-on{--mcf-band:rgba(255,255,255,0.055);--mcf-fill:rgba(255,255,255,0.08);' +
+        '--mcf-fill-2:rgba(255,255,255,0.14);}' +
+      'html[data-theme="light"] body.mcf-on{--mcf-band:rgba(28,26,23,0.05);' +
+        '--mcf-fill:rgba(28,26,23,0.07);--mcf-fill-2:rgba(28,26,23,0.12);}' +
+      'body.mcf-on #mcfBar,body.mcf-on #mcfActs{border:0;}' +
+      'body.mcf-on .mcf-btn{border-color:transparent;background:var(--mcf-fill);}' +
+      'body.mcf-on .mcf-log.is-next{border:0;background:var(--mcf-fill-2);}' +
+      'body.mcf-on .mcf-cur{border:0!important;box-shadow:none!important;' +
+        'background:var(--body-bg)!important;}' +
+      'body.mcf-on .mcf-cur::before,body.mcf-on .mcf-cur::after,' +
+      'body.mcf-on .mcf-cur .ss-ex::after,body.mcf-on .mcf-cur .ss-ex::before{display:none!important;}' +
+      'body.mcf-on .mcf-cur .ss-header{background:transparent;border:0;}' +
+      // .active is mc-setlog.js's last-touched leg; the band is the owed one.
+      'body.mcf-on .mcf-cur .ss-ex{border:0;border-radius:0;background:transparent!important;}' +
+      'body.mcf-on .mcf-cur .ss-divider{background:transparent;border:0;}' +
+      'body.mcf-on .mcf-cur .mcl-wrap,body.mcf-on .mcf-cur .mcl-effort{border:0;}' +
+      'body.mcf-on .mcf-cur .mcl-row{border:0;border-radius:14px;}' +
+      'body.mcf-on .mcf-cur .ss-ex.mcf-band-leg,body.mcf-on .mcf-cur .mcf-band-leg{background:var(--mcf-band)!important;}' +
+      'body.mcf-on .mcf-cur .mcf-now{background:var(--mcf-band);}' +
+      'body.mcf-on .mcf-cur .mcf-band-leg .mcf-now{background:transparent;}' +
+      'body.mcf-on .mcf-cur .mcl-inp{border-color:transparent;border-radius:14px;background:var(--mcf-fill);}' +
+      'body.mcf-on .mcf-cur .mcl-inp.mcl-ghost{border-style:solid;border-color:transparent;}' +
+      'body.mcf-on .mcf-cur .mcf-now .mcl-inp{background:var(--mcf-fill-2);}' +
+      'body.mcf-on .mcf-cur .mcl-inp:focus{border-color:transparent;' +
+        'box-shadow:inset 0 0 0 2px rgba(var(--accent-rgb,212,175,55),0.6);}' +
+      'body.mcf-on .mcf-cur .mcl-row.done-row .mcl-inp{background:transparent;border-color:transparent;}' +
+      'body.mcf-on .mcf-cur .mcl-ck{border-color:transparent;border-radius:var(--r-pill);background:var(--mcf-fill);}' +
+      'body.mcf-on .mcf-cur .mcf-now .mcl-ck{background:var(--mcf-fill-2);color:var(--text);}' +
+      'body.mcf-on .mcf-cur .mcl-ck.done{border-color:transparent;background:var(--success);color:var(--ink-0);}' +
+      'body.mcf-on .mcf-cur .mcl-act,body.mcf-on .mcf-cur .mcl-effort-btn,' +
+      'body.mcf-on .mcf-cur .mcl-rest-adj,body.mcf-on .mcf-cur .mcl-rest-tool{' +
+        'border-color:transparent;border-style:solid;background:var(--mcf-fill);}' +
+      'body.mcf-on .mcf-cur .mcl-rest{border:0;}' +
+      // The card's own header chips: number badge, scheme, rest, ⋯.
+      'body.mcf-on .mcf-cur .ex-num,body.mcf-on .mcf-cur .ss-num,body.mcf-on .mcf-cur .a-num,' +
+      'body.mcf-on .mcf-cur .ex-sets,body.mcf-on .mcf-cur .a-tag,body.mcf-on .mcf-cur .ex-tag{' +
+        'border-color:transparent!important;}' +
+      'body.mcf-on .mcf-cur .rest-timer,body.mcf-on .mcf-cur .mc-meatball{' +
+        'border-color:transparent!important;background:var(--mcf-fill)!important;}' +
+      // The engines' own chips (driven on all nine journey pages): index,
+      // rep scheme, the rep ladder, rest-between, AMRAP, the Log Sets toggle,
+      // notes, the frequency rows' checkbox. Each keeps its fill; the live
+      // rep chip keeps its accent as a tint rather than a ring.
+      'body.mcf-on .mcf-cur .a-idx,body.mcf-on .mcf-cur .a-reps,body.mcf-on .mcf-cur .a-rep,' +
+      'body.mcf-on .mcf-cur .ss-rests,body.mcf-on .mcf-cur .ss-btw,body.mcf-on .mcf-cur .mcl-amrap,' +
+      'body.mcf-on .mcf-cur .mcl-toggle,body.mcf-on .mcf-cur .a-notes,body.mcf-on .mcf-cur .checkbox{' +
+        'border-color:transparent!important;}' +
+      'body.mcf-on .mcf-cur .mcl-toggle{background:transparent;}' +
+      'body.mcf-on .mcf-cur .a-notes,body.mcf-on .mcf-cur .checkbox,' +
+      'body.mcf-on .mcf-cur .a-rep{background:var(--mcf-fill);}' +
+      'body.mcf-on .mcf-cur .a-rep.live{background:rgba(var(--accent-rgb,212,175,55),0.22);}' +
+      'html[data-theme="light"] body.mcf-on .mcf-cur .mcl-ck.done{color:#ffffff;background:#047857;}' +
       'html[data-motion="off"] .mcf-btn:active,html[data-motion="off"] .mcf-log:active{transform:none;}' +
       '@media (prefers-reduced-motion:reduce){.mcf-btn:active,.mcf-log:active{transform:none;}}';
     document.head.appendChild(st);
@@ -311,8 +370,30 @@
     ancs = [];
   }
 
+  // The band: the row of the set the athlete owes (a single lift), or the
+  // whole leg that set belongs to (a superset / tri-set). Checked on every
+  // paint, before the signature, because a row repaint can drop the class
+  // while nothing the signature reads has changed.
+  function clearBand() {
+    if (last.now) last.now.classList.remove('mcf-now');
+    if (last.leg) last.leg.classList.remove('mcf-band-leg');
+    last.now = last.leg = null;
+  }
+  function markBand() {
+    var s = cur && nextSet(cur);
+    var row = s ? s.row : null;
+    var leg = s && s.leg !== cur ? s.leg : null;
+    if (row === last.now && leg === last.leg &&
+        (!row || row.classList.contains('mcf-now')) &&
+        (!leg || leg.classList.contains('mcf-band-leg'))) return;
+    clearBand();
+    if (row) row.classList.add('mcf-now');
+    if (leg) leg.classList.add('mcf-band-leg');
+    last.now = row; last.leg = leg;
+  }
   function paint() {
     if (!cur) return;
+    markBand();
     var us = units(), i = us.indexOf(cur);
     var pos = (i >= 0 ? (i + 1) : '–') + ' / ' + us.length;
     var nm = nameOf(cur);
@@ -338,7 +419,7 @@
 
   // ---- open / switch / close ----------------------------------------------
   function promote(unit) {
-    if (cur && cur !== unit) cur.classList.remove('mcf-cur');
+    if (cur && cur !== unit) { cur.classList.remove('mcf-cur'); clearBand(); }
     cur = unit;
     markAncestors(unit);
     unit.classList.add('mcf-cur');
@@ -371,6 +452,7 @@
     clearInterval(poll); poll = null;
     var was = cur;
     if (was) was.classList.remove('mcf-cur');
+    clearBand();
     clearAncestors();
     document.body.classList.remove('mcf-on', 'mcf-rest');
     cur = null;

@@ -28,6 +28,13 @@ overview; the full-screen view is where sets are logged.
    time, auto-advance, rest front and centre).
 7. **Rest Takeover** (the screen becomes the rest countdown + what's next)
    is phase 2.
+8. **Look: B · Tonal Bands** (picked from the borderless designs and the
+   live demo, same day). No outline anywhere in the view: the card dissolves
+   into the ground, the set the athlete owes sits in a band a step lighter
+   (in a superset / tri-set, the whole leg that set belongs to), the weight
+   and reps fields are solid fills, a logged set is a green tint with a
+   filled ✓. The list keeps its cards. Open Field (dividers only) and Hero
+   Set (one giant set with steppers) were not picked.
 
 ## Constraints
 
@@ -55,6 +62,12 @@ overview; the full-screen view is where sets are logged.
   `mc-guided.js` deleted with its loader, its `check-journey.js` subsystem
   pass (replaced by a full-screen pass), and its module-list entries.
   Quick Tour updated.
+- **F1b — Tonal Bands** (this PR, decision 8). CSS only, scoped to
+  `body.mcf-on .mcf-cur`, plus `markBand()` in `mc-focus.js`, which puts
+  `.mcf-now` on the owed set's row and `.mcf-band-leg` on its leg in a
+  group, re-checked on every paint. Colours are three overlays
+  (`--mcf-band`, `--mcf-fill`, `--mcf-fill-2`) redefined for the light
+  theme, so both themes share one set of rules.
 - **F2 — Rest Takeover.** While the view is open and a rest runs, the
   screen shows the `TMR` countdown large, ±15 s, Skip, and the next set.
 - **F3 — field check.** Drive every card engine full-screen (grouped cards,
