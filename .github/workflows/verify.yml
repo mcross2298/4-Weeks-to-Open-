@@ -236,6 +236,13 @@ jobs:
         #   node tools/gen-schedules.js
         run: node tools/gen-schedules.js --check
 
+      - name: Foundational Fitness data matches the plan; schedule record current
+        # ff-data.js is checked against the owner's 10-week plan (cardio and
+        # HIIT tables, 2 work sets, per-block lift counts and rest), and ff's
+        # `schedule` block in mc-pm-data.js is generated from it. Regenerate:
+        #   node tools/gen-ff-schedule.js
+        run: node tools/gen-ff-schedule.js --check
+
       - name: Deload-week eligibility rule (audit F-03)
         # The last week of a block used to be flagged a deload UNCONDITIONALLY
         # — literally "guessed from it's the last week", the exact thing the

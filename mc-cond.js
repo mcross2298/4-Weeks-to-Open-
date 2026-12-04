@@ -6,7 +6,7 @@
    (synced across devices via mc-sync.js 'arrayById').
 
    Three jobs:
-     • window.MCCond — log(routineId, timeSec) / best(routineId) / all(id)
+     • window.MCCond — log(routineId, timeSec[, {name}]) / best(routineId) / all(id)
      • decorate(): appends a "PB 41:32" pill to any <a> whose href points at
        a conditioning routine (dashboard cards, cat-faint cards) — re-runs on
        DOM changes since the dashboard renders its cards late
@@ -68,7 +68,9 @@
     });
     return b;
   }
-  function log(routineId, timeSec) {
+  // `opts.name` names a session that has no Conditioning Corner routine of its
+  // own (a program's cardio day); a registered routine's name still wins.
+  function log(routineId, timeSec, opts) {
     if (!routineId || !(timeSec > 0)) return null;
     var iso = new Date().toISOString();
     var entry = { id: routineId + '|' + iso, routineId: routineId, date: iso, timeSec: Math.round(timeSec) };
@@ -84,7 +86,7 @@
       var wlEntry = {
         id: routineId + '|' + iso,
         pageId: routineId,
-        workoutName: (r && r.name) ? r.name : routineId,
+        workoutName: (r && r.name) ? r.name : ((opts && opts.name) ? String(opts.name) : routineId),
         date: iso,
         time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
         duration: fmt(Math.round(timeSec)),

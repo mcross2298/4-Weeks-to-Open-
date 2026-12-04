@@ -40,7 +40,7 @@ Deliberately no framework and no build step:
   browser. Two committed, generated bundles (`workout-core.js`,
   `workout-logger.js`, from `tools/bundles.json` via
   `tools/build-bundles.js`) carry the 24 modules most workout pages load.
-- **Data:** `mc-pm-data.js` (10 programs — 6 flagship, 4 licensed-influencer)
+- **Data:** `mc-pm-data.js` (11 programs — 6 flagship, 5 licensed-influencer)
   and `exercise-catalog.js` (580 deduplicated exercises, each tagged
   `equipment` + `movement`) are the two catalog sources of truth.
 - **Browser storage:** `store-registry.json` declares every `mc_*` localStorage
@@ -135,6 +135,7 @@ node tools/build-bundles.js --check    # workout-core.js / workout-logger.js mat
 python3 tools/check-script-manifest.py --check   # clone pages load identical module lists
 node tools/gen-schedules.js --check    # mm/hv schedule records match mm-data.js + hv-block.html
 node tools/test-mc-gen-schedules.js    # deload-week eligibility rule — no block's own peak week gets flagged (audit F-03)
+node tools/gen-ff-schedule.js --check  # ff-data.js vs the owner's plan; ff schedule record current
 python3 tools/apply-head-contract.py --check     # canonical <head> block + PWA tags on every page
 node tools/test-head-boot-guard.js     # real generated head-boot script: cold-launch guard + error capture (L7, S6)
 node tools/check-program-colors.js     # mc-pm-data.js vs dashboard.html vs mc-theme.js

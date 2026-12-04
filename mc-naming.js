@@ -56,6 +56,7 @@
     if (/^pump-/.test(pageId)  || /^cat-pump/.test(pageId))  return 'pump';
     if (/^gainz-/.test(pageId) || /^cat-gainz/.test(pageId)) return 'gainz';
     if (/^psu-/.test(pageId)   || /^cat-psu/.test(pageId))   return 'psu';
+    if (/^ff-/.test(pageId) || /^cat-ff\./.test(pageId) || /^foundational-fitness/.test(pageId)) return 'ff';
     /* MARKET:STRIP influencer-progs END */
     return null;
   }

@@ -58,7 +58,8 @@
     stndr: { fill: 'none', d: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>' },
     pump: { fill: 'none', d: '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>' },
     gainz: { fill: 'none', d: '<path d="M7 12h10M4 9v6M8 6v12M16 6v12M20 9v6"/>' },
-    psu: { fill: 'none', d: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>' }
+    psu: { fill: 'none', d: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/>' },
+    ff: { fill: 'none', d: '<path d="M3 12h4l2-6 4 12 2-6h6"/>' }
     /* MARKET:STRIP influencer-icons END */
   };
   var ROW_ICONS = {
