@@ -120,6 +120,13 @@
       "export": false,
       "note": "Which program day a HIIT timer run was started for, so the finished run credits that day."
     },
+    "mc_ff_progress_pick_v1": {
+      "owner": "a licensed program page (not in the Rolodex build)",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Which totals view (day, week or month) the program's Progress screen last showed on this device. A view preference, not training data."
+    },
     "mc_custom_exercises_v1": {
       "owner": "mc-exercise-catalog.js",
       "storage": "local",
