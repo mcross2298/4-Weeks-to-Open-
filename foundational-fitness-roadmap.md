@@ -266,6 +266,34 @@ Scope:
   section explains the picker.
 - The picker's choice is not stored; it opens on this week.
 
+## Follow-up — items 5–9 (owner, 2026-12-04)
+
+The owner picked five usability items from the post-P3 review. Decisions:
+
+| # | Item | Decision |
+|---|---|---|
+| 5 | Fill in a missed day's habits | ‹ › on the habits card, **back up to 6 days** (never before the start date). |
+| 6 | Habit weeks follow program weeks | **Follow the workouts** (below). Replaces the 7-day windows. |
+| 7 | Retest target for weeks 9–10 | A hint on each key lift's card: the best Set 1 of weeks 1–4 to beat. A hint only; no load changes. |
+| 8 | Export Progress | **PDF and CSV**. PDF through `MC_PDF.create()` (offline), CSV for spreadsheets. |
+| 9 | Remember the picker / habits elsewhere | Remember the Day / Week / Month choice on this device. **Habits stay on this program only.** |
+
+**The habit-week rule (6).** `MC_PROGRAM_PROGRESS.weekWindows(rec, now)`,
+generic and unbranded, so Home's card can use it too:
+
+- A week **starts** on the local date of its earliest completed day (week 1:
+  the start date, if that is earlier). A week with no completed day yet starts
+  only if it is the next week after the last started one, on the later of the
+  day after that week's last completion and 7 days after that week's start.
+- A week **ends** the day before the next week starts. The latest started week
+  stays open until today, except the final week, which ends 6 days after it
+  starts or on its last completion, whichever is later, and never after today.
+- A week that hasn't started has no habit numbers. Counts read "x/N", N being
+  the days in the window so far, so a long week shows, for example, 5/9.
+
+Used by the weekly summary, the Week picker and the card's "This week" line.
+Day and Month are calendar ranges and do not change.
+
 ## Out of scope
 
 Calendar-dated days (D3), the protocol's monthly A/B alternation (D2),

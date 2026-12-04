@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 const ctx = { window: {} };
 vm.createContext(ctx);
-['ff-data.js', 'ff-progress.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
+['mc-program-progress.js', 'ff-data.js', 'ff-progress.js'].forEach(f => vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f }));
 const FF = ctx.window.MC_FF, P = ctx.window.MC_FF_PROGRESS;
 
 let pass = 0, fail = 0;
@@ -100,7 +100,15 @@ ok(t.proteinDays === 3 && t.proteinAvgG === 180, 'protein 3/7, average over the 
 ok(t.walkMin === 40 && t.walkDays === 2, 'walking 10 + 30 = 40 min on 2 days (got ' + t.walkMin + ', ' + t.walkDays + ')');
 ok(t.saunaDays === 2, 'sauna sessions (got ' + t.saunaDays + ')');
 
-ok(out.summary[2].hasHabitWindow && !out.summary[3].hasHabitWindow, 'a week not yet begun has no habit numbers (W3 begun Dec 18, W4 not)');
+// No completion carries a time here, so week 1 runs from the start and week 2
+// opens 7 days later and stays open to "today" (Dec 20); week 3 has not begun.
+ok(out.summary[1].hasHabitWindow && out.summary[1].days === 10 && !out.summary[2].hasHabitWindow, 'habit weeks follow the workouts: W2 open Dec 11-20 (10 days), W3 not begun (got ' + out.summary[1].days + ')');
+// Times on the completions: week 2's first workout came 2 days late, so
+// week 1's habit window is 9 days long.
+const late = P.build({ FF, rec: Object.assign({}, rec, { completed: Object.assign({}, rec.completed, {
+  2: { week: 1, logId: 'legs-w1', ts: new Date(2026, 11, 5, 10).getTime() },
+  9: { week: 2, logId: 'missing-entry', ts: new Date(2026, 11, 13, 10).getTime() } }) }), workouts, habits, now: NOW }).summary;
+ok(late[0].days === 9 && late[0].to === '2026-12-12' && late[1].from === '2026-12-13', 'a late week stretches the one before it (got ' + late[0].days + ' ' + late[0].to + ')');
 
 const empty = P.build({ FF, rec: {}, workouts: [], habits: {} });
 ok(empty.lifts.every(l => l.cells.every(c => c === null)), 'no record: every cell blank');
@@ -117,8 +125,8 @@ const PW = [
   W('p-other', [set('Barbell Back Squat', 1, 405, 1)], { date: at(2026, 11, 5, 9) })      // not banked
 ];
 const PR = { startedAt: at(2026, 11, 4, 9), completed: {
-  2: { week: 1, logId: 'p-legs-w1' }, 1: { week: 1, logId: 'p-z2' },
-  9: { week: 2, logId: 'p-legs-w2' }, 30: { week: 5, logId: 'p-jan' } } };
+  2: { week: 1, logId: 'p-legs-w1', ts: Date.parse(at(2026, 11, 5)) }, 1: { week: 1, logId: 'p-z2', ts: Date.parse(at(2026, 11, 5, 18)) },
+  9: { week: 2, logId: 'p-legs-w2', ts: Date.parse(at(2026, 11, 14)) }, 30: { week: 5, logId: 'p-jan', ts: Date.parse(at(2027, 0, 8)) } } };
 const PH = {
   '2026-12-03': { creatine: true },                                // before the start
   '2026-12-04': { creatine: true, proteinG: 150, protein: true },
@@ -139,7 +147,7 @@ ok(per('day', '2027-02-01').hasHabitWindow === false, 'Day after today: no habit
 
 const pw2 = per('week', 2);
 ok(pw2.sessions.length === 1 && pw2.sessions[0].day === 9 && pw2.volume === 1450, 'Week: program week 2 = the day-9 session, by its banked week');
-ok(pw2.from === '2026-12-11' && pw2.habits.days === 7, 'Week: habits over the summary table\'s 7-day window');
+ok(pw2.from === '2026-12-14' && pw2.habits.days === 25, 'Week: habits over the week\'s own window (Dec 14 - Jan 7: weeks 3-4 were never banked) (got ' + pw2.from + ', ' + pw2.habits.days + ')');
 const pw1 = per('week', 1);
 ok(pw1.habits.creatineDays === 2 && pw1.habits.proteinAvgG === 150, 'Week 1: Dec 3 is before the start and not counted');
 ok(per('week', 11) === null && per('week', 0) === null, 'Week out of range: null');
@@ -155,6 +163,24 @@ ok(per('month', 'nope') === null && per('year', 2026) === null, 'Bad key or kind
 const ms = P.months(PR, PNOW);
 ok(ms.length === 2 && ms[0] === '2026-12' && ms[1] === '2027-01', 'months(): start month through this month');
 ok(P.months({}, PNOW).length === 1, 'months() with no start: this month only');
+
+// ---- export: CSV + PDF -----------------------------------------------------
+{
+  const csv = P.toCSV(out, FF.weeks);
+  const lines = csv.split('\r\n');
+  ok(lines[0] === 'Key lift (Set 1),W1,W2,W3,W4,W5,W6,W7,W8,W9,W10', 'CSV: key-lift header');
+  ok(lines.some(l => l.startsWith('Barbell Back Squat,135 x 10,,155 x 10,') && l.includes('170 x 11 (+15)')), 'CSV: squat row with the retest delta');
+  ok(lines.some(l => l.startsWith('"Pull-Up (assisted if needed)",BW x 8') || l.startsWith('Pull-Up (assisted if needed),BW x 8')), 'CSV: a no-weight set reads BW');
+  ok(lines.some(l => l.startsWith('Week,Block,From,To,Days,')), 'CSV: summary header');
+  ok(lines.filter(l => /^\d+,/.test(l)).length === 10, 'CSV: 10 summary rows');
+  const evil = P.toCSV({ lifts: [{ name: '=HYPERLINK("x")', cells: [] }], summary: [] }, 0);
+  ok(evil.split('\r\n')[1] === '"\'=HYPERLINK(""x"")"', 'CSV: a formula-like cell is defused and quoted (got ' + evil.split('\r\n')[1] + ')');
+  const calls = [];
+  const doc = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k].concat(a)); return doc; } });
+  P.toPdf(doc, out, { title: 'T' });
+  ok(calls[0][0] === 'cover' && calls.filter(c => c[0] === 'h3').length === 10, 'PDF: cover, then one heading per week');
+  ok(calls.some(c => c[0] === 'p' && /W9 170 x 11 \(\+15\)/.test(c[1])), 'PDF: squat line carries the retest delta');
+}
 
 console.log('ff-progress tests: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
