@@ -40,6 +40,9 @@
    theme, but --accent flips to light theme's darker gold (#826919), 3.76:1 on the
    dark bar. The dark-theme gold keeps the hue and reads 9.42:1. */
 html[data-theme="light"] .tab.active{color:#d4af37;border-bottom-color:#d4af37;}
+/* #497: base.css's High-contrast rule gives inactive tabs --muted, which is near-black
+   in Day High contrast (1.33:1 on this #0a0a0a bar). Colour only. */
+html[data-palette="hc"][data-theme="light"] .tabs-bar .tab:not(.active){color:#d8d2c6!important;}
 .hint{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
 /* ── DAY ACCORDION ── */
 .day-card.open{border-color:rgba(var(--day-rgb,212,175,55),0.4);box-shadow:0 4px 24px rgba(var(--day-rgb,212,175,55),0.12),0 0 0 1px rgba(var(--day-rgb,212,175,55),0.1);}

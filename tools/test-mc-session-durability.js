@@ -122,9 +122,17 @@ async function logSet(card, row, w, r) {
 const sessionOf = (p, pid) => p.evaluate((k) => (JSON.parse(localStorage.getItem('mc_session_v1') || '{}')[k]) || null, pid);
 const lastLog = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem('mc_workout_log_v1') || '[]')[0]) || null);
 
+// Keep the whole error, bounded (#473). Playwright puts its call log under
+// the first line of a timeout: which locator, and why it never became
+// actionable (not visible, another element intercepts pointer events,
+// detached). Cutting to the first line is why #455's one failure could not
+// be diagnosed.
 async function step(name, fn) {
   if (PART && section && section !== PART) return;
-  try { await fn(); } catch (e) { bad(name + ' — threw: ' + String(e.message).split('\n')[0].slice(0, 160)); }
+  try { await fn(); } catch (e) {
+    const msg = String((e && e.message) || e);
+    bad(name + ' — threw: ' + (msg.length > 1500 ? msg.slice(0, 1500) + ' …[' + (msg.length - 1500) + ' more chars]' : msg));
+  }
 }
 
 (async () => {

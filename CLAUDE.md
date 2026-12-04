@@ -207,7 +207,9 @@ workflow below, so a green CI run does not exercise them.
   (`tools/check-contrast.js`, light-mode budgets in `tools/contrast-budgets.json`;
   `--dark` runs the same probe against dark's own `tools/contrast-budgets-dark.json`,
   informational-only until that file is seeded from a real CI run — W-I3, see
-  the file's own header for why an agent sandbox can't seed it), a
+  the file's own header for why an agent sandbox can't seed it; `--look
+  day:hc|night:graphite|night:hc` seeds `mc_look_v1` and holds each
+  non-default look to its theme's existing budgets, #497), a
   runtime performance budget (`tools/measure-session.js --check`, audit
   K-3.1/A-15 — 3 probe pages, budgets in `tools/perf-budgets.json`; the S1
   −99.5% runtime win can never silently regress again the way S5c-0 nearly
