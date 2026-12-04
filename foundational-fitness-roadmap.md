@@ -200,12 +200,30 @@ week's rounds, and the Rolodex build has no trace of the program.
 
 ## Phase P3 — key-lift progress view
 
-- A W1–W10 table of **Set 1 weight** for the 11 key lifts (from the sheet's
-  Progress Summary). It is read through `MC_LOG.readAllWorkouts()` by name
-  and scoped to this program by `href` (SP4's rule). Retest weeks show the
-  change against the same lift's W1–4 best.
-- A per-week summary row: lifting volume, cardio minutes, and habit days.
-  The habit days need P2.
+The plan's **Progress Summary** tab, rebuilt from what the app already logs.
+Nothing new is stored.
+
+- **Where:** a **Progress** row at the top of the program's day list (under
+  Today's habits) opens the view; `?view=progress` deep-links to it.
+- **Key lifts table:** the plan's 11 lifts (`MC_FF.keyLifts`, names identical
+  to the lift lists), **Set 1** of each, weeks 1–10. A blank cell means the
+  lift isn't in that week's program or wasn't logged. In weeks 9–10 a cell
+  also shows the change against that lift's best Set 1 in weeks 1–4. A set
+  with no weight (an unassisted pull-up) shows `BW × reps`.
+- **Weekly summary:** per week, lifting volume (lb × reps over the week's
+  banked lift days), cardio minutes (banked Zone 2, Moderate and HIIT), and
+  walk days and protein days out of 7 from `mc_habits_v1`. Mobility and
+  bodyweight are not tracked in the app, so those sheet columns are dropped.
+- **How a workout is placed in a week:** the program's own progress record
+  (`mc_program_progress_v1.ff.completed`) maps each completed day to its week
+  and the History entry it banked (`logId`). Only workouts banked to a program
+  day count, so a session logged elsewhere can't land in the wrong week.
+- **Habit days** have no program day, so each week's habit window is the 7
+  calendar days starting `startedAt + 7 × (week − 1)`. A missed day shifts the
+  program but not this window; the view says so in one line.
+- **Code:** `ff-progress.js` (`MC_FF_PROGRESS.build()`, pure, licensed) does
+  the arithmetic; the page renders it. `tools/test-ff-progress.js` holds it to
+  a seeded history.
 
 ## Out of scope
 

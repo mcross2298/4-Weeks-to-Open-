@@ -246,6 +246,9 @@ jobs:
       - name: Daily habits store, walking / Zone 2 math, sync rule (mc-habits.js)
         run: node tools/test-mc-habits.js
 
+      - name: Foundational Fitness Progress tab arithmetic (ff-progress.js)
+        run: node tools/test-ff-progress.js
+
       - name: Deload-week eligibility rule (audit F-03)
         # The last week of a block used to be flagged a deload UNCONDITIONALLY
         # — literally "guessed from it's the last week", the exact thing the

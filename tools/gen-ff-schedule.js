@@ -80,6 +80,14 @@ Object.keys(COUNTS).forEach(function (day) {
   eq(day + ' week 9 = week 1', FF.liftsFor(9, day).map(function (e) { return e.name; }),
      FF.liftsFor(1, day).map(function (e) { return e.name; }));
 });
+// The Progress Summary's key lifts: the plan's 11, each a real lift name.
+eq('key lift count', (FF.keyLifts || []).length, 11);
+(function () {
+  const names = new Set();
+  ['legs', 'torso', 'arms'].forEach(function (d) { [1, 2].forEach(function (b) {
+    ((FF.lifts[d] || {})[b] || []).forEach(function (e) { names.add(e.name); }); }); });
+  (FF.keyLifts || []).forEach(function (n) { if (!names.has(n)) fails.push('key lift "' + n + '" is not in any lift list'); });
+})();
 if (fails.length) die('ff-data.js does not match the plan:\n  ' + fails.join('\n  '));
 
 // ---- 2. the schedule record -----------------------------------------------
