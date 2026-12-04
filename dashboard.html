@@ -2518,7 +2518,10 @@ function renderHomeHabits(){
   const p=activeProg&&!activeProg.cprogId&&!activeProg.pubId&&window.MC_PM_DATA&&MC_PM_DATA.program(activeProg.id);
   if(!p||!p.habits||!window.MC_HABITS){ el.hidden=true; el.innerHTML=''; return; }
   el.hidden=false;
-  MC_HABITS.mount(el,Object.assign({color:p.color},p.habits));
+  // The card's "This week" line counts the program's own 7-day windows.
+  let startedAt=null;
+  try{ const def=dayModuleDef(activeProg); if(def&&def.def) startedAt=(MC_PROGRAM_PROGRESS.get(activeProg.id,def.def)||{}).startedAt||null; }catch(e){}
+  MC_HABITS.mount(el,Object.assign({color:p.color,startedAt:startedAt},p.habits));
 }
 
 function renderHero(){
