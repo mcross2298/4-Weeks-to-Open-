@@ -240,6 +240,13 @@ shard_contrast() {
   # Node and routing them into the browser, so the baseline is a real
   # webfont measurement. 141 pages, 74 findings.
   gate "check-contrast --dark" tools/check-contrast.js "$URL" --dark
+  # #497: the non-default looks (#470). Only mc_theme_mode was ever seeded, so
+  # no gate rendered data-palette and Day High contrast shipped a 1.04:1 hero
+  # (#487). Each look is held to its theme's existing budgets: a palette that
+  # exists for stronger contrast may not measure worse than the default look.
+  gate "check-contrast --look day:hc" tools/check-contrast.js "$URL" --look day:hc
+  gate "check-contrast --look night:graphite" tools/check-contrast.js "$URL" --look night:graphite
+  gate "check-contrast --look night:hc" tools/check-contrast.js "$URL" --look night:hc
 }
 
 # The minified tree: the journeys most likely to break if minification

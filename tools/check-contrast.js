@@ -108,7 +108,24 @@ const TOLERANCE = 1;
 
 const base = process.argv[2];
 const update = process.argv.includes('--update');
-const dark = process.argv.includes('--dark');
+if (update && process.argv.includes('--look')) {
+  console.error('--look is measured against its theme\'s budgets and never writes them; drop --update.');
+  process.exit(1);
+}
+// #497: --look <day:hc|night:graphite|night:hc> renders one of the non-default
+// looks (#470) by seeding mc_look_v1, which is what sets data-palette in the
+// head boot. A look is measured against its theme's EXISTING budgets: a
+// palette chosen for stronger contrast must be no worse than the default
+// look it replaces, so it needs no budget file of its own (and none can be
+// seeded here — see the header on sandbox baselines).
+const lookArg = (() => { const i = process.argv.indexOf('--look'); return i > 0 ? process.argv[i + 1] : null; })();
+const LOOKS = { 'day:hc': 1, 'night:graphite': 1, 'night:hc': 1 };
+if (lookArg && !LOOKS[lookArg]) {
+  console.error('--look must be one of: ' + Object.keys(LOOKS).join(', '));
+  process.exit(1);
+}
+const LOOK = lookArg ? { mode: lookArg.split(':')[0], [lookArg.split(':')[0]]: lookArg.split(':')[1] } : null;
+const dark = process.argv.includes('--dark') || (LOOK && LOOK.mode === 'night');
 const THEME = dark ? 'dark' : 'light';
 const BUDGETS = path.join(__dirname, dark ? 'contrast-budgets-dark.json' : 'contrast-budgets.json');
 // W-I3: dark's budget file only exists once someone has run --dark --update
@@ -118,7 +135,7 @@ const BUDGETS = path.join(__dirname, dark ? 'contrast-budgets-dark.json' : 'cont
 // skipping the axis, just quieter about it.
 const NO_BASELINE = dark && !update && !fs.existsSync(BUDGETS);
 if (!base) {
-  console.error('usage: node tools/check-contrast.js <baseUrl> [--update] [--dark]');
+  console.error('usage: node tools/check-contrast.js <baseUrl> [--update] [--dark] [--look day:hc|night:graphite|night:hc]');
   process.exit(1);
 }
 
@@ -272,7 +289,12 @@ const pages = fs.readdirSync(ROOT)
   // own default (see mc-appearance.js) — set explicitly anyway so this pass
   // isn't relying on an undocumented default staying what it is today.
   await p.goto(base.replace(/\/$/, '') + '/dashboard.html');
-  await p.evaluate((t) => localStorage.setItem('mc_theme_mode', t), THEME);
+  await p.evaluate(([t, look]) => {
+    localStorage.setItem('mc_theme_mode', t);
+    if (look) localStorage.setItem('mc_look_v1', JSON.stringify(look));
+    else localStorage.removeItem('mc_look_v1');
+  }, [THEME, LOOK]);
+  const LABEL = THEME + (lookArg ? ' (' + lookArg + ')' : '');
 
   const found = {};
   let over = 0, under = 0, total = 0;
@@ -290,9 +312,9 @@ const pages = fs.readdirSync(ROOT)
     const budget = budgets[pg] === undefined ? 0 : budgets[pg];
     if (r.bad > budget + TOLERANCE) {
       over++;
-      console.error(`::error file=${pg}::${THEME}-mode contrast regressed — ${r.bad} element(s) below ${MIN_RATIO}:1, budget is ${budget}`);
+      console.error(`::error file=${pg}::${LABEL}-mode contrast regressed — ${r.bad} element(s) below ${MIN_RATIO}:1, budget is ${budget}`);
       r.worst.forEach(w => console.error(`         ${w}`));
-    } else if (r.bad < budget - TOLERANCE) {
+    } else if (!lookArg && r.bad < budget - TOLERANCE) {
       under++;
       console.log(`  ${pg}: improved to ${r.bad} (budget ${budget}) — lower the budget in tools/${path.basename(BUDGETS)}`);
     }
@@ -313,9 +335,10 @@ const pages = fs.readdirSync(ROOT)
   }
   if (over) {
     console.error(`\n${over} page(s) over budget. Fix the contrast, or if this is deliberate, ` +
-      `re-baseline with: node tools/check-contrast.js <url>${dark ? ' --dark' : ''} --update`);
+      `re-baseline with: node tools/check-contrast.js <url>${dark ? ' --dark' : ''} --update` +
+      (lookArg ? ' (a --look pass fails only where the look is worse than the default; fix the look\'s CSS)' : ''));
     process.exit(1);
   }
-  console.log(`${THEME[0].toUpperCase()}${THEME.slice(1)}-mode contrast OK — ${pages.length} pages, ${total} finding(s), none over budget` +
+  console.log(`${LABEL[0].toUpperCase()}${LABEL.slice(1)}-mode contrast OK — ${pages.length} pages, ${total} finding(s), none over budget` +
     (under ? `; ${under} page(s) improved and can have their budget lowered.` : '.'));
 })().catch(e => { console.error('check-contrast crashed — ' + e.message); process.exit(1); });
