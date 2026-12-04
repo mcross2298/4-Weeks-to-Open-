@@ -225,6 +225,19 @@ Nothing new is stored.
   the arithmetic; the page renders it. `tools/test-ff-progress.js` holds it to
   a seeded history.
 
+## Follow-up — habit totals (owner, 2026-12-04)
+
+Habit values were stored and synced but most were never shown after the day
+ended (creatine, grams, sauna). Owner decisions:
+
+- **Progress weekly summary** adds creatine days x/7, protein average grams
+  (over days with an amount), walking minutes total, and sauna sessions.
+- **Weekly totals only**; no day-by-day habit history.
+- **Today's habits card** gains a "This week" line: creatine, protein and
+  walk days so far in the current program week (7-day windows from
+  `startedAt`, the same windows Progress uses; last 7 days with no start).
+- **No gram targets**; amounts stay optional.
+
 ## Out of scope
 
 Calendar-dated days (D3), the protocol's monthly A/B alternation (D2),

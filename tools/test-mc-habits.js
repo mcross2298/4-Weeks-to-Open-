@@ -93,7 +93,27 @@ ok(H.zone2Week({}).cardio === 0, 'no routines named = no cardio counted');
 store.mc_cond_log_v1 = '{"bad":1}';
 ok(H.zone2Week({ zone2Routines: ['ff-zone2'] }).cardio === 0, 'a non-array cond log is ignored');
 
-// 7. Sync: the store is dictByTs in mc-sync.js, and that merge keeps the later
+// 7. weekSoFar: the program's 7-day window containing today, or the last 7.
+{
+  const S = sandbox(new Date(2026, 11, 10, 12).getTime());   // Thu Dec 10
+  S.store.mc_habits_v1 = JSON.stringify({
+    '2026-12-03': { creatine: true, protein: true, meals: [1, 0, 0] },  // before this window
+    '2026-12-07': { creatine: true, meals: [1, 0, 0] },
+    '2026-12-08': { protein: true, walkMin: 10 },
+    '2026-12-10': { creatine: true, protein: true }
+  });
+  // Started Tue Dec 1 -> windows Dec 1-7, Dec 8-14: today is day 3 of week 2.
+  let w = S.H.weekSoFar({ startedAt: new Date(2026, 11, 1, 18).toISOString() });
+  ok(w.inProgram && w.days === 3, 'program window: day 3 of 7 (got ' + w.days + ')');
+  ok(w.creatine === 1 && w.protein === 2 && w.walk === 1, 'counts only Dec 8-10 (got ' + [w.creatine, w.protein, w.walk] + ')');
+  w = S.H.weekSoFar({});
+  ok(!w.inProgram && w.days === 7 && w.creatine === 2 && w.walk === 2, 'no start: the last 7 days (got ' + [w.days, w.creatine, w.walk] + ')');
+  w = S.H.weekSoFar({ startedAt: new Date(2026, 11, 20).toISOString() });
+  ok(!w.inProgram && w.days === 7, 'a start in the future falls back to the last 7 days');
+  ok(S.H.weekSoFar({ startedAt: 'nope' }).days === 7, 'a bad start falls back to the last 7 days');
+}
+
+// 8. Sync: the store is dictByTs in mc-sync.js, and that merge keeps the later
 //    edit of each day while keeping days only one device has.
 const syncSrc = fs.readFileSync(path.join(ROOT, 'mc-sync.js'), 'utf8');
 ok(/'mc_habits_v1':\s*'dictByTs'/.test(syncSrc), "mc-sync.js syncs mc_habits_v1 with 'dictByTs'");

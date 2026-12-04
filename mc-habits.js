@@ -92,6 +92,33 @@
     return { walk: Math.round(walk), cardio: Math.round(cardio), total: Math.round(walk + cardio) };
   }
 
+  // The current week so far: the program's 7-day window containing today
+  // (windows run from cfg.startedAt, the same ones the program's Progress view
+  // counts), or the last 7 days when no start is known. Counts days only.
+  function weekSoFar(cfg, now) {
+    now = now || new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6), days = 7, inProgram = false;
+    var st = cfg && cfg.startedAt ? new Date(cfg.startedAt) : null;
+    if (st && !isNaN(st.getTime())) {
+      var s0 = new Date(st.getFullYear(), st.getMonth(), st.getDate());
+      var diff = Math.round((today - s0) / 86400000);
+      if (diff >= 0) {
+        from = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7 * Math.floor(diff / 7));
+        days = diff % 7 + 1;
+        inProgram = true;
+      }
+    }
+    var out = { creatine: 0, protein: 0, walk: 0, days: days, inProgram: inProgram };
+    for (var i = 0; i < days; i++) {
+      var r = get(dayKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + i)));
+      if (r.creatine) out.creatine++;
+      if (r.protein) out.protein++;
+      if (walkMinutes(r) > 0) out.walk++;
+    }
+    return out;
+  }
+
   // ---- the card -------------------------------------------------------------
   function ensureStylesheet() {
     if (document.querySelector('link[href*="mc-habits.css"]')) return;
@@ -132,6 +159,11 @@
         (cfg.sauna ? '<div class="mch-row">' + tick('sauna', 'Sauna + cold <em>(optional)</em>', r.sauna) + '</div>' : '') +
         '<div class="mch-foot">' +
           '<div>Walked today: <b>' + walkMinutes(r) + ' min</b></div>' +
+          (function () {
+            var wk = weekSoFar(cfg);
+            return '<div>' + (wk.inProgram ? 'This week (day ' + wk.days + ' of 7)' : 'Last 7 days') + ': creatine <b>' + wk.creatine + '/' + wk.days +
+              '</b> · protein <b>' + wk.protein + '/' + wk.days + '</b> · walks <b>' + wk.walk + '/' + wk.days + '</b></div>';
+          })() +
           (target ? '<div>Zone 2, last 7 days: <b>' + z.total + ' min</b> of ' + target +
             ' <span class="mch-split">(' + z.walk + ' walking + ' + z.cardio + ' cardio)</span></div>' : '') +
         '</div>' +
@@ -187,6 +219,6 @@
 
   window.MC_HABITS = {
     KEY: KEY, dayKey: dayKey, readAll: readAll, get: get, set: set,
-    walkMinutes: walkMinutes, doneCount: doneCount, zone2Week: zone2Week, mount: mount
+    walkMinutes: walkMinutes, doneCount: doneCount, zone2Week: zone2Week, weekSoFar: weekSoFar, mount: mount
   };
 })();

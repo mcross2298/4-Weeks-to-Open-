@@ -61,7 +61,8 @@ const habits = {
   '2026-12-03': { meals: [1, 1, 1], protein: true }      // before the start: nowhere
 };
 
-const out = P.build({ FF, rec, workouts, habits });
+const NOW = new Date(2026, 11, 20, 12).getTime();   // Sun Dec 20: weeks 1-3 have begun
+const out = P.build({ FF, rec, workouts, habits, now: NOW });
 const lift = n => out.lifts.find(l => l.name === n);
 const sq = lift('Barbell Back Squat');
 
@@ -84,6 +85,22 @@ ok(w2.walkDays === 1 && w2.proteinDays === 1 && w2.volume === 0, 'W2: habits onl
 ok(w5.volume === 50 * 16, 'W5 volume counts cluster reps');
 ok(out.summary.length === 10 && out.summary[8].block, '10 summary rows with a block name');
 ok(w1.from === '2026-12-04' && out.summary[1].from === '2026-12-11', 'habit windows start at startedAt + 7 × (week − 1)');
+
+// Habit totals (owner follow-up): creatine days, protein average grams over
+// days with an amount, walking minutes, sauna sessions.
+const H2 = {
+  '2026-12-04': { creatine: true, protein: true, proteinG: 160, meals: [1, 1, 0], sauna: true },
+  '2026-12-05': { creatine: true, protein: true },                 // no grams: not in the average
+  '2026-12-06': { protein: true, proteinG: 200, walkMin: 30 },
+  '2026-12-07': { sauna: true, walkMin: -4 }                       // negative minutes: 0
+};
+const t = P.build({ FF, rec, workouts, habits: H2, now: NOW }).summary[0];
+ok(t.creatineDays === 2, 'creatine days (got ' + t.creatineDays + ')');
+ok(t.proteinDays === 3 && t.proteinAvgG === 180, 'protein 3/7, average over the 2 days with grams = 180 (got ' + t.proteinDays + ', ' + t.proteinAvgG + ')');
+ok(t.walkMin === 40 && t.walkDays === 2, 'walking 10 + 30 = 40 min on 2 days (got ' + t.walkMin + ', ' + t.walkDays + ')');
+ok(t.saunaDays === 2, 'sauna sessions (got ' + t.saunaDays + ')');
+
+ok(out.summary[2].hasHabitWindow && !out.summary[3].hasHabitWindow, 'a week not yet begun has no habit numbers (W3 begun Dec 18, W4 not)');
 
 const empty = P.build({ FF, rec: {}, workouts: [], habits: {} });
 ok(empty.lifts.every(l => l.cells.every(c => c === null)), 'no record: every cell blank');

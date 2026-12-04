@@ -21,7 +21,8 @@
   function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 
   // opts: { FF, rec (progress record), workouts (MC_LOG.readAllWorkouts()),
-  //         habits (mc_habits_v1 object), readSets (MC_LOG.readSets or null) }
+  //         habits (mc_habits_v1 object), readSets (MC_LOG.readSets or null),
+  //         now (optional; tests pin "today") }
   function build(opts) {
     var FF = opts.FF, rec = opts.rec || {}, weeks = FF.weeks;
     var readSets = opts.readSets || function (e) { return Array.isArray(e && e.sets) ? e.sets : []; };
@@ -65,6 +66,8 @@
     var start = rec.startedAt ? new Date(rec.startedAt) : null;
     if (start && isNaN(start.getTime())) start = null;
     var habits = opts.habits || {};
+    var now = opts.now ? new Date(opts.now) : new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var summary = perWeek.map(function (entries, i) {
       var volume = 0, cardio = 0, lifted = 0;
       entries.forEach(function (e) {
@@ -73,21 +76,29 @@
         if (ss.length) lifted++;
         ss.forEach(function (s) { volume += num(s.weight) * repsTotal(s.reps); });
       });
-      var walkDays = 0, proteinDays = 0, from = null;
-      if (start) {
-        from = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * i);
+      var walkDays = 0, proteinDays = 0, creatineDays = 0, saunaDays = 0,
+          walkMin = 0, proteinG = 0, proteinGDays = 0, from = null;
+      if (start) from = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * i);
+      // A week that hasn't begun has no habit numbers yet: blank, not "0/7".
+      var begun = !!from && from.getTime() <= today.getTime();
+      if (begun) {
         for (var d = 0; d < 7; d++) {
           var h = habits[dayKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + d))];
           if (!h) continue;
-          var walked = (Array.isArray(h.meals) && h.meals.some(Boolean)) || num(h.walkMin) > 0;
-          if (walked) walkDays++;
+          var mins = (Array.isArray(h.meals) ? h.meals.filter(Boolean).length : 0) * 5 + Math.max(0, num(h.walkMin));
+          if (mins > 0) { walkDays++; walkMin += mins; }
           if (h.protein) proteinDays++;
+          if (num(h.proteinG) > 0) { proteinG += num(h.proteinG); proteinGDays++; }
+          if (h.creatine) creatineDays++;
+          if (h.sauna) saunaDays++;
         }
       }
       return { week: i + 1, block: FF.blockFor(i + 1).short || FF.blockFor(i + 1).name,
                from: from ? dayKey(from) : null, liftDays: lifted,
                volume: Math.round(volume), cardio: Math.round(cardio),
-               walkDays: walkDays, proteinDays: proteinDays, hasHabitWindow: !!start };
+               walkDays: walkDays, walkMin: Math.round(walkMin), proteinDays: proteinDays,
+               proteinAvgG: proteinGDays ? Math.round(proteinG / proteinGDays) : 0,
+               creatineDays: creatineDays, saunaDays: saunaDays, hasHabitWindow: begun };
     });
 
     return { lifts: lifts, summary: summary };
