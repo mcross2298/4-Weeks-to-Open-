@@ -8,12 +8,12 @@
      mc-finish.js @ line 1277
      mc-supabase.js @ line 2222
      mc-sync.js @ line 3246
-     mc-biometric.js @ line 4418
-     program-overrides.js @ line 4522
-     mc-hints.js @ line 5506
-     mc-card-actions.js @ line 5634
-     program-manager.js @ line 6877
-     mc-live-tracker.js @ line 8755
+     mc-biometric.js @ line 4419
+     program-overrides.js @ line 4523
+     mc-hints.js @ line 5507
+     mc-card-actions.js @ line 5635
+     program-manager.js @ line 6878
+     mc-live-tracker.js @ line 8756
 */
 
 /* ---- mc-replace.js ---- */
@@ -3361,6 +3361,7 @@ try {
     'mc_session_summary_v1': 'dictByTs',
     'mc_auto_v1':            'dictByTs',
     'mc_usage_v1':           'dictByTs',
+    'mc_habits_v1':          'dictByTs',   // one record per day; latest edit of a day wins
     'mc_macros_v1':          'macros',
     // Wave 1 (audit G-01/K-1.2): mc-exercise-catalog.js's own header has always
     // documented this store as "synced across the user's own devices via

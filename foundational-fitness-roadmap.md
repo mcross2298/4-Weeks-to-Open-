@@ -164,16 +164,39 @@ week's rounds, and the Rolodex build has no trace of the program.
 
 ## Phase P2 — daily habits tracker
 
-- A new store, **`mc_habits_v1`** (`{ "YYYY-MM-DD": { walk, protein,
-  mobility, steps, bw, ts } }`), declared in `store-registry.json` in the
-  same change. **To decide at the P2 check-in:** sync with a per-day
-  latest-`ts` merge (needs a `mc-sync.js` strategy and a merge test), or
-  start export-only (free, per G-01/G-02).
-- UI: a compact "Today's habits" strip on the program page, plus the weekly
-  `x/7` totals. Bodyweight may feed `mc-macros` later, but that is out of
-  scope here.
-- The store is generic and unbranded, so the module can ship. Only its
-  placement on the FF page is licensed.
+**Decisions (owner, 2026-12-04 check-in):**
+
+| Question | Decision |
+|---|---|
+| Input | **Tap to check, amount optional.** One tap marks a habit done; a grams box is there if wanted. |
+| Walking | **Minutes.** Three after-meal walk taps (5 min each) plus an extra-minutes box. Walk minutes add to the week's Zone 2 total with logged Zone 2 cardio. |
+| Protein | **Separate entry** in the tracker, not read from Nutrition. |
+| Placement | **Program page + a Home card** while this program is active. |
+| Sync | **Sync + backup.** |
+| Color | `#c04fb0` stays unless the owner asks for another (screenshots shown at the check-in). |
+
+**Build:**
+
+- **`mc_habits_v1`**: `{ "YYYY-MM-DD": { creatine, creatineG, protein, proteinG,
+  meals: [0|1, 0|1, 0|1], walkMin, sauna, ts } }`. Declared in
+  `store-registry.json`, synced with the existing **`dictByTs`** rule (each
+  day's record, latest edit wins), and listed in `mc-export.js`'s `KEYS`. No
+  new merge code. Known limit: two devices editing the *same day* offline keep
+  the later device's record for that day.
+- **`mc-habits.js` (`window.MC_HABITS`)**, unbranded so it ships: the store,
+  `walkMinutes()`, `zone2Week()` (the last 7 days of walk minutes plus logged
+  Zone 2 cardio from `mc_cond_log_v1`), and `mount(el, cfg)`, which renders the
+  card. The program-specific parts (which cardio routine counts as Zone 2, the
+  180–200 target) come from `cfg`, so the module never names the program.
+- **Program page:** the card sits above the day list.
+- **Home:** `mc-pm-data.js`'s ff entry carries a plain `habits` config
+  (inside `MARKET:STRIP`, like `liveBadge`). `dashboard.html` mounts the card
+  when the active program has one, so shared code never names the program.
+- **Fix from the P1 screenshots:** cardio day rows showed a dumbbell; they
+  carry a `cond` class now so the shared line icon is the pulse.
+- **Docs:** `ff-instructions.html` gains a "Daily habits" section.
+- **Tests:** `tools/test-mc-habits.js` (store, walk/Zone 2 math, the
+  `dictByTs` merge over two devices).
 
 ## Phase P3 — key-lift progress view
 
