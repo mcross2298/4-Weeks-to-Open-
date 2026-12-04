@@ -7,13 +7,13 @@
      mc-strain.js @ line 962
      mc-finish.js @ line 1277
      mc-supabase.js @ line 2222
-     mc-sync.js @ line 3246
-     mc-biometric.js @ line 4419
-     program-overrides.js @ line 4523
-     mc-hints.js @ line 5507
-     mc-card-actions.js @ line 5635
-     program-manager.js @ line 6878
-     mc-live-tracker.js @ line 8756
+     mc-sync.js @ line 3279
+     mc-biometric.js @ line 4452
+     program-overrides.js @ line 4556
+     mc-hints.js @ line 5540
+     mc-card-actions.js @ line 5668
+     program-manager.js @ line 6911
+     mc-live-tracker.js @ line 8789
 */
 
 /* ---- mc-replace.js ---- */
@@ -2232,6 +2232,8 @@ try {
      MC_SB.currentUser()    -> Promise<user|null>
      MC_SB.isOwner()        -> Promise<bool>   (uid present in admins table)
      MC_SB.signIn(email)    -> magic-link sign-in
+     MC_SB.sendCode(email)  -> emails a one-time sign-in code (existing accounts only)
+     MC_SB.verifyCode(email, code) -> Promise<session data>; signs in with that code
      MC_SB.signOut()
      MC_SB.getOverrides()   -> Promise<{ pages: { pageId: { origName: patch } } }>
      MC_SB.upsert(page, name, patch)
@@ -2339,6 +2341,35 @@ try {
     return ready.then(function (c) {
       if (!c) throw new Error('Supabase not configured');
       return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.href } });
+    });
+  }
+
+  // Email-code sign-in (mc-account.js "Email me a code instead"). The code is
+  // typed into the app itself, so an installed iPhone app signs in without the
+  // email link opening Safari, which keeps its own separate session.
+  // shouldCreateUser:false keeps accounts invite-only: an unknown email is
+  // refused instead of becoming a new account. The same email also carries the
+  // link ({{ .ConfirmationURL }}), so a desktop user can still just click it.
+  function sendCode(email) {
+    return ready.then(function (c) {
+      if (!c) throw new Error('Supabase not configured');
+      return c.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: false, emailRedirectTo: location.href }
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    });
+  }
+
+  function verifyCode(email, code) {
+    return ready.then(function (c) {
+      if (!c) throw new Error('Supabase not configured');
+      return c.auth.verifyOtp({ email: email, token: code, type: 'email' }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
     });
   }
 
@@ -3193,6 +3224,8 @@ try {
     isOwner: isOwner,
     signIn: signIn,
     signInPassword: signInPassword,
+    sendCode: sendCode,
+    verifyCode: verifyCode,
     signOut: signOut,
     getOverrides: getOverrides,
     upsert: upsert,
