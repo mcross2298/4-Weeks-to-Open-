@@ -107,5 +107,54 @@ ok(empty.lifts.every(l => l.cells.every(c => c === null)), 'no record: every cel
 ok(empty.summary.every(r => !r.hasHabitWindow), 'no startedAt: no habit window');
 ok(P.build({ FF, rec: { startedAt: 'garbage' }, workouts: [], habits }).summary[0].hasHabitWindow === false, 'a bad startedAt is ignored');
 
+// ---- period(): Day / Week / Month picker --------------------------------
+const at = (y, m, d, h) => new Date(y, m, d, h || 12).toISOString();   // local
+const PW = [
+  W('p-legs-w1', [set('Barbell Back Squat', 2, 140, 8), set('Barbell Back Squat', 1, 135, 10), set('Leg Press', 1, 200, 12)], { date: at(2026, 11, 5) }),
+  { id: 'p-z2', pageId: 'ff-zone2', type: 'conditioning', timeSec: 3000, sets: [], date: at(2026, 11, 5, 18), workoutName: 'Zone 2' },
+  W('p-legs-w2', [set('Barbell Back Squat', 1, 145, 10)], { date: at(2026, 11, 14) }),   // day 9, banked late
+  W('p-jan', [set('Barbell Back Squat', 1, 160, 9)], { date: at(2027, 0, 8) }),
+  W('p-other', [set('Barbell Back Squat', 1, 405, 1)], { date: at(2026, 11, 5, 9) })      // not banked
+];
+const PR = { startedAt: at(2026, 11, 4, 9), completed: {
+  2: { week: 1, logId: 'p-legs-w1' }, 1: { week: 1, logId: 'p-z2' },
+  9: { week: 2, logId: 'p-legs-w2' }, 30: { week: 5, logId: 'p-jan' } } };
+const PH = {
+  '2026-12-03': { creatine: true },                                // before the start
+  '2026-12-04': { creatine: true, proteinG: 150, protein: true },
+  '2026-12-05': { creatine: true, meals: [1, 1, 1], sauna: true },
+  '2026-12-31': { creatine: true },
+  '2027-01-08': { protein: true, proteinG: 170 }
+};
+const PNOW = new Date(2027, 0, 10, 12).getTime();
+const per = (kind, key) => P.period({ FF, rec: PR, workouts: PW, habits: PH, now: PNOW }, { kind, key });
+
+const d5 = per('day', '2026-12-05');
+ok(d5.sessions.length === 2 && d5.sessions.every(s => s.day !== undefined), 'Day: both banked sessions on Dec 5, not the unbanked one');
+ok(d5.volume === 140 * 8 + 135 * 10 + 200 * 12 && d5.cardio === 50, 'Day: volume and cardio (got ' + d5.volume + ', ' + d5.cardio + ')');
+ok(d5.keyLifts.length === 1 && d5.keyLifts[0].weight === 135, 'Day: squat Set 1 = 135 even when set 2 is listed first');
+ok(d5.habits.days === 1 && d5.habits.creatineDays === 1 && d5.habits.walkMin === 15 && d5.habits.saunaDays === 1, 'Day: that day\'s habits');
+ok(per('day', '2026-12-03').hasHabitWindow === false, 'Day before the start: no habit numbers');
+ok(per('day', '2027-02-01').hasHabitWindow === false, 'Day after today: no habit numbers');
+
+const pw2 = per('week', 2);
+ok(pw2.sessions.length === 1 && pw2.sessions[0].day === 9 && pw2.volume === 1450, 'Week: program week 2 = the day-9 session, by its banked week');
+ok(pw2.from === '2026-12-11' && pw2.habits.days === 7, 'Week: habits over the summary table\'s 7-day window');
+const pw1 = per('week', 1);
+ok(pw1.habits.creatineDays === 2 && pw1.habits.proteinAvgG === 150, 'Week 1: Dec 3 is before the start and not counted');
+ok(per('week', 11) === null && per('week', 0) === null, 'Week out of range: null');
+
+const dec = per('month', '2026-12');
+ok(dec.sessions.length === 3 && dec.liftDays === 2, 'Month: December holds 3 banked sessions, 2 lift days');
+ok(dec.keyLifts[0].weight === 135, 'Month: Set 1 is from the earliest session (135), not the heaviest');
+ok(dec.habits.days === 28 && dec.habits.creatineDays === 3, 'Month: habit days run from the start date (Dec 4-31 = 28), creatine 3 (got ' + dec.habits.days + ', ' + dec.habits.creatineDays + ')');
+const jan = per('month', '2027-01');
+ok(jan.sessions.length === 1 && jan.habits.days === 10 && jan.habits.proteinAvgG === 170, 'Month: January stops at today (10 days)');
+ok(per('month', 'nope') === null && per('year', 2026) === null, 'Bad key or kind: null');
+
+const ms = P.months(PR, PNOW);
+ok(ms.length === 2 && ms[0] === '2026-12' && ms[1] === '2027-01', 'months(): start month through this month');
+ok(P.months({}, PNOW).length === 1, 'months() with no start: this month only');
+
 console.log('ff-progress tests: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

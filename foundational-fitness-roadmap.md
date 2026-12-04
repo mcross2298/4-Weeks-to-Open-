@@ -238,6 +238,34 @@ ended (creatine, grams, sauna). Owner decisions:
   `startedAt`, the same windows Progress uses; last 7 days with no start).
 - **No gram targets**; amounts stay optional.
 
+## Follow-up — Day / Week / Month picker (owner, 2026-12-04)
+
+A picker at the top of Progress shows the totals for one day, one program
+week or one calendar month. This reverses the earlier "weekly totals only"
+decision; the owner asked for it. Owner decisions:
+
+- **Week = program week.** Week 4 is the workouts banked to program days
+  22–28, so a missed day pushes the week back, as the key-lift table already
+  does. Habits for a week use the same 7-day window as the weekly summary,
+  so the picker and the table never disagree.
+- **Only this program counts.** Day and Month count workouts banked to a
+  program day (via `completed[day].logId`), placed by the History entry's own
+  date. Workouts from other programs never appear.
+- **Full Day / Week / Month in one PR.**
+
+Scope:
+
+- `MC_FF_PROGRESS.period(opts, {kind, key})`, pure: the sessions in the
+  period (name, program day, lifting volume or cardio minutes, key-lift Set 1),
+  their totals, and habit totals over the days of the period that have begun
+  (on or after the start date, not after today).
+- The page: a three-way switch (Day / Week / Month), then a selector (a date
+  with ‹ › steps, W1–W10, or a month list from the start month to this one),
+  then one card with the totals, the sessions and the key lifts.
+- `tools/test-ff-progress.js` gains period checks; the guide's Progress
+  section explains the picker.
+- The picker's choice is not stored; it opens on this week.
+
 ## Out of scope
 
 Calendar-dated days (D3), the protocol's monthly A/B alternation (D2),
