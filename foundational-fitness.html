@@ -193,7 +193,9 @@ function metaFor(d){
 
 function dayRow(d){
   const done=isDone(activeWeek,d.pos);
-  return '<div class="day-card mc-day-row" data-pos="'+d.pos+'" style="--day-rgb:'+rgbOf(d.color)+'">'+
+  // `cond` tells mc-card-actions.js's line-icon pass to draw the pulse, not
+  // the dumbbell, on the three cardio days.
+  return '<div class="day-card mc-day-row'+(d.kind==='lift'?'':' cond-day')+'" data-pos="'+d.pos+'" style="--day-rgb:'+rgbOf(d.color)+'">'+
     '<div class="day-header" role="button" tabindex="0" onclick="showDay('+d.pos+')">'+
       '<div class="day-icon" style="background:rgba('+rgbOf(d.color)+',0.22);border:1px solid '+d.color+'">'+d.icon+'</div>'+
       '<div class="day-info"><div class="day-session">'+esc(d.name)+'</div>'+
@@ -228,10 +230,11 @@ function render(){
   const b=FF.blockFor(activeWeek);
   let body;
   if(openDay===null){
-    body='<div class="ff-banner"><div class="ff-banner-k">Weeks '+(activeWeek<=4?'1–4':activeWeek<=8?'5–8':'9–10')+' · '+esc(b.name)+'</div><div class="ff-banner-t">'+esc(b.text)+'</div></div>'+
+    body='<div id="ffHabits"></div>'+
+      '<div class="ff-banner"><div class="ff-banner-k">Weeks '+(activeWeek<=4?'1–4':activeWeek<=8?'5–8':'9–10')+' · '+esc(b.name)+'</div><div class="ff-banner-t">'+esc(b.text)+'</div></div>'+
       FF.days.map(d=>d.kind==='recovery'?recoveryCard(d):dayRow(d)).join('')+
       '<ul class="ff-rules">'+FF.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>'+
-      '<div class="ff-foot">Daily: '+FF.habits.map(esc).join(' ')+'<br><a href="ff-instructions.html">How this program works →</a></div>';
+      '<div class="ff-foot">'+esc(FF.habits[FF.habits.length-1])+'<br><a href="ff-instructions.html">How this program works →</a></div>';
   }else{
     body=dayView(dayAt(openDay))+'<div class="ff-foot"><a href="ff-instructions.html">How this program works →</a></div>';
   }
@@ -248,6 +251,17 @@ function render(){
   if(cur&&cur.scrollIntoView) try{cur.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}
   bindDay();
   buildTimerFloat();
+  mountHabits();
+}
+
+// Today's habits (mc-habits.js), on the day list only. The config is the
+// program's own `habits` record in mc-pm-data.js, the one Home reads too.
+function mountHabits(){
+  const el=document.getElementById('ffHabits');
+  if(!el||!window.MC_HABITS) return;
+  const p=window.MC_PM_DATA&&MC_PM_DATA.program(PROG);
+  if(!p||!p.habits) return;
+  MC_HABITS.mount(el,Object.assign({color:p.color},p.habits));
 }
 
 // ---- cardio logging -------------------------------------------------------
@@ -364,6 +378,7 @@ window.MC_PROGRAM_DAY_RESOLVER=function(){
 <script src="mc-nav.js"></script>
 <script src="mc-summary.js"></script>
 <script src="mc-pm-data.js"></script>
+<script src="mc-habits.js"></script>
 <script>
 // Runs after mc-pm-data.js so the deep link can read the program's cursor,
 // and before the logger so the first cards are built for the right week.

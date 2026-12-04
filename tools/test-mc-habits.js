@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+'use strict';
+/* test-mc-habits.js — mc-habits.js's store and math, and the sync rule it
+   relies on. Runs the real module in a vm with a stub localStorage, and the
+   real mergeDictByTs from mc-sync.js through MCSync's test exports. */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ROOT = path.resolve(__dirname, '..');
+
+let pass = 0, fail = 0;
+function ok(cond, label) { if (cond) pass++; else { fail++; console.error('  ✗ ' + label); } }
+
+function sandbox(now) {
+  const store = {};
+  const RealDate = Date;
+  class FakeDate extends RealDate {
+    constructor(...a) { if (a.length) super(...a); else super(now); }
+    static now() { return now; }
+  }
+  const events = [];
+  const ctx = {
+    Date: FakeDate,
+    localStorage: {
+      getItem: k => (k in store ? store[k] : null),
+      setItem: (k, v) => { store[k] = String(v); },
+      removeItem: k => { delete store[k]; }
+    },
+    document: { addEventListener() {}, dispatchEvent(e) { events.push(e); }, querySelector() { return null; } },
+    CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
+    JSON, Math, isFinite, parseFloat, Object, Array, String
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'mc-habits.js'), 'utf8'), ctx, { filename: 'mc-habits.js' });
+  return { H: ctx.MC_HABITS, store, events };
+}
+
+// Noon, local time, Thursday 2026-12-03.
+const NOW = new Date(2026, 11, 3, 12, 0, 0).getTime();
+const { H, store, events } = sandbox(NOW);
+
+// 1. The day key is the LOCAL date, padded.
+ok(H.dayKey() === '2026-12-03', 'dayKey is the local date');
+ok(H.dayKey(new Date(2026, 0, 5)) === '2026-01-05', 'dayKey pads month and day');
+
+// 2. An empty day reads as all-off, never throws.
+let r = H.get();
+ok(!r.creatine && !r.protein && r.meals.join() === '0,0,0' && r.walkMin === 0, 'empty day reads as all off');
+store.mc_habits_v1 = '{not json';
+ok(H.get().creatine === false, 'corrupt store reads as empty');
+store.mc_habits_v1 = '[]';
+ok(H.get().creatine === false, 'an array store reads as empty');
+delete store.mc_habits_v1;
+
+// 3. set() patches, stamps ts and announces the change.
+H.set(null, { creatine: true });
+r = H.get();
+ok(r.creatine === true && r.ts === NOW, 'set stamps ts');
+ok(events.some(e => e.type === 'mc:habits-changed'), 'set dispatches mc:habits-changed');
+H.set(null, { proteinG: 180, protein: true, meals: [1, 0, 1] });
+r = H.get();
+ok(r.creatine && r.protein && r.proteinG === 180, 'a later patch keeps earlier fields');
+
+// 4. Walking: 5 min per after-meal walk plus extra minutes; bad input is 0.
+ok(H.walkMinutes(r) === 10, 'two meal walks = 10 min');
+H.set(null, { walkMin: 22 });
+ok(H.walkMinutes(H.get()) === 32, 'extra minutes add on');
+ok(H.walkMinutes({ meals: [1, 1, 1], walkMin: 'abc' }) === 15, 'non-numeric extra minutes count as 0');
+ok(H.walkMinutes({ meals: [1], walkMin: -5 }) === 5, 'negative extra minutes count as 0');
+
+// 5. doneCount: creatine, protein, and all three meal walks.
+ok(H.doneCount(H.get()) === 2, 'walks count only when all three are done');
+H.set(null, { meals: [1, 1, 1] });
+ok(H.doneCount(H.get()) === 3, 'three of three');
+
+// 6. Zone 2 over the last 7 local days: walking + logged cardio of the named
+//    routines only, and nothing older than 7 days.
+const all = JSON.parse(store.mc_habits_v1);
+all['2026-11-28'] = { meals: [1, 1, 0], walkMin: 30, ts: 1 };   // 6 days ago: counts (40)
+all['2026-11-26'] = { meals: [1, 1, 1], walkMin: 60, ts: 1 };   // 7 days ago: outside
+store.mc_habits_v1 = JSON.stringify(all);
+store.mc_cond_log_v1 = JSON.stringify([
+  { routineId: 'ff-zone2', date: new Date(2026, 11, 1, 7).toISOString(), timeSec: 3000 },  // 50 min, counts
+  { routineId: 'ff-moderate', date: new Date(2026, 11, 2, 7).toISOString(), timeSec: 1800 }, // not Zone 2
+  { routineId: 'ff-zone2', date: new Date(2026, 10, 25, 7).toISOString(), timeSec: 3600 }  // too old
+]);
+const z = H.zone2Week({ zone2Routines: ['ff-zone2'] });
+ok(z.walk === 15 + 22 + 40, 'walking sums the last 7 days only (got ' + z.walk + ')');
+ok(z.cardio === 50, 'cardio counts only the named routines inside the window (got ' + z.cardio + ')');
+ok(z.total === z.walk + z.cardio, 'total = walking + cardio');
+ok(H.zone2Week({}).cardio === 0, 'no routines named = no cardio counted');
+store.mc_cond_log_v1 = '{"bad":1}';
+ok(H.zone2Week({ zone2Routines: ['ff-zone2'] }).cardio === 0, 'a non-array cond log is ignored');
+
+// 7. Sync: the store is dictByTs in mc-sync.js, and that merge keeps the later
+//    edit of each day while keeping days only one device has.
+const syncSrc = fs.readFileSync(path.join(ROOT, 'mc-sync.js'), 'utf8');
+ok(/'mc_habits_v1':\s*'dictByTs'/.test(syncSrc), "mc-sync.js syncs mc_habits_v1 with 'dictByTs'");
+const exportSrc = fs.readFileSync(path.join(ROOT, 'mc-export.js'), 'utf8');
+ok(/'mc_habits_v1'/.test(exportSrc), 'mc-export.js backs mc_habits_v1 up');
+const m = syncSrc.match(/function mergeDictByTs\(local, remote\) \{[\s\S]*?\n  \}/);
+ok(!!m, 'found mergeDictByTs in mc-sync.js');
+if (m) {
+  const mergeDictByTs = vm.runInNewContext('(' + m[0] + ')');
+  const phone = { '2026-12-03': { creatine: true, ts: 200 }, '2026-12-02': { protein: true, ts: 50 } };
+  const tablet = { '2026-12-03': { creatine: false, protein: true, ts: 100 }, '2026-12-01': { sauna: true, ts: 10 } };
+  const out = mergeDictByTs(phone, tablet);
+  ok(out['2026-12-03'].ts === 200 && out['2026-12-03'].creatine === true, 'the later edit of a day wins');
+  ok(out['2026-12-02'] && out['2026-12-01'], 'days on one device only are kept');
+  ok(mergeDictByTs(tablet, phone)['2026-12-03'].ts === 200, 'merge order does not change the winner');
+}
+
+console.log('mc-habits tests: ' + pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

@@ -1538,6 +1538,9 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
          renderFatigue() paints every .hero-fatigue, so neither branch loses
          the warning. -->
     <div class="hero-fatigue" id="dayFatigue" style="padding:0 12px 10px;"></div>
+    <!-- Today's habits (mc-habits.js), only while the active program's
+         mc-pm-data.js entry carries a `habits` config. -->
+    <div id="homeHabits" style="padding:0 12px;" hidden></div>
 
     <div class="hero-card" id="heroCard" onclick="openActiveProgram()" role="button" tabindex="0" aria-label="Continue your active program" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openActiveProgram();}">
       <div class="hero-glow"></div>
@@ -1930,6 +1933,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 <script src="mc-block.js"></script>
 <script src="mc-recovery-sheet.js"></script>
 <script src="mc-readiness-brief.js"></script>
+<script src="mc-habits.js"></script>
 <script src="mc-offline-prefetch.js"></script>
 <script src="mc-recap.js"></script>
 <script src="mc-input-sheet.js"></script>
@@ -2506,8 +2510,20 @@ function renderHomeStatus(){
   box.hidden=false;
 }
 
+// The daily habits card, for a built-in program whose data carries `habits`.
+// A data flag, like liveBadge: this shared page never names the program.
+function renderHomeHabits(){
+  const el=document.getElementById('homeHabits');
+  if(!el) return;
+  const p=activeProg&&!activeProg.cprogId&&!activeProg.pubId&&window.MC_PM_DATA&&MC_PM_DATA.program(activeProg.id);
+  if(!p||!p.habits||!window.MC_HABITS){ el.hidden=true; el.innerHTML=''; return; }
+  el.hidden=false;
+  MC_HABITS.mount(el,Object.assign({color:p.color},p.habits));
+}
+
 function renderHero(){
   try{ markCurrentProgram(); }catch(e){}
+  try{ renderHomeHabits(); }catch(e){}
   try{ renderHomeStatus(); }catch(e){}
   const empty=document.getElementById('heroEmpty');
   const card=document.getElementById('heroCard');

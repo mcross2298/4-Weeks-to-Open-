@@ -194,6 +194,7 @@ const KNOWN_MODULES = [
   'mc-freq-engine.js',
   'mc-global-search.js',
   'mc-group-split.js',
+  'mc-habits.js',  // user-facing, but only on a program whose data carries `habits`: documented in that program's guide, not the tour
   'mc-haptics.js',
   'mc-hints.js',
   'mc-icons.js',   // not user-facing: line icons for chrome (UX review #4)
