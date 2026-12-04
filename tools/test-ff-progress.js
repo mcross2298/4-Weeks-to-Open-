@@ -164,5 +164,23 @@ const ms = P.months(PR, PNOW);
 ok(ms.length === 2 && ms[0] === '2026-12' && ms[1] === '2027-01', 'months(): start month through this month');
 ok(P.months({}, PNOW).length === 1, 'months() with no start: this month only');
 
+// ---- export: CSV + PDF -----------------------------------------------------
+{
+  const csv = P.toCSV(out, FF.weeks);
+  const lines = csv.split('\r\n');
+  ok(lines[0] === 'Key lift (Set 1),W1,W2,W3,W4,W5,W6,W7,W8,W9,W10', 'CSV: key-lift header');
+  ok(lines.some(l => l.startsWith('Barbell Back Squat,135 x 10,,155 x 10,') && l.includes('170 x 11 (+15)')), 'CSV: squat row with the retest delta');
+  ok(lines.some(l => l.startsWith('"Pull-Up (assisted if needed)",BW x 8') || l.startsWith('Pull-Up (assisted if needed),BW x 8')), 'CSV: a no-weight set reads BW');
+  ok(lines.some(l => l.startsWith('Week,Block,From,To,Days,')), 'CSV: summary header');
+  ok(lines.filter(l => /^\d+,/.test(l)).length === 10, 'CSV: 10 summary rows');
+  const evil = P.toCSV({ lifts: [{ name: '=HYPERLINK("x")', cells: [] }], summary: [] }, 0);
+  ok(evil.split('\r\n')[1] === '"\'=HYPERLINK(""x"")"', 'CSV: a formula-like cell is defused and quoted (got ' + evil.split('\r\n')[1] + ')');
+  const calls = [];
+  const doc = new Proxy({}, { get: (_, k) => (...a) => { calls.push([k].concat(a)); return doc; } });
+  P.toPdf(doc, out, { title: 'T' });
+  ok(calls[0][0] === 'cover' && calls.filter(c => c[0] === 'h3').length === 10, 'PDF: cover, then one heading per week');
+  ok(calls.some(c => c[0] === 'p' && /W9 170 x 11 \(\+15\)/.test(c[1])), 'PDF: squat line carries the retest delta');
+}
+
 console.log('ff-progress tests: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

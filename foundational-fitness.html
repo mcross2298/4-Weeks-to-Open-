@@ -97,6 +97,8 @@ html[data-theme="light"] .ff-retest span{color:var(--ink-5);}
 .ffp-seg button[aria-pressed="true"]{background:rgba(var(--accent-rgb),0.18);border-color:var(--accent);}
 .ffp-pick{display:flex;gap:8px;align-items:stretch;margin:0 0 12px;}
 .ffp-step{min-width:48px;padding:0;}
+.ffp-exp{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ffp-exp .ffp-step{padding:0 12px;font-size:var(--fs-sm);}
 .ffp-step:disabled{opacity:0.4;cursor:default;}
 .ffp-pick input,.ffp-pick select{flex:1;min-width:0;min-height:48px;padding:0 12px;border-radius:var(--r-md);border:1px solid rgba(var(--accent-rgb),0.3);background:var(--body-bg);color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;}
 .ffp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
@@ -126,6 +128,7 @@ html[data-theme="light"] .ffp-list .r{color:var(--ink-5);}
 <script src="mc-haptics.js"></script>
 <script src="ff-data.js"></script>
 <script src="ff-progress.js"></script>
+<script src="mc-pdf.js"></script>
 <script>
 /* ─────────────────────────────────────────────────
    FOUNDATIONAL FITNESS — 10 weeks × 7 days (ff-data.js)
@@ -517,7 +520,31 @@ function progressView(){
         : '<td></td><td></td><td></td><td></td>')+'</tr>').join('')+
     '</tbody></table></div>'+
     '<p class="ffp-note">Lifting is weight × reps over the week’s finished lift days. Walking, creatine, protein and sauna come from Today’s habits (protein’s average is over the days you typed grams), counted over the dates each program week actually covered: a week runs from its first workout to the day before the next week’s, so a missed day makes that week longer (5/9, say).</p>';
-  return head+pickerView(o)+lifts+sum+'<div class="ff-foot"><a href="ff-instructions.html">How this program works →</a></div>';
+  const exp='<div class="ffp-h">Export</div><div class="ffp-exp">'+
+    '<button type="button" class="ffp-step" onclick="exportProgress(\'pdf\')">Export PDF</button>'+
+    '<button type="button" class="ffp-step" onclick="exportProgress(\'csv\')">Export CSV</button></div>'+
+    '<p class="ffp-note">PDF to read or share; CSV opens in a spreadsheet. Both are saved on this device.</p>';
+  return head+pickerView(o)+lifts+sum+exp+'<div class="ff-foot"><a href="ff-instructions.html">How this program works →</a></div>';
+}
+// Export (owner item 8): the Progress tables as a PDF (MC_PDF, offline) or CSV.
+function exportProgress(kind){
+  const o=progressInputs(), P=progressData(o);
+  if(!P) return;
+  const stamp=MC_FF_PROGRESS.dayKey(new Date());
+  const name='foundational-fitness-progress-'+stamp;
+  try{
+    if(kind==='csv'){
+      const blob=new Blob([MC_FF_PROGRESS.toCSV(P,FF.weeks)],{type:'text/csv'});
+      const url=URL.createObjectURL(blob), a=document.createElement('a');
+      a.href=url; a.download=name+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+    }else if(window.MC_PDF){
+      const doc=MC_FF_PROGRESS.toPdf(MC_PDF.create(),P,{title:'Foundational Fitness · Progress',
+        subtitle:'Key lifts and weekly summary, weeks 1–10',
+        date:'Exported '+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})});
+      MC_PDF.download(doc.build('Foundational Fitness · Progress'),name);
+    }
+  }catch(e){ try{ window.MC_ERRLOG&&MC_ERRLOG.rec('note','progress export failed: '+(e&&e.message)); }catch(_){} }
 }
 function switchWeek(w){
   activeWeek=w;

@@ -167,7 +167,7 @@
     var target = (cfg.zone2Min && cfg.zone2Max) ? cfg.zone2Min + '–' + cfg.zone2Max : (cfg.zone2Min || '');
     el.innerHTML =
       '<section class="mch" style="--mch-rgb:' + rgbOf(cfg.color) + '" aria-label="Habits, ' + lbl + '">' +
-        '<div class="mch-h"><span>' + (off ? 'Habits · ' + lbl : 'Today’s habits') + '</span><span class="mch-sum">' + doneCount(r) + ' of 3 done</span></div>' +
+        '<div class="mch-h"><span>' + (off ? 'Habits' : 'Today’s habits') + '</span><span class="mch-sum">' + doneCount(r) + ' of 3 done</span></div>' +
         (lim ? '<div class="mch-days">' +
           '<button type="button" class="mch-nav" data-step="-1" aria-label="Previous day"' + (off <= -lim ? ' disabled' : '') + '>‹</button>' +
           '<span class="mch-day" aria-live="polite">' + lbl + (off ? '' : ' · ' + offsetDay(0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span>' +

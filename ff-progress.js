@@ -218,6 +218,63 @@
              volume: volume, cardio: Math.round(cardio), habits: ht, hasHabitWindow: begun };
   }
 
+  // ---- export (owner item 8) ------------------------------------------------
+  function cellText(c) {
+    if (!c) return '';
+    var t = (c.weight > 0 ? String(c.weight) : (c.reps ? 'BW' : '')) + (c.reps ? ' x ' + c.reps : '');
+    if (c.delta != null) t += ' (' + (c.delta > 0 ? '+' : '') + c.delta + ')';
+    return t;
+  }
+  function csvField(v) {
+    var t = v == null ? '' : String(v);
+    // A leading = + - @ would run as a formula in a spreadsheet; quote it out.
+    if (/^[=+\-@]/.test(t)) t = "'" + t;
+    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  // The Progress tables as CSV: key lifts, a blank line, the weekly summary.
+  function toCSV(data, weeks) {
+    var rows = [], w, head = ['Key lift (Set 1)'];
+    for (w = 1; w <= weeks; w++) head.push('W' + w);
+    rows.push(head);
+    data.lifts.forEach(function (l) { rows.push([l.name].concat(l.cells.map(cellText))); });
+    rows.push([]);
+    rows.push(['Week', 'Block', 'From', 'To', 'Days', 'Lifting (lb)', 'Lift days', 'Cardio (min)',
+               'Walk days', 'Walking (min)', 'Creatine days', 'Protein days', 'Protein avg (g)', 'Sauna']);
+    data.summary.forEach(function (r) {
+      var h = r.hasHabitWindow;
+      rows.push([r.week, r.block, r.from || '', r.to || '', h ? r.days : '', r.volume, r.liftDays, r.cardio,
+                 h ? r.walkDays : '', h ? r.walkMin : '', h ? r.creatineDays : '', h ? r.proteinDays : '',
+                 h && r.proteinAvgG ? r.proteinAvgG : '', h ? r.saunaDays : '']);
+    });
+    return rows.map(function (r) { return r.map(csvField).join(','); }).join('\r\n') + '\r\n';
+  }
+  // The same tables into an MC_PDF document (doc = MC_PDF.create()).
+  function toPdf(doc, data, meta) {
+    meta = meta || {};
+    doc.cover(meta.title || 'Progress', meta.subtitle || '', meta.date || '');
+    doc.h2('Key lifts · Set 1');
+    data.lifts.forEach(function (l) {
+      var parts = [];
+      l.cells.forEach(function (c, i) { if (c) parts.push('W' + (i + 1) + ' ' + cellText(c)); });
+      doc.kv(l.name, parts.length ? '' : '—');
+      if (parts.length) doc.p(parts.join('   ·   '));
+    });
+    doc.note('Weeks 9–10 show the change against the best Set 1 of weeks 1–4.');
+    doc.h2('Weekly summary');
+    data.summary.forEach(function (r) {
+      doc.h3('Week ' + r.week + ' · ' + r.block + (r.from ? '   (' + r.from + ' to ' + r.to + ')' : ''));
+      doc.kv('Lifting', (r.volume ? r.volume.toLocaleString('en-US') + ' lb' : '0 lb') + ' · ' + r.liftDays + ' lift day' + (r.liftDays === 1 ? '' : 's'));
+      doc.kv('Cardio', r.cardio + ' min');
+      if (r.hasHabitWindow) {
+        doc.kv('Walking', r.walkDays + '/' + r.days + ' days · ' + r.walkMin + ' min');
+        doc.kv('Creatine', r.creatineDays + '/' + r.days + ' days');
+        doc.kv('Protein', r.proteinDays + '/' + r.days + ' days' + (r.proteinAvgG ? ' · avg ' + r.proteinAvgG + ' g' : ''));
+        doc.kv('Sauna', String(r.saunaDays));
+      } else doc.note('Not started yet.');
+    });
+    return doc;
+  }
+
   // The months a picker can offer: the start month through this month.
   function months(rec, now) {
     var start = rec && rec.startedAt ? new Date(rec.startedAt) : null;
@@ -231,5 +288,5 @@
     return out;
   }
 
-  window.MC_FF_PROGRESS = { build: build, period: period, months: months, dayKey: dayKey, repsTotal: repsTotal };
+  window.MC_FF_PROGRESS = { build: build, period: period, months: months, toCSV: toCSV, toPdf: toPdf, dayKey: dayKey, repsTotal: repsTotal };
 })();
