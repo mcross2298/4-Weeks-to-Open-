@@ -118,6 +118,24 @@
   }
 
   // ---- the card -------------------------------------------------------------
+  // The card edits today, or one of the last 6 days (a missed entry), never
+  // a day before the program's start. off is 0 (today) .. -maxBack(cfg).
+  var BACK_DAYS = 6;
+  function offsetDay(off, now) {
+    now = now || new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (off || 0));
+  }
+  function maxBack(cfg, now) {
+    var st = cfg && cfg.startedAt ? new Date(cfg.startedAt) : null;
+    if (!st || isNaN(st.getTime())) return BACK_DAYS;
+    var t = offsetDay(0, now), s0 = new Date(st.getFullYear(), st.getMonth(), st.getDate());
+    return Math.max(0, Math.min(BACK_DAYS, Math.round((t - s0) / 86400000)));
+  }
+  function dayLabel(off, now) {
+    if (!off) return 'Today';
+    if (off === -1) return 'Yesterday';
+    return offsetDay(off, now).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
   function ensureStylesheet() {
     if (document.querySelector('link[href*="mc-habits.css"]')) return;
     var l = document.createElement('link');
@@ -139,13 +157,22 @@
   }
 
   function render(el, cfg) {
-    var key = dayKey();
+    var lim = maxBack(cfg);
+    var off = Math.max(-lim, Math.min(0, el.__mchOff || 0));
+    el.__mchOff = off;
+    var key = dayKey(offsetDay(off));
     var r = get(key);
+    var lbl = dayLabel(off);
     var z = zone2Week(cfg);
     var target = (cfg.zone2Min && cfg.zone2Max) ? cfg.zone2Min + '–' + cfg.zone2Max : (cfg.zone2Min || '');
     el.innerHTML =
-      '<section class="mch" style="--mch-rgb:' + rgbOf(cfg.color) + '" aria-label="Today’s habits">' +
-        '<div class="mch-h"><span>Today’s habits</span><span class="mch-sum">' + doneCount(r) + ' of 3 done</span></div>' +
+      '<section class="mch" style="--mch-rgb:' + rgbOf(cfg.color) + '" aria-label="Habits, ' + lbl + '">' +
+        '<div class="mch-h"><span>' + (off ? 'Habits · ' + lbl : 'Today’s habits') + '</span><span class="mch-sum">' + doneCount(r) + ' of 3 done</span></div>' +
+        (lim ? '<div class="mch-days">' +
+          '<button type="button" class="mch-nav" data-step="-1" aria-label="Previous day"' + (off <= -lim ? ' disabled' : '') + '>‹</button>' +
+          '<span class="mch-day" aria-live="polite">' + lbl + (off ? '' : ' · ' + offsetDay(0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</span>' +
+          '<button type="button" class="mch-nav" data-step="1" aria-label="Next day"' + (off >= 0 ? ' disabled' : '') + '>›</button>' +
+        '</div>' : '') +
         '<div class="mch-row">' + tick('creatine', 'Creatine', r.creatine) + amt('creatineG', r.creatineG, 'g', 'Creatine grams (optional)') + '</div>' +
         '<div class="mch-row">' + tick('protein', 'Protein', r.protein) + amt('proteinG', r.proteinG, 'g', 'Protein grams (optional)') + '</div>' +
         '<div class="mch-lbl">Walk after meals · ' + MEAL_MIN + ' min each</div>' +
@@ -156,7 +183,7 @@
         '<div class="mch-row mch-row-walk"><span class="mch-lbl2">Other walking</span>' + amt('walkMin', r.walkMin, 'min', 'Other walking, minutes') + '</div>' +
         (cfg.sauna ? '<div class="mch-row">' + tick('sauna', 'Sauna + cold <em>(optional)</em>', r.sauna) + '</div>' : '') +
         '<div class="mch-foot">' +
-          '<div>Walked today: <b>' + walkMinutes(r) + ' min</b></div>' +
+          '<div>Walked ' + (off ? 'that day' : 'today') + ': <b>' + walkMinutes(r) + ' min</b></div>' +
           (function () {
             var wk = weekSoFar(cfg);
             return '<div>' + (wk.inProgram ? 'This week (day ' + wk.days + ')' : 'Last 7 days') + ': creatine <b>' + wk.creatine + '/' + wk.days +
@@ -176,17 +203,27 @@
     if (el.__mchBound) { el.__mchCfg = cfg; return; }
     el.__mchBound = true; el.__mchCfg = cfg;
     el.addEventListener('click', function (e) {
+      var nav = e.target.closest('.mch-nav');
+      if (nav && el.contains(nav)) {
+        if (nav.disabled) return;
+        el.__mchOff = (el.__mchOff || 0) + (+nav.getAttribute('data-step') || 0);
+        render(el, el.__mchCfg);
+        var again = el.querySelector('.mch-nav[data-step="' + nav.getAttribute('data-step') + '"]');
+        if (again && !again.disabled) again.focus(); else { var other = el.querySelector('.mch-nav:not([disabled])'); if (other) other.focus(); }
+        return;
+      }
       var b = e.target.closest('.mch-tick,.mch-meal');
       if (!b || !el.contains(b)) return;
-      var r = get();
+      var key = dayKey(offsetDay(el.__mchOff || 0));
+      var r = get(key);
       if (b.hasAttribute('data-meal')) {
         var i = +b.getAttribute('data-meal'), meals = r.meals.slice();
         meals[i] = meals[i] ? 0 : 1;
-        set(null, { meals: meals });
+        set(key, { meals: meals });
       } else {
         var k = b.getAttribute('data-k'), p = {};
         p[k] = !r[k];
-        set(null, p);
+        set(key, p);
       }
       try { window.MC_HAPTICS && MC_HAPTICS.tap(); } catch (_) {}
       render(el, el.__mchCfg);
@@ -200,7 +237,7 @@
       p[k] = v;
       if (v && k === 'creatineG') p.creatine = true;
       if (v && k === 'proteinG') p.protein = true;
-      set(null, p);
+      set(dayKey(offsetDay(el.__mchOff || 0)), p);
       render(el, el.__mchCfg);
     });
     mounted.push(el);
@@ -217,6 +254,6 @@
 
   window.MC_HABITS = {
     KEY: KEY, dayKey: dayKey, readAll: readAll, get: get, set: set,
-    walkMinutes: walkMinutes, doneCount: doneCount, zone2Week: zone2Week, weekSoFar: weekSoFar, mount: mount
+    walkMinutes: walkMinutes, doneCount: doneCount, maxBack: maxBack, zone2Week: zone2Week, weekSoFar: weekSoFar, mount: mount
   };
 })();

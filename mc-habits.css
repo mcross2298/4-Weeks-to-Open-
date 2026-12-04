@@ -1,6 +1,11 @@
 /* mc-habits.css — the daily habits card (mc-habits.js). Tokens only. */
 .mch{background:rgba(var(--mch-rgb),0.07);border:1px solid rgba(var(--mch-rgb),0.28);border-radius:var(--r-md);padding:14px 14px 12px;margin:0 0 14px;}
 .mch-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:var(--fs-md);font-weight:800;color:var(--text);}
+.mch-days{display:flex;align-items:center;gap:8px;margin:-2px 0 10px;}
+.mch-nav{min-width:48px;min-height:48px;border-radius:var(--r-md);border:1px solid rgba(var(--mch-rgb),0.3);background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:800;cursor:pointer;touch-action:manipulation;}
+.mch-nav:disabled{opacity:0.35;cursor:default;}
+.mch-nav:focus-visible{outline:2px solid rgb(var(--mch-rgb));outline-offset:2px;}
+.mch-day{flex:1;text-align:center;font-size:var(--fs-sm);font-weight:700;color:var(--text);}
 .mch-sum{font-size:var(--fs-sm);font-weight:700;color:var(--muted);}
 .mch-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
 .mch-tick{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border-radius:var(--r-md);border:1px solid rgba(var(--mch-rgb),0.3);background:transparent;color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation;}

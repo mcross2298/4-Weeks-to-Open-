@@ -114,6 +114,18 @@ ok(H.zone2Week({ zone2Routines: ['ff-zone2'] }).cardio === 0, 'a non-array cond 
   ok(S.H.weekSoFar({ weekFrom: 'nope' }).days === 7, 'a bad date falls back to the last 7 days');
 }
 
+// 7b. Back-filling a missed day: up to 6 days back, never before the start.
+{
+  const S = sandbox(new Date(2026, 11, 10, 12).getTime());   // Thu Dec 10
+  ok(S.H.maxBack({}) === 6, 'no start: 6 days back');
+  ok(S.H.maxBack({ startedAt: new Date(2026, 11, 8, 18).toISOString() }) === 2, 'started Dec 8: back to Dec 8 only (2 days)');
+  ok(S.H.maxBack({ startedAt: new Date(2026, 10, 1).toISOString() }) === 6, 'an old start: still 6 days');
+  ok(S.H.maxBack({ startedAt: new Date(2026, 11, 10, 9).toISOString() }) === 0, 'started today: no back-fill');
+  ok(S.H.maxBack({ startedAt: 'nope' }) === 6, 'a bad start: 6 days');
+  S.H.set('2026-12-08', { creatine: true });
+  ok(S.H.get('2026-12-08').creatine && !S.H.get('2026-12-10').creatine, 'a back-filled day is written under its own date, not today');
+}
+
 // 8. Sync: the store is dictByTs in mc-sync.js, and that merge keeps the later
 //    edit of each day while keeping days only one device has.
 const syncSrc = fs.readFileSync(path.join(ROOT, 'mc-sync.js'), 'utf8');
