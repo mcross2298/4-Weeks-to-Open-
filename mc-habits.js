@@ -15,7 +15,8 @@
    This module never names a program. Everything program-specific comes in
    through mount()'s cfg:
      { color: '#rrggbb', zone2Routines: ['<routine id>', ...],
-       zone2Min: 180, zone2Max: 200, sauna: true }
+       zone2Min: 180, zone2Max: 200, sauna: true,
+       weekFrom: 'YYYY-MM-DD' (optional), startedAt: ISO (optional) }
    ========================================================================== */
 (function () {
   var KEY = 'mc_habits_v1';
@@ -92,22 +93,19 @@
     return { walk: Math.round(walk), cardio: Math.round(cardio), total: Math.round(walk + cardio) };
   }
 
-  // The current week so far: the program's 7-day window containing today
-  // (windows run from cfg.startedAt, the same ones the program's Progress view
-  // counts), or the last 7 days when no start is known. Counts days only.
+  // The current week so far: from cfg.weekFrom ('YYYY-MM-DD', the start of
+  // the program week containing today, from MC_PROGRAM_PROGRESS's
+  // currentWeekWindow(); the same windows the program's Progress view counts)
+  // to today, or the last 7 days when no week is open. Counts days only.
   function weekSoFar(cfg, now) {
     now = now || new Date();
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6), days = 7, inProgram = false;
-    var st = cfg && cfg.startedAt ? new Date(cfg.startedAt) : null;
-    if (st && !isNaN(st.getTime())) {
-      var s0 = new Date(st.getFullYear(), st.getMonth(), st.getDate());
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(cfg && cfg.weekFrom || ''));
+    if (m) {
+      var s0 = new Date(+m[1], +m[2] - 1, +m[3]);
       var diff = Math.round((today - s0) / 86400000);
-      if (diff >= 0) {
-        from = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate() + 7 * Math.floor(diff / 7));
-        days = diff % 7 + 1;
-        inProgram = true;
-      }
+      if (diff >= 0 && diff < 366) { from = s0; days = diff + 1; inProgram = true; }
     }
     var out = { creatine: 0, protein: 0, walk: 0, days: days, inProgram: inProgram };
     for (var i = 0; i < days; i++) {
@@ -161,7 +159,7 @@
           '<div>Walked today: <b>' + walkMinutes(r) + ' min</b></div>' +
           (function () {
             var wk = weekSoFar(cfg);
-            return '<div>' + (wk.inProgram ? 'This week (day ' + wk.days + ' of 7)' : 'Last 7 days') + ': creatine <b>' + wk.creatine + '/' + wk.days +
+            return '<div>' + (wk.inProgram ? 'This week (day ' + wk.days + ')' : 'Last 7 days') + ': creatine <b>' + wk.creatine + '/' + wk.days +
               '</b> · protein <b>' + wk.protein + '/' + wk.days + '</b> · walks <b>' + wk.walk + '/' + wk.days + '</b></div>';
           })() +
           (target ? '<div>Zone 2, last 7 days: <b>' + z.total + ' min</b> of ' + target +

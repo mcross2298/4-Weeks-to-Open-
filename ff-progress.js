@@ -9,7 +9,8 @@
    A workout belongs to a week only through the program's own progress
    record: completed[day] = { week, logId } names the History entry that
    banked that day. Habit days have no program day, so each week's habit
-   window is the 7 calendar days from startedAt + 7 * (week - 1).
+   window is the dates that week covered (MC_PROGRAM_PROGRESS.weekWindows):
+   a missed day stretches its week.
    ========================================================================== */
 (function () {
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
@@ -48,6 +49,16 @@
     t.walkMin = Math.round(t.walkMin);
     t.proteinAvgG = proteinGDays ? Math.round(proteinG / proteinGDays) : 0;
     return t;
+  }
+
+  // Habit windows: one per program week, following the workouts
+  // (MC_PROGRAM_PROGRESS.weekWindows). opts.windows overrides, for tests.
+  function windowsFor(opts) {
+    if (opts.windows) return opts.windows;
+    var P = (typeof window !== 'undefined') && window.MC_PROGRAM_PROGRESS;
+    if (!P || !P.weekWindows) return [];
+    var rec = Object.assign({ weeks: opts.FF.weeks, perWeek: 7 }, opts.rec || {});
+    return P.weekWindows(rec, opts.now);
   }
 
   // opts: { FF, rec (progress record), workouts (MC_LOG.readAllWorkouts()),
@@ -92,12 +103,9 @@
       return { name: name, cells: cells, base: base };
     });
 
-    // Weekly summary.
-    var start = rec.startedAt ? new Date(rec.startedAt) : null;
-    if (start && isNaN(start.getTime())) start = null;
+    // Weekly summary. Habits count over each week's window (see windowsFor).
     var habits = opts.habits || {};
-    var now = opts.now ? new Date(opts.now) : new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var wins = windowsFor(opts);
     var summary = perWeek.map(function (entries, i) {
       var volume = 0, cardio = 0, lifted = 0;
       entries.forEach(function (e) {
@@ -106,13 +114,11 @@
         if (ss.length) lifted++;
         ss.forEach(function (s) { volume += num(s.weight) * repsTotal(s.reps); });
       });
-      var from = null;
-      if (start) from = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * i);
       // A week that hasn't begun has no habit numbers yet: blank, not "0/7".
-      var begun = !!from && from.getTime() <= today.getTime();
-      var ht = habitTotals(habits, begun ? from : null, 7, null);
+      var win = wins[i] || null, begun = !!win;
+      var ht = habitTotals(habits, begun ? parseKey(win.from) : null, begun ? win.days : 0, null);
       return { week: i + 1, block: FF.blockFor(i + 1).short || FF.blockFor(i + 1).name,
-               from: from ? dayKey(from) : null, liftDays: lifted,
+               from: win ? win.from : null, to: win ? win.to : null, days: ht.days, liftDays: lifted,
                volume: Math.round(volume), cardio: Math.round(cardio),
                walkDays: ht.walkDays, walkMin: ht.walkMin, proteinDays: ht.proteinDays,
                proteinAvgG: ht.proteinAvgG,
@@ -160,7 +166,8 @@
       var w = parseInt(which.key, 10);
       if (!(w >= 1 && w <= FF.weeks)) return null;
       list = all.filter(function (b) { return b.week === w; });
-      if (start) { from = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * (w - 1)); n = 7; }
+      var win = windowsFor(opts)[w - 1];
+      if (win) { from = parseKey(win.from); n = win.days; }
     } else if (kind === 'day' || kind === 'month') {
       var f = parseKey(which.key);
       if (!f) return null;

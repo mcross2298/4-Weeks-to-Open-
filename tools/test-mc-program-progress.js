@@ -430,5 +430,37 @@ const SS = {
   eq('13s no openDays means a no-op', P2.reconcileOpen('mm', { weeks: 1, perWeek: 7 }, [cond('y', 1)]), 0);
 }
 
+// ── 14. weekWindows: habit weeks follow the workouts ────────────────────────
+{
+  const { P } = load({});
+  const at = (m, d, h) => new Date(2026, m, d, h || 10).getTime();
+  const iso = (m, d) => new Date(2026, m, d, 9).toISOString();
+  const rec = { weeks: 3, perWeek: 7, startedAt: iso(11, 4), completed: {
+    1: { ts: at(11, 4), week: 1 }, 2: { ts: at(11, 5), week: 1 }, 5: { ts: at(11, 9), week: 1 },
+    8: { ts: at(11, 13), week: 2 },   // week 2 began 2 days late
+    10: { ts: at(11, 16) }             // no week field: derived (week 2)
+  } };
+  const W = P.weekWindows(rec, at(11, 17, 20));
+  eq('14a week 1 runs start -> day before week 2 began', W[0], { from: '2026-12-04', to: '2026-12-12', days: 9 });
+  eq('14b the latest started week runs to today', W[1], { from: '2026-12-13', to: '2026-12-17', days: 5 });
+  eq('14c a week not reached has no window', W[2], null);
+
+  // Week 3 not banked yet: opens 7 days after week 2 began (Dec 20), not before.
+  eq('14d next week waits for 7 days after the last start', P.weekWindows(rec, at(11, 19))[2], null);
+  const W2 = P.weekWindows(rec, at(11, 21));
+  eq('14e next week opens on day 8', W2[2], { from: '2026-12-20', to: '2026-12-21', days: 2 });
+  eq('14f ... and closes the week before it', W2[1].to, '2026-12-19');
+
+  // Final week: 7 days, or to its last completion when later; never past today.
+  const fin = { weeks: 1, perWeek: 7, startedAt: iso(11, 4), completed: { 1: { ts: at(11, 4) }, 6: { ts: at(11, 14) } } };
+  eq('14g final week stretches to its last completion', P.weekWindows(fin, at(11, 30))[0], { from: '2026-12-04', to: '2026-12-14', days: 11 });
+  eq('14h ... and never past today', P.weekWindows(fin, at(11, 6))[0].days, 3);
+  eq('14i nothing banked, no start: no windows', P.weekWindows({ weeks: 2, perWeek: 7 }, at(11, 6)), [null, null]);
+  eq('14j a junk record is safe', P.weekWindows(null, at(11, 6)), []);
+  eq('14k currentWeekWindow is the open week', P.currentWeekWindow(rec, at(11, 17, 20)), { from: '2026-12-13', to: '2026-12-17', days: 5 });
+  eq('14l ... a week waiting on its successor stays open (Dec 19)', P.currentWeekWindow(rec, at(11, 19)).from, '2026-12-13');
+  eq('14m ... null with nothing started', P.currentWeekWindow({ weeks: 2, perWeek: 7 }, at(11, 6)), null);
+}
+
 console.log((fail ? '✗' : '✓') + ' mc-program-progress: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

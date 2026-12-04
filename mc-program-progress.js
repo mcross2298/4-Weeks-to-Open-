@@ -526,6 +526,73 @@
     } catch (e) { return 0; }
   }
 
+
+  // ---- habit weeks (week windows that follow the workouts) -------------------
+  // For each program week, the calendar dates it covered: from its first
+  // completed day (week 1: the start date when earlier) to the day before the
+  // next week started. A missed day therefore stretches its week instead of
+  // sliding a fixed 7-day block. The latest started week runs to today; the
+  // final week ends 6 days after it started or on its last completion,
+  // whichever is later, never after today. A week with no completion yet is
+  // open only as the next week after the last started one, from the later of
+  // the day after that week's last completion and 7 days after it started.
+  // Returns [ { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', days: n } | null, ... ].
+  function weekWindows(rec, now) {
+    rec = rec || {};
+    var weeks = intOr(rec.weeks, 0), perWeek = intOr(rec.perWeek, DEFAULT_PER_WEEK);
+    function local(t) {
+      var d = new Date(t);
+      return isNaN(d.getTime()) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    function plus(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+    function key(d) { return d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate(); }
+    var today = local(now == null ? Date.now() : now);
+    var first = [], last = [], w, i;
+    var completed = rec.completed || {};
+    Object.keys(completed).forEach(function (k) {
+      var c = completed[k], day = parseInt(k, 10);
+      if (!c || !(day >= 1)) return;
+      var wk = intOr(c.week, Math.floor((day - 1) / perWeek) + 1);
+      var d = local(c.ts);
+      if (!d || wk < 1 || wk > weeks) return;
+      if (!first[wk] || d < first[wk]) first[wk] = d;
+      if (!last[wk] || d > last[wk]) last[wk] = d;
+    });
+    var st = rec.startedAt ? local(rec.startedAt) : null;
+    if (st && (!first[1] || st < first[1])) first[1] = st;
+    var lastWithFirst = 0;
+    for (w = 1; w <= weeks; w++) if (first[w]) lastWithFirst = w;
+    var starts = [];
+    for (w = 1; w <= weeks; w++) {
+      var s = first[w] || null, prev = w > 1 ? starts[w - 1] : null;
+      if (!s && w === lastWithFirst + 1 && prev) {
+        s = plus(prev, 7);
+        if (last[w - 1] && plus(last[w - 1], 1) > s) s = plus(last[w - 1], 1);
+      }
+      if (s && prev && s <= prev) s = plus(prev, 1);   // out-of-order banking
+      if (s && today && s > today) s = null;
+      starts[w] = s;
+    }
+    var out = [];
+    for (w = 1; w <= weeks; w++) {
+      var from = starts[w];
+      if (!from) { out.push(null); continue; }
+      var next = null;
+      for (i = w + 1; i <= weeks; i++) if (starts[i]) { next = starts[i]; break; }
+      var to;
+      if (next) to = plus(next, -1);
+      else if (w < weeks) to = today;
+      else {
+        to = plus(from, 6);
+        if (last[w] && last[w] > to) to = last[w];
+        if (today && to > today) to = today;
+      }
+      if (to < from) to = from;
+      out.push({ from: key(from), to: key(to), days: Math.round((to - from) / 864e5) + 1 });
+    }
+    return out;
+  }
+
   window.MC_PROGRAM_PROGRESS = {
     KEY: KEY,
     reconcileOpen: reconcileOpen,
@@ -536,6 +603,14 @@
     save: save,
     totalDays: function (rec) { return totalDays(rec); },
     weekOf: function (rec, d) { return weekOf(rec, d); },
+    weekWindows: weekWindows,
+    // The window holding today (the open program week), or null.
+    currentWeekWindow: function (rec, now) {
+      var W = weekWindows(rec, now), d = new Date(now == null ? Date.now() : now);
+      var k = d.getFullYear() + '-' + (d.getMonth() < 9 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate();
+      for (var i = W.length - 1; i >= 0; i--) if (W[i] && W[i].from <= k && W[i].to >= k) return W[i];
+      return null;
+    },
     positionOf: function (rec, d) { return positionOf(rec, d); },
     isRest: function (rec, d) { return isRest(rec, d); },
     isDeloadWeek: isDeloadWeek,

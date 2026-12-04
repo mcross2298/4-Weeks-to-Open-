@@ -307,9 +307,13 @@ function mountHabits(){
   if(!el||!window.MC_HABITS) return;
   const p=window.MC_PM_DATA&&MC_PM_DATA.program(PROG);
   if(!p||!p.habits) return;
-  let startedAt=null;
-  try{ const def=progDef(); if(def) startedAt=(MC_PROGRAM_PROGRESS.get(PROG,def)||{}).startedAt||null; }catch(e){}
-  MC_HABITS.mount(el,Object.assign({color:p.color,startedAt:startedAt},p.habits));
+  let startedAt=null, weekFrom=null;
+  try{
+    const def=progDef();
+    if(def){ const rec=MC_PROGRAM_PROGRESS.get(PROG,def)||{}; startedAt=rec.startedAt||null;
+      const cw=MC_PROGRAM_PROGRESS.currentWeekWindow(rec); weekFrom=cw?cw.from:null; }
+  }catch(e){}
+  MC_HABITS.mount(el,Object.assign({color:p.color,startedAt:startedAt,weekFrom:weekFrom},p.habits));
 }
 
 // ---- cardio logging -------------------------------------------------------
@@ -489,13 +493,13 @@ function progressView(){
     P.summary.map(r=>'<tr'+(r.week===activeWeek?' class="cur"':'')+'><th scope="row">W'+r.week+' · '+esc(r.block)+'</th>'+
       '<td>'+(r.volume?r.volume.toLocaleString('en-US'):'')+'</td><td>'+(r.cardio?r.cardio+' min':'')+'</td>'+
       (r.hasHabitWindow
-        ? '<td>'+r.walkDays+'/7'+(r.walkMin?'<span class="r">'+r.walkMin+' min</span>':'')+'</td>'+
-          '<td>'+r.creatineDays+'/7</td>'+
-          '<td>'+r.proteinDays+'/7'+(r.proteinAvgG?'<span class="r">avg '+r.proteinAvgG+' g</span>':'')+'</td>'+
+        ? '<td>'+r.walkDays+'/'+r.days+(r.walkMin?'<span class="r">'+r.walkMin+' min</span>':'')+'</td>'+
+          '<td>'+r.creatineDays+'/'+r.days+'</td>'+
+          '<td>'+r.proteinDays+'/'+r.days+(r.proteinAvgG?'<span class="r">avg '+r.proteinAvgG+' g</span>':'')+'</td>'+
           '<td>'+(r.saunaDays||'')+'</td>'
         : '<td></td><td></td><td></td><td></td>')+'</tr>').join('')+
     '</tbody></table></div>'+
-    '<p class="ffp-note">Lifting is weight × reps over the week’s finished lift days. Walking, creatine, protein and sauna come from Today’s habits (protein’s average is over the days you typed grams), counted in 7-day windows from the day you started the program; a missed day moves the program, not these windows.</p>';
+    '<p class="ffp-note">Lifting is weight × reps over the week’s finished lift days. Walking, creatine, protein and sauna come from Today’s habits (protein’s average is over the days you typed grams), counted over the dates each program week actually covered: a week runs from its first workout to the day before the next week’s, so a missed day makes that week longer (5/9, say).</p>';
   return head+pickerView(o)+lifts+sum+'<div class="ff-foot"><a href="ff-instructions.html">How this program works →</a></div>';
 }
 function switchWeek(w){

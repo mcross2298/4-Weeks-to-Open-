@@ -93,7 +93,7 @@ ok(H.zone2Week({}).cardio === 0, 'no routines named = no cardio counted');
 store.mc_cond_log_v1 = '{"bad":1}';
 ok(H.zone2Week({ zone2Routines: ['ff-zone2'] }).cardio === 0, 'a non-array cond log is ignored');
 
-// 7. weekSoFar: the program's 7-day window containing today, or the last 7.
+// 7. weekSoFar: from the open program week's first day, or the last 7.
 {
   const S = sandbox(new Date(2026, 11, 10, 12).getTime());   // Thu Dec 10
   S.store.mc_habits_v1 = JSON.stringify({
@@ -102,15 +102,16 @@ ok(H.zone2Week({ zone2Routines: ['ff-zone2'] }).cardio === 0, 'a non-array cond 
     '2026-12-08': { protein: true, walkMin: 10 },
     '2026-12-10': { creatine: true, protein: true }
   });
-  // Started Tue Dec 1 -> windows Dec 1-7, Dec 8-14: today is day 3 of week 2.
-  let w = S.H.weekSoFar({ startedAt: new Date(2026, 11, 1, 18).toISOString() });
-  ok(w.inProgram && w.days === 3, 'program window: day 3 of 7 (got ' + w.days + ')');
+  let w = S.H.weekSoFar({ weekFrom: '2026-12-08' });
+  ok(w.inProgram && w.days === 3, 'program week from Dec 8: day 3 (got ' + w.days + ')');
   ok(w.creatine === 1 && w.protein === 2 && w.walk === 1, 'counts only Dec 8-10 (got ' + [w.creatine, w.protein, w.walk] + ')');
+  w = S.H.weekSoFar({ weekFrom: '2026-12-01' });
+  ok(w.inProgram && w.days === 10, 'a stretched week (a missed day) counts past 7 (got ' + w.days + ')');
   w = S.H.weekSoFar({});
-  ok(!w.inProgram && w.days === 7 && w.creatine === 2 && w.walk === 2, 'no start: the last 7 days (got ' + [w.days, w.creatine, w.walk] + ')');
-  w = S.H.weekSoFar({ startedAt: new Date(2026, 11, 20).toISOString() });
-  ok(!w.inProgram && w.days === 7, 'a start in the future falls back to the last 7 days');
-  ok(S.H.weekSoFar({ startedAt: 'nope' }).days === 7, 'a bad start falls back to the last 7 days');
+  ok(!w.inProgram && w.days === 7 && w.creatine === 2 && w.walk === 2, 'no open week: the last 7 days (got ' + [w.days, w.creatine, w.walk] + ')');
+  w = S.H.weekSoFar({ weekFrom: '2026-12-20' });
+  ok(!w.inProgram && w.days === 7, 'a week starting in the future falls back to the last 7 days');
+  ok(S.H.weekSoFar({ weekFrom: 'nope' }).days === 7, 'a bad date falls back to the last 7 days');
 }
 
 // 8. Sync: the store is dictByTs in mc-sync.js, and that merge keeps the later
