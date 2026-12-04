@@ -44,6 +44,7 @@
     pump:  '#D85A30',   // Daily Pump
     gainz: '#378ADD',   // Daily Gainz
     psu:   '#639922',   // PSU Football
+    ff:    '#c04fb0',   // Foundational Fitness
     /* MARKET:STRIP influencer-theme END */
   };
 

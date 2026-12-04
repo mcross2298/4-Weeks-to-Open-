@@ -107,6 +107,25 @@ const CONDITIONING = {
       ]
     },
     {
+      id: 'intervals',
+      type: 'routines',
+      name: 'Sprint Intervals',
+      icon: '⚡',
+      color: '#e11d48',
+      blurb: 'Short all-out intervals on a guided timer.',
+      routines: [
+        // The card opens the timer itself: this routine has no page of its
+        // own. A program can run it at its own length with ?rounds=N.
+        { id: 'sprint-30-10', name: '30/10 Sprint Intervals', tag: '⚡ 30s on · 10s off', href: 'conditioning-timer.html?id=sprint-30-10',
+          meta: 'All-out 30-second sprints with 10 seconds of rest. Pick a machine or surface you can sprint on with perfect form: air bike, rower, ski erg, treadmill or hill, sled.',
+          stats: ['⏱️ ~5 min', '💀 Max effort'],
+          protocol: { rounds: 8, scoring: 'time', steps: [
+            { label: 'Sprint — all out', secs: 30 },
+            { label: 'Rest', secs: 10, rest: true }
+          ] } }
+      ]
+    },
+    {
       id: 'cardio-core',
       type: 'exercises',
       name: 'Cardio & Core',

@@ -15,6 +15,15 @@
 (function () {
   var qs = new URLSearchParams(location.search);
   var ROUTINE_ID = qs.get('id') || '';
+  // A program can run the same protocol at a different length each week
+  // (a 30/10 sprint block that grows 6 -> 12 rounds), so `rounds` overrides the
+  // routine's own count, clamped to 1-30. `from` is where Back, End and Done
+  // return to: only a bare same-folder page (optionally with a plain query),
+  // never a URL, so a link cannot send the athlete off-site.
+  var ROUNDS_Q = parseInt(qs.get('rounds'), 10);
+  var FROM_Q = (function (f) {
+    return (f && /^[a-z0-9][a-z0-9-]*\.html(\?[a-z0-9=&%._-]*)?$/i.test(f)) ? f : '';
+  })(qs.get('from'));
   var SNAP_KEY = 'mc_interval_snap';
 
   function findRoutine() {
@@ -32,7 +41,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   $('ivBack').addEventListener('click', function () {
-    location.href = (routine && routine.href) || 'dashboard.html?tab=conditioning';
+    location.href = FROM_Q || (routine && routine.href) || 'dashboard.html?tab=conditioning';
   });
 
   if (!routine || !routine.protocol) {
@@ -44,6 +53,12 @@
 
   // ---- flatten rounds × steps into one sequence ---------------------------
   var proto = routine.protocol;
+  if (ROUNDS_Q >= 1 && ROUNDS_Q <= 30 && ROUNDS_Q !== proto.rounds) {
+    proto = { rounds: ROUNDS_Q, scoring: proto.scoring, steps: proto.steps };
+  }
+  // Every step timed means the total is fixed by the protocol, so a "best
+  // time" would only measure the round count. Log it, and say so plainly.
+  var FIXED_LENGTH = proto.steps.every(function (s) { return (s.secs || 0) > 0; });
   var seq = [];
   for (var r = 1; r <= (proto.rounds || 1); r++) {
     proto.steps.forEach(function (s) {
@@ -220,7 +235,8 @@
     if (window.MCCond) {
       var prev = MCCond.best(ROUTINE_ID);
       MCCond.log(ROUTINE_ID, totalSec);
-      if (!prev) pbLine = '🏆 First completion logged — that’s the time to beat.';
+      if (FIXED_LENGTH) pbLine = (proto.rounds || 1) + ' rounds complete.';
+      else if (!prev) pbLine = '🏆 First completion logged — that’s the time to beat.';
       else if (totalSec < prev.timeSec) pbLine = '🏆 NEW PERSONAL BEST — previous: ' + fmt(prev.timeSec);
       else pbLine = 'Personal best: ' + fmt(prev.timeSec);
     }
@@ -236,7 +252,7 @@
     if (tick) { clearInterval(tick); tick = null; }
     unlock();
     clearSnap();
-    location.href = routine.href || 'dashboard.html?tab=conditioning';
+    location.href = FROM_Q || routine.href || 'dashboard.html?tab=conditioning';
   }
 
   // ---- wire up -------------------------------------------------------------
@@ -246,6 +262,11 @@
     return '<div class="iv-plan-row"><span>' + s.label + '</span><span>' +
       (s.secs ? fmt(s.secs) : 'own pace') + '</span></div>';
   }).join('') + ((proto.rounds || 1) > 1 ? '<div class="iv-plan-rounds">× ' + proto.rounds + ' rounds</div>' : '');
+
+  if (FROM_Q) {
+    var home = document.querySelector('#ivDone .iv-home');
+    if (home) { home.href = FROM_Q; home.textContent = '← Back to the program'; }
+  }
 
   $('ivStart').addEventListener('click', start);
   $('ivSkip').addEventListener('click', function () { if (idx >= 0) advance(); });

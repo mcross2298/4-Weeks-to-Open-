@@ -90,10 +90,21 @@
         "cat-psu.html",
         "psu-strength.html"
       ]
+    },
+    "ff": {
+      "owner": "Huberman Lab (Foundational Fitness Protocol)",
+      "program": "Foundational Fitness",
+      "files": [
+        "cat-ff.html",
+        "ff-data.js",
+        "ff-instructions.html",
+        "foundational-fitness.html"
+      ]
     }
   },
   "scratch": [
     "boxing-camp-roadmap.md",
+    "foundational-fitness-roadmap.md",
     "ops-signals-roadmap.md",
     "qa-collision-audit.md",
     "lean-six-sigma-audit.md",
@@ -125,8 +136,12 @@
     "flagship-readiness-roadmap.md",
     "GO_LIVE",
     "docs",
-    "field-feedback-roadmap.md", "settings-pathways-roadmap.md", "council-audit-roadmap.md", "fullscreen-session-roadmap.md",
-    "command-center-roadmap.md", "autonomy-exec-roadmap.md"
+    "field-feedback-roadmap.md",
+    "settings-pathways-roadmap.md",
+    "council-audit-roadmap.md",
+    "fullscreen-session-roadmap.md",
+    "command-center-roadmap.md",
+    "autonomy-exec-roadmap.md"
   ],
   "shippable": [],
   "brand_terms": [
@@ -139,6 +154,8 @@
     "PSU Football",
     "PSU",
     "Penn State",
-    "Gainz"
+    "Gainz",
+    "Huberman",
+    "Foundational Fitness"
   ]
 }
