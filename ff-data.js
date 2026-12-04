@@ -75,6 +75,15 @@ window.MC_FF = (function () {
       'Pair a lengthened-position move with a shortened-position move per muscle (e.g. RDL + hamstring curl).',
       'Hit the top of the rep range on both work sets → add weight next week (~5 lb upper, ~10 lb lower).'
     ],
+    // The plan's Progress Summary: Set 1 weight by week for these lifts.
+    // Names must match the lift lists exactly (tools/gen-ff-schedule.js
+    // checks), because History is matched by name.
+    keyLifts: [
+      'Barbell Back Squat', 'Romanian Deadlift (RDL)', 'Flat Barbell Bench Press',
+      'Barbell Bent-Over Row', 'Pull-Up (assisted if needed)', 'Barbell Overhead Press',
+      'Barbell Curl', 'Close-Stance Squat', 'Incline Barbell Bench Press',
+      'Lat Pulldown', 'Seated Dumbbell Overhead Press'
+    ],
     habits: [
       'Walk as much as possible; 5 min after each meal.',
       'Creatine and protein every day.',

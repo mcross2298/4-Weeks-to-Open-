@@ -137,6 +137,7 @@ node tools/gen-schedules.js --check    # mm/hv schedule records match mm-data.js
 node tools/test-mc-gen-schedules.js    # deload-week eligibility rule — no block's own peak week gets flagged (audit F-03)
 node tools/gen-ff-schedule.js --check  # ff-data.js vs the owner's plan; ff schedule record current
 node tools/test-mc-habits.js           # daily habits store, walk/Zone 2 math, dictByTs sync rule
+node tools/test-ff-progress.js         # Foundational Fitness Progress tab: Set 1 by week, retest delta, weekly summary
 python3 tools/apply-head-contract.py --check     # canonical <head> block + PWA tags on every page
 node tools/test-head-boot-guard.js     # real generated head-boot script: cold-launch guard + error capture (L7, S6)
 node tools/check-program-colors.js     # mc-pm-data.js vs dashboard.html vs mc-theme.js
