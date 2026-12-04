@@ -11,6 +11,8 @@
      MC_SB.currentUser()    -> Promise<user|null>
      MC_SB.isOwner()        -> Promise<bool>   (uid present in admins table)
      MC_SB.signIn(email)    -> magic-link sign-in
+     MC_SB.sendCode(email)  -> emails a one-time sign-in code (existing accounts only)
+     MC_SB.verifyCode(email, code) -> Promise<session data>; signs in with that code
      MC_SB.signOut()
      MC_SB.getOverrides()   -> Promise<{ pages: { pageId: { origName: patch } } }>
      MC_SB.upsert(page, name, patch)
@@ -118,6 +120,35 @@
     return ready.then(function (c) {
       if (!c) throw new Error('Supabase not configured');
       return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.href } });
+    });
+  }
+
+  // Email-code sign-in (mc-account.js "Email me a code instead"). The code is
+  // typed into the app itself, so an installed iPhone app signs in without the
+  // email link opening Safari, which keeps its own separate session.
+  // shouldCreateUser:false keeps accounts invite-only: an unknown email is
+  // refused instead of becoming a new account. The same email also carries the
+  // link ({{ .ConfirmationURL }}), so a desktop user can still just click it.
+  function sendCode(email) {
+    return ready.then(function (c) {
+      if (!c) throw new Error('Supabase not configured');
+      return c.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: false, emailRedirectTo: location.href }
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
+    });
+  }
+
+  function verifyCode(email, code) {
+    return ready.then(function (c) {
+      if (!c) throw new Error('Supabase not configured');
+      return c.auth.verifyOtp({ email: email, token: code, type: 'email' }).then(function (r) {
+        if (r.error) throw r.error;
+        return r.data;
+      });
     });
   }
 
@@ -972,6 +1003,8 @@
     isOwner: isOwner,
     signIn: signIn,
     signInPassword: signInPassword,
+    sendCode: sendCode,
+    verifyCode: verifyCode,
     signOut: signOut,
     getOverrides: getOverrides,
     upsert: upsert,

@@ -32,6 +32,13 @@
       "sync": "activity",
       "export": true
     },
+    "mc_auth_code_pending": {
+      "owner": "mc-account.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Email awaiting a sign-in code, so the code box survives the app closing while the user checks their inbox. Cleared on sign-in or after an hour. Device-only."
+    },
     "mc_back_to": {
       "owner": "mc-nav.js",
       "storage": "session",
