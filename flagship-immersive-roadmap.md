@@ -710,6 +710,17 @@ to be named plainly rather than glossed over:**
   and (3) are additive enhancements gated on their own verification spikes,
   not prerequisites.
 
+> **PARKED — Apple Health sync (owner decision, 2026-12-01; issue #475,
+> app audit B-11).** The Shortcuts-bridge path (2 above) is parked, not
+> pending. Its server half already exists: the `upsert-health` Edge Function
+> is deployed with its source committed
+> (`supabase/functions/upsert-health/index.ts`), and `public.daily_health`
+> is defined in `supabase/daily-health.sql`. That table holds **0 rows**, and
+> nothing in the app or in any committed Shortcut calls the function. Nothing
+> is removed. **Weekly agents and audits should not report this as unfinished
+> work**; reopen it only when the owner asks. Manual entry (path 1) is
+> unaffected and remains the shipped baseline.
+
 **UI/UX spec.**
 - A single daily card (dashboard, near the existing momentum/Today strip
   described in `CLAUDE.md`'s `B3` entry): resting HR, sleep hours, a 1–5

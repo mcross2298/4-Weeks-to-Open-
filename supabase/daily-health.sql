@@ -61,6 +61,13 @@
 -- Shortcuts / Apple Health bridge H3 flags for a platform-support spike), not
 -- a pipeline. The DECISION above stands unchanged.
 --
+-- PARKED (owner, 2026-12-01; issue #475, app audit B-11): the Apple Health /
+-- Shortcuts client is parked, not pending. The table, the function and its
+-- source all stay. Zero rows is the expected state, not a defect: weekly
+-- agents and audits should not report it as unfinished work. Reopen only on
+-- the owner's ask (see flagship-immersive-roadmap.md, H3's Shortcuts-bridge
+-- note).
+--
 -- Apply: paste into the Supabase SQL editor. Safe to re-run.
 -- ==========================================================================
 
