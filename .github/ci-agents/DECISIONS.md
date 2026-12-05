@@ -21,6 +21,19 @@ log through its rolling draft PR (`claude/ci-decision-log`).
 - YYYY-MM-DD — #<issue> <title> — APPROVED | REJECTED | DEFERRED — <owner's reason>
 -->
 
+- 2026-12-04 — #497 CI idea: a High-contrast look can't ship unreadable text without failing CI — APPROVED (shipped) — no reason given
+- 2026-12-04 — #473 CI idea: a durability-gate failure keeps Playwright's call log, so it can be diagnosed — APPROVED (shipped) — no reason given
+- 2026-12-03 — #476 Frequency-family rows squeeze long exercise names mid-word (layout decision) — APPROVED (shipped) — no reason given
+- 2026-12-03 — #440 CI idea: a Rolodex deploy the leak scan could not verify gets re-checked or reported, not left red — APPROVED (shipped) — no reason given
+- 2026-12-03 — #435 CI idea: a nightly that cannot reach the live site still leaves an issue — APPROVED (shipped) — no reason given
+- 2026-12-02 — #439 CI idea: the performance gate fails a regression the size of the one it was built for — REJECTED — no reason given
+- 2026-12-02 — #438 CI idea: Home paints as fast on a first visit as a bundled workout page — REJECTED — no reason given
+- 2026-12-02 — #436 CI idea: one new low-contrast element fails the contrast gate — REJECTED — no reason given
+- 2026-12-02 — #428 CI idea: a reload keeps the weight you are working at — REJECTED — "not approved within 21 days" (21-day rule, #474)
+- 2026-12-02 — #427 CI idea: the first set is on screen when a day opens — REJECTED — "not approved within 21 days" (21-day rule, #474)
+- 2026-12-02 — #426 CI idea: Start Day N opens day N — REJECTED — "not approved within 21 days" (21-day rule, #474)
+- 2026-11-30 — #457 CI idea: a push still shows on iPhone when the service worker can't run — REJECTED — "re-file once #421 can measure push delivery, with a measured shown/sent ratio"
+- 2026-11-30 — #414 CI idea: a safe first session back after a long break — REJECTED — no reason given (approved 2026-11-01, then closed as not planned)
 - 2026-11-14 — #429 CI idea: a set logged with no weight does not pass silently — REJECTED — no reason given
 - 2026-11-14 — #415 CI idea: a workout you forgot to finish still lands in History — REJECTED — no reason given
 - 2026-11-03 — #416 CI idea: one network blip files one crash type, not twenty — APPROVED (shipped) — no reason given
