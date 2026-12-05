@@ -141,11 +141,6 @@
   // ---- PB pills on routine links ---------------------------------------------
   // "Last done" beside the PB (app-areas-roadmap.md A6): read from the same
   // log, so no new store. Calendar days, local time.
-  function lastDone(routineId) {
-    var last = null;
-    all(routineId).forEach(function (e) { if (e.date && (!last || e.date > last)) last = e.date; });
-    return last;
-  }
   function agoLabel(iso) {
     var d = new Date(iso); if (isNaN(d)) return '';
     var t = new Date(); t.setHours(0, 0, 0, 0);
@@ -156,9 +151,20 @@
     if (n <= 60) return 'Last done ' + n + ' days ago';
     return 'Last done ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
+  // ONE read of the log per pass, folded into best + last per routine.
+  // decorate() re-runs on every DOM change, and a read per routine per pass
+  // put mm-p1.html over the perf gate's storageReads budget (43 vs 26).
   function decorate() {
+    var byId = {};
+    read().forEach(function (e) {
+      if (!e || !e.routineId) return;
+      var o = byId[e.routineId] || (byId[e.routineId] = { b: null, last: null });
+      if (e.timeSec > 0 && (!o.b || e.timeSec < o.b.timeSec)) o.b = e;
+      if (e.date && (!o.last || e.date > o.last)) o.last = e.date;
+    });
     routines().forEach(function (r) {
-      var b = best(r.id), last = lastDone(r.id);
+      var o = byId[r.id]; if (!o) return;
+      var b = o.b, last = o.last;
       if (!b && !last) return;
       document.querySelectorAll('a[href="' + r.href + '"]').forEach(function (a) {
         // A card with a chip row gets its pills there, so they read as facts.
