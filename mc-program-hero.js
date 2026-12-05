@@ -142,6 +142,44 @@
     }).filter(Boolean).slice(0, 3);
   }
 
+  /* app-areas-roadmap.md B9: the same facts row the Programs tab cards show,
+     read from mc-pm-data.js `facts`. A program with no facts keeps the
+     derived stat cells. */
+  function factsFor(progId) {
+    var p = (window.MC_PM_DATA && MC_PM_DATA.program) ? MC_PM_DATA.program(progId) : null;
+    return (p && p.facts && p.facts.length) ? p.facts : null;
+  }
+  function renderFacts(facts) {
+    return '<div class="pl-facts">' + facts.map(function (f) {
+      return '<span class="pl-fact">' + escapeHtml(f) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  /* app-areas-roadmap.md B7: on the program you are on, the hero offers
+     Continue, opening the same day the Programs tab's Continue button and
+     Home's day module open. Only built-in programs with a schedule have a
+     "current day"; everything else keeps its own button. */
+  function continueFor(progId) {
+    if (!progId || !window.MC_PROGRAM_PROGRESS || !window.MC_PM_DATA || !MC_PM_DATA.program) return null;
+    try {
+      var act = JSON.parse(localStorage.getItem('mc_active_prog') || 'null');
+      if (!act || act.id !== progId || act.cprogId || act.pubId) return null;
+      var p = MC_PM_DATA.program(progId), sc = p && p.schedule;
+      if (!sc || !sc.days || !sc.days.length || !p.href) return null;
+      var P = MC_PROGRAM_PROGRESS, def = P.defFromSchedule(sc);
+      if (!def) return null;
+      var rec = P.get(progId, def), day = P.currentDay(progId, def);
+      var wk = P.weekOf(rec, day), info = P.dayInfoFrom(rec, day);
+      if (info.rest || !info.workoutId) return null;
+      var m = null;
+      sc.days.forEach(function (d) { if (d.id === info.workoutId) m = d; });
+      return {
+        label: 'Continue \u00B7 Day ' + day + (m && m.title ? ' ' + m.title : ''),
+        href: p.href + '?day=' + encodeURIComponent(info.workoutId) + '&week=' + wk
+      };
+    } catch (e) { return null; }
+  }
+
   function renderStats(cells) {
     if (!cells || !cells.length) return '';
     return '<div class="pl-stats">' + cells.map(function (c) {
@@ -196,7 +234,8 @@
           { v: cfg.daysPerWeek, l: 'Days / wk' },
           { v: cfg.level, l: 'Level' }
         ])
-      : renderStats(cfg.stats || statsFor(cfg.progId));
+      : (cfg.stats ? renderStats(cfg.stats)
+         : (factsFor(cfg.progId) ? renderFacts(factsFor(cfg.progId)) : renderStats(statsFor(cfg.progId))));
 
     var schedHtml = full ? renderScheduleStrip(cfg.daysPerWeek, cfg.scheduleLabel) : '';
 
@@ -229,7 +268,11 @@
       // had to survive, and it does.
       '<div class="pl-title-block">' +
       '<div class="pl-badge">' + heroIconSvg(cfg.iconKey, accent) + '</div>' +
-      '<div class="pl-tier-pill">' + escapeHtml(cfg.tierLabel || '') + '</div>' +
+      // B9: no tier pill (the Programs tab cards dropped it too). A page whose
+      // pill was secretly a resume button (onBadgeTap) passes badgeLabel, so
+      // the button now says what it does, and only when there is something
+      // to resume.
+      (cfg.badgeLabel ? '<div class="pl-tier-pill">' + escapeHtml(cfg.badgeLabel) + ' \u203A</div>' : '') +
       '<div class="pl-name">' + escapeHtml(cfg.name) + '</div>' +
       '<div class="pl-tagline">' + escapeHtml(cfg.tagline || '') + '</div>' +
       '</div>' +
@@ -249,6 +292,13 @@
 
   function mount(targetEl, cfg) {
     if (!targetEl) return null;
+    var cont = continueFor(cfg.progId);
+    if (cont) {
+      cfg = Object.assign({}, cfg, { ctaLabel: cont.label, startHref: cont.href });
+      // The status strip's "Start · <first split>" says the opposite; its
+      // Resume (a half-finished workout) still shows. mc-program-hero.css.
+      document.documentElement.classList.add('pl-has-continue');
+    }
     targetEl.innerHTML = render(cfg);
     var hero = targetEl.querySelector('.pl-hero');
     function go() {
