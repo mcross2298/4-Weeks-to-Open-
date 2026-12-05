@@ -191,6 +191,7 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
 .set-arw.down,.set-cmp.down{color:#f0a35e;}
 .set-cmp{flex-basis:100%;padding-left:24px;font-size:var(--fs-2xs);font-weight:700;color:var(--muted);}
 .set-pr{white-space:nowrap;}
+a.set-row{min-height:48px;color:inherit;text-decoration:none;}
 .set-row.has-cmp .set-ex{white-space:normal;overflow:visible;}
 .wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 8px;}
 .wk-head .week-label{margin:0;white-space:nowrap;}
@@ -497,12 +498,12 @@ function renderSessionCard(kind, idx, prog, inActive){
     const cmp = cmpText(la);
     const arrow = la.dir ? `<span class="set-arw ${la.dir}" aria-hidden="true">${ARROW[la.dir]}</span>` : '';
     return `
-    <div class="set-row${la.dir?' has-cmp':''}">
+    <a class="set-row${la.dir?' has-cmp':''}" href="lift.html?name=${encodeURIComponent(g.name)}">
       ${arrow}<span class="set-ex">${escH(g.name)}${swap}</span>
       <span class="set-data">${b.weight?escH(b.weight)+' lb':'—'} × ${escH(b.reps||'—')}${g.n>1?' <span class="set-n">· '+g.n+' sets</span>':''}</span>
       ${pr?'<span class="set-pr">'+escH(pr)+'</span>':''}
       ${cmp?'<span class="set-cmp '+(la.dir||'')+'">'+escH(cmp)+'</span>':''}
-    </div>`;
+    </a>`;
   }).join('');
   const more = lines.length>SHOW ? `<div class="log-more-ex">+${lines.length-SHOW} more exercise${lines.length-SHOW!==1?'s':''}</div>` : '';
   const ts = new Date(log.date).getTime();
@@ -551,8 +552,10 @@ document.addEventListener('click', e=>{
   const card = e.target.closest && e.target.closest('.log-card[data-kind]');
   if(!card) return;
   // a long-press just fired on this card: swallow its trailing click once
-  if(card.dataset.lp){ delete card.dataset.lp; return; }
+  if(card.dataset.lp){ delete card.dataset.lp; e.preventDefault(); return; }
   if(e.target.closest('.log-more')){ e.stopPropagation(); openMore(card); return; }
+  // H5: an exercise row is a link to that lift's own page
+  if(e.target.closest('a.set-row')) return;
   openCard(card);
 });
 document.addEventListener('keydown', e=>{

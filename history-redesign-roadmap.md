@@ -148,3 +148,25 @@ The owner confirms between phases.
 - Down arrows are amber, not red: a figure, not a verdict.
 - The fixture's entries carry no `prog`/`week`, so the screenshots compare
   by page and split and the chip names a date, not "Week N".
+
+## H5 shipped (2026-12-05)
+
+- **`lift.html?name=<lift>`**, the lift's own page, read through
+  `MC_LIFT_HISTORY.liftReport()` (pure, tested in Node with the H4 cases).
+  Heaviest / most reps / best volume, an estimated-max chart (4 wk, 3 mo,
+  1 yr, All; `MC_LOG.e1rm` from sets of 12 reps or fewer, its own cap), best
+  weight at 1/3/5/8/10/12 reps or more, the PR timeline, every workout, and
+  same-movement lifts (same catalog `muscle` and `movement`, logged at least
+  once).
+- **A record held twice is dated to the first time**, the date the PR
+  timeline gives it. The first draft took the newest tie, so "Heaviest" and
+  the Weight PR row named different days.
+- **A rep PR names the set that set it** (`repSet` from `annotate()`), not the
+  workout's top set.
+- **Ways in:** each exercise row on a History card is a link (48px rows), and
+  the existing progress sheet (`MCTrends`, from a finished workout, Stats,
+  the card menu) gains "All of this lift's history →" — hidden on a page with
+  the set logger, so it never pulls anyone out of a live session. A long-press
+  on a row still deletes and does not also follow the link.
+- A lift the catalog does not carry (the fixture's "Flat DB Press") shows no
+  muscle/equipment line and no same-movement panel rather than a guessed one.

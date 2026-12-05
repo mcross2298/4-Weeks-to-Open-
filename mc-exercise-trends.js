@@ -116,6 +116,7 @@
         '<div class="mct-chart" id="mctChart"></div>' +
         '<div class="mct-meta" id="mctMeta"></div>' +
         '<div class="mct-facts" id="mctFacts"></div>' +
+        '<a class="mct-full" id="mctFull" hidden>All of this lift\'s history →</a>' +
         '<div class="mct-cap" id="mctCap"></div>' +
       '</div>';
     document.body.appendChild(overlay);
@@ -163,6 +164,10 @@
       '.mct-fact span:first-child,.mct-sess span:first-child{flex:1;min-width:0;color:#a8a196;}' +
       '.mct-fact b,.mct-sess b{font-weight:800;white-space:nowrap;}' +
       '.mct-why{font-size:var(--fs-sm,13px);color:#a8a196;line-height:1.5;margin:6px 0 0;}' +
+      // History redesign H5: the lift's own page, offered off a workout page only
+      '.mct-full{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:10px;' +
+        'border:1px solid rgba(212,175,55,0.35);color:#d4af37;font-size:var(--fs-sm,13px);font-weight:800;text-decoration:none;}' +
+      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(130,105,25,0.4);}' +
       '.mct-h{font-size:var(--fs-sm,13px);font-weight:800;color:#a8a196;margin:12px 0 0;text-transform:uppercase;letter-spacing:0.04em;}';
     document.head.appendChild(st);
   }
@@ -217,6 +222,13 @@
     if (cap) { cap.textContent = capNote(); cap.hidden = !cap.textContent; }
     var facts = document.getElementById('mctFacts');
     if (facts) facts.innerHTML = factsHtml(series, curName);
+    // H5: a link to the lift's own page, except mid-workout (a page with the
+    // set logger on it), where leaving the session is not what a chart is for.
+    var full = document.getElementById('mctFull');
+    if (full) {
+      full.hidden = !series.length || !!document.querySelector('.mcl-host');
+      full.href = 'lift.html?name=' + encodeURIComponent(curName);
+    }
     if (!series.length) {
       chart.innerHTML = '<div class="mct-empty">No finished workouts with this exercise yet.<br>' +
         'Log sets and tap Finish Workout — the trend builds from there.</div>';
