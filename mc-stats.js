@@ -89,11 +89,28 @@
     wireStatExplain(host);
   }
 
-  function renderHeatmap() {
+  // app-areas-roadmap.md B10: the heatmap is built from the workout log —
+  // the same reader as the totals above it, so the page cannot say "12
+  // workouts" over "no training days recorded". mc_activity.days is folded
+  // in as well, because it also marks conditioning days, which the workout
+  // log does not hold.
+  function dayKeyOf(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function trainingDays(all) {
+    var days = {};
+    var a = activity();
+    Object.keys(a.days || {}).forEach(function (k) { if (a.days[k]) days[k] = true; });
+    (all || []).forEach(function (e) {
+      var d = new Date(e && e.date || NaN);
+      if (!isNaN(d)) days[dayKeyOf(d)] = true;
+    });
+    return days;
+  }
+  function renderHeatmap(all) {
     var host = document.getElementById('heatmapCard');
     if (!host) return;
-    var a = activity();
-    var days = a.days || {};
+    var days = trainingDays(all);
     if (!Object.keys(days).length) {
       host.innerHTML = '<div class="empty">No training days recorded yet — check off a workout to light this up.</div>';
       return;
@@ -125,7 +142,7 @@
   // padding every limb's hit-area out to 44px would make neighboring
   // regions' hit zones overlap so much that tapping one reliably hits
   // another instead. The chip grid reuses .ready-board/.ready-chip's
-  // existing pattern from renderCurrentReadiness() below, which is already
+  // existing pattern (the weekly readiness grid had it until app-areas B11), which is already
   // a real ≥44px target — same visual language, not a second component.
   // H1 locked Recovery as the default. Flagship readiness R5 step 6 asks for
   // the toggle to be remembered, so it is kept for this browsing session
@@ -302,15 +319,50 @@
       host.innerHTML = '<div class="empty">No PRs yet — beat a previous weight on any exercise and it lands here automatically. 🏆</div>';
       return;
     }
-    host.innerHTML = prs.slice(0, 30).map(function (p) {
+    // app-areas-roadmap.md B13: the latest 5, then a button for the rest.
+    var SHOW = 5;
+    host.innerHTML = prs.slice(0, 30).map(function (p, i) {
       var d = new Date(p.date || 0).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      return '<button type="button" class="pr-row" data-lift="' + escAttr(p.name) + '">' +
+      return '<button type="button" class="pr-row" data-lift="' + escAttr(p.name) + '"' + (i >= SHOW ? ' hidden' : '') + '>' +
         '<span class="pr-ico">' + (window.MC_ICONS ? MC_ICONS.html('trophy') : '') + '</span>' +
         '<span class="pr-name">' + String(p.name || '').replace(/</g, '&lt;') + '</span>' +
         '<span class="pr-wt">' + p.weight + ' lb × ' + (p.reps || '?') + '</span>' +
         '<span class="pr-date">' + d + '</span>' +
       '</button>';
-    }).join('');
+    }).join('') +
+      (Math.min(prs.length, 30) > SHOW ? '<button type="button" class="pr-more" aria-expanded="false">All ' + Math.min(prs.length, 30) + ' PRs</button>' : '');
+    var more = host.querySelector('.pr-more');
+    if (more) more.onclick = function () {
+      host.querySelectorAll('.pr-row[hidden]').forEach(function (r) { r.hidden = false; });
+      more.remove();
+    };
+  }
+
+  // app-areas-roadmap.md B12: This week · Strength · Body. The view lives in
+  // the URL hash (no store), so Back from a lift's history lands on it again.
+  var VIEWS = ['week', 'strength', 'body'];
+  function wireViews() {
+    var content = document.querySelector('.content');
+    var btns = document.querySelectorAll('[data-view-btn]');
+    if (!content || !btns.length) return;
+    function show(v, push) {
+      if (VIEWS.indexOf(v) < 0) v = 'week';
+      content.setAttribute('data-stats-view', v);
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute('data-view-btn') === v;
+        btns[i].classList.toggle('active', on);
+        btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+      if (push) { try { history.replaceState(history.state, '', v === 'week' ? location.pathname + location.search : '#' + v); } catch (e) {} }
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        show(this.getAttribute('data-view-btn'), true);
+        var bar = document.querySelector('.stats-views');
+        if (bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ block: 'start' });
+      });
+    }
+    show((location.hash || '').replace('#', ''), false);
   }
 
   // verified 1RMs from max-out mode (mc_max_v1) — best per lift
@@ -379,27 +431,6 @@
     }).join('');
   }
 
-  function renderCurrentReadiness() {
-    if (!window.MC_READY || !window.MC_MUSCLES) {
-      return '<div class="empty">Log a session or two to see your recovery by muscle group.</div>';
-    }
-    var groups = MC_MUSCLES.groups.filter(function (g) { return g.id !== 'other'; });
-    var data = MC_READY.byMuscle();
-    var STATUS_COLOR = { fresh: '#34d399', accumulating: '#f59e0b', overreached: '#f87171' };
-    return '<div class="ready-board">' + groups.map(function (g) {
-      var r = data[g.id] || { pct: 100, status: 'fresh' };
-      // command-center-roadmap.md PR 2: the figure was only in a title tooltip,
-      // which a phone never shows. It is on the chip now, and the chip opens
-      // what the figure is made of.
-      return '<button type="button" class="ready-chip rd-chip" data-muscle="' + g.id + '" aria-label="' + escAttr(g.label + ', ' + r.pct +
-          '% recovered, ' + r.status + '. Explain this figure.') + '">' +
-        '<span class="ready-lbl">' + g.label + '</span>' +
-        '<span class="ready-bar" style="background:' + STATUS_COLOR[r.status] + '"></span>' +
-        '<span class="mg-chip-val">' + r.pct + '%</span>' +
-      '</button>';
-    }).join('') + '</div>';
-  }
-
   function renderWeekReview(all) {
     if (!window.MC_RECAP) return;
     var prevBtn = document.getElementById('weekPrev'), nextBtn = document.getElementById('weekNext');
@@ -438,13 +469,11 @@
         ? MC_CHART.bars(wk.perDay, { labels: true, height: 64 })
         : '';
 
-      if (weekOffset === 0) {
-        muscleTitleEl.textContent = "This Week's Readiness";
-        muscleCardEl.innerHTML = renderCurrentReadiness();
-      } else {
-        muscleTitleEl.textContent = 'Volume by Muscle — ' + weekLabel(weekOffset, wk.start, wk.end);
-        muscleCardEl.innerHTML = renderWeekMuscles(all, wk.start, wk.end);
-      }
+      // app-areas-roadmap.md B11: every week, this one included, shows what
+      // was trained. Today's readiness tiles were a copy of the Muscle Map's
+      // Recovery view below, which keeps them (and their explain sheets).
+      muscleTitleEl.textContent = 'Volume by Muscle — ' + weekLabel(weekOffset, wk.start, wk.end);
+      muscleCardEl.innerHTML = renderWeekMuscles(all, wk.start, wk.end);
 
       nextBtn.disabled = weekOffset === 0;
       prevBtn.disabled = (earliest == null) || (earliest >= wk.start);
@@ -458,12 +487,13 @@
   function init() {
     var all = logs();
     renderTop(all);
-    renderHeatmap();
+    renderHeatmap(all);
     renderMuscleMap(all);
     renderTonnage(all);
     renderPRs(all);
     renderMaxes();
     renderWeekReview(all);
+    wireViews();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

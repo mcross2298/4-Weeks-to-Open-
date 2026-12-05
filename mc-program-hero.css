@@ -160,6 +160,11 @@
 .pl-stat + .pl-stat{border-left:1px solid var(--pl-hairline);}
 .pl-stat-v{font-family:var(--pl-font-display);font-weight:var(--pl-fw-black);font-size:var(--pl-fs-3xl);letter-spacing:-.02em;color:var(--pl-ink-11);}
 .pl-stat-l{font-size:9.5px;font-weight:var(--pl-fw-semi);letter-spacing:.08em;text-transform:uppercase;color:var(--pl-ink-7);margin-top:5px;}
+.pl-facts{display:flex;flex-wrap:wrap;gap:8px;padding:18px 20px 0;position:relative;z-index:1;}
+.pl-fact{font-size:var(--pl-fs-xs);font-weight:var(--pl-fw-semi);color:var(--pl-ink-8);background:rgba(255,255,255,.05);
+  border:1px solid var(--pl-border-dim);border-radius:var(--pl-r-pill);padding:5px 12px;}
+/* B7: Continue replaces the strip's "Start"; a Resume strip still shows. */
+html.pl-has-continue .mps-strip:has(.mps-start){display:none;}
 
 /* "this week" schedule strip */
 .pl-sched{padding:30px 20px 0;position:relative;z-index:1;}
@@ -225,6 +230,7 @@ html[data-theme="light"] .pl-name{color:var(--pl-ink-3);}
 html[data-theme="light"] .pl-tagline{color:var(--pl-ink-6);}
 html[data-theme="light"] .pl-stat-v{color:var(--pl-ink-3);}
 html[data-theme="light"] .pl-stat-l{color:var(--pl-ink-6);}
+html[data-theme="light"] .pl-fact{color:var(--pl-ink-3);background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);}
 html[data-theme="light"] .pl-sched-title{color:var(--pl-ink-3);}
 html[data-theme="light"] .pl-sched-tag{color:var(--pl-ink-6);}
 html[data-theme="light"] .pl-day.on .pl-day-swatch{background:rgba(28,26,23,0.10);border-color:rgba(28,26,23,0.18);color:var(--pl-ink-3);}

@@ -89,6 +89,14 @@ button.ready-chip{font:inherit;color:inherit;width:100%;min-height:64px;cursor:p
   cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mg-toggle button.active{background:rgba(var(--accent-rgb),0.14);border-color:rgba(var(--accent-rgb),0.4);color:var(--accent);}
 .mg-toggle button:active{transform:scale(0.97);}
+.stats-views{position:sticky;top:0;z-index:20;background:var(--body-bg,#0a0a0a);padding:8px 0;margin-bottom:18px;}
+.content[data-stats-view] .sec[data-view]{display:none;}
+.content[data-stats-view="week"] .sec[data-view="week"],
+.content[data-stats-view="strength"] .sec[data-view="strength"],
+.content[data-stats-view="body"] .sec[data-view="body"]{display:block;}
+.pr-row[hidden]{display:none;}
+.pr-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:6px;border:0;background:none;
+  color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mg-figures{display:flex;justify-content:center;gap:16px;margin-bottom:4px;}
 .mg-fig{text-align:center;}
 .mg-fig-cap{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#797267;margin-top:4px;}
@@ -124,6 +132,7 @@ html[data-theme="light"] .stat-cell,
 html[data-theme="light"] .ready-chip{background:#efe9db;border-color:rgba(28,26,23,.08);}
 html[data-theme="light"] .week-nav button,
 html[data-theme="light"] .mg-toggle button{background:rgba(28,26,23,.05);border-color:rgba(28,26,23,.12);}
+html[data-theme="light"] .mg-toggle button:not(.active){color:var(--ink-6,#6b6459);}
 html[data-theme="light"] .mg-toggle button.active{background:rgba(var(--accent-rgb),0.14);border-color:rgba(var(--accent-rgb),0.4);}
 html[data-theme="light"] .mg-fig-cap,
 html[data-theme="light"] .mg-note,
@@ -187,7 +196,16 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
     <span style="color:var(--accent);font-weight:900;">→</span>
   </a>
 
-  <div class="sec">
+  <!-- app-areas-roadmap.md B12: three views instead of one long scroll.
+       The view is in the URL hash, so Back from a lift's history returns to
+       it, and no store is needed. mc-stats.js wires it. -->
+  <div class="mg-toggle stats-views" role="tablist" aria-label="Stats view">
+    <button type="button" role="tab" data-view-btn="week" class="active" aria-selected="true">This week</button>
+    <button type="button" role="tab" data-view-btn="strength" aria-selected="false">Strength</button>
+    <button type="button" role="tab" data-view-btn="body" aria-selected="false">Body</button>
+  </div>
+
+  <div class="sec" data-view="week">
     <div class="sec-title"><i data-mc-icon="calendar"></i>Weekly Review</div>
     <div class="card" id="weekReviewCard">
       <div class="week-nav">
@@ -202,47 +220,47 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
   </div>
 
   <!-- autonomy-exec-roadmap.md Part 2: friction in the gym against the targets. -->
-  <div class="sec">
+  <div class="sec" data-view="week">
     <div class="sec-title"><i data-mc-icon="timer"></i>In the Gym</div>
     <div class="card" id="usageCard"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title"><i data-mc-icon="pulse"></i><span id="weekMuscleTitle">This Week's Readiness</span></div>
+  <div class="sec" data-view="week">
+    <div class="sec-title"><i data-mc-icon="pulse"></i><span id="weekMuscleTitle">Volume by Muscle</span></div>
     <div class="card" id="weekMuscleCard"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-view="week">
     <div class="sec-title"><i data-mc-icon="grid"></i>Consistency</div>
     <div class="card" id="heatmapCard"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-view="body">
     <div class="sec-title"><i data-mc-icon="body"></i>Muscle Map</div>
     <div class="card" id="muscleCard"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title"><i data-mc-icon="bars"></i>Monthly Tonnage</div>
-    <div class="card" id="tonnageCard"><div class="empty">Loading…</div></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-title"><i data-mc-icon="scale"></i>Bodyweight</div>
-    <div class="card" id="bodyCard"><div class="empty">Loading…</div></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-title"><i data-mc-icon="medal"></i>Verified Maxes <a class="muted" style="margin-left:auto;text-decoration:none;color:var(--accent);font-weight:800;" href="max-out.html">Test a max →</a></div>
-    <div class="card" id="maxCard"><div class="empty">Loading…</div></div>
-  </div>
-
-  <div class="sec">
+  <div class="sec" data-view="strength">
     <div class="sec-title"><i data-mc-icon="trophy"></i>PR Timeline</div>
     <div class="card" id="prCard"><div class="empty">Loading…</div></div>
   </div>
 
-  <div class="sec">
+  <div class="sec" data-view="strength">
+    <div class="sec-title"><i data-mc-icon="bars"></i>Monthly Tonnage</div>
+    <div class="card" id="tonnageCard"><div class="empty">Loading…</div></div>
+  </div>
+
+  <div class="sec" data-view="body">
+    <div class="sec-title"><i data-mc-icon="scale"></i>Bodyweight</div>
+    <div class="card" id="bodyCard"><div class="empty">Loading…</div></div>
+  </div>
+
+  <div class="sec" data-view="strength">
+    <div class="sec-title"><i data-mc-icon="medal"></i>Verified Maxes <a class="muted" style="margin-left:auto;text-decoration:none;color:var(--accent);font-weight:800;" href="max-out.html">Test a max →</a></div>
+    <div class="card" id="maxCard"><div class="empty">Loading…</div></div>
+  </div>
+
+  <div class="sec" data-view="strength">
     <div class="sec-title"><i data-mc-icon="swap"></i>My Substitutions</div>
     <div class="card" id="subsCard"><div class="empty">Loading…</div></div>
   </div>
