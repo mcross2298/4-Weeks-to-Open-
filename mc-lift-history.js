@@ -83,23 +83,23 @@
         if (dayRef && dayRef.lifts.by[k]) { ref = dayRef.lifts.by[k]; vs = dayRef.entry; }
         else if (lastByLift[k]) { ref = lastByLift[k].lift; vs = lastByLift[k].entry; }
         var d = direction(g, ref) || {};
-        var prs = [], r = rec[k];
+        var prs = [], r = rec[k], repSet = null;
         if (r) {
           if (g.top.w > r.maxW) prs.push('weight');
           else {
             // most reps at a weight: some set beat every earlier set done at
             // that weight or heavier
-            var repPr = g.pairs.some(function (p) {
+            g.pairs.forEach(function (p) {
               var best = -1;
               r.reps.forEach(function (q) { if (q[0] >= p[0] && q[1] > best) best = q[1]; });
-              return best >= 0 && p[1] > best;
+              if (best >= 0 && p[1] > best && (!repSet || p[1] > repSet.r || (p[1] === repSet.r && p[0] > repSet.w))) repSet = { w: p[0], r: p[1] };
             });
-            if (repPr) prs.push('reps');
+            if (repSet) prs.push('reps');
           }
           if (g.vol > 0 && g.vol > r.maxVol) prs.push('volume');
         }
         res.lifts[k] = { name: g.name, top: g.top, n: g.n, vol: g.vol, dir: d.dir || null,
-          dw: d.dw || 0, dr: d.dr || 0, dv: d.dv || 0, vs: vs, vsDay: !!(vs && dayRef && vs === dayRef.entry), prs: prs };
+          dw: d.dw || 0, dr: d.dr || 0, dv: d.dv || 0, vs: vs, vsDay: !!(vs && dayRef && vs === dayRef.entry), prs: prs, repSet: repSet };
       });
       out[keyOf(e)] = res;
       // fold this workout into the running records
@@ -120,7 +120,54 @@
     return setsOf(e, L).reduce(function (t, s) { return t + num(s.weight) * num(s.reps); }, 0);
   }
 
-  var api = { annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn };
+  // ---- one lift's whole history (H5, the lift page) --------------------------
+  // liftReport(entries, name) -> null when the lift was never logged, else
+  //   { name, sessions: [{ entry, top, n, vol, e1rm, prs }] newest first,
+  //     heaviest: { w, r, entry }, mostReps: { r, w, entry }, bestVol: { vol, entry },
+  //     repMax: { 1: w|null, 3, 5, 8, 10, 12 }, prs: [{ type, entry, w, r, vol }] newest first }
+  // The estimate is MC_LOG.e1rm (one estimator app-wide) from sets of 12 reps
+  // or fewer, its own rep cap; a session with none has e1rm 0 and no point.
+  // repMax[N] is the heaviest weight lifted for N reps or more. A record held
+  // twice is dated to the FIRST time (sessions are walked newest first, so a
+  // tie replaces), the same date the PR timeline gives it.
+  var REP_COUNTS = [1, 3, 5, 8, 10, 12];
+  function liftReport(entries, name, L) {
+    L = L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var k = lc(name);
+    if (!k) return null;
+    var keyOf = (L && L.workoutKey) ? L.workoutKey : function (e) { return e.id || (e.pageId + '|' + e.date); };
+    var ann = annotate(entries, L);
+    var list = (entries || []).filter(function (e) { return e && typeof e === 'object'; })
+      .slice().sort(function (a, b) { return tsOf(b) - tsOf(a); });
+    var out = { name: name, sessions: [], heaviest: null, mostReps: null, bestVol: null, repMax: {}, prs: [] };
+    REP_COUNTS.forEach(function (n) { out.repMax[n] = null; });
+    list.forEach(function (e) {
+      var sets = setsOf(e, L).filter(function (s) { return lc(s.name || 'Exercise') === k; });
+      if (!sets.length) return;
+      var g = liftsIn(sets).by[k], est = 0;
+      if (out.name === name && sets[0].name) out.name = sets[0].name;
+      g.pairs.forEach(function (p) {
+        var w = p[0], r = p[1];
+        if (r >= 1 && r <= 12 && L && L.e1rm) est = Math.max(est, L.e1rm(w, r, name));
+        if (!out.heaviest || w > out.heaviest.w || (w === out.heaviest.w && r >= out.heaviest.r)) out.heaviest = { w: w, r: r, entry: e };
+        if (!out.mostReps || r > out.mostReps.r || (r === out.mostReps.r && w >= out.mostReps.w)) out.mostReps = { r: r, w: w, entry: e };
+        REP_COUNTS.forEach(function (n) { if (r >= n && w > 0 && (out.repMax[n] === null || w > out.repMax[n])) out.repMax[n] = w; });
+      });
+      if (g.vol > 0 && (!out.bestVol || g.vol >= out.bestVol.vol)) out.bestVol = { vol: g.vol, entry: e };
+      var a = (ann[keyOf(e)] || { lifts: {} }).lifts[k] || {};
+      var prs = a.prs || [];
+      out.sessions.push({ entry: e, top: g.top, n: g.n, vol: g.vol, e1rm: est, prs: prs, dir: a.dir || null });
+      prs.forEach(function (t) {
+        // a rep PR names the set that set it, not the top set
+        var set = (t === 'reps' && a.repSet) ? a.repSet : g.top;
+        out.prs.push({ type: t, entry: e, w: set.w, r: set.r, vol: g.vol });
+      });
+    });
+    return out.sessions.length ? out : null;
+  }
+
+  var api = { annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn,
+              liftReport: liftReport, REP_COUNTS: REP_COUNTS };
   if (typeof window !== 'undefined') window.MC_LIFT_HISTORY = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

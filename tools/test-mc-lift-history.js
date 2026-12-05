@@ -59,5 +59,23 @@ check('bodyweight sets compare by reps', (() => {
   return o.q.lifts['push-up'].dir === 'up' && o.q.lifts['push-up'].prs.join() === 'reps';
 })());
 
+console.log('liftReport (H5, the lift page)');
+const Le = Object.assign({}, L, { e1rm: (w, r) => (r <= 1 ? w : Math.round(w * (1 + Math.min(r, 12) / 30))) });
+const rp = H.liftReport(log, 'press', Le);
+check('found by name, any case; display name from the sets', rp && rp.name === 'Press', rp && rp.name);
+check('sessions newest first', rp.sessions.map(x => x.entry.id).join() === 'e,c,b,a', rp.sessions.map(x => x.entry.id));
+check('heaviest: 65 x 8', rp.heaviest.w === 65 && rp.heaviest.r === 8);
+check('most reps: 10 (at 50, in b)', rp.mostReps.r === 10 && rp.mostReps.w === 50 && rp.mostReps.entry.id === 'b');
+check('best volume: a, 1,400', rp.bestVol.vol === 1400 && rp.bestVol.entry.id === 'a');
+check('rep max: 8 reps -> 65, 10 reps -> 50, 12 -> none', rp.repMax[8] === 65 && rp.repMax[10] === 50 && rp.repMax[12] === null && rp.repMax[1] === 65, rp.repMax);
+check('estimate per session, best set', rp.sessions[0].e1rm === Math.round(65 * (1 + 8 / 30)));
+check('PR timeline newest first: weight PR in c, rep PR in b (50 x 10 beat 8 reps at 55-60)', rp.prs.map(p => p.type + p.entry.id).join() === 'weightc,repsb' && rp.prs[1].w === 50 && rp.prs[1].r === 10, rp.prs.map(p => p.type + p.entry.id));
+const rf = H.liftReport(log, 'Fly', Le);
+check('rep PR names the set that set it (30 x 14)', rf.prs.some(p => p.type === 'reps' && p.w === 30 && p.r === 14), rf.prs);
+check('a lift never logged -> null', H.liftReport(log, 'Deadlift', Le) === null);
+check('a tied record is dated to the first time', (() => { const t = H.liftReport([w('t1', 1, 'X', [['Row', [[50, 8]]]]), w('t2', 8, 'X', [['Row', [[50, 8]]]])], 'Row', Le); return t.heaviest.entry.id === 't1' && t.bestVol.entry.id === 't1' && t.mostReps.entry.id === 't1'; })());
+check('no name -> null', H.liftReport(log, '', Le) === null);
+check('15-rep sets give no estimate', H.liftReport([w('z', 1, 'X', [['Raise', [[20, 15]]]])], 'Raise', Le).sessions[0].e1rm === 0);
+
 if (fails) { console.log('\n' + fails + ' failed'); process.exit(1); }
 console.log('\nall passed');
