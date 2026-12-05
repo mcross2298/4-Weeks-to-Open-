@@ -68,3 +68,15 @@ artifact is revised to show only the options still open.
 The visual, contrast and touch-target ratchets may move. Each phase runs the
 local gates before its PR; any CI re-baseline goes through
 `rebaseline-visual.yml`, never a job added to `pr.yml`.
+
+## Status
+
+- **Phase A** shipped in PR #511 (2026-12-05).
+- **Phase B** is PR #512.
+- **Phase C** is built on the same branch after #512. Notes for whoever
+  touches it next:
+  - The Library's star button no longer reaches over the exercise name: its
+    negative inline margin covers only the 10px gap, now that the muscle emoji
+    is gone.
+  - Search builds "Your lifts" once per open of the overlay, not per
+    keystroke, and drops any catalog row already listed as one of your lifts.

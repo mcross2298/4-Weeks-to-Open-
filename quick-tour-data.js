@@ -32,7 +32,7 @@
       scene:{glyph:'⚡',caption:'Current Program · Training Tools · bottom tabs',color:'rgba(212,175,55,0.3)',glow:'rgba(212,175,55,0.14)'},
       narration:"Start at the top: your Current Program hero card, with the search icon right beside the calendar and theme toggle. Below the hero, the Training Tools grid — Library, Logs, Build Your Own, Program Guide, and this tour. And pinned to the bottom: Dashboard, Programs, Conditioning, Nutrition and History. That bar is the same on every screen and follows you everywhere.",
       steps:[
-        {tx:"<b>Top-right — Search:</b> tap the 🔍 icon on any tab to search across every program and the full exercise catalog at once — tap a result to jump straight there."},
+        {tx:"<b>Top-right — Search:</b> tap the 🔍 icon on any tab to search your own lifts (each with your last and best set), every program, the conditioning routines and the full exercise catalog at once — tap a result to jump straight there."},
         {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits. Its card breathes with a soft glow in the program's colour, the one card on the app that moves, so you can always spot what you're running."},
         {tx:"<b>Just below it:</b> two quiet rows, <b>Trained this week</b> and <b>Last session</b> (date and sets). Tap Last session to open your logs."},
         {tx:"<b>Middle — Training Tools:</b> your 2×2 grid of power tools (plus this Quick Tour)."},
