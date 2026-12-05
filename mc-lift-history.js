@@ -1,0 +1,126 @@
+/* ==========================================================================
+   mc-lift-history.js — how each lift in a finished workout compares with
+   earlier ones (history redesign H4, history-redesign-roadmap.md)
+   --------------------------------------------------------------------------
+   One chronological pass over the finished-workout log answers, for every
+   workout and every lift in it:
+
+     - what to compare it with: the SAME PROGRAM DAY last time it was trained
+       (same program, same split — "Week 3 Chest" against "Week 2 Chest"),
+       falling back to the last workout that had the lift at all (D9);
+     - the direction against that (up / same / down), from the top set:
+       heavier wins, then more reps at the same weight;
+     - which records it set (D10): heaviest weight, most reps at a weight
+       (more reps than ever done at that weight or heavier), most volume
+       (weight x reps over the lift's sets in one workout).
+
+   A record needs an earlier workout to beat (the in-session PR's G-03 rule),
+   so a lift's first appearance is never a PR. Figures only: nothing here
+   judges a session or suggests a change (command-center decisions).
+
+   Pure: takes the entries, reads no storage, so tools/test-mc-lift-history.js
+   drives the same code the page runs. Sets are read through MC_LOG.readSets
+   when it is loaded (legacy key-named sets come back named), else as stored.
+   ========================================================================== */
+(function () {
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function lc(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
+  function tsOf(e) { var t = new Date(e && e.date).getTime(); return isFinite(t) ? t : 0; }
+
+  function setsOf(e, L) {
+    if (L && L.readSets) return L.readSets(e);
+    var s = e && e.sets;
+    return Array.isArray(s) ? s.filter(function (x) { return x && typeof x === 'object'; }) : [];
+  }
+
+  // The identity of a "program day": which program, which split. Only an
+  // entry with a saved split has one; a workout whose split is unknown falls
+  // back to the per-lift comparison.
+  function dayKeyOf(e) {
+    if (!e || !e.split) return '';
+    return lc(e.prog || e.pageId) + '|' + lc(e.split);
+  }
+
+  // Per lift in one workout: top set (heaviest, then most reps), set count,
+  // volume, and every (weight, reps) pair done.
+  function liftsIn(sets) {
+    var by = {}, order = [];
+    sets.forEach(function (s) {
+      var name = s.name || 'Exercise', k = lc(name);
+      if (!by[k]) { by[k] = { name: name, n: 0, vol: 0, top: null, pairs: [] }; order.push(k); }
+      var g = by[k], w = num(s.weight), r = num(s.reps);
+      g.n++; g.vol += w * r; g.pairs.push([w, r]);
+      if (!g.top || w > g.top.w || (w === g.top.w && r > g.top.r)) g.top = { w: w, r: r };
+    });
+    return { by: by, order: order };
+  }
+
+  function direction(cur, ref) {
+    if (!ref) return null;
+    var a = cur.top, b = ref.top;
+    if (a.w !== b.w) return { dir: a.w > b.w ? 'up' : 'down', dw: a.w - b.w, dr: 0, dv: cur.vol - ref.vol };
+    if (a.r !== b.r) return { dir: a.r > b.r ? 'up' : 'down', dw: 0, dr: a.r - b.r, dv: cur.vol - ref.vol };
+    return { dir: 'same', dw: 0, dr: 0, dv: cur.vol - ref.vol };
+  }
+
+  // annotate(entries) -> { [workoutKey]: { ref, refKind, lifts: { [lc name]:
+  //   { dir, dw, dr, dv, w, prs: ['weight'|'reps'|'volume'], vs } } } }
+  // ref is the same-program-day entry used for the card's "vs" chip (or null).
+  function annotate(entries, L) {
+    L = L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var keyOf = (L && L.workoutKey) ? L.workoutKey : function (e) { return e.id || (e.pageId + '|' + e.date); };
+    var list = (entries || []).filter(function (e) { return e && typeof e === 'object'; })
+      .slice().sort(function (a, b) { return tsOf(a) - tsOf(b); });
+    var lastByDay = {};     // dayKey -> { entry, lifts }
+    var lastByLift = {};    // lc name -> { entry, lift }
+    var rec = {};           // lc name -> { maxW, maxVol, reps: [[w, r]...] }
+    var out = {};
+    list.forEach(function (e) {
+      var L2 = liftsIn(setsOf(e, L)), dk = dayKeyOf(e), dayRef = dk ? lastByDay[dk] : null;
+      var res = { ref: dayRef ? dayRef.entry : null, refKind: dayRef ? 'day' : null, lifts: {} };
+      L2.order.forEach(function (k) {
+        var g = L2.by[k], vs = null, ref = null;
+        if (dayRef && dayRef.lifts.by[k]) { ref = dayRef.lifts.by[k]; vs = dayRef.entry; }
+        else if (lastByLift[k]) { ref = lastByLift[k].lift; vs = lastByLift[k].entry; }
+        var d = direction(g, ref) || {};
+        var prs = [], r = rec[k];
+        if (r) {
+          if (g.top.w > r.maxW) prs.push('weight');
+          else {
+            // most reps at a weight: some set beat every earlier set done at
+            // that weight or heavier
+            var repPr = g.pairs.some(function (p) {
+              var best = -1;
+              r.reps.forEach(function (q) { if (q[0] >= p[0] && q[1] > best) best = q[1]; });
+              return best >= 0 && p[1] > best;
+            });
+            if (repPr) prs.push('reps');
+          }
+          if (g.vol > 0 && g.vol > r.maxVol) prs.push('volume');
+        }
+        res.lifts[k] = { name: g.name, top: g.top, n: g.n, vol: g.vol, dir: d.dir || null,
+          dw: d.dw || 0, dr: d.dr || 0, dv: d.dv || 0, vs: vs, vsDay: !!(vs && dayRef && vs === dayRef.entry), prs: prs };
+      });
+      out[keyOf(e)] = res;
+      // fold this workout into the running records
+      L2.order.forEach(function (k) {
+        var g = L2.by[k], r = rec[k] || (rec[k] = { maxW: -Infinity, maxVol: 0, reps: [] });
+        if (g.top.w > r.maxW) r.maxW = g.top.w;
+        if (g.vol > r.maxVol) r.maxVol = g.vol;
+        g.pairs.forEach(function (p) { r.reps.push(p); });
+        lastByLift[k] = { entry: e, lift: g };
+      });
+      if (dk) lastByDay[dk] = { entry: e, lifts: L2 };
+    });
+    return out;
+  }
+
+  // Volume of one workout (all lifts), for the week summaries.
+  function workoutVolume(e, L) {
+    return setsOf(e, L).reduce(function (t, s) { return t + num(s.weight) * num(s.reps); }, 0);
+  }
+
+  var api = { annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn };
+  if (typeof window !== 'undefined') window.MC_LIFT_HISTORY = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
