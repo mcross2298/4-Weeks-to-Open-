@@ -69,8 +69,15 @@ async function render(base) {
     catch (e) { check(page + ' opens with the fixture', false, e.message); continue; }
     check(page + ' renders with no page error', p.__errors.length === 0, p.__errors.join(' | '));
     if (page === 'workout-logs.html') {
+      // History redesign H4 folds weeks older than last week to one line, so
+      // open each fold first: the check is that every workout is reachable.
+      for (let i = 0; i < 12; i++) {
+        const shut = await p.$('.wk-fold:not(.open)');
+        if (!shut) break;
+        await shut.click(); await p.waitForTimeout(50);
+      }
       const n = await p.$$eval('.log-card', els => els.length);
-      check('History lists the fixture’s workouts', n >= WORKOUTS, 'found ' + n);
+      check('History lists the fixture’s workouts (folded weeks opened)', n >= WORKOUTS, 'found ' + n);
       // Every fixture workout belongs to a program, including Strength &
       // Supersets, which is trained on its landing (cat-strength). Before SP4
       // History matched by id prefix only and filed those as standalone.
