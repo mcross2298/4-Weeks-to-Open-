@@ -93,3 +93,58 @@ of the list.
   once, like Notifications, rather than waiting for Save changes.
 - History's foot keeps a 48px "Clear all history in Settings →" row, so the
   old place still says where it went.
+
+---
+
+## Round 2 — "would strengthen History further" (owner, 2026-12-05)
+
+The owner asked what would strengthen History further, chose five of the six
+proposal sections (getting stronger; like-for-like comparisons; a page per
+lift; program-level figures; UX) and left out the third (effort rating,
+session note, bodyweight ratio). Mock-ups of every screen were approved before
+any code. Owner rule for this round: open each phase's PR when it is done and
+merge it once CI is green.
+
+### Decisions on record (owner, 2026-12-05)
+
+| # | Decision |
+|---|---|
+| D9 | Each lift is compared with the **same program day** last time (Week 3 Chest vs Week 2 Chest), falling back to the last time the lift was done. |
+| D10 | Three named PRs: **heaviest weight**, **most reps at a weight**, **most total volume** (weight x reps for the lift in one workout). No estimated-max PR. |
+| D11 | Delete from the ⋯ menu happens **at once, with an Undo bar**, not a confirm. |
+| D12 | This week and last week stay open; **older weeks fold** to one line. |
+| D13 | The trend is a full chart on a **lift's own page**, plus a small ↑ → ↓ beside each lift on History cards. |
+| D14 | Weekly sets per muscle and planned-vs-done sit in a **row of the Active program header**; tap for detail. |
+
+### Phases
+
+- **H4 — the cards.** Arrows and comparison figures, named PRs, the "vs" chip,
+  week summaries with a Deload mark, folded older weeks, delete with Undo.
+- **H5 — a lift's own page.** Estimated-max trend chart, best weight at 1/3/5/8/10/12
+  reps, PR timeline, same-movement lifts.
+- **H6 — the Active header row and the this-week sheet.** Sets per muscle,
+  planned vs done.
+- **H7 — search, date jump, share as image, end-of-block summary.**
+
+The owner confirms between phases.
+
+## H4 shipped (2026-12-05)
+
+- **`mc-lift-history.js` (`MC_LIFT_HISTORY`) is the one comparison engine.**
+  One chronological pass: for each workout and lift, the reference (same
+  program day, by saved `prog`/`pageId` + `split`; else the last workout with
+  the lift), the top-set direction, and the PRs. Pure, so
+  `tools/test-mc-lift-history.js` drives it in Node.
+- **A record needs an earlier workout to beat** (the in-session PR's G-03
+  rule): a lift's first appearance is never a PR. Weight PR outranks Rep PR on
+  the same lift; Volume PR can sit beside either, and the card shows the first.
+  A set saved with the logger's own `pr` flag and no computed record still
+  shows a plain "PR".
+- **Direction is the top set**: heavier wins, then more reps at the same
+  weight. An unchanged top set with different volume says so in lb.
+- **Delete writes nothing until the Undo bar goes** (6 s), another delete
+  starts, or the page is hidden. So Undo never has to take a record back out
+  of the synced deletion store.
+- Down arrows are amber, not red: a figure, not a verdict.
+- The fixture's entries carry no `prog`/`week`, so the screenshots compare
+  by page and split and the chip names a date, not "Week N".

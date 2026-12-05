@@ -64,7 +64,8 @@ html[data-theme="light"] .log-name{color:#1c1a17;}
 html[data-theme="light"] body .set-row{background:rgba(28,26,23,0.04);}
 html[data-theme="light"] .set-ex{color:#1c1a17;}
 html[data-theme="light"] .set-data{color:var(--text);}
-html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:var(--accent,#826919);}
+html[data-theme="light"] .log-tag.gold{color:var(--accent,#826919);}
+html[data-theme="light"] .set-pr{color:#5f4b12;}
 
 .hero{background:linear-gradient(135deg,#0a1628,#020b18);border-bottom:1px solid rgba(212,175,55,0.15);padding:20px 18px 22px;margin-bottom:0;}
 .hero-eyebrow{font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.25em;color:#d4af37;text-transform:uppercase;margin-bottom:8px;}
@@ -182,6 +183,36 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
 .wl-resume-btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;
   background:linear-gradient(90deg,#22d3ee,#34d399);color:#04121f;font-weight:900;
   font-size:var(--fs-md);text-decoration:none;margin-top:14px;}
+/* history redesign H4: comparisons, PR names, week summaries, folding, Undo */
+.set-row.has-cmp{flex-wrap:wrap;row-gap:2px;}
+.set-arw{font-weight:900;width:14px;text-align:center;font-size:var(--fs-sm);flex:none;}
+.set-arw.up,.set-cmp.up,.wk-up{color:var(--success);}
+.set-arw.same,.set-cmp.same{color:var(--muted);}
+.set-arw.down,.set-cmp.down{color:#f0a35e;}
+.set-cmp{flex-basis:100%;padding-left:24px;font-size:var(--fs-2xs);font-weight:700;color:var(--muted);}
+.set-pr{white-space:nowrap;}
+.set-row.has-cmp .set-ex{white-space:normal;overflow:visible;}
+.wk-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 8px;}
+.wk-head .week-label{margin:0;white-space:nowrap;}
+.wk-sum{font-size:var(--fs-2xs);color:var(--muted);font-weight:600;text-align:right;}
+.wk-up{font-weight:800;}
+.wk-deload{display:inline-block;margin-left:8px;font-size:var(--fs-2xs);font-weight:800;letter-spacing:0.04em;color:#5eead4;background:rgba(13,148,136,0.14);border:1px solid rgba(94,234,212,0.3);border-radius:6px;padding:1px 7px;text-transform:uppercase;vertical-align:1px;}
+.wk-fold{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:8px 16px;margin-bottom:8px;border-radius:14px;background:#111;border:1px solid rgba(255,255,255,0.07);color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.wk-fold-txt{display:flex;flex-direction:column;gap:3px;}
+.wk-fold-t{font-size:var(--fs-sm);font-weight:800;color:#ede7d9;}
+.wk-fold .wk-sum{text-align:left;}
+.wk-fold-chev{color:var(--muted);font-size:var(--fs-lg);transition:transform .15s;}
+.wk-fold.open .wk-fold-chev{transform:rotate(90deg);}
+.wl-undo{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:var(--z-sw-update);display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;margin:0 auto;min-height:52px;padding:0 6px 0 16px;border-radius:14px;background:#26231d;border:1px solid rgba(255,255,255,0.1);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:var(--fs-sm);font-weight:700;color:#ede7d9;}
+.wl-undo[hidden]{display:none;}
+.wl-undo button{min-height:48px;min-width:72px;padding:0 16px;border:none;background:none;color:#d4af37;font:inherit;font-weight:900;cursor:pointer;}
+html[data-theme="light"] .set-arw.down,html[data-theme="light"] .set-cmp.down{color:#9a4a0b;}
+html[data-theme="light"] .set-arw.up,html[data-theme="light"] .set-cmp.up,html[data-theme="light"] .wk-up{color:#0f7a55;}
+html[data-theme="light"] .wk-deload{color:#0f6b63;background:rgba(13,148,136,0.1);border-color:rgba(13,148,136,0.35);}
+html[data-theme="light"] .wk-fold{background:#faf7f0;border-color:rgba(28,26,23,0.1);}
+html[data-theme="light"] .wk-fold-t{color:#1c1a17;}
+html[data-theme="light"] .wl-undo{background:#1c1a17;color:#f5f2ec;}
+html[data-theme="light"] .wl-undo button{color:#e5c55a;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -222,6 +253,8 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
   <div id="logContent"></div>
 </div>
 
+<div class="wl-undo" id="wlUndo" role="status" aria-live="polite" hidden><span id="wlUndoMsg">Workout deleted</span><button type="button" onclick="undoDelete()">Undo</button></div>
+
 <!-- session detail bottom sheet -->
 <div class="wl-overlay" id="wlOverlay" onclick="if(event.target===this)closeDetail();">
   <div class="wl-sheet" id="wlSheet">
@@ -236,6 +269,7 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
 <script src="mc-program-pub.js"></script>
 <script src="mc-icons.js"></script>
 <script src="mc-log-read.js"></script>
+<script src="mc-lift-history.js"></script>
 <script>
 const WL_KEY = 'mc_workout_log_v1';
 const SL_KEY = 'mc_setlog_v1';
@@ -411,6 +445,26 @@ function exerciseLines(sets){
   });
   return order.map(n=>by[n]);
 }
+// ---- comparisons and PRs (history redesign H4) ----------------------------
+// mc-lift-history.js works out, for each lift, what it is compared with (the
+// same program day last time, else the last time the lift was done), the
+// direction of the top set, and the records it set (D9, D10). Figures only.
+const ARROW = {up:'↑', same:'→', down:'↓'};
+const PR_LABEL = {weight:'Weight PR', reps:'Rep PR', volume:'Volume PR'};
+function fmtN(n){ return (Math.round(n*10)/10).toLocaleString('en-US'); }
+function refWhen(e){ return e.week ? 'Week '+e.week : shortDate(new Date(e.date).getTime()); }
+function refName(e){ return refWhen(e) + ' ' + MC_LOG.splitTitle(e); }
+function cmpText(la){
+  if(!la || !la.dir || !la.vs) return '';
+  const tail = la.vsDay ? '' : ' · vs ' + shortDate(new Date(la.vs.date).getTime());
+  if(la.dw) return (la.dw>0?'+':'−') + fmtN(Math.abs(la.dw)) + ' lb on top set' + tail;
+  if(la.dr){
+    const n = Math.abs(la.dr);
+    return (la.dr>0?'+':'−') + n + ' rep' + (n!==1?'s':'') + (la.top && la.top.w ? ' at ' + fmtN(la.top.w) + ' lb' : '') + tail;
+  }
+  if(la.dv) return (la.dv>0?'+':'−') + fmtN(Math.abs(la.dv)) + ' lb total volume' + tail;
+  return 'Same as ' + (la.vsDay ? refWhen(la.vs) : shortDate(new Date(la.vs.date).getTime()));
+}
 function renderSessionCard(kind, idx, prog, inActive){
   const chip = c => c ? `<span class="log-chip">${escH(c)}</span>` : '';
   if(kind==='daily'){
@@ -434,14 +488,20 @@ function renderSessionCard(kind, idx, prog, inActive){
   const lines = exerciseLines(setsOf(log));
   const title = MC_LOG.splitTitle(log, prog.name);
   const SHOW = 5;
+  const ann = ANN[MC_LOG.workoutKey(log)] || {lifts:{}};
   const linesHtml = lines.slice(0,SHOW).map(g=>{
     const b = g.best||{};
+    const la = ann.lifts[String(g.name).trim().toLowerCase()] || {};
     const swap = g.swappedFrom ? '<span class="set-swap"> · swapped from '+escH(g.swappedFrom)+'</span>' : '';
+    const pr = (la.prs && la.prs.length) ? PR_LABEL[la.prs[0]] : (g.pr ? 'PR' : '');
+    const cmp = cmpText(la);
+    const arrow = la.dir ? `<span class="set-arw ${la.dir}" aria-hidden="true">${ARROW[la.dir]}</span>` : '';
     return `
-    <div class="set-row">
-      <span class="set-ex">${escH(g.name)}${swap}</span>
+    <div class="set-row${la.dir?' has-cmp':''}">
+      ${arrow}<span class="set-ex">${escH(g.name)}${swap}</span>
       <span class="set-data">${b.weight?escH(b.weight)+' lb':'—'} × ${escH(b.reps||'—')}${g.n>1?' <span class="set-n">· '+g.n+' sets</span>':''}</span>
-      ${g.pr?'<span class="set-pr">PR</span>':''}
+      ${pr?'<span class="set-pr">'+escH(pr)+'</span>':''}
+      ${cmp?'<span class="set-cmp '+(la.dir||'')+'">'+escH(cmp)+'</span>':''}
     </div>`;
   }).join('');
   const more = lines.length>SHOW ? `<div class="log-more-ex">+${lines.length-SHOW} more exercise${lines.length-SHOW!==1?'s':''}</div>` : '';
@@ -451,7 +511,9 @@ function renderSessionCard(kind, idx, prog, inActive){
   if(log.prs) bits.push(log.prs+' PR'+(log.prs>1?'s':''));
   // A title that fell back to the program's own name needs no chip saying it again.
   const sameAsProg = title.trim().toLowerCase()===String(progLabel(prog)).trim().toLowerCase();
-  const sub = inActive ? chip(dayChip(log)) : (sameAsProg ? '' : chip(progLabel(prog)));
+  let sub = inActive ? chip(dayChip(log)) : (sameAsProg ? '' : chip(progLabel(prog)));
+  // D9: the card's comparison is the same program day, last time it was trained.
+  if(ann.ref) sub += chip('vs ' + refName(ann.ref));
   return `
     <div class="log-card" data-kind="finished" data-idx="${idx}" data-logid="${escH(MC_LOG.workoutKey(log))}" style="--prog-color:${prog.color}" tabindex="0" role="link" aria-label="${escH(title)}, ${escH(shortDate(ts))}">
       <div class="log-header">
@@ -559,32 +621,52 @@ function openDetail(kind, idx){
 // merge uses (id, or page|date for an entry that predates ids), so an old
 // entry with no id is deletable too — it used to match nothing.
 // R5 / D-16: the in-app confirm (mc-sheet.js), not the OS dialog.
-function askDelete(msg){
-  return (window.MC_SHEET ? MC_SHEET.confirm(msg, {ok:'Delete', danger:true}) : Promise.resolve(window.confirm(msg)));
-}
-function deleteFinished(key){
-  if(!key) return;
-  askDelete('Delete this workout from your history on every device? This cannot be undone.').then(ok=>{
-    if(!ok) return;
-    MC_LOG.deleteWorkouts([key]);
-    render();
-  });
-}
-function deleteDaily(date, pid){
-  askDelete('Delete this session from your history? This cannot be undone.').then(ok=>{
-    if(!ok) return;
+// H4 / D11: no confirm. The card goes at once and an Undo bar shows for a
+// few seconds; the delete is written when the bar goes, when another delete
+// starts, or when the page is hidden or left, whichever is first. Nothing is
+// written until then, so Undo is a plain un-hide, with no deletion record to
+// take back out of the synced store.
+const UNDO_MS = 6000;
+let PENDING = null;   // {kind, key, date, pid, timer}
+function isPending(kind, key){ return !!(PENDING && PENDING.kind===kind && PENDING.key===key); }
+function commitPending(){
+  if(!PENDING) return;
+  const p = PENDING; PENDING = null; clearTimeout(p.timer);
+  if(p.kind==='finished') MC_LOG.deleteWorkouts([p.key]);
+  else {
     const store = getDaily();
-    delete store[date+'|'+pid];
-    localStorage.setItem(DAILY_KEY, JSON.stringify(store));
-    render();
-  });
+    delete store[p.key];
+    try{ localStorage.setItem(DAILY_KEY, JSON.stringify(store)); }catch(e){}
+  }
+  showUndo(false);
 }
+function deleteWithUndo(kind, key, label){
+  if(!key) return;
+  commitPending();
+  PENDING = {kind, key, timer: setTimeout(()=>{ commitPending(); render(); }, UNDO_MS)};
+  render();
+  showUndo(true, label);
+}
+function undoDelete(){
+  if(!PENDING) return;
+  clearTimeout(PENDING.timer); PENDING = null;
+  showUndo(false); render();
+}
+function showUndo(on, label){
+  const bar = document.getElementById('wlUndo');
+  if(!bar) return;
+  if(on){ document.getElementById('wlUndoMsg').textContent = label || 'Workout deleted'; bar.hidden = false; }
+  else bar.hidden = true;
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') commitPending(); });
+window.addEventListener('pagehide', commitPending);
+function deleteFinished(key){ deleteWithUndo('finished', key, 'Workout deleted'); }
+function deleteDaily(date, pid){ deleteWithUndo('daily', date+'|'+pid, 'Session deleted'); }
 // Long-press (not swipe) so it can't fight vertical page scroll or the
 // card's existing tap-to-open handler. Pointer Events cover touch + mouse.
 // A small move-tolerance cancels the timer on a real scroll/drag; the
 // data-lp flag set on the card (read by the delegated click handler above)
-// swallows the trailing click that
-// follows pointerup even if the confirm() above was cancelled.
+// swallows the trailing click that follows pointerup.
 (function(){
   const LONG_PRESS_MS = 550, MOVE_TOLERANCE = 10;
   let timer=null, card=null, startX=0, startY=0;
@@ -641,16 +723,74 @@ function weekLabel(ws){
   const y = b.getFullYear()!==new Date().getFullYear() ? ', '+b.getFullYear() : '';
   return m(a)+' '+a.getDate()+'–'+(m(a)===m(b)?'':m(b)+' ')+b.getDate()+y;
 }
+// Is a finished entry from a scheduled deload week of its program?
+function isDeloadEntry(log){
+  if(!log || !log.prog || !log.week) return false;
+  const P = window.MC_PM_DATA && MC_PM_DATA.program && MC_PM_DATA.program(log.prog);
+  const PP = window.MC_PROGRAM_PROGRESS;
+  return !!(P && P.schedule && PP && PP.isDeloadWeek(P.schedule, log.week));
+}
+// "3 workouts · 36 sets · +12% volume": the % is against the calendar week
+// before, in the same section, and only when that week has volume.
+function weekSummary(g, prev){
+  const fin = g.items.filter(it=>it.kind==='finished');
+  const live = g.items.length - fin.length;
+  let sets = 0;
+  fin.forEach(it=>{ sets += setsOf(LOGS[it.idx]).length; });
+  const bits = [];
+  if(fin.length) bits.push(fin.length+' workout'+(fin.length!==1?'s':''), sets+' set'+(sets!==1?'s':''));
+  if(live) bits.push(live+' in progress');
+  let pct = '';
+  if(prev && g.ws && prev.ws===g.ws-7*86400000 && prev.vol>0 && g.vol>0){
+    const d = Math.round((g.vol-prev.vol)/prev.vol*100);
+    pct = d ? `<span class="${d>0?'wk-up':''}">${d>0?'+':'−'}${Math.abs(d)}% volume</span>` : 'same volume';
+  }
+  return escH(bits.join(' · ')) + (pct ? ' · '+pct : '');
+}
+const OPEN_WEEKS = new Set();   // older weeks opened this page view
+function toggleWeek(k){ OPEN_WEEKS.has(k) ? OPEN_WEEKS.delete(k) : OPEN_WEEKS.add(k); renderHistory(); }
 function renderWeeks(items, inActive){
   items.sort((a,b)=>b.ts-a.ts);
-  let html = '', cur = null;
+  const groups = [];
   items.forEach(it=>{
     const ws = it.ts ? weekStart(it.ts) : 0;
-    if(ws!==cur){ cur = ws; html += `<div class="week-label">${ws?weekLabel(ws):'Undated'}</div>`; }
-    html += renderSessionCard(it.kind, it.idx, it.prog, inActive);
+    let g = groups[groups.length-1];
+    if(!g || g.ws!==ws){ g = {ws, items:[], vol:0, deload:false}; groups.push(g); }
+    g.items.push(it);
+    if(it.kind==='finished'){
+      const log = LOGS[it.idx];
+      g.vol += window.MC_LIFT_HISTORY ? MC_LIFT_HISTORY.workoutVolume(log) : 0;
+      if(isDeloadEntry(log)) g.deload = true;
+    }
+  });
+  // D12: this week and last week stay open; older weeks fold to one line.
+  const lastWeek = weekStart(weekStart(Date.now()) - 86400000);
+  const sec = inActive ? 'a' : 's';
+  let html = '', foldedLabel = false;
+  groups.forEach((g, i)=>{
+    const label = g.ws ? weekLabel(g.ws) : 'Undated';
+    const sum = weekSummary(g, groups[i+1]);
+    const dl = g.deload ? '<span class="wk-deload">Deload</span>' : '';
+    const key = sec+'|'+g.ws;
+    if(g.ws >= lastWeek){
+      html += `<div class="wk-head"><div class="week-label">${escH(label)}${dl}</div><div class="wk-sum">${sum}</div></div>`;
+      g.items.forEach(it=>{ html += renderSessionCard(it.kind, it.idx, it.prog, inActive); });
+      return;
+    }
+    if(!foldedLabel){ foldedLabel = true; html += `<div class="wk-head"><div class="week-label">Older weeks</div></div>`; }
+    const open = OPEN_WEEKS.has(key);
+    html += `<button type="button" class="wk-fold${open?' open':''}" data-fold="${escH(key)}" aria-expanded="${open}">
+        <span class="wk-fold-txt"><span class="wk-fold-t">${escH(label)}${dl}</span><span class="wk-sum">${sum}</span></span>
+        <span class="wk-fold-chev" aria-hidden="true">›</span>
+      </button>`;
+    if(open) g.items.forEach(it=>{ html += renderSessionCard(it.kind, it.idx, it.prog, inActive); });
   });
   return html;
 }
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('.wk-fold[data-fold]');
+  if(b) toggleWeek(b.dataset.fold);
+});
 // D3: the header reads the program's own schedule record through
 // mc-program-progress.js, the same day model Home's hero uses. A program with
 // no schedule gets a plain count rather than an invented progress bar.
@@ -755,7 +895,7 @@ function renderHistory(){
   }
 
   // H3: Clear all lives in Settings now; this line says where.
-  html += `<div class="lp-hint">Tap ⋯ on a card to delete it, or long-press the card.</div>` +
+  html += `<div class="lp-hint">Tap ⋯ on a card to delete it, or long-press the card. Undo shows for a few seconds after.</div>` +
           `<a class="lp-link" href="workout-settings.html#account">Clear all history in Settings →</a>`;
   content.innerHTML = html;
 }
@@ -776,10 +916,13 @@ document.addEventListener('click', e => {
 })(0);
 
 // ---- top-level render ---------------------------------------------------
-let LOGS = [], DAILY = [];
+let LOGS = [], DAILY = [], ANN = {};
 function render(){
-  LOGS = getLogs();
-  DAILY = dailyEntries();
+  // a delete waiting on its Undo bar is already gone from the view
+  LOGS = getLogs().filter(l=>!isPending('finished', MC_LOG.workoutKey(l)));
+  DAILY = dailyEntries().filter(e=>!isPending('daily', e.date+'|'+e.pid));
+  ANN = {};
+  try{ if(window.MC_LIFT_HISTORY) ANN = MC_LIFT_HISTORY.annotate(LOGS); }catch(e){ ANN = {}; }
 
   let totalSets = 0, totalPRs = 0;
   LOGS.forEach(log=>{
