@@ -519,6 +519,7 @@ copied below word for word, not summarized.
 | Home plan | [`command-center-roadmap.md`](command-center-roadmap.md) |
 | Foundational Fitness plan | [`foundational-fitness-roadmap.md`](foundational-fitness-roadmap.md) |
 | History plan | [`history-redesign-roadmap.md`](history-redesign-roadmap.md) |
+| Programs tab plan | [`programs-tab-roadmap.md`](programs-tab-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 

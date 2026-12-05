@@ -109,23 +109,35 @@ def rgba(rgb, a):
     return "rgba(%d,%d,%d,%s)" % (rgb[0], rgb[1], rgb[2], a)
 
 
+# Programs tab card look (programs-tab-roadmap.md, owner's pick D, "corner
+# glow"): the program colour glows from the card's top-right corner over a
+# plain ground, with a 1px top edge in the colour itself. That edge keeps the
+# hex check-program-colors.js matches against mc-pm-data.js, and it is what
+# still names the program in Sand, where a glow on a pale ground is faint.
+# The Home rail cards keep the wash; only #scr-programs uses this.
+GLOW_AT = "radial-gradient(130%% 110%% at 100%% 0%%,%s 0%%,transparent 58%%)"
+SAND_CARD = (255, 253, 248)
+
+
+def glow_bg(rgb, alpha, ground):
+    return GLOW_AT % rgba(rgb, alpha) + ",rgb(%d,%d,%d)" % ground
+
+
 def render_cards_dark_flagship(programs):
     flagship = [p for p in programs if p["tier"] == "flagship"]
     out = []
     for p in flagship:
         rgb = hex_to_rgb(p["color"])
         out.append(
-            "#scr-programs .cat-card.%s{background:linear-gradient(160deg,%s,%s);"
-            "border:1px solid %s;border-top:2.5px solid %s;"
+            "#scr-programs .cat-card.%s{background:%s;"
+            "border:1px solid %s;border-top:1px solid %s;"
             "--fs-rest:0 4px 20px %s;--fs-peak:0 6px 30px %s;--fs-ring:0 0 0 1px %s;}\n"
             "#scr-programs .cat-card.%s .cat-icon{background:%s;}\n"
-            "#scr-programs .cat-card.%s .cat-tag{background:%s;border:1px solid %s;color:%s;}\n"
             "#scr-programs .cat-card.%s:active{box-shadow:0 0 0 2px %s,0 0 26px %s!important;}" % (
-                p["id"], rgba(rgb, ".16"), rgba(CARD_GROUND, ".5"),
-                rgba(rgb, FLAGSHIP_BORDER_ALPHA), p["color"],
+                p["id"], glow_bg(rgb, ".34", CARD_GROUND),
+                rgba(rgb, ".22"), p["color"],
                 rgba(rgb, ".18"), rgba(rgb, ".4"), rgba(rgb, ".22"),
                 p["id"], rgba(rgb, ".18"),
-                p["id"], rgba(rgb, ".2"), rgba(rgb, ".4"), p["tagTint"],
                 p["id"], p["color"], rgba(rgb, ".55"),
             )
         )
@@ -138,14 +150,12 @@ def render_cards_dark_influencer(programs):
     for p in influencer:
         rgb = hex_to_rgb(p["color"])
         inf_out.append(
-            "#scr-programs .cat-card.%s{background:linear-gradient(160deg,%s,%s);"
-            "border:1px solid %s;border-top:2px solid %s;}\n"
+            "#scr-programs .cat-card.%s{background:%s;"
+            "border:1px solid %s;border-top:1px solid %s;}\n"
             "#scr-programs .cat-card.%s .cat-icon{background:%s;}\n"
-            "#scr-programs .cat-card.%s .cat-tag{background:%s;border:1px solid %s;color:%s;}\n"
             "#scr-programs .cat-card.%s:active{box-shadow:0 0 0 2px %s,0 0 24px %s;}" % (
-                p["id"], rgba(rgb, ".14"), rgba(CARD_GROUND, ".5"), rgba(rgb, ".26"), p["color"],
+                p["id"], glow_bg(rgb, ".34", CARD_GROUND), rgba(rgb, ".22"), p["color"],
                 p["id"], rgba(rgb, ".18"),
-                p["id"], rgba(rgb, ".2"), rgba(rgb, ".4"), p["tagTint"],
                 p["id"], p["color"], rgba(rgb, ".5"),
             )
         )
@@ -182,15 +192,11 @@ def render_cards_light(programs):
 
     def block(p, bg_alpha):
         rgb = hex_to_rgb(p["color"])
-        lines = ["html[data-theme=\"light\"] #scr-programs .cat-card.%s{background:linear-gradient(160deg,%s,%s);}" % (
-            p["id"], rgba(rgb, bg_alpha), rgba((245, 242, 236), ".92"))]
-        if p["tagTintLight"]:
-            lines.append("html[data-theme=\"light\"] #scr-programs .cat-card.%s .cat-tag{color:%s;}" % (
-                p["id"], p["tagTintLight"]))
-        return "\n".join(lines)
+        return "html[data-theme=\"light\"] #scr-programs .cat-card.%s{background:%s;}" % (
+            p["id"], glow_bg(rgb, bg_alpha, SAND_CARD))
 
-    flagship_block = "\n".join(block(p, ".14") for p in flagship)
-    influencer_block = "\n".join(block(p, ".13") for p in influencer)
+    flagship_block = "\n".join(block(p, ".24") for p in flagship)
+    influencer_block = "\n".join(block(p, ".24") for p in influencer)
     return (flagship_block + "\n"
             "/* MARKET:STRIP influencer-css START */\n"
             + influencer_block + "\n"
