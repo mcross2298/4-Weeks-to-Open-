@@ -57,6 +57,8 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
 .ws-row[aria-checked="true"] .ws-switch::after{transform:translateX(20px);}
 @media (prefers-reduced-motion:reduce){.ws-switch,.ws-switch::after{transition:none;}}
 .ws-chev{flex-shrink:0;font-size:var(--fs-xl);color:var(--muted);}
+.ws-danger{color:#f87171;}
+html[data-theme="light"] .ws-danger{color:#b42318;}
 /* SP3: a choice of a few (theme, density, text size) and the accent swatches */
 .ws-pick{padding:14px 0;border-bottom:1px solid var(--hairline);}
 .ws-pick:last-child{border-bottom:none;}
@@ -154,6 +156,9 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
         <span class="ws-chev" aria-hidden="true">›</span></button>
       <button type="button" class="ws-row" id="wsInstall">
         <span class="ws-text"><span class="ws-name">Install app</span><span class="ws-sub" id="wsInstallSub">Add MC Training to your home screen.</span></span>
+        <span class="ws-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="ws-row" id="wsClearLogs">
+        <span class="ws-text"><span class="ws-name ws-danger">Clear workout history</span><span class="ws-sub">Delete every logged workout, and any session in progress, on every phone you're signed in on. To remove one workout, use ⋯ on its card in History.</span></span>
         <span class="ws-chev" aria-hidden="true">›</span></button>
     </div>
   </section>
@@ -466,6 +471,25 @@ html[data-theme="light"] .ws-row[aria-checked="true"] .ws-switch{background:#826
     toast.textContent = msg; toast.classList.add('show');
     setTimeout(function () { toast.classList.remove('show'); }, 3200);
   }
+
+  // History redesign H3: Clear all moved here from the foot of History's list,
+  // where it sat one scroll past the last card. Same two stores as before:
+  // finished workouts (recorded as deleted, so a sync cannot bring them back,
+  // R1 / D-24) and live sessions not yet finished (mc_daily_v1).
+  var clearRow = document.getElementById('wsClearLogs');
+  if (!window.MC_LOG || !MC_LOG.clearWorkouts || !window.MC_SHEET) clearRow.hidden = true;
+  clearRow.addEventListener('click', function () {
+    var n = 0;
+    try { n = (MC_LOG.readAllWorkouts ? MC_LOG.readAllWorkouts() : MC_LOG.readWorkoutLog()).length; } catch (e) {}
+    MC_SHEET.confirm((n ? 'Delete all ' + n + ' logged workout' + (n === 1 ? '' : 's') : 'Delete your workout history') +
+      ', including sessions in progress, on every phone you\u2019re signed in on? This cannot be undone. Back up first if you might want them.',
+      { ok: 'Delete all', danger: true }).then(function (ok) {
+      if (!ok) return;
+      MC_LOG.clearWorkouts();
+      try { localStorage.removeItem('mc_daily_v1'); } catch (e) {}
+      say('Workout history cleared.');
+    });
+  });
 
   // Notifications: not staged with the switches above. The permission prompt
   // has to come from the tap itself, so this acts immediately.

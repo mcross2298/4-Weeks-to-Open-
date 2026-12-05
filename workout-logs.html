@@ -107,14 +107,6 @@ html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:va
 .empty-sub{font-size:var(--fs-sm);color:var(--muted);line-height:1.6;margin-bottom:20px;}
 .empty-btn{display:inline-block;padding:12px 24px;background:#d4af37;color:#000;border-radius:12px;font-size:var(--fs-md);font-weight:900;text-decoration:none;letter-spacing:0.03em;}
 
-/* Clear btn */
-.clear-btn{
-  display:block;width:100%;min-height:48px;padding:12px;
-  background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);
-  border-radius:12px;color:#f87171;font-size:var(--fs-sm);font-weight:700;
-  cursor:pointer;font-family:inherit;margin-top:16px;letter-spacing:0.03em;
-}
-.clear-btn:active{background:rgba(239,68,68,0.15);}
 .lp-hint{font-size:var(--fs-2xs);color:var(--muted);font-weight:600;margin-bottom:12px;}
 
 /* every history card is tappable now */
@@ -155,7 +147,8 @@ html[data-theme="light"] .set-pr,html[data-theme="light"] .log-tag.gold{color:va
 .sa-chip{flex-shrink:0;min-height:48px;padding:0 16px;border-radius:24px;border:1px solid rgba(255,255,255,0.1);background:#111;
   color:var(--muted);font-size:var(--fs-xs);font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;}
 .sa-chip.on{background:rgba(212,175,55,0.12);border-color:rgba(212,175,55,0.4);color:#d4af37;}
-.lp-hint{margin-top:18px;}
+.lp-hint{margin-top:18px;line-height:1.6;}
+.lp-link{display:flex;align-items:center;min-height:48px;font-size:var(--fs-xs);font-weight:800;color:var(--muted);text-decoration:none;}
 html[data-theme="light"] .ap-card{background:#faf7f0;border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .ap-name{color:#1c1a17;}
 html[data-theme="light"] .ap-cta{color:var(--accent,#826919);}
@@ -761,8 +754,9 @@ function renderHistory(){
     html += renderWeeks(standalone.filter(it=>saFilter==='all' || it.prog.id===saFilter), false);
   }
 
-  html += `<div class="lp-hint">Tap ⋯ on a card to delete it, or long-press the card.</div>`;
-  html += `<button class="clear-btn" onclick="clearLogs()">Clear all workout logs</button>`;
+  // H3: Clear all lives in Settings now; this line says where.
+  html += `<div class="lp-hint">Tap ⋯ on a card to delete it, or long-press the card.</div>` +
+          `<a class="lp-link" href="workout-settings.html#account">Clear all history in Settings →</a>`;
   content.innerHTML = html;
 }
 
@@ -797,20 +791,6 @@ function render(){
   document.getElementById('statPRs').textContent = totalPRs;
 
   renderHistory();
-}
-
-function clearLogs(){
-  // Bug: this only ever removed WL_KEY (banked/finished logs) — mc_daily_v1
-  // (live sessions tracked before "Finish Workout," including ones that
-  // never got finished and just sat there indefinitely) was never touched,
-  // so "Clear All" visibly did nothing whenever ghost daily entries were
-  // what the user was actually trying to clear.
-  askDelete('Clear all workout logs, including in-progress sessions? This cannot be undone.').then(ok=>{
-    if(!ok) return;
-    MC_LOG.clearWorkouts();          // R1 / D-24: recorded, so a sync can't restore them
-    localStorage.removeItem(DAILY_KEY);
-    render();
-  });
 }
 
 render();

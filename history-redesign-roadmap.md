@@ -49,8 +49,8 @@ of the list.
   display reader. Extra fields ride along in sync and the archive (R7).
 - **H2 — rebuild History.** One view per D1–D8, reading `mc_active_prog` and
   `mc-program-progress.js` for the header.
-- **H3 — Clear all moves to Settings, gates.** The
-  CI baselines this page is on. (Quick Tour copy moved into H2.)
+- **H3 — Clear all moves to Settings; CI green.** (Quick Tour copy moved
+  into H2.)
 
 ## H1 shipped (2026-12-05)
 
@@ -83,3 +83,13 @@ of the list.
   it uses `#5f4b12` (6.92:1).
 - **The Quick Tour moved into H2 from H3**, because the tabs it described no
   longer exist (Documentation currency rule).
+
+## H3 shipped (2026-12-05)
+
+- **Clear workout history** is a row in Settings → Account & data
+  (`#wsClearLogs`), with the in-app confirm naming how many workouts go. It
+  clears the same two stores History's button did: `MC_LOG.clearWorkouts()`
+  (recorded, so a sync cannot restore them) and `mc_daily_v1`. It acts at
+  once, like Notifications, rather than waiting for Save changes.
+- History's foot keeps a 48px "Clear all history in Settings →" row, so the
+  old place still says where it went.
