@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 202
-     mc-strain.js @ line 962
-     mc-finish.js @ line 1277
-     mc-supabase.js @ line 2222
-     mc-sync.js @ line 3279
-     mc-biometric.js @ line 4452
-     program-overrides.js @ line 4556
-     mc-hints.js @ line 5540
-     mc-card-actions.js @ line 5668
-     program-manager.js @ line 6911
-     mc-live-tracker.js @ line 8789
+     mc-strain.js @ line 1025
+     mc-finish.js @ line 1340
+     mc-supabase.js @ line 2295
+     mc-sync.js @ line 3352
+     mc-biometric.js @ line 4525
+     program-overrides.js @ line 4629
+     mc-hints.js @ line 5613
+     mc-card-actions.js @ line 5741
+     program-manager.js @ line 6984
+     mc-live-tracker.js @ line 8862
 */
 
 /* ---- mc-replace.js ---- */
@@ -898,6 +898,67 @@ try {
     return capLog(Array.isArray(arr) ? arr : []);
   }
 
+  // ---- the split a workout trained (history-redesign-roadmap.md H1) --------
+  // A finished workout used to carry only document.title, which on a page
+  // holding a whole program is the PROGRAM ("The Modality Matrix — Phase 1"),
+  // so History could not say which day was lifted. Resolved at Finish, in
+  // order of trust:
+  //   1. a page that reports its open program day (MC_PROGRAM_DAY): the
+  //      schedule record's own title for that day, plus prog/week/day;
+  //   2. the open day card's .day-session text (the engines' shared markup);
+  //   3. nothing -- splitTitle() then cleans the saved name instead.
+  // Never throws, and returns null rather than a guess.
+  function splitOf(win) {
+    var w = win || (typeof window !== 'undefined' ? window : null);
+    if (!w) return null;
+    try {
+      var PDY = w.MC_PROGRAM_DAY, PP = w.MC_PROGRAM_PROGRESS, D = w.MC_PM_DATA;
+      var d = PDY && PDY.current && PDY.current();
+      if (d && PP && D && typeof D.program === 'function') {
+        var p = D.program(d.prog), sc = p && p.schedule;
+        var def = sc && PP.defFromSchedule ? PP.defFromSchedule(sc) : null;
+        var rec = def ? PP.get(d.prog, def) : null;
+        var n = PDY.dayNumber ? PDY.dayNumber() : null;
+        var wid = (rec && n) ? PP.workoutFor(rec, n) : null;
+        var days = (sc && sc.days) || [];
+        for (var i = 0; i < days.length; i++) {
+          if (days[i] && days[i].id === wid && days[i].title) {
+            return { split: String(days[i].title), prog: d.prog, week: d.week, day: n };
+          }
+        }
+      }
+    } catch (e) {}
+    try {
+      var doc = w.document;
+      var els = doc ? doc.querySelectorAll('.day-card.open .day-session') : [];
+      var names = [];
+      for (var j = 0; j < els.length; j++) {
+        var t = String(els[j].textContent || '').replace(/\s+/g, ' ').trim();
+        if (t && names.indexOf(t) < 0) names.push(t);
+      }
+      if (names.length) return { split: names.join(' + ').slice(0, 80) };
+    } catch (e) {}
+    return null;
+  }
+
+  // The one display reader: the saved split, else the saved name with the
+  // program prefixes and suffixes page titles carry ("MC — ", "PMC – ",
+  // "Split #3 – ", " · Split #4 TUT") taken off. Entries are never rewritten.
+  // `progName`, when given, stops a cleanup that would leave only the program
+  // ("Split 3 — Everything Under the Kitchen Sink" is not a split called
+  // "Everything Under the Kitchen Sink").
+  function splitTitle(entry, progName) {
+    if (!entry || typeof entry !== 'object') return 'Workout';
+    if (entry.split) return String(entry.split);
+    var t = String(entry.workoutName || '').trim();
+    var c = t.replace(/^(?:MC|PMC|STNDR)\s*[—–-]\s*/, '')
+             .replace(/^Split\s*#?\d+\s*[—–-]\s*/i, '')
+             .replace(/\s*·\s*Split\s*#?\d+.*$/i, '')
+             .trim();
+    if (c && progName && c.toLowerCase() === String(progName).trim().toLowerCase()) c = t;
+    return c || t || 'Workout';
+  }
+
   if (typeof window !== 'undefined') {
     window.MC_LOG = window.MC_LOG || {};
     // UX review #2: how the three headline figures on Stats and History are
@@ -937,6 +998,8 @@ try {
     window.MC_LOG.readAllWorkouts = readAllWorkouts;
     window.MC_LOG.LOG_CAP = LOG_CAP;
     window.MC_LOG.sessionSets = sessionSets;
+    window.MC_LOG.splitOf = splitOf;             // history redesign H1
+    window.MC_LOG.splitTitle = splitTitle;
   }
 
   // Node-side hook so tools/test-mc-numeric-guards.js can call the real
@@ -951,7 +1014,7 @@ try {
       workoutKey: workoutKey, mergeWorkoutLogs: mergeWorkoutLogs,
       compactWorkout: compactWorkout, expandWorkout: expandWorkout, mergeArchive: mergeArchive,
       LOG_CAP: LOG_CAP, pruneDeleted: pruneDeleted, DEL_KEEP_MS: DEL_KEEP_MS,
-      sessionSets: sessionSets
+      sessionSets: sessionSets, splitOf: splitOf, splitTitle: splitTitle
     };
   }
 })();
@@ -1478,6 +1541,16 @@ try {
       prs:prs,
       setsChecked:getCheckedSets()
     };
+    // History redesign H1: the split this session trained ("Chest", "Push"),
+    // so History can title the card by the day lifted, not the page. Extra
+    // fields ride along in sync and the archive (R7's lossless compact form).
+    try{
+      var sp=_mcLog().splitOf&&_mcLog().splitOf();
+      if(sp&&sp.split){
+        entry.split=sp.split;
+        if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
+      }
+    }catch(e){}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
