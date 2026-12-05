@@ -24,6 +24,7 @@ const cases = [
   [{ type: 'pr' }, 'workout-logs.html', true],
   [{ type: 'checkin' }, 'stats.html', false],
   [{ type: 'streak' }, 'dashboard.html', false],
+  [{ type: 'rest' }, 'dashboard.html', true],
   [{ type: 'nope' }, 'dashboard.html', false],
   [{ type: 'constructor' }, 'dashboard.html', false],
   [{ type: '__proto__' }, 'dashboard.html', false],
@@ -57,7 +58,8 @@ if (m) {
 const senders = [
   ['mc-setlog.js', /type: 'pr'/g, 2],
   ['dashboard.html', /sendPush\(\{type:'streak'/g, 1],
-  ['supabase/functions/weekly-checkin/index.ts', /type: "checkin"/g, 1]
+  ['supabase/functions/weekly-checkin/index.ts', /type: "checkin"/g, 1],
+  ['supabase/functions/rest-push/index.ts', /type: "rest"/g, 1]
 ];
 for (const [f, re, n] of senders) {
   const c = (read(f).match(re) || []).length;
@@ -79,6 +81,10 @@ check('push-notify skips a muted type', /store_key", "mc_notify_v1"[\s\S]{0,200}
 const wc = read('supabase/functions/weekly-checkin/index.ts');
 check('weekly-checkin reads mc_notify_v1', /"mc_notify_v1"\]/.test(wc) && /\.checkin === false/.test(wc));
 check('weekly-checkin skips a muted user', /if \(body === null\) \{ muted\+\+; continue; \}/.test(wc));
+const rp = read('supabase/functions/rest-push/index.ts');
+check('rest-push skips a muted user', /store_key", "mc_notify_v1"[\s\S]{0,200}prefs\.rest === false/.test(rp));
+check('mc-supabase.js restPush skips a muted schedule', /mc_notify_v1[\s\S]{0,80}muted\.rest === false/.test(read('mc-supabase.js')));
+check('a rest push replaces the last one (same tag)', R.tag({ type: 'rest' }) === 'mc-rest');
 check('mc_notify_v1 syncs per key', /'mc_notify_v1':\s*'dictBase'/.test(read('mc-sync.js')));
 
 // sw.js loads the router and routes the tap through it.
@@ -122,6 +128,8 @@ async function click(data, windows) {
   check('check-in tap focuses an open Stats window', r.focused[0] === B + 'stats.html' && !r.opened.length, JSON.stringify(r));
   r = await click({ type: 'streak' }, [B + 'dashboard.html?tab=programs']);
   check('streak tap focuses an open Home', r.focused.length === 1 && !r.opened.length, JSON.stringify(r));
+  r = await click({ type: 'rest' }, [B + 'mm-p1.html?day=2']);
+  check('rest tap mid-session focuses the open workout', r.focused[0] === B + 'mm-p1.html?day=2' && !r.opened.length, JSON.stringify(r));
   r = await click(null, []);
   check('an untyped push opens Home, as before SP1', r.opened[0] === './dashboard.html?from=push', JSON.stringify(r));
   r = await click({ type: 'stats' }, [B + 'workout-logs.html']);

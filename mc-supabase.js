@@ -881,6 +881,47 @@
     });
   }
 
+  // rest-push-roadmap.md: "10 secs left in your rest". The call is made the
+  // moment the page goes to the background, and iOS may freeze the page
+  // before an async getSession() resolves, so the token is cached while the
+  // page is still visible (primeRestPush(), called when a rest starts) and
+  // the request itself is a keepalive fetch fired synchronously.
+  var restAuth = null;
+  function primeRestPush() {
+    return ready.then(function (c) {
+      if (!c) return null;
+      return c.auth.getSession().then(function (r) {
+        var s = r && r.data && r.data.session;
+        restAuth = s ? s.access_token : null;
+        return restAuth;
+      });
+    }).catch(function () { return null; });
+  }
+  function restPushPost(token, payload) {
+    return fetch(SUPABASE_URL + '/functions/v1/rest-push', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_ANON_KEY },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('rest-push failed: ' + res.status);
+      return res.json();
+    });
+  }
+  // action: 'schedule' (with delayMs) or 'cancel'. Best-effort: callers
+  // swallow the rejection.
+  function restPush(action, delayMs) {
+    if (action === 'schedule') {
+      try {
+        var muted = JSON.parse(localStorage.getItem('mc_notify_v1') || '{}');
+        if (muted && muted.rest === false) return Promise.resolve({ scheduled: false, reason: 'muted' });
+      } catch (e) {}
+    }
+    var payload = action === 'schedule' ? { action: 'schedule', delay_ms: Math.max(0, Math.round(delayMs)) } : { action: 'cancel' };
+    if (restAuth) return restPushPost(restAuth, payload);
+    return primeRestPush().then(function (t) { return t ? restPushPost(t, payload) : null; });
+  }
+
   // All-time max weight for an exercise (used for PR detection).
   function getMaxWeight(exercise) {
     return ready.then(function (c) {
@@ -1048,6 +1089,8 @@
     callSubstitute: callSubstitute,
     savePushSubscription: savePushSubscription,
     deletePushSubscription: deletePushSubscription,
-    sendPush: sendPush
+    sendPush: sendPush,
+    primeRestPush: primeRestPush,   // rest-push-roadmap.md
+    restPush: restPush
   };
 })();

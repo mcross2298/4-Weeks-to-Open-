@@ -1046,3 +1046,42 @@ function addTimerPresets() {
 document.addEventListener('DOMContentLoaded', function() {
   setTimeout(addTimerPresets, 500);
 });
+
+// ── REST PUSH (rest-push-roadmap.md) ──
+// A Home Screen app's countdown stops when the phone is locked, so when the
+// page is hidden mid-rest the server is asked to push "10 secs left in your
+// rest" (supabase/functions/rest-push). Coming back to the page cancels it.
+// A rest with 12 s or less left when the page hides is not worth a push.
+// mc_rest_push_v1 (sessionStorage) says one is armed, so the next page load
+// in the app cancels it when the rest did not survive the navigation.
+const MC_REST_PUSH_KEY = 'mc_rest_push_v1';
+function _mcRestPushDelay(now, startTime, durationSecs) {
+  if (startTime == null || !(durationSecs > 0)) return null;
+  const endAt = startTime + durationSecs * 1000;
+  if (endAt - now <= 12000) return null;
+  return endAt - 10000 - now;
+}
+function _mcRestPushArm() {
+  const sb = window.MC_SB;
+  if (!sb || !sb.restPush) return;
+  const delay = _mcRestPushDelay(Date.now(), TMR.startTime, TMR.duration);
+  if (delay == null) return;
+  try { sessionStorage.setItem(MC_REST_PUSH_KEY, '1'); } catch (e) {}
+  sb.restPush('schedule', delay).catch(function () {});
+}
+function _mcRestPushDisarm() {
+  let armed = false;
+  try { armed = sessionStorage.getItem(MC_REST_PUSH_KEY) === '1'; sessionStorage.removeItem(MC_REST_PUSH_KEY); } catch (e) {}
+  const sb = window.MC_SB;
+  if (armed && sb && sb.restPush) sb.restPush('cancel').catch(function () {});
+}
+// Cache the auth token while the page is visible: a hiding page may be frozen
+// before an async lookup finishes.
+document.addEventListener('mc:rest-state', function (e) {
+  if (e.detail && e.detail.running && window.MC_SB && MC_SB.primeRestPush) MC_SB.primeRestPush();
+});
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'hidden') _mcRestPushArm(); else _mcRestPushDisarm();
+});
+// On load, after the shared modules (MC_SB) have run.
+window.addEventListener('load', function () { if (document.visibilityState !== 'hidden') _mcRestPushDisarm(); });

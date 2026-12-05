@@ -465,6 +465,8 @@ jobs:
         run: node tools/test-mc-push.js
       - name: Push tap routing (mc-push-route.js, SP1)
         run: node tools/test-mc-push-route.js
+      - name: Rest-timer push (mc-timer.js + rest-push, rest-push-roadmap.md)
+        run: node tools/test-mc-rest-push.js
       - name: Made-up athlete fixture (static, SP4)
         run: node tools/check-fixture.js
 

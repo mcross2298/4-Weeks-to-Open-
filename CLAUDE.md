@@ -169,6 +169,7 @@ node tools/check-topbar-inset.js       # sticky .topbar pins at top:0, absorbs t
 node tools/check-design-tokens.js      # font-weight on-scale; radius/size/hex ratchets; no cool dark neutral; no glob-closed CSS comment
 node tools/check-fixture.js [url]      # the made-up athlete: declared stores, MC_LOG reads it, key pages render it (SP4)
 node tools/test-mc-push-route.js       # where a tapped push opens; every sender's type and mute (SP1, SP2)
+node tools/test-mc-rest-push.js        # "10 secs left in your rest": armed on hide, cancelled on show, server contract (rest-push-roadmap.md)
 python3 tools/build-market.py --check  # no licensed content leaks into the Rolodex build
 ```
 
@@ -521,6 +522,7 @@ copied below word for word, not summarized.
 | History plan | [`history-redesign-roadmap.md`](history-redesign-roadmap.md) |
 | Programs tab plan | [`programs-tab-roadmap.md`](programs-tab-roadmap.md) |
 | Seven-area plan | [`app-areas-roadmap.md`](app-areas-roadmap.md) |
+| Rest-timer push | [`rest-push-roadmap.md`](rest-push-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 
@@ -547,7 +549,8 @@ point of view only. Read their decisions-on-record before changing Home.
 Four of them are easy to undo by accident. Home has **no verdict**: it shows
 figures, and the Readiness Brief stays as built. The app is **logbook and
 suggestions only**: it never changes a program, a load or a day. **No new
-push types** are added. An automatic action pauses after **two Undos in 30
+push types** are added, with one owner-approved exception: the `rest` push
+("10 secs left in your rest", 2026-12-05, [`rest-push-roadmap.md`](rest-push-roadmap.md)). An automatic action pauses after **two Undos in 30
 days**. The 12-month measure is friction in the gym: open to first set
 under 30 s, and one tap per unchanged set. Each PR keeps its own check-in.
 Scratch-listed.

@@ -40,6 +40,8 @@ Scratch-listed (`content-manifest.json`).
   change the app makes. It stays. Lighter stays a tap the athlete makes.
 - **What the kill switch covers.** Auto-finish, the one automatic action.
 - **Attention: none.** No push type is added (Command Center: "keep as is").
+  *Later (2026-12-05): the owner made one exception, the `rest` push
+  ("10 secs left in your rest"). See `rest-push-roadmap.md`.*
   The Done-for-you log is read when the app is opened, never pushed. The
   monthly friction report is a screen, not a notification.
 - **What is logged.** Whole seconds, tap counts and opens only, never which
