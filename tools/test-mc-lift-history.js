@@ -77,5 +77,28 @@ check('a tied record is dated to the first time', (() => { const t = H.liftRepor
 check('no name -> null', H.liftReport(log, '', Le) === null);
 check('15-rep sets give no estimate', H.liftReport([w('z', 1, 'X', [['Raise', [[20, 15]]]])], 'Raise', Le).sessions[0].e1rm === 0);
 
+console.log('programWeek (H6, planned vs done)');
+const days = [
+  { day: 8, position: 1, rest: false, workoutId: 'c' }, { day: 9, position: 2, rest: false, workoutId: 'a' },
+  { day: 10, position: 3, rest: false, workoutId: 'l' }, { day: 11, position: 4, rest: false, workoutId: 'z2' },
+  { day: 12, position: 5, rest: true, workoutId: null }];
+const defs = [{ id: 'c', title: 'Chest', sets: 12 }, { id: 'a', title: 'Arms', sets: 10 }, { id: 'l', title: 'Legs', sets: 15 }, { id: 'z2', title: 'Zone 2', sets: 0 }];
+function pw(id, day, lifts, prog, week) { const e = w(id, day, 'X', lifts, prog || 'mm'); e.week = week || 2; e.day = day; return e; }
+const ents = [
+  pw('w1', 8, [['Press', [[60, 8], [60, 8]]], ['Curl', [[30, 12]]]]),
+  pw('w2', 10, [['Squat', [[70, 10], [70, 10], [70, 10]]]]),
+  pw('other-prog', 9, [['Curl', [[30, 12]]]], 'ss'),
+  pw('other-week', 9, [['Curl', [[30, 12]]]], 'mm', 1),
+  w('no-week', 9, 'Arms', [['Curl', [[30, 12]]]])];
+const cls = n => ({ Press: 'Chest', Curl: 'Biceps', Squat: 'Legs' })[n] || 'Other';
+const P = H.programWeek({ entries: ents, prog: 'MM', week: 2, days, dayDefs: defs, classify: cls, L });
+check('lift days: 3 with planned sets (Zone 2 and rest excluded)', P.liftDays === 3, P.liftDays);
+check('lift days done: 2', P.liftDaysDone === 2, P.liftDaysDone);
+check('planned sets 37, done 6', P.plannedSets === 37 && P.doneSets === 6, [P.plannedSets, P.doneSets]);
+check('only this program and week count', P.days[1].logged === false && P.days[1].done === 0);
+check('day rows carry title, planned, done', P.days[0].title === 'Chest' && P.days[0].planned === 12 && P.days[0].done === 3 && P.days[4].title === 'Rest');
+check('muscles: done sets, most first', JSON.stringify(P.muscles) === JSON.stringify([{ label: 'Legs', sets: 3 }, { label: 'Chest', sets: 2 }, { label: 'Biceps', sets: 1 }]), P.muscles);
+check('nothing given -> an empty week, no throw', H.programWeek().days.length === 0);
+
 if (fails) { console.log('\n' + fails + ' failed'); process.exit(1); }
 console.log('\nall passed');

@@ -173,7 +173,7 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
   max-height:88vh;overflow-y:auto;transform:translateY(16px);transition:transform 0.2s;}
 .wl-overlay.open .wl-sheet{transform:translateY(0);}
 .wl-handle{width:36px;height:4px;background:rgba(255,255,255,0.18);border-radius:2px;
-  margin:0 auto 12px;padding:12px 0;box-sizing:content-box;cursor:pointer;
+  margin:0 auto 12px;padding:12px 0;box-sizing:content-box;background-clip:content-box;cursor:pointer;
   -webkit-tap-highlight-color:transparent;}
 .wl-sheet-title{font-size:calc(var(--fs-2xl) + 1px);font-weight:900;color:#fff;letter-spacing:-0.01em;margin-bottom:2px;}
 .wl-sheet-sub{font-size:var(--fs-xs);color:var(--muted);font-weight:600;margin-bottom:14px;}
@@ -183,6 +183,28 @@ html[data-theme="light"] .prog-bar-track{background:rgba(28,26,23,0.1);}
 .wl-resume-btn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;
   background:linear-gradient(90deg,#22d3ee,#34d399);color:#04121f;font-weight:900;
   font-size:var(--fs-md);text-decoration:none;margin-top:14px;}
+/* history redesign H6: the this-week row and sheet */
+.ap-week{display:block;width:100%;min-height:48px;margin-top:12px;padding:10px 0 0;border:0;border-top:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.ap-week-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:var(--fs-xs);font-weight:700;color:#ede7d9;}
+.ap-week-sets{color:var(--muted);font-weight:600;white-space:nowrap;}
+.ap-mus-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.ap-mus{font-size:var(--fs-2xs);font-weight:800;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,0.05);color:#ede7d9;border:1px solid rgba(255,255,255,0.07);}
+.wk-panel{background:#0d0d0d;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:12px;margin-top:12px;}
+.wk-panel-h{font-size:var(--fs-sm);font-weight:800;color:#fff;}
+.wk-panel-s{font-size:var(--fs-2xs);color:var(--muted);margin:2px 0 8px;line-height:1.5;}
+.wk-bar{display:grid;grid-template-columns:84px 1fr 32px;align-items:center;gap:10px;margin:7px 0;font-size:var(--fs-xs);font-weight:700;color:#ede7d9;}
+.wk-bar-t{height:10px;background:rgba(255,255,255,0.07);border-radius:5px;overflow:hidden;}
+.wk-bar-f{display:block;height:100%;background:var(--prog-color,#6f77e0);border-radius:5px;}
+.wk-bar-v{text-align:right;color:var(--muted);font-size:var(--fs-2xs);}
+.wk-plan{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:var(--fs-xs);font-weight:700;color:#ede7d9;}
+.wk-plan:last-child{border-bottom:none;}
+.wk-plan span:last-child{color:var(--muted);font-weight:600;text-align:right;}
+html[data-theme="light"] .ap-week{border-top-color:rgba(28,26,23,0.08);}
+html[data-theme="light"] .ap-week-row,html[data-theme="light"] .ap-mus{color:#1c1a17;}
+html[data-theme="light"] .ap-mus{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.1);}
+/* The bottom sheet stays dark in both themes, so its grey text keeps the
+   dark step: light's --muted (ink-6) is 3.23:1 on #111, ink-7 is 5.03:1. */
+.wl-sheet{--muted:var(--ink-7);}
 /* history redesign H4: comparisons, PR names, week summaries, folding, Undo */
 .set-row.has-cmp{flex-wrap:wrap;row-gap:2px;}
 .set-arw{font-weight:900;width:14px;text-align:center;font-size:var(--fs-sm);flex:none;}
@@ -823,7 +845,7 @@ function activeHeader(ap, items){
             <span class="prog-progress-pct">${pct}%</span>
           </div>
           <div class="prog-bar-track"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
-        </div>`;
+        </div>` + weekRow(ap, P, def, info.week);
     }catch(e){ body = ''; }
   }
   if(!body){
@@ -837,6 +859,56 @@ function activeHeader(ap, items){
       <a class="ap-cta" href="${escH(href)}">${escH(cta)} →</a>
     </div>`;
 }
+// ---- this program week, planned vs done (history redesign H6) --------------
+// D14: a row in the Active header, tap for the sheet. Planned sets are the
+// schedule's listed figure per day; sets per muscle are done sets only, since
+// nothing in the data splits a day's planned sets across its muscles.
+let WEEK = null;   // {ap, name, week, deload, data} for the sheet
+function muscleOf(name){
+  const M = window.MC_MUSCLES;
+  return M && M.classify ? (M.classify(name).label || 'Other') : 'Other';
+}
+function weekRow(ap, P, def, wk){
+  const PP = window.MC_PROGRAM_PROGRESS, H = window.MC_LIFT_HISTORY;
+  if(!H || !H.programWeek || !PP || !PP.week) return '';
+  const sc = P.schedule;
+  const data = H.programWeek({entries: LOGS, prog: ap.id, week: wk, days: PP.week(ap.id, wk, def), dayDefs: sc.days, classify: muscleOf});
+  if(!data.liftDays) return '';
+  WEEK = {ap, name: progLabel({name: ap.name || P.name}), week: wk, deload: !!(PP.isDeloadWeek && PP.isDeloadWeek(sc, wk)), data};
+  const chips = data.muscles.slice(0,4).map(m=>`<span class="ap-mus">${escH(m.label)} ${m.sets}</span>`).join('');
+  return `
+    <button type="button" class="ap-week" data-week-sheet aria-haspopup="dialog">
+      <span class="ap-week-row"><span>This week · ${data.liftDaysDone} of ${data.liftDays} lift days</span>
+      <span class="ap-week-sets">${data.doneSets} / ${WEEK.deload ? data.plannedSets + ' listed' : data.plannedSets + ' planned'} sets ›</span></span>
+      ${chips ? '<span class="ap-mus-row">'+chips+'</span>' : ''}
+    </button>`;
+}
+function openWeekSheet(){
+  if(!WEEK) return;
+  const d = WEEK.data, max = Math.max(1, ...d.muscles.map(m=>m.sets));
+  const bars = d.muscles.length ? d.muscles.map(m=>`
+      <div class="wk-bar"><span>${escH(m.label)}</span><span class="wk-bar-t"><span class="wk-bar-f" style="width:${Math.round(m.sets/max*100)}%"></span></span><span class="wk-bar-v">${m.sets}</span></div>`).join('')
+    : '<div class="wl-empty-note">No sets logged for this week yet.</div>';
+  const rows = d.days.map(r=>{
+    const right = r.rest ? 'Rest'
+      : r.logged ? (r.planned ? `${r.done} of ${r.planned} sets` : `${r.done} sets`) + (r.planned && r.done >= r.planned ? ' ✓' : '')
+      : 'not yet';
+    return `<div class="wk-plan"><span>Day ${r.day}${r.rest?'':' · '+escH(r.title)}</span><span>${escH(right)}</span></div>`;
+  }).join('');
+  const note = WEEK.deload
+    ? '<div class="wl-empty-note">This is a scheduled deload week. The listed sets are a normal week\'s; a deload runs fewer.</div>' : '';
+  document.getElementById('wlSheetBody').innerHTML = `
+    <div class="wl-sheet-title">Week ${WEEK.week} · ${escH(WEEK.name)}</div>
+    <div class="wl-sheet-sub">${d.liftDaysDone} of ${d.liftDays} lift days · ${d.doneSets} of ${d.plannedSets} ${WEEK.deload?'listed':'planned'} sets</div>
+    <div class="wk-panel"><div class="wk-panel-h">Sets per muscle</div><div class="wk-panel-s">Sets you logged this program week, by the lift's muscle.</div>${bars}</div>
+    <div class="wk-panel"><div class="wk-panel-h">Planned vs done</div><div class="wk-panel-s">The program's listed sets for each day, and what you logged on it.</div>${rows}</div>
+    ${note}`;
+  document.getElementById('wlOverlay').classList.add('open');
+}
+document.addEventListener('click', e=>{
+  if(e.target.closest && e.target.closest('[data-week-sheet]')) openWeekSheet();
+});
+
 let saFilter = 'all';   // Standalone filter chip, this page view only
 function setFilter(k){ saFilter = k; renderHistory(); }
 function renderHistory(){
@@ -921,6 +993,7 @@ document.addEventListener('click', e => {
 // ---- top-level render ---------------------------------------------------
 let LOGS = [], DAILY = [], ANN = {};
 function render(){
+  WEEK = null;
   // a delete waiting on its Undo bar is already gone from the view
   LOGS = getLogs().filter(l=>!isPending('finished', MC_LOG.workoutKey(l)));
   DAILY = dailyEntries().filter(e=>!isPending('daily', e.date+'|'+e.pid));
@@ -940,6 +1013,10 @@ function render(){
 }
 
 render();
+// H6: the muscle taxonomy (mc-muscle-map.js, catalog-first) loads at the foot
+// of the page, after the first render; draw once more when it is there so the
+// this-week row's muscle chips are named rather than all "Other".
+document.addEventListener('DOMContentLoaded', ()=>{ if(window.MC_MUSCLES) render(); });
 </script>
 <script>
 /* ── SMART BACK NAV ── */

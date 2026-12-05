@@ -166,7 +166,55 @@
     return out.sessions.length ? out : null;
   }
 
-  var api = { annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn,
+  // ---- one program week, planned vs done (H6, the Active header) ------------
+  // programWeek({ entries, prog, week, days, dayDefs, classify }) where
+  //   days     = MC_PROGRAM_PROGRESS.week(prog, week, def): [{ day, position, rest, workoutId }]
+  //   dayDefs  = the schedule's own days: [{ id, title, sets }]
+  //   classify = name -> muscle label (MC_MUSCLES.classify(name).label), optional
+  // A workout counts toward a day only when it saved that program, week and
+  // day at Finish (H1). Planned sets are the schedule's listed figure for the
+  // day; nothing here splits them across muscles, so muscles are done sets only.
+  function programWeek(o) {
+    o = o || {};
+    var L = o.L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var prog = lc(o.prog), week = parseInt(o.week, 10) || 0;
+    var defs = {};
+    (o.dayDefs || []).forEach(function (d) { if (d && d.id != null) defs[d.id] = d; });
+    var mine = (o.entries || []).filter(function (e) {
+      return e && typeof e === 'object' && lc(e.prog) === prog && parseInt(e.week, 10) === week;
+    });
+    var out = { days: [], liftDays: 0, liftDaysDone: 0, plannedSets: 0, doneSets: 0, muscles: [] };
+    var mus = {};
+    (o.days || []).forEach(function (info) {
+      if (!info) return;
+      var def = defs[info.workoutId] || null;
+      var planned = def ? (parseInt(def.sets, 10) || 0) : 0;
+      var done = 0, hit = false;
+      mine.forEach(function (e) {
+        if (parseInt(e.day, 10) !== info.day) return;
+        hit = true; done += setsOf(e, L).length;
+      });
+      var row = { day: info.day, position: info.position, rest: !!info.rest,
+                  title: info.rest ? 'Rest' : (def ? def.title : ''), planned: planned, done: done, logged: hit };
+      out.days.push(row);
+      if (!row.rest && planned > 0) {
+        out.liftDays++; out.plannedSets += planned;
+        if (hit) out.liftDaysDone++;
+      }
+      out.doneSets += done;
+    });
+    mine.forEach(function (e) {
+      setsOf(e, L).forEach(function (s) {
+        var m = o.classify ? (o.classify(s.name || '') || 'Other') : 'Other';
+        mus[m] = (mus[m] || 0) + 1;
+      });
+    });
+    out.muscles = Object.keys(mus).map(function (k) { return { label: k, sets: mus[k] }; })
+      .sort(function (a, b) { return b.sets - a.sets || (a.label < b.label ? -1 : 1); });
+    return out;
+  }
+
+  var api = { programWeek: programWeek, annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn,
               liftReport: liftReport, REP_COUNTS: REP_COUNTS };
   if (typeof window !== 'undefined') window.MC_LIFT_HISTORY = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

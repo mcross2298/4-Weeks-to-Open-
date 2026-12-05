@@ -170,3 +170,26 @@ The owner confirms between phases.
   on a row still deletes and does not also follow the link.
 - A lift the catalog does not carry (the fixture's "Flat DB Press") shows no
   muscle/equipment line and no same-movement panel rather than a guessed one.
+
+## H6 shipped (2026-12-05)
+
+- **"This week" in the Active header**, under the progress bar: lift days
+  done of the week's lift days, sets done of the listed sets, and the top four
+  muscles by sets. Tapping it opens the this-week sheet: sets per muscle (bars)
+  and each day's planned vs done. Both read
+  `MC_LIFT_HISTORY.programWeek()` (pure, Node-tested): a lift day is a non-rest
+  day with listed sets, and a workout counts when its saved `prog`, `week` and
+  `day` match. A workout saved before H1 carries none of them and is not
+  counted.
+- **Changed from mock-up 3: muscles show done sets only, with no planned
+  mark.** The schedule lists sets per day, not per muscle, so a per-muscle
+  target would have been invented.
+- **Planned sets are the schedule's listed, week-1 figure.** On a scheduled
+  deload week the sheet says "listed" instead of "planned" and adds a note
+  that a deload runs fewer, rather than inventing a deload count.
+- Muscles come from `MC_MUSCLES.classify()`, which loads at the foot of the
+  page, so History renders once more on `DOMContentLoaded` when it is there.
+- **The bottom sheet stays dark in both themes** (already true before H6), so
+  it now pins `--muted` to the dark step (ink-7, 5.03:1 on #111; light's
+  ink-6 was 3.23:1). Its drag handle painted its 12px touch padding as a
+  grey block; `background-clip:content-box` draws only the bar.
