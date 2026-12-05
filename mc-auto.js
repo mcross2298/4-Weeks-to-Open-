@@ -127,6 +127,7 @@
       sets: c.sets, prs: c.sets.filter(function (s) { return s.pr; }).length,
       setsChecked: c.sets.length, auto: true
     };
+    if (c.daily.split) entry.split = c.daily.split;   // history redesign H1
     if (!M.appendWorkout(entry)) return null;
     var daily = read(DAILY, {});
     delete daily[c.dailyKey];

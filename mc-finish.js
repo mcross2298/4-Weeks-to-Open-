@@ -202,6 +202,16 @@
       prs:prs,
       setsChecked:getCheckedSets()
     };
+    // History redesign H1: the split this session trained ("Chest", "Push"),
+    // so History can title the card by the day lifted, not the page. Extra
+    // fields ride along in sync and the archive (R7's lossless compact form).
+    try{
+      var sp=_mcLog().splitOf&&_mcLog().splitOf();
+      if(sp&&sp.split){
+        entry.split=sp.split;
+        if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
+      }
+    }catch(e){}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
