@@ -1184,6 +1184,12 @@ html[data-theme="light"] #scr-programs .prog-tool svg{stroke:#8a6a1f;}
 #condBody .cond-tag{font-family:var(--font-ui);font-size:var(--fs-2xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
 #condBody .cond-name{font-family:var(--font-display);font-weight:800;font-size:calc(var(--fs-xl) + 0.5px);color:var(--o-text);margin-bottom:5px;padding-right:24px;}
 #condBody .cond-meta{font-family:var(--font-ui);font-size:var(--fs-xs);color:var(--o-muted-2);line-height:1.5;padding-right:8px;}
+/* app-areas-roadmap.md A4: compact cards. One line of description (the full
+   text is on the routine page) and tighter padding; the chip row carries the
+   facts, the PB and when it was last done. */
+#condBody .cond-card{padding:13px 16px;}
+#condBody .cond-meta{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+#condBody .cond-stats{margin-top:9px;}
 #condBody .cond-stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;align-items:center;}
 #condBody .cond-stat{
   font-size:var(--fs-2xs);font-weight:700;color:var(--o-muted);
