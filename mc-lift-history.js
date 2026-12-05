@@ -214,8 +214,134 @@
     return out;
   }
 
+  // ---- search (H7) ------------------------------------------------------------
+  // search(entries, q, { L, extra }) -> null for an empty query, else
+  //   { lifts: [{ name, count, best: { w, r } }], workouts: [entry] newest first }
+  // Every word of the query must appear. A lift matches on its own name; a
+  // workout on its split, its saved name, any lift in it, or extra(entry) (the
+  // page passes the program's name, which the entry does not carry).
+  function search(entries, q, o) {
+    o = o || {};
+    var L = o.L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var words = lc(q).split(/\s+/).filter(Boolean);
+    if (!words.length) return null;
+    var hits = function (hay) { return words.every(function (w) { return hay.indexOf(w) >= 0; }); };
+    var lifts = {}, workouts = [];
+    (entries || []).filter(function (e) { return e && typeof e === 'object'; }).forEach(function (e) {
+      var by = liftsIn(setsOf(e, L)), names = [];
+      by.order.forEach(function (k) {
+        var g = by.by[k];
+        names.push(k);
+        if (!hits(k)) return;
+        var x = lifts[k] || (lifts[k] = { name: g.name, count: 0, best: null });
+        x.count++;
+        if (!x.best || g.top.w > x.best.w || (g.top.w === x.best.w && g.top.r > x.best.r)) x.best = { w: g.top.w, r: g.top.r };
+      });
+      var extra = o.extra ? [].concat(o.extra(e) || []) : [];
+      var hay = [e.split, e.workoutName].concat(extra, names).map(lc).join(' • ');
+      if (hits(hay)) workouts.push(e);
+    });
+    return {
+      lifts: Object.keys(lifts).map(function (k) { return lifts[k]; })
+        .sort(function (a, b) { return b.count - a.count || (lc(a.name) < lc(b.name) ? -1 : 1); }),
+      workouts: workouts.sort(function (a, b) { return tsOf(b) - tsOf(a); })
+    };
+  }
+
+  // ---- one finished block or phase (H7, the end-of-block summary) -------------
+  // blockSummary({ entries, prog, fromWeek, toWeek, weekDays, dayDefs,
+  //   deloadWeeks, isDone, ann, L })
+  //   weekDays(w)  -> MC_PROGRAM_PROGRESS.week(prog, w, def)
+  //   isDone(day)  -> the progress record banked that day (optional)
+  //   ann          -> annotate() over the whole log, so PRs match the cards:
+  //                   one per lift per workout, however many kinds it set
+  // -> { workouts, liftDays, liftDaysDone, sets, prs, first, last,
+  //      volume: { fromWeek, toWeek, pct } | null,
+  //      strength: [{ name, start, end, pct, dir, sessions }] }
+  // Strength is the estimated max (MC_LOG.e1rm, sets of 12 reps or fewer) of
+  // the first two workouts against the last two, or first against last when a
+  // lift was done two or three times. Volume compares the first week with the
+  // last non-deload week that has workouts. Nothing here records skipped sets,
+  // so there is no skip figure.
+  function blockSummary(o) {
+    o = o || {};
+    var L = o.L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var keyOf = (L && L.workoutKey) ? L.workoutKey : function (e) { return e.id || (e.pageId + '|' + e.date); };
+    var prog = lc(o.prog), from = parseInt(o.fromWeek, 10) || 1, to = parseInt(o.toWeek, 10) || from;
+    var deload = o.deloadWeeks || [];
+    var mine = (o.entries || []).filter(function (e) {
+      var w = e && typeof e === 'object' ? parseInt(e.week, 10) : NaN;
+      return isFinite(w) && lc(e.prog) === prog && w >= from && w <= to;
+    }).sort(function (a, b) { return tsOf(a) - tsOf(b); });
+    var out = { workouts: mine.length, liftDays: 0, liftDaysDone: 0, sets: 0, prs: 0,
+                first: mine.length ? mine[0] : null, last: mine.length ? mine[mine.length - 1] : null,
+                volume: null, strength: [] };
+    var weekVol = {};
+    for (var w = from; w <= to; w++) {
+      var pw = programWeek({ entries: mine, prog: prog, week: w, days: o.weekDays ? o.weekDays(w) : [], dayDefs: o.dayDefs, L: L });
+      out.liftDays += pw.liftDays;
+      pw.days.forEach(function (d) {
+        if (d.rest || !d.planned) return;
+        if (d.logged || (o.isDone && o.isDone(d.day))) out.liftDaysDone++;
+      });
+    }
+    var per = {}, order = [];
+    mine.forEach(function (e) {
+      var sets = setsOf(e, L);
+      out.sets += sets.length;
+      var wk = parseInt(e.week, 10);
+      weekVol[wk] = (weekVol[wk] || 0) + workoutVolume(e, L);
+      var a = (o.ann && o.ann[keyOf(e)]) || null;
+      if (a) Object.keys(a.lifts).forEach(function (k) { if ((a.lifts[k].prs || []).length) out.prs++; });
+      var by = liftsIn(sets);
+      by.order.forEach(function (k) {
+        var est = 0;
+        by.by[k].pairs.forEach(function (p) {
+          if (p[1] >= 1 && p[1] <= 12 && p[0] > 0 && L && L.e1rm) est = Math.max(est, L.e1rm(p[0], p[1], by.by[k].name));
+        });
+        if (!est) return;
+        if (!per[k]) { per[k] = { name: by.by[k].name, est: [] }; order.push(k); }
+        per[k].est.push(est);
+      });
+    });
+    var weeks = Object.keys(weekVol).map(Number).sort(function (a, b) { return a - b; });
+    var lastFull = weeks.filter(function (x) { return deload.indexOf(x) < 0; });
+    if (weeks.length && lastFull.length) {
+      var a0 = weeks[0], b0 = lastFull[lastFull.length - 1];
+      if (b0 !== a0 && weekVol[a0] > 0) out.volume = { fromWeek: a0, toWeek: b0, pct: Math.round((weekVol[b0] - weekVol[a0]) / weekVol[a0] * 100) };
+    }
+    var avg = function (xs) { return xs.reduce(function (t, x) { return t + x; }, 0) / xs.length; };
+    out.strength = order.map(function (k) { return per[k]; }).filter(function (x) { return x.est.length >= 2; })
+      .map(function (x) {
+        var n = x.est.length >= 4 ? 2 : 1;
+        var start = Math.round(avg(x.est.slice(0, n))), end = Math.round(avg(x.est.slice(-n)));
+        return { name: x.name, start: start, end: end, sessions: x.est.length,
+                 pct: start ? Math.round((end - start) / start * 100) : 0,
+                 dir: end > start ? 'up' : end < start ? 'down' : 'same' };
+      })
+      .sort(function (a, b) { return b.sessions - a.sessions || (lc(a.name) < lc(b.name) ? -1 : 1); });
+    return out;
+  }
+
+  // ---- one workout as a shareable card (H7) ----------------------------------
+  // shareModel(entry, annEntry, L) -> { lines: [{ name, w, r, pr }], sets, prs }
+  // One line per lift, its top set, marked when that workout set a record on
+  // it (the same named PRs the History card shows).
+  function shareModel(e, a, L) {
+    L = L || (typeof window !== 'undefined' ? window.MC_LOG : null);
+    var sets = setsOf(e, L), by = liftsIn(sets), prs = 0;
+    var lines = by.order.map(function (k) {
+      var g = by.by[k], la = (a && a.lifts && a.lifts[k]) || {};
+      var pr = !!(la.prs && la.prs.length);
+      if (pr) prs++;
+      return { name: g.name, w: g.top.w, r: g.top.r, pr: pr };
+    });
+    return { lines: lines, sets: sets.length, prs: prs };
+  }
+
   var api = { programWeek: programWeek, annotate: annotate, workoutVolume: workoutVolume, dayKeyOf: dayKeyOf, liftsIn: liftsIn,
-              liftReport: liftReport, REP_COUNTS: REP_COUNTS };
+              liftReport: liftReport, search: search, blockSummary: blockSummary, shareModel: shareModel,
+              REP_COUNTS: REP_COUNTS };
   if (typeof window !== 'undefined') window.MC_LIFT_HISTORY = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
