@@ -19,30 +19,29 @@
 <!-- MC:HEAD END -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
-body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
-.header{background:linear-gradient(90deg,#0d1f3c,#050d1a);padding:60px 20px 24px;border-bottom:1px solid rgba(212,175,55,0.15);position:relative;}
+body{background:var(--body-bg,var(--ink-1));min-height:100vh;padding-bottom:60px;}
+.header{background:var(--surface-bg);padding:60px 20px 20px;border-bottom:1px solid var(--border-faint);position:relative;}
 .back-link{position:absolute;top:18px;left:18px;color:#d4af37;text-decoration:none;font-size:13px;font-weight:700;background:rgba(212,175,55,0.12);padding:6px 14px;border-radius:20px;border:1px solid rgba(212,175,55,0.35);min-height:48px;display:inline-flex;align-items:center;box-sizing:border-box;}
 .header-inner{max-width:680px;margin:0 auto;}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:0.25em;color:#d4af37;text-transform:uppercase;margin-bottom:8px;}
-.title{font-size:var(--fs-title);font-weight:var(--fw-black);color:#fff;margin-bottom:10px;}
+.title{font-size:var(--fs-title);font-weight:var(--fw-black);color:var(--text);margin-bottom:6px;}
 .subtitle{font-size:13px;color:var(--muted);font-weight:600;}
 .content{max-width:680px;margin:0 auto;padding:0 16px;}
-.search-wrap{position:sticky;top:0;z-index:10;background:#050d1a;padding:14px 0 10px;border-bottom:1px solid rgba(255,255,255,0.06);}
-.search-box{width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:12px 16px 12px 40px;color:#ede7d9;font-size:16px;font-weight:600;outline:none;}/* 16px: no iOS focus-zoom */
+.search-wrap{position:sticky;top:0;z-index:10;background:var(--body-bg,var(--ink-1));padding:14px 0 10px;border-bottom:1px solid var(--border-faint);}
+.search-box{width:100%;background:var(--card-bg);border:1px solid var(--border-dim);border-radius:var(--r-md);padding:12px 16px 12px 40px;color:var(--text);font-size:16px;font-weight:600;outline:none;}/* 16px: no iOS focus-zoom */
 .search-box::placeholder{color:var(--muted2);}
 .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
 .search-rel{position:relative;}
 .filter-wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;-webkit-overflow-scrolling:touch;}
 .filter-wrap::-webkit-scrollbar{display:none;}
-.filter-btn{flex-shrink:0;min-height:48px;padding:6px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;letter-spacing:0.04em;transition:all 0.15s;display:inline-flex;align-items:center;box-sizing:border-box;}
+.filter-btn{flex-shrink:0;min-height:48px;padding:6px 14px;gap:7px;border-radius:var(--r-pill);border:1px solid var(--border-dim);background:var(--card-bg);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;letter-spacing:0.04em;transition:all 0.15s;display:inline-flex;align-items:center;box-sizing:border-box;}
 .filter-btn.active{background:rgba(212,175,55,0.2);border-color:rgba(212,175,55,0.5);color:#fbbf24;}
 .results-count{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:14px 0 8px;}
 .ex-list{display:flex;flex-direction:column;gap:6px;}
-.ex-item{background:#0d1f3c;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.chip-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.ex-item{background:var(--card-bg);border:1px solid var(--border-faint);border-radius:var(--r-md);padding:12px 14px;display:flex;align-items:center;gap:10px;}
 .ex-muscle-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-.ex-name{flex:1;font-size:13px;font-weight:700;color:#ede7d9;line-height:1.4;}
-.ex-programs{font-size:11px;color:var(--muted2);font-weight:600;margin-top:2px;}
-.ex-muscle-tag{font-size:14px;flex-shrink:0;}
+.ex-name{flex:1;font-size:var(--fs-md);font-weight:700;color:var(--text);line-height:1.4;}
 /* Touch floor (roadmap M1/D8): the star was 25x23 -- 202 of them visible at
    once, every one under the 44pt minimum, on the page with the most of them
    in the app. The .ex-item row is already 51px tall and the nearest
@@ -64,33 +63,33 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
    rgb(13,31,60) card -- 1.54:1, i.e. invisible. The control could only
    be discovered by tapping where you could not see anything, since only
    the favourited state (#d4af37, 7.61:1) ever rendered. #7b8ca6 gives
-   4.81:1 and still reads as the unset state against the gold. */
-.fav-btn{flex-shrink:0;background:none;border:none;font-size:19px;line-height:1;color:#918a7e;cursor:pointer;padding:0;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;margin-block:-13px;margin-inline-start:-23px;-webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s;}
+   4.81:1 and still reads as the unset state against the gold.
+   Seven-area roadmap item 17: the emoji muscle tag is gone (the dot says
+   it), so the inline-start margin only spans the 10px gap now and no
+   longer lies over the end of the exercise name. */
+.fav-btn{flex-shrink:0;background:none;border:none;font-size:19px;line-height:1;color:#918a7e;cursor:pointer;padding:0;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:flex-end;margin-block:-13px;margin-inline-start:-10px;-webkit-tap-highlight-color:transparent;transition:color .15s,transform .1s;}
 .fav-btn.on{color:#d4af37;}
 .fav-btn:active{transform:scale(0.85);}
-.master-group{border-radius:10px;overflow:hidden;border:1px solid rgba(212,175,55,0.2);background:#0d1f3c;}
+.master-group{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border-faint);background:var(--card-bg);}
 .master-header{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;}
-.master-header:active{background:#112240;}
-.master-chevron{font-size:11px;color:#d4af37;transition:transform 0.2s;flex-shrink:0;margin-left:auto;}
+.master-header:active{background:var(--ink-3);}
+.master-count{font-size:var(--fs-xs);font-weight:800;color:var(--muted);flex-shrink:0;}
+.master-chevron{font-size:11px;color:var(--accent);transition:transform 0.2s;flex-shrink:0;}
 .master-group.open .master-chevron{transform:rotate(180deg);}
-.master-label{font-size:11px;font-weight:800;letter-spacing:0.08em;color:#d4af37;text-transform:uppercase;margin-top:2px;}
-.variations{display:none;flex-direction:column;border-top:1px solid rgba(255,255,255,0.06);}
+.variations{display:none;flex-direction:column;border-top:1px solid var(--border-faint);}
 .master-group.open .variations{display:flex;}
-.var-item{background:#091525;padding:10px 14px 10px 34px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.var-item{background:var(--surface-bg);padding:10px 14px 10px 34px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-faint);}
 .var-item:last-child{border-bottom:none;}
-.var-name{flex:1;font-size:13px;font-weight:600;color:#a8a196;line-height:1.4;}
-.var-programs{font-size:11px;color:#1e3050;font-weight:600;margin-top:2px;}
+.var-name{flex:1;font-size:var(--fs-sm);font-weight:600;color:var(--text);line-height:1.4;}
 .var-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;opacity:0.6;}
 /* .empty-state / .empty-icon / .empty-text now come from base.css (L1 Phase C
    shared empty-state vocabulary) — local overrides removed to converge. */
-.lib-note{margin:14px 0 0;font-size:11px;color:var(--muted2);line-height:1.5;border-top:1px solid rgba(255,255,255,0.05);padding-top:12px;}
-.phase8-badge{display:inline-block;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);color:#d4af37;font-size:11px;font-weight:800;letter-spacing:0.1em;padding:2px 8px;border-radius:20px;margin-left:8px;text-transform:uppercase;vertical-align:middle;}
 /* Replace mode — arrived via ?replace= so the user can pick a swap */
 .replace-banner{background:linear-gradient(90deg,rgba(34,211,238,0.14),rgba(34,211,238,0.05));border:1px solid rgba(34,211,238,0.3);border-radius:10px;padding:11px 14px;margin:14px 0 0;color:#a5f3fc;font-size:13px;font-weight:700;line-height:1.5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .replace-banner strong{color:#22d3ee;}
 .replace-banner a{margin-left:auto;color:#a8a196;font-size:12px;font-weight:800;text-decoration:none;border:1px solid rgba(255,255,255,0.15);padding:5px 12px;border-radius:14px;-webkit-tap-highlight-color:transparent;}
 .ex-item.pickable,.var-item.pickable{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s,border-color .12s;}
-.ex-item.pickable:active,.var-item.pickable:active{background:#112240;border-color:rgba(34,211,238,0.4);}
+.ex-item.pickable:active,.var-item.pickable:active{background:var(--ink-3);border-color:rgba(34,211,238,0.4);}
 .pick-cue{font-size:11px;font-weight:800;color:#22d3ee;background:rgba(34,211,238,0.12);border:1px solid rgba(34,211,238,0.28);border-radius:14px;padding:3px 9px;flex-shrink:0;letter-spacing:0.04em;white-space:nowrap;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
@@ -103,7 +102,7 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
   <a href="dashboard.html" class="back-link">&larr; Home</a>
   <div class="header-inner">
     <div class="eyebrow">&#9889; MC Training</div>
-    <div class="title">Exercise Library <span class="phase8-badge">Phase 8</span></div>
+    <div class="title">Exercise Library</div>
     <div class="subtitle" id="totalCount">Loading...</div>
   </div>
 </div>
@@ -118,7 +117,6 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:60px;}
   </div>
   <div class="results-count" id="resultsCount"></div>
   <div class="ex-list" id="exList"></div>
-  <p class="lib-note">Global exercise catalog &mdash; Phase 8 updated. Set techniques (Cluster, Heavy, Warm-up, Finisher) appear in workout programs but are excluded here for clean browsing.</p>
 </div>
 <script src="exercise-catalog.js"></script>
 <script src="mc-exercise-catalog.js"></script>
@@ -200,7 +198,7 @@ function buildFilters(){
   for(var i=0;i<muscles.length;i++){
     var m=muscles[i];
     var cls="filter-btn"+(m===activeFilter?" active":"");
-    var label=(m==="★")?"★ Favorites":((MUSCLE_ICONS[m]||"")+" "+m);
+    var label=(m==="★")?"★ Favorites":(m==="All"?"All":'<span class="chip-dot" style="background:'+(MUSCLE_COLORS[m]||"var(--muted)")+'"></span>'+m);
     html+='<button class="'+cls+'" data-muscle="'+m+'" onclick="setFilter(this.dataset.muscle)">'+label+"</button>";
   }
   document.getElementById("filterWrap").innerHTML=html;
@@ -247,9 +245,9 @@ function buildMasterGroup(masterName,variations,muscle){
     +'<div class="ex-muscle-dot" style="background:'+col+';box-shadow:0 0 5px '+col+'44;"></div>'
     +'<div style="flex:1">'
     +'<div class="ex-name">'+esc(masterName)+"</div>"
-    +'<div class="master-label">'+esc(muscle)+' &nbsp;&middot;&nbsp; <span style="color:var(--muted);font-weight:700;">'+variations.length+" variations &mdash; tap to expand</span></div>"
     +"</div>"
-    +'<span class="master-chevron">&#9660;</span>'
+    +'<span class="master-count" aria-label="'+variations.length+' variations">'+variations.length+'</span>'
+    +'<span class="master-chevron" aria-hidden="true">&#9660;</span>'
     +"</div>"
     +'<div class="variations">'+varRows+"</div>"
     +"</div>";
@@ -269,7 +267,6 @@ function exItemHTML(ex){
     +'<div style="flex:1">'
     +'<div class="ex-name">'+esc(ex.name)+badge+"</div>"
     +"</div>"
-    +'<div class="ex-muscle-tag">'+(MUSCLE_ICONS[ex.muscle]||"")+"</div>"
     +cue
     +favBtnHTML(ex.name)
     +"</div>";

@@ -112,9 +112,11 @@
     }).join('');
     var wk = '';
     [1, 2, 3, 4, 6, 8, 12].forEach(function (n) {
-      wk += '<button class="wk-btn' + (n === prog.weeks ? ' sel' : '') + '" data-w="' + n + '">' + n + '</button>';
+      wk += '<button class="wk-btn' + (n === prog.weeks ? ' sel' : '') + '" data-w="' + n + '" role="radio" aria-checked="' + (n === prog.weeks) + '" aria-label="' + n + (n === 1 ? ' week' : ' weeks') + '">' + n + '</button>';
     });
     $('pWeeks').innerHTML = wk;
+    // the folded "Look" row previews what it holds (seven-area roadmap item 18)
+    $('pLookPrev').innerHTML = esc(prog.icon) + '<span class="swatch" style="background:' + prog.color + ';"></span>';
   }
 
   $('pIcons').addEventListener('click', function (e) {
