@@ -552,7 +552,7 @@ html[data-theme="light"] .bn-btn.bn-go{color:#fff;}
 @keyframes mcCurBreathe{0%,100%{box-shadow:var(--fs-rest);}50%{box-shadow:var(--fs-peak),var(--fs-ring);}}
 @keyframes mcCurBreatheRgb{0%,100%{box-shadow:0 4px 20px rgba(var(--cur-rgb),.16),0 0 0 1px rgba(var(--cur-rgb),.2);}50%{box-shadow:0 6px 32px rgba(var(--cur-rgb),.42),0 0 0 1px rgba(var(--cur-rgb),.4);}}
 @keyframes mcCurDot{50%{opacity:.3;}}
-#scr-programs .cat-card.is-current,#scr-dashboard .rail-card.is-current{animation:mcCurBreathe 4.6s ease-in-out infinite;}
+#scr-programs .yp-card.is-current,#scr-dashboard .rail-card.is-current{animation:mcCurBreathe 4.6s ease-in-out infinite;}
 #scr-dashboard #heroCard.is-current,#scr-dashboard #dmHero .mdh{animation:mcCurBreatheRgb 4.6s ease-in-out infinite;}
 #scr-dashboard #dmHero .mdh{--cur-rgb:var(--mdh-accent-rgb);}
 .cur-dot{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-ui);font-size:var(--fs-2xs);font-weight:700;color:var(--cur-c,var(--o-gold));white-space:nowrap;}
@@ -563,7 +563,7 @@ html[data-theme="light"] .cur-dot{color:var(--cur-cl,var(--cur-c,#8a6a1f));}
 #scr-dashboard .rail-card .cur-dot{position:absolute;right:12px;top:16px;}
 @media (prefers-reduced-motion:reduce){
   .is-current,#scr-dashboard #dmHero .mdh,.cur-dot::before{animation:none!important;}
-  #scr-programs .cat-card.is-current,#scr-dashboard .rail-card.is-current{box-shadow:var(--fs-peak),var(--fs-ring);}
+  #scr-programs .yp-card.is-current,#scr-dashboard .rail-card.is-current{box-shadow:var(--fs-peak),var(--fs-ring);}
 }
 html[data-motion="off"] .is-current,html[data-motion="off"] #scr-dashboard #dmHero .mdh,html[data-motion="off"] .cur-dot::before{animation:none!important;}
 /* Pinned "Your program" card + Home status rows (UX hybrid A) */
@@ -589,7 +589,7 @@ html[data-theme="light"] #scr-dashboard .hs-row{border-bottom-color:rgba(0,0,0,.
 #scr-dashboard #dmHero .mdh-btn-primary{background:var(--o-gold-grad);border-color:transparent;color:#1a1409;}
 #scr-dashboard #dmHero .mdh-eyebrow{letter-spacing:0;text-transform:none;font-weight:700;font-size:var(--fs-xs);}
 #scr-dashboard #dmBar .mwb-day-lbl{letter-spacing:0;text-transform:none;font-weight:700;}
-html[data-motion="off"] #scr-programs .cat-card.is-current,html[data-motion="off"] #scr-dashboard .rail-card.is-current{box-shadow:var(--fs-peak),var(--fs-ring);}
+html[data-motion="off"] #scr-programs .yp-card.is-current,html[data-motion="off"] #scr-dashboard .rail-card.is-current{box-shadow:var(--fs-peak),var(--fs-ring);}
 
 /* ── Tier labels — frame Flagship as the headline, Influencer as secondary ── */
 .tier-label{display:flex;align-items:center;gap:10px;margin:0 0 12px;
@@ -1036,108 +1036,89 @@ html[data-theme="light"] #scr-dashboard .tool-sub{color:#6b6459;}
 /* Chevron affordance (positioned via markup's trailing SVG) */
 #scr-programs .cat-chevron{position:absolute;right:18px;top:18px;flex-shrink:0;}
 
+/* Compact program card + layout (programs-tab-roadmap.md). One list on a
+   phone, two across from 560px, for the flagship and partner sections
+   alike. The icon shares the name's line; "Best for" and the facts chips
+   replace the tier tag, the description and the meta line. */
+#scr-programs #flagGrid,#scr-programs .influencer-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+@media (min-width:560px){#scr-programs #flagGrid,#scr-programs .influencer-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+#scr-programs .cat-card.cat-pc{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-lg);margin-bottom:0;}
+#scr-programs .cat-pc .cat-row{display:flex;align-items:center;gap:12px;}
+#scr-programs .cat-pc .cat-icon{width:36px;height:36px;margin:0;flex-shrink:0;}
+#scr-programs .cat-pc .cat-name{flex:1;min-width:0;font-size:var(--fs-xl);padding-right:0;}
+#scr-programs .cat-pc .cat-chevron,#scr-programs .cat-pc .cur-dot{position:static;flex-shrink:0;}
+#scr-programs .cat-for{font-size:var(--fs-sm);line-height:1.45;color:var(--o-muted);display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#scr-programs .cat-facts{display:flex;flex-wrap:wrap;gap:6px;}
+#scr-programs .cat-fact{font-size:var(--fs-xs);font-weight:700;padding:4px 10px;border-radius:var(--r-pill);background:rgba(255,255,255,.07);color:var(--o-muted);}
+html[data-theme="light"] #scr-programs .cat-fact{background:rgba(28,26,23,.07);}
+
+/* Tools row: Library, Build, Collections under the pinned program */
+#scr-programs .prog-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px;}
+#scr-programs .prog-tool{display:flex;flex-direction:column;gap:8px;min-height:84px;padding:12px;border-radius:var(--r-lg);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:var(--o-text);transition:transform .12s ease;}
+#scr-programs .prog-tool:active{transform:scale(.97);}
+#scr-programs .prog-tool-name{font-family:var(--font-ui);font-weight:700;font-size:var(--fs-sm);line-height:1.3;}
+#scr-programs .prog-tool-sub{font-weight:600;font-size:var(--fs-xs);color:var(--o-muted);}
+html[data-theme="light"] #scr-programs .prog-tool{background:rgba(28,26,23,.03);border-color:rgba(28,26,23,.1);}
+html[data-theme="light"] #scr-programs .prog-tool svg{stroke:#8a6a1f;}
+
+/* Pinned card's Continue button */
+#scr-programs .yp-open{display:block;text-decoration:none;color:inherit;}
+#scr-programs .yp-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:14px;padding:0 14px;border-radius:var(--r-md);background:var(--o-gold-grad);color:#1a1409;font-family:var(--font-ui);font-weight:800;font-size:var(--fs-lg);text-decoration:none;}
+#scr-programs .yp-go:active{transform:scale(.985);}
+
 /* Per-program accent tokens — flagship + influencer (DG-5: generated by
    tools/gen-program-css.py from mc-pm-data.js — do not hand-edit) */
 /* AUTOGEN:PROGRAM-CARDS-DARK START */
-#scr-programs .cat-card.ss{background:linear-gradient(160deg,rgba(201,80,90,.16),rgba(21,20,19,.5));border:1px solid rgba(201,80,90,.28);border-top:2.5px solid #c9505a;--fs-rest:0 4px 20px rgba(201,80,90,.18);--fs-peak:0 6px 30px rgba(201,80,90,.4);--fs-ring:0 0 0 1px rgba(201,80,90,.22);}
+#scr-programs .cat-card.ss{background:radial-gradient(130% 110% at 100% 0%,rgba(201,80,90,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(201,80,90,.22);border-top:1px solid #c9505a;--fs-rest:0 4px 20px rgba(201,80,90,.18);--fs-peak:0 6px 30px rgba(201,80,90,.4);--fs-ring:0 0 0 1px rgba(201,80,90,.22);}
 #scr-programs .cat-card.ss .cat-icon{background:rgba(201,80,90,.18);}
-#scr-programs .cat-card.ss .cat-tag{background:rgba(201,80,90,.2);border:1px solid rgba(201,80,90,.4);color:#fda4af;}
 #scr-programs .cat-card.ss:active{box-shadow:0 0 0 2px #c9505a,0 0 26px rgba(201,80,90,.55)!important;}
 
-#scr-programs .cat-card.pmc{background:linear-gradient(160deg,rgba(139,127,240,.16),rgba(21,20,19,.5));border:1px solid rgba(139,127,240,.28);border-top:2.5px solid #8b7ff0;--fs-rest:0 4px 20px rgba(139,127,240,.18);--fs-peak:0 6px 30px rgba(139,127,240,.4);--fs-ring:0 0 0 1px rgba(139,127,240,.22);}
+#scr-programs .cat-card.pmc{background:radial-gradient(130% 110% at 100% 0%,rgba(139,127,240,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(139,127,240,.22);border-top:1px solid #8b7ff0;--fs-rest:0 4px 20px rgba(139,127,240,.18);--fs-peak:0 6px 30px rgba(139,127,240,.4);--fs-ring:0 0 0 1px rgba(139,127,240,.22);}
 #scr-programs .cat-card.pmc .cat-icon{background:rgba(139,127,240,.18);}
-#scr-programs .cat-card.pmc .cat-tag{background:rgba(139,127,240,.2);border:1px solid rgba(139,127,240,.4);color:#c4bdfa;}
 #scr-programs .cat-card.pmc:active{box-shadow:0 0 0 2px #8b7ff0,0 0 26px rgba(139,127,240,.55)!important;}
 
-#scr-programs .cat-card.mc{background:linear-gradient(160deg,rgba(216,180,99,.16),rgba(21,20,19,.5));border:1px solid rgba(216,180,99,.28);border-top:2.5px solid #d8b463;--fs-rest:0 4px 20px rgba(216,180,99,.18);--fs-peak:0 6px 30px rgba(216,180,99,.4);--fs-ring:0 0 0 1px rgba(216,180,99,.22);}
+#scr-programs .cat-card.mc{background:radial-gradient(130% 110% at 100% 0%,rgba(216,180,99,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(216,180,99,.22);border-top:1px solid #d8b463;--fs-rest:0 4px 20px rgba(216,180,99,.18);--fs-peak:0 6px 30px rgba(216,180,99,.4);--fs-ring:0 0 0 1px rgba(216,180,99,.22);}
 #scr-programs .cat-card.mc .cat-icon{background:rgba(216,180,99,.18);}
-#scr-programs .cat-card.mc .cat-tag{background:rgba(216,180,99,.2);border:1px solid rgba(216,180,99,.4);color:var(--o-gold);}
 #scr-programs .cat-card.mc:active{box-shadow:0 0 0 2px #d8b463,0 0 26px rgba(216,180,99,.55)!important;}
 
-#scr-programs .cat-card.ks{background:linear-gradient(160deg,rgba(224,160,60,.16),rgba(21,20,19,.5));border:1px solid rgba(224,160,60,.28);border-top:2.5px solid #e0a03c;--fs-rest:0 4px 20px rgba(224,160,60,.18);--fs-peak:0 6px 30px rgba(224,160,60,.4);--fs-ring:0 0 0 1px rgba(224,160,60,.22);}
+#scr-programs .cat-card.ks{background:radial-gradient(130% 110% at 100% 0%,rgba(224,160,60,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(224,160,60,.22);border-top:1px solid #e0a03c;--fs-rest:0 4px 20px rgba(224,160,60,.18);--fs-peak:0 6px 30px rgba(224,160,60,.4);--fs-ring:0 0 0 1px rgba(224,160,60,.22);}
 #scr-programs .cat-card.ks .cat-icon{background:rgba(224,160,60,.18);}
-#scr-programs .cat-card.ks .cat-tag{background:rgba(224,160,60,.2);border:1px solid rgba(224,160,60,.4);color:#f0c078;}
 #scr-programs .cat-card.ks:active{box-shadow:0 0 0 2px #e0a03c,0 0 26px rgba(224,160,60,.55)!important;}
 
-#scr-programs .cat-card.mm{background:linear-gradient(160deg,rgba(111,119,224,.16),rgba(21,20,19,.5));border:1px solid rgba(111,119,224,.28);border-top:2.5px solid #6f77e0;--fs-rest:0 4px 20px rgba(111,119,224,.18);--fs-peak:0 6px 30px rgba(111,119,224,.4);--fs-ring:0 0 0 1px rgba(111,119,224,.22);}
+#scr-programs .cat-card.mm{background:radial-gradient(130% 110% at 100% 0%,rgba(111,119,224,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(111,119,224,.22);border-top:1px solid #6f77e0;--fs-rest:0 4px 20px rgba(111,119,224,.18);--fs-peak:0 6px 30px rgba(111,119,224,.4);--fs-ring:0 0 0 1px rgba(111,119,224,.22);}
 #scr-programs .cat-card.mm .cat-icon{background:rgba(111,119,224,.18);}
-#scr-programs .cat-card.mm .cat-tag{background:rgba(111,119,224,.2);border:1px solid rgba(111,119,224,.4);color:#a3a8f2;}
 #scr-programs .cat-card.mm:active{box-shadow:0 0 0 2px #6f77e0,0 0 26px rgba(111,119,224,.55)!important;}
 
-#scr-programs .cat-card.hv{background:linear-gradient(160deg,rgba(159,191,74,.16),rgba(21,20,19,.5));border:1px solid rgba(159,191,74,.28);border-top:2.5px solid #9fbf4a;--fs-rest:0 4px 20px rgba(159,191,74,.18);--fs-peak:0 6px 30px rgba(159,191,74,.4);--fs-ring:0 0 0 1px rgba(159,191,74,.22);}
+#scr-programs .cat-card.hv{background:radial-gradient(130% 110% at 100% 0%,rgba(159,191,74,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(159,191,74,.22);border-top:1px solid #9fbf4a;--fs-rest:0 4px 20px rgba(159,191,74,.18);--fs-peak:0 6px 30px rgba(159,191,74,.4);--fs-ring:0 0 0 1px rgba(159,191,74,.22);}
 #scr-programs .cat-card.hv .cat-icon{background:rgba(159,191,74,.18);}
-#scr-programs .cat-card.hv .cat-tag{background:rgba(159,191,74,.2);border:1px solid rgba(159,191,74,.4);color:#c3dc8f;}
 #scr-programs .cat-card.hv:active{box-shadow:0 0 0 2px #9fbf4a,0 0 26px rgba(159,191,74,.55)!important;}
 /* AUTOGEN:PROGRAM-CARDS-DARK END */
-
-/* Influencer grid — 2-up compact cards (kept inside MARKET:STRIP markers in markup) */
-#scr-programs .influencer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-@media (max-width:559px){#scr-programs .influencer-grid{grid-template-columns:1fr;}}
-#scr-programs .influencer-grid .cat-card{border-radius:16px;padding:14px;margin-bottom:0;}
-#scr-programs .influencer-grid .cat-icon{width:28px;height:28px;border-radius:8px;margin-bottom:20px;}
-/* Was display:none — the compact influencer-grid layout still carries a
-   sizing rule for .cat-tag below (font-size/padding/margin), which only
-   makes sense if something once intended to show it; hiding it was what
-   left the tag-tinting parity gap between flagship and influencer cards. */
-#scr-programs .influencer-grid .cat-tag{display:inline-block;}
-#scr-programs .influencer-grid .cat-name{font-size:var(--fs-md);padding-right:0;}
-#scr-programs .influencer-grid .cat-meta{
-  font-size:var(--fs-2xs);color:var(--o-muted-3);line-height:1.4;padding-right:0;
-  display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-#scr-programs .influencer-grid .cat-count{font-size:var(--fs-3xs);color:var(--o-faint);margin-top:8px;}
 
 /* Per-program accent tokens — influencer */
 /* AUTOGEN:PROGRAM-CARDS-DARK-INFLUENCER START */
 /* MARKET:STRIP influencer-css START */
-#scr-programs .cat-card.stndr{background:linear-gradient(160deg,rgba(29,158,117,.14),rgba(21,20,19,.5));border:1px solid rgba(29,158,117,.26);border-top:2px solid #1d9e75;}
+#scr-programs .cat-card.stndr{background:radial-gradient(130% 110% at 100% 0%,rgba(29,158,117,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(29,158,117,.22);border-top:1px solid #1d9e75;}
 #scr-programs .cat-card.stndr .cat-icon{background:rgba(29,158,117,.18);}
-#scr-programs .cat-card.stndr .cat-tag{background:rgba(29,158,117,.2);border:1px solid rgba(29,158,117,.4);color:#6ee7b7;}
 #scr-programs .cat-card.stndr:active{box-shadow:0 0 0 2px #1d9e75,0 0 24px rgba(29,158,117,.5);}
 
-#scr-programs .cat-card.pump{background:linear-gradient(160deg,rgba(216,90,48,.14),rgba(21,20,19,.5));border:1px solid rgba(216,90,48,.26);border-top:2px solid #d85a30;}
+#scr-programs .cat-card.pump{background:radial-gradient(130% 110% at 100% 0%,rgba(216,90,48,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(216,90,48,.22);border-top:1px solid #d85a30;}
 #scr-programs .cat-card.pump .cat-icon{background:rgba(216,90,48,.18);}
-#scr-programs .cat-card.pump .cat-tag{background:rgba(216,90,48,.2);border:1px solid rgba(216,90,48,.4);color:#f5a683;}
 #scr-programs .cat-card.pump:active{box-shadow:0 0 0 2px #d85a30,0 0 24px rgba(216,90,48,.5);}
 
-#scr-programs .cat-card.gainz{background:linear-gradient(160deg,rgba(55,138,221,.14),rgba(21,20,19,.5));border:1px solid rgba(55,138,221,.26);border-top:2px solid #378add;}
+#scr-programs .cat-card.gainz{background:radial-gradient(130% 110% at 100% 0%,rgba(55,138,221,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(55,138,221,.22);border-top:1px solid #378add;}
 #scr-programs .cat-card.gainz .cat-icon{background:rgba(55,138,221,.18);}
-#scr-programs .cat-card.gainz .cat-tag{background:rgba(55,138,221,.2);border:1px solid rgba(55,138,221,.4);color:#93c5fd;}
 #scr-programs .cat-card.gainz:active{box-shadow:0 0 0 2px #378add,0 0 24px rgba(55,138,221,.5);}
 
-#scr-programs .cat-card.psu{background:linear-gradient(160deg,rgba(99,153,34,.14),rgba(21,20,19,.5));border:1px solid rgba(99,153,34,.26);border-top:2px solid #639922;}
+#scr-programs .cat-card.psu{background:radial-gradient(130% 110% at 100% 0%,rgba(99,153,34,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(99,153,34,.22);border-top:1px solid #639922;}
 #scr-programs .cat-card.psu .cat-icon{background:rgba(99,153,34,.18);}
-#scr-programs .cat-card.psu .cat-tag{background:rgba(99,153,34,.2);border:1px solid rgba(99,153,34,.4);color:#bef264;}
 #scr-programs .cat-card.psu:active{box-shadow:0 0 0 2px #639922,0 0 24px rgba(99,153,34,.5);}
 
-#scr-programs .cat-card.ff{background:linear-gradient(160deg,rgba(192,79,176,.14),rgba(21,20,19,.5));border:1px solid rgba(192,79,176,.26);border-top:2px solid #c04fb0;}
+#scr-programs .cat-card.ff{background:radial-gradient(130% 110% at 100% 0%,rgba(192,79,176,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(192,79,176,.22);border-top:1px solid #c04fb0;}
 #scr-programs .cat-card.ff .cat-icon{background:rgba(192,79,176,.18);}
-#scr-programs .cat-card.ff .cat-tag{background:rgba(192,79,176,.2);border:1px solid rgba(192,79,176,.4);color:#f0a6e4;}
 #scr-programs .cat-card.ff:active{box-shadow:0 0 0 2px #c04fb0,0 0 24px rgba(192,79,176,.5);}
 /* MARKET:STRIP influencer-css END */
 /* AUTOGEN:PROGRAM-CARDS-DARK-INFLUENCER END */
 
-/* Exercise Library link */
-#scr-programs .lib-link{
-  display:flex;align-items:center;gap:12px;
-  background:rgba(216,180,99,.08);border:1px solid rgba(216,180,99,.24);
-  border-radius:16px;padding:14px 16px;text-decoration:none;margin-bottom:20px;
-  transition:transform .12s ease;
-}
-#scr-programs .lib-link:active{transform:scale(.985);}
-#scr-programs .lib-icon{width:32px;height:32px;border-radius:9px;background:rgba(216,180,99,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-#scr-programs .lib-name{font-family:var(--font-display);font-weight:800;font-size:var(--fs-md);color:var(--o-gold);}
-#scr-programs .lib-sub{font-size:var(--fs-2xs);color:var(--o-muted-3);font-weight:600;margin-top:1px;}
-
-/* Build a Program CTA */
-#scr-programs .build-cta{
-  display:block;border-radius:18px;border:1.5px dashed rgba(216,180,99,.3);
-  padding:24px 18px;text-align:center;text-decoration:none;
-  background:rgba(255,255,255,.02);transition:transform .12s ease;
-}
-#scr-programs .build-cta:active{transform:scale(.985);}
-#scr-programs .build-cta-title{font-family:var(--font-display);font-weight:700;font-size:var(--fs-lg);color:var(--o-text);margin:10px 0 4px;}
-#scr-programs .build-cta-sub{font-size:var(--fs-xs);color:var(--o-muted-3);line-height:1.5;}
 
 /* ══════════════════════════════════════════════════════════════
    ONYX — Conditioning Corner redesign (continuation of the Onyx
@@ -1378,28 +1359,18 @@ html[data-theme="light"] #scr-programs{
 }
 html[data-theme="light"] #scr-programs .tier-label::after{background:rgba(28,26,23,.1);}
 /* AUTOGEN:PROGRAM-CARDS-LIGHT START */
-html[data-theme="light"] #scr-programs .cat-card.ss{background:linear-gradient(160deg,rgba(201,80,90,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.ss .cat-tag{color:#a13c46;}
-html[data-theme="light"] #scr-programs .cat-card.pmc{background:linear-gradient(160deg,rgba(139,127,240,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.pmc .cat-tag{color:#5b4fc7;}
-html[data-theme="light"] #scr-programs .cat-card.mc{background:linear-gradient(160deg,rgba(216,180,99,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.ks{background:linear-gradient(160deg,rgba(224,160,60,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.ks .cat-tag{color:#a3701f;}
-html[data-theme="light"] #scr-programs .cat-card.mm{background:linear-gradient(160deg,rgba(111,119,224,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.mm .cat-tag{color:#454dc4;}
-html[data-theme="light"] #scr-programs .cat-card.hv{background:linear-gradient(160deg,rgba(159,191,74,.14),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.hv .cat-tag{color:#6b8a2a;}
+html[data-theme="light"] #scr-programs .cat-card.ss{background:radial-gradient(130% 110% at 100% 0%,rgba(201,80,90,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.pmc{background:radial-gradient(130% 110% at 100% 0%,rgba(139,127,240,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.mc{background:radial-gradient(130% 110% at 100% 0%,rgba(216,180,99,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.ks{background:radial-gradient(130% 110% at 100% 0%,rgba(224,160,60,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.mm{background:radial-gradient(130% 110% at 100% 0%,rgba(111,119,224,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.hv{background:radial-gradient(130% 110% at 100% 0%,rgba(159,191,74,.24) 0%,transparent 58%),rgb(255,253,248);}
 /* MARKET:STRIP influencer-css START */
-html[data-theme="light"] #scr-programs .cat-card.stndr{background:linear-gradient(160deg,rgba(29,158,117,.13),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.stndr .cat-tag{color:#157a56;}
-html[data-theme="light"] #scr-programs .cat-card.pump{background:linear-gradient(160deg,rgba(216,90,48,.13),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.pump .cat-tag{color:#a8431f;}
-html[data-theme="light"] #scr-programs .cat-card.gainz{background:linear-gradient(160deg,rgba(55,138,221,.13),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.gainz .cat-tag{color:#1f5fa8;}
-html[data-theme="light"] #scr-programs .cat-card.psu{background:linear-gradient(160deg,rgba(99,153,34,.13),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.psu .cat-tag{color:#4d7a1a;}
-html[data-theme="light"] #scr-programs .cat-card.ff{background:linear-gradient(160deg,rgba(192,79,176,.13),rgba(245,242,236,.92));}
-html[data-theme="light"] #scr-programs .cat-card.ff .cat-tag{color:#93337f;}
+html[data-theme="light"] #scr-programs .cat-card.stndr{background:radial-gradient(130% 110% at 100% 0%,rgba(29,158,117,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.pump{background:radial-gradient(130% 110% at 100% 0%,rgba(216,90,48,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.gainz{background:radial-gradient(130% 110% at 100% 0%,rgba(55,138,221,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.psu{background:radial-gradient(130% 110% at 100% 0%,rgba(99,153,34,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.ff{background:radial-gradient(130% 110% at 100% 0%,rgba(192,79,176,.24) 0%,transparent 58%),rgb(255,253,248);}
 /* MARKET:STRIP influencer-css END */
 /* AUTOGEN:PROGRAM-CARDS-LIGHT END */
 
@@ -1745,6 +1716,22 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
          the list. Filled by markCurrentProgram(); empty with no active program. -->
     <div id="yourProgSlot"></div>
 
+    <!-- Tools row (programs-tab-roadmap.md): moved up from the foot of the tab -->
+    <nav class="prog-tools" aria-label="Training tools">
+      <a href="exercise-library.html" class="prog-tool">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
+        <span class="prog-tool-name">Exercise Library<br><span class="prog-tool-sub">577 exercises</span></span>
+      </a>
+      <a href="build-program.html" class="prog-tool">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="prog-tool-name">Build a Program<br><span class="prog-tool-sub">Your own split</span></span>
+      </a>
+      <a href="collections.html" class="prog-tool">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
+        <span class="prog-tool-name">Collections<br><span class="prog-tool-sub">Saved workouts</span></span>
+      </a>
+    </nav>
+
     <div class="tier-label flag">Flagship programs</div>
 
     <!-- filled at runtime by renderProgramCards() in the inline script below,
@@ -1758,7 +1745,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
     <div id="collectionsSlot"></div>
 
     <!-- MARKET:STRIP influencer-programs START — licensed content, see content-manifest.json -->
-    <div class="tier-label influencer">Influencer programs</div>
+    <div class="tier-label influencer">Partner programs</div>
 
     <!-- filled at runtime by renderProgramCards() in the inline script below,
          from MC_PM_DATA.programs (mc-pm-data.js) -->
@@ -1771,28 +1758,6 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
     <div class="tier-label influencer" id="customTier" style="display:none;">Your custom programs</div>
     <div id="customProgList"></div>
 
-    <a href="exercise-library.html" class="lib-link">
-      <span class="lib-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
-      </span>
-      <div style="flex:1;min-width:0;">
-        <div class="lib-name">Exercise Library</div>
-        <div class="lib-sub">577 exercises · search &amp; substitute</div>
-      </div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#928b7f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-    </a>
-
-    <a href="build-program.html" class="build-cta">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-      <div class="build-cta-title">Build a Program</div>
-      <div class="build-cta-sub">Multi-week custom program with its own hero card, schedule and color rail.</div>
-    </a>
-
-    <a href="collections.html" class="build-cta" style="margin-top:12px;">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>
-      <div class="build-cta-title">Collections</div>
-      <div class="build-cta-sub">Group standalone workouts into folders — by goal, body part, or anything.</div>
-    </a>
 
   </div>
 </div>
@@ -1993,15 +1958,18 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 
   var CHEVRON = '<svg class="cat-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#928b7f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
-  function catCardHTML(p, tagLabel, chevron) {
-    return '<a href="' + p.href + '" class="cat-card ' + p.id + '" data-prog="' + p.id + '">'
-      + (chevron ? CHEVRON : '')
-      + '<span class="cat-icon">' + iconSVG(p.id, chevron ? 18 : 15) + '</span>'
-      + '<div class="cat-tag">' + tagLabel + '</div>'
-      + '<div class="cat-name">' + escHtml(p.name) + '</div>'
-      + '<div class="cat-meta">' + escHtml(p.desc) + '</div>'
+  // Programs tab card (programs-tab-roadmap.md): icon on the name's line,
+  // "Best for …" from forWho, and the program's facts as chips. No tier tag:
+  // the section heading already says Flagship or Partner.
+  function catCardHTML(p) {
+    var facts = (p.facts && p.facts.length) ? p.facts : (p.meta ? [p.meta] : []);
+    var who = p.forWho ? p.forWho.charAt(0).toLowerCase() + p.forWho.slice(1) : '';
+    return '<a href="' + p.href + '" class="cat-card cat-pc ' + p.id + '" data-prog="' + p.id + '">'
+      + '<div class="cat-row"><span class="cat-icon">' + iconSVG(p.id, 18) + '</span>'
+      + '<div class="cat-name">' + escHtml(p.name) + '</div>' + CHEVRON + '</div>'
+      + (who ? '<div class="cat-for">Best for ' + escHtml(who) + '</div>' : '')
       + (p.liveBadge ? '<div class="gz-live" id="gzLive" style="display:none;"><div class="gz-streak" id="gzStreak"></div></div>' : '')
-      + '<div class="cat-count">' + escHtml(p.meta) + '</div>'
+      + '<div class="cat-facts">' + facts.map(function (f) { return '<span class="cat-fact">' + escHtml(f) + '</span>'; }).join('') + '</div>'
       + '</a>';
   }
 
@@ -2022,10 +1990,10 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
   if (rail) rail.innerHTML = flagship.map(railCardHTML).join('');
 
   var flagGrid = document.getElementById('flagGrid');
-  if (flagGrid) flagGrid.innerHTML = flagship.map(function (p) { return catCardHTML(p, 'Flagship', true); }).join('');
+  if (flagGrid) flagGrid.innerHTML = flagship.map(catCardHTML).join('');
 
   var infGrid = document.querySelector('#scr-programs .influencer-grid');
-  if (infGrid) infGrid.innerHTML = influencer.map(function (p) { return catCardHTML(p, 'Partner', false); }).join('');
+  if (infGrid) infGrid.innerHTML = influencer.map(catCardHTML).join('');
 })();
 
 // ── DATE ──
@@ -2433,11 +2401,14 @@ function markCurrentProgram(){
   document.querySelectorAll('[data-prog]').forEach(function(el){
     const on=!!id&&el.getAttribute('data-prog')===id;
     el.classList.toggle('is-current',on);
-    let dot=el.querySelector(':scope > .cur-dot');
+    // A Programs tab card has a name row: its "Current" label sits in that
+    // row, before the chevron, rather than over the card's corner.
+    const host=el.querySelector(':scope > .cat-row')||el;
+    let dot=host.querySelector(':scope > .cur-dot');
     if(on&&!dot){
       dot=document.createElement('span');dot.className='cur-dot';dot.textContent='Current';
       dot.setAttribute('style',curProgColors(id));
-      el.appendChild(dot);
+      host.insertBefore(dot,host.querySelector(':scope > .cat-chevron'));
     }else if(!on&&dot){dot.remove();}
   });
   renderYourProgram();
@@ -2450,13 +2421,18 @@ function renderYourProgram(){
   if(!slot) return;
   if(!activeProg){slot.innerHTML='';return;}
   const esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  let line=activeProg.meta||'', segs='';
+  let line=activeProg.meta||'', segs='', go='Continue', goHref='';
   const dm=dayModuleDef(activeProg);
   if(dm){
     try{
       const P=window.MC_PROGRAM_PROGRESS, rec=P.get(dm.prog.id,dm.def), day=P.currentDay(dm.prog.id,dm.def);
       const wk=P.weekOf(rec,day), info=P.dayInfoFrom(rec,day), m=dm.byId[info.workoutId];
       line='Week '+wk+' of '+rec.weeks+' · next: '+(info.rest?'Rest day':('Day '+day+(m&&m.title?' · '+m.title:'')));
+      // Continue opens the same day Home's day module opens (its onView link).
+      if(!info.rest&&info.workoutId&&dm.prog.href){
+        go='Continue · Day '+day+(m&&m.title?' '+m.title:'');
+        goHref=dm.prog.href+'?day='+encodeURIComponent(info.workoutId)+'&week='+wk;
+      }
       const n=Math.min(rec.weeks,20);
       segs='<div class="yp-bar" aria-hidden="true">'+Array.from({length:n},function(_,i){return '<i'+(i<Math.round(wk*n/rec.weeks)?' class="on"':'')+'></i>';}).join('')+'</div>';
     }catch(e){}
@@ -2466,13 +2442,16 @@ function renderYourProgram(){
   }
   const builtIn=!activeProg.cprogId&&!activeProg.pubId;
   const cls=builtIn?(' '+esc(activeProg.id)):'';
+  const nm=window.MC_ICONS?MC_ICONS.strip(activeProg.name):activeProg.name;
   slot.innerHTML='<div class="tier-label">Your program</div>'+
-    '<a href="#" class="cat-card is-current yp-card'+cls+'" role="button" style="'+(builtIn?curProgColors(activeProg.id):'')+'" aria-label="Open your program, '+esc(activeProg.name)+'">'+
+    '<div class="cat-card is-current yp-card'+cls+'" style="'+(builtIn?curProgColors(activeProg.id):'')+'">'+
     '<span class="cur-dot">Current</span>'+
-    '<div class="cat-name">'+esc(window.MC_ICONS?MC_ICONS.strip(activeProg.name):activeProg.name)+'</div>'+
-    '<div class="yp-line">'+esc(line)+'</div>'+segs+'</a>';
-  const a=slot.querySelector('.yp-card');
-  a.addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
+    '<a href="#" class="yp-open" aria-label="Open your program, '+esc(nm)+'">'+
+    '<div class="cat-name">'+esc(nm)+'</div>'+
+    '<div class="yp-line">'+esc(line)+'</div>'+segs+'</a>'+
+    '<a href="'+(goHref?esc(goHref):'#')+'" class="yp-go">'+esc(go)+'</a></div>';
+  slot.querySelector('.yp-open').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
+  if(!goHref) slot.querySelector('.yp-go').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
 }
 // Two quiet rows under today's card: days trained this week and the last
 // session. Read from the saved log (MC_LOG.readAllWorkouts), so they count

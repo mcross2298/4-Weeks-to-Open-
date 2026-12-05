@@ -61,7 +61,7 @@
       steps:[
         {tx:"On the dashboard, tap <span class='tap'>See all</span> (top-right of <b>Current Program</b>)."},
         {tx:"In the sheet, tap a program — the checkmark confirms your pick."},
-        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly, and the program's card on the Programs tab and in the Home rail starts to glow with a <b>Current</b> dot."}
+        {tx:"Tap <span class='tap'>Set as Active Program</span>. Your hero card updates instantly, the program's card in the Home rail starts to glow, and on the Programs tab it carries a <b>Current</b> label."}
       ],
       cta:{ico:'📌',label:'Try it now',name:'Open the dashboard & pin a program',href:'dashboard.html'}
     },
@@ -80,8 +80,8 @@
         /* MARKET:STRIP influencer-tour END */
         ". Tap one, pick a split, and you're on the workout page with every exercise laid out.",
       steps:[
-        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar. The program you're running is pinned at the top under <b>Your program</b>, with the week you're on and what's next. Tap it to carry on."},
-        {tx:"Tap a <b>category card</b>"+
+        {tx:"Tap <span class='tap'>Programs</span> in the bottom bar. The program you're running is pinned at the top under <b>Your program</b>, with the week you're on and what's next. Tap <span class='tap'>Continue</span> to open your next day. The <b>Exercise Library</b>, <b>Build a Program</b> and <b>Collections</b> sit in the row just under it."},
+        {tx:"Each card says who the program is <b>best for</b>, with its length and days a week as chips. Tap a <b>category card</b>"+
           /* MARKET:STRIP influencer-tour START */
           " (e.g. Daily Pump)"+
           /* MARKET:STRIP influencer-tour END */
