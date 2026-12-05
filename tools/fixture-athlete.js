@@ -14,11 +14,11 @@
 const DAY = 86400000;
 
 const PLAN = [
-  { pageId: 'mm-p1', workoutName: 'The Modality Matrix — Phase 1', ex: [
+  { pageId: 'mm-p1', workoutName: 'The Modality Matrix — Phase 1', split: 'Chest', ex: [
     ['Flat DB Press', 60, 8], ['Incline DB Fly', 30, 12], ['Seated DB Shoulder Press', 45, 10], ['DB Hammer Curl', 30, 12]] },
-  { pageId: 'mm-p1', workoutName: 'The Modality Matrix — Phase 1', ex: [
+  { pageId: 'mm-p1', workoutName: 'The Modality Matrix — Phase 1', split: 'Legs', ex: [
     ['DB Goblet Squat', 70, 10], ['DB Romanian Deadlift', 65, 10], ['DB Walking Lunge', 40, 12], ['DB Calf Raise', 50, 15]] },
-  { pageId: 'cat-strength', workoutName: 'Strength & Supersets', ex: [
+  { pageId: 'cat-strength', workoutName: 'Strength & Supersets', split: 'Legs', ex: [
     ['Barbell Back Squat', 205, 5], ['Leg Press', 360, 10], ['Leg Extension', 110, 12], ['Lying Leg Curl', 90, 12]] }
 ];
 
@@ -54,7 +54,8 @@ function athlete(today) {
       }
     });
     workouts.push({
-      id: plan.pageId + '|' + iso, pageId: plan.pageId, workoutName: plan.workoutName,
+      // `split` as mc-finish.js saves it since history redesign H1
+      id: plan.pageId + '|' + iso, pageId: plan.pageId, workoutName: plan.workoutName, split: plan.split,
       date: iso, time: '6:00 PM', duration: (48 + Math.floor(r() * 20)) + ' min',
       sets, prs: sets.filter(s => s.pr).length, setsChecked: sets.length
     });

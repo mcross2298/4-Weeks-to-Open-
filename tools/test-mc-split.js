@@ -32,6 +32,7 @@ check('Split #N prefix', L.splitTitle({ workoutName: 'Split #3 – Back & Traps'
 check('Split #N suffix', L.splitTitle({ workoutName: 'Push — Chest / Shoulders / Triceps · Split #4 TUT' }) === 'Push — Chest / Shoulders / Triceps');
 const ks = L.splitTitle({ workoutName: 'Split 3 — Everything Under the Kitchen Sink' }, 'Everything Under the Kitchen Sink');
 check('cleanup never leaves only the program', ks === 'Split 3 — Everything Under the Kitchen Sink', ks);
+check('any short all-caps code prefix', L.splitTitle({ workoutName: 'ABCDE — Arnold Legacy' }) === 'Arnold Legacy');
 check('plain name untouched', L.splitTitle({ workoutName: 'Iron Engine' }) === 'Iron Engine');
 check('no name', L.splitTitle({}) === 'Workout');
 check('not an object', L.splitTitle(null) === 'Workout');

@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 202
-     mc-strain.js @ line 1025
-     mc-finish.js @ line 1340
-     mc-supabase.js @ line 2295
-     mc-sync.js @ line 3352
-     mc-biometric.js @ line 4525
-     program-overrides.js @ line 4629
-     mc-hints.js @ line 5613
-     mc-card-actions.js @ line 5741
-     program-manager.js @ line 6984
-     mc-live-tracker.js @ line 8862
+     mc-strain.js @ line 1027
+     mc-finish.js @ line 1342
+     mc-supabase.js @ line 2297
+     mc-sync.js @ line 3354
+     mc-biometric.js @ line 4527
+     program-overrides.js @ line 4631
+     mc-hints.js @ line 5615
+     mc-card-actions.js @ line 5743
+     program-manager.js @ line 6986
+     mc-live-tracker.js @ line 8864
 */
 
 /* ---- mc-replace.js ---- */
@@ -942,8 +942,10 @@ try {
   }
 
   // The one display reader: the saved split, else the saved name with the
-  // program prefixes and suffixes page titles carry ("MC — ", "PMC – ",
-  // "Split #3 – ", " · Split #4 TUT") taken off. Entries are never rewritten.
+  // program prefixes and suffixes page titles carry (a short all-caps program
+  // code such as "MC — " or "PMC – ", "Split #3 – ", " · Split #4 TUT") taken
+  // off. The prefix rule is shape-based on purpose: naming each program's code
+  // here would put licensed brand terms in a shared module (build-market.py). Entries are never rewritten.
   // `progName`, when given, stops a cleanup that would leave only the program
   // ("Split 3 — Everything Under the Kitchen Sink" is not a split called
   // "Everything Under the Kitchen Sink").
@@ -951,7 +953,7 @@ try {
     if (!entry || typeof entry !== 'object') return 'Workout';
     if (entry.split) return String(entry.split);
     var t = String(entry.workoutName || '').trim();
-    var c = t.replace(/^(?:MC|PMC|STNDR)\s*[—–-]\s*/, '')
+    var c = t.replace(/^[A-Z]{2,6}\s*[—–-]\s*/, '')
              .replace(/^Split\s*#?\d+\s*[—–-]\s*/i, '')
              .replace(/\s*·\s*Split\s*#?\d+.*$/i, '')
              .trim();

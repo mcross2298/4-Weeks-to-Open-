@@ -741,8 +741,10 @@
   }
 
   // The one display reader: the saved split, else the saved name with the
-  // program prefixes and suffixes page titles carry ("MC — ", "PMC – ",
-  // "Split #3 – ", " · Split #4 TUT") taken off. Entries are never rewritten.
+  // program prefixes and suffixes page titles carry (a short all-caps program
+  // code such as "MC — " or "PMC – ", "Split #3 – ", " · Split #4 TUT") taken
+  // off. The prefix rule is shape-based on purpose: naming each program's code
+  // here would put licensed brand terms in a shared module (build-market.py). Entries are never rewritten.
   // `progName`, when given, stops a cleanup that would leave only the program
   // ("Split 3 — Everything Under the Kitchen Sink" is not a split called
   // "Everything Under the Kitchen Sink").
@@ -750,7 +752,7 @@
     if (!entry || typeof entry !== 'object') return 'Workout';
     if (entry.split) return String(entry.split);
     var t = String(entry.workoutName || '').trim();
-    var c = t.replace(/^(?:MC|PMC|STNDR)\s*[—–-]\s*/, '')
+    var c = t.replace(/^[A-Z]{2,6}\s*[—–-]\s*/, '')
              .replace(/^Split\s*#?\d+\s*[—–-]\s*/i, '')
              .replace(/\s*·\s*Split\s*#?\d+.*$/i, '')
              .trim();

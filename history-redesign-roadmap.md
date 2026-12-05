@@ -49,5 +49,37 @@ of the list.
   display reader. Extra fields ride along in sync and the archive (R7).
 - **H2 — rebuild History.** One view per D1–D8, reading `mc_active_prog` and
   `mc-program-progress.js` for the header.
-- **H3 — Clear all moves to Settings, docs, gates.** Quick Tour copy, and the
-  CI baselines this page is on.
+- **H3 — Clear all moves to Settings, gates.** The
+  CI baselines this page is on. (Quick Tour copy moved into H2.)
+
+## H1 shipped (2026-12-05)
+
+- Checked by finishing a real session on 9 pages: `mm-p1` → Chest (mm, week
+  1, day 1), `cat-strength` → Chest (ss, week 1, day 2), `hv-block` → Chest,
+  `weeks-to-open` → Back & Biceps, `kitchen-sink-s3` → Chest & Arms,
+  `iron-engine` → Push Day. A single-day page saves no `split` and shows its
+  cleaned title ("PMC – Back" → "Back").
+- **`splitTitle()`'s prefix rule is shape-based, not a list of codes.** The
+  first draft named each program's all-caps code, and `build-market.py
+  --check` failed on it: a licensed code in a shared module ships in the
+  Rolodex build. It strips any 2–6-letter all-caps prefix now.
+
+## H2 shipped (2026-12-05)
+
+- One view, built by `renderHistory()`; the Sessions/Programs tabs and
+  `mc_ui_history_tab_v1` are gone. `isActiveProg()` matches a flagship id or
+  a custom/published program's `cprog-<id>`.
+- **The header reads `mc-program-progress.js`** (now loaded on History) —
+  `currentDay()`, `dayInfo()`, `stats()` — the same day model Home's hero uses.
+  It shows only days banked by a Finish on a page that reports its day, so the
+  made-up athlete (`tools/fixture-athlete.js`, which has no progress record)
+  reads "0 of 90". That is the fixture's gap, not the header's.
+- Clicks, Enter, the ⋯ menu (`MC_SHEET.choose`) and long-press are delegated
+  from `document`; cards carry `data-idx` rather than inline `onclick`.
+- A card whose title fell back to the program's own name drops the chip that
+  would repeat it.
+- The fixture's workouts carry `split`, as a Finish saves it now.
+- Light theme: the selected filter chip measured 4.18:1 with the accent ink;
+  it uses `#5f4b12` (6.92:1).
+- **The Quick Tour moved into H2 from H3**, because the tabs it described no
+  longer exist (Documentation currency rule).

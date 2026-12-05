@@ -569,13 +569,6 @@
       "export": false,
       "note": "Each program landing's tab, open group and scroll position this browsing session, restored on Back or reload so a workout's Back button returns to the same place in the list (flagship readiness R6). A fresh visit opens on Overview."
     },
-    "mc_ui_history_tab_v1": {
-      "owner": "workout-logs.html",
-      "storage": "session",
-      "sync": false,
-      "export": false,
-      "note": "History's Sessions/Programs tab for this browsing session (R5 step 6)."
-    },
     "mc_ui_stats_mode_v1": {
       "owner": "mc-stats.js",
       "storage": "session",
