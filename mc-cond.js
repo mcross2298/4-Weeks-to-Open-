@@ -139,16 +139,42 @@
   }
 
   // ---- PB pills on routine links ---------------------------------------------
+  // "Last done" beside the PB (app-areas-roadmap.md A6): read from the same
+  // log, so no new store. Calendar days, local time.
+  function lastDone(routineId) {
+    var last = null;
+    all(routineId).forEach(function (e) { if (e.date && (!last || e.date > last)) last = e.date; });
+    return last;
+  }
+  function agoLabel(iso) {
+    var d = new Date(iso); if (isNaN(d)) return '';
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var day = new Date(d); day.setHours(0, 0, 0, 0);
+    var n = Math.round((t - day) / 864e5);
+    if (n <= 0) return 'Last done today';
+    if (n === 1) return 'Last done yesterday';
+    if (n <= 60) return 'Last done ' + n + ' days ago';
+    return 'Last done ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
   function decorate() {
     routines().forEach(function (r) {
-      var b = best(r.id);
-      if (!b) return;
+      var b = best(r.id), last = lastDone(r.id);
+      if (!b && !last) return;
       document.querySelectorAll('a[href="' + r.href + '"]').forEach(function (a) {
-        if (a.querySelector('.mcc-pb')) return;
-        var pill = document.createElement('span');
-        pill.className = 'mcc-pb';
-        pill.textContent = '🏆 PB ' + fmt(b.timeSec);
-        a.appendChild(pill);
+        // A card with a chip row gets its pills there, so they read as facts.
+        var host = a.querySelector('.cond-stats') || a;
+        if (b && !a.querySelector('.mcc-pb')) {
+          var pill = document.createElement('span');
+          pill.className = 'mcc-pb';
+          pill.textContent = '🏆 PB ' + fmt(b.timeSec);
+          host.appendChild(pill);
+        }
+        if (last && !a.querySelector('.mcc-last')) {
+          var l = document.createElement('span');
+          l.className = 'mcc-last';
+          l.textContent = agoLabel(last);
+          host.appendChild(l);
+        }
       });
     });
   }
@@ -208,6 +234,9 @@
       '.mcc-pb{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;color:#fbbf24;' +
         'background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.3);border-radius:6px;' +
         'padding:2px 8px;letter-spacing:0.04em;}' +
+      '.mcc-last{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;color:var(--muted,#a59d90);' +
+        'border:1px solid var(--border-dim,rgba(255,255,255,0.12));border-radius:6px;padding:2px 8px;}' +
+      '.cond-stats .mcc-pb,.cond-stats .mcc-last{margin-top:0;}' +
       '.mcc-bar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:8px;align-items:center;' +
         'padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,10,10,0.96);' +
         '-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,0.08);}' +

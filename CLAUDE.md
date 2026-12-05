@@ -520,6 +520,7 @@ copied below word for word, not summarized.
 | Foundational Fitness plan | [`foundational-fitness-roadmap.md`](foundational-fitness-roadmap.md) |
 | History plan | [`history-redesign-roadmap.md`](history-redesign-roadmap.md) |
 | Programs tab plan | [`programs-tab-roadmap.md`](programs-tab-roadmap.md) |
+| Seven-area plan | [`app-areas-roadmap.md`](app-areas-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 

@@ -351,17 +351,21 @@
     root.appendChild(renderHead());
     root.appendChild(renderCalendar());
     root.appendChild(renderSummary(totals, goals, trainBonusApplied, trainBonusKcal));
-    var planEl = renderPlannedMeals();
-    if (planEl) root.appendChild(planEl);
+    // The log is the tab's daily job, so it comes first (app-areas-roadmap.md
+    // A1): find food, the foods you repeat, then the day itself. The chart,
+    // planned meals and the cookbook link follow it.
     var nudgeEl = renderMacroNudge(data.goals, data.profile);
     if (nudgeEl) root.appendChild(nudgeEl);
-    root.appendChild(renderTrend());
+    root.appendChild(renderFind());
     var recentEl = renderRecent();
     if (recentEl) root.appendChild(recentEl);
+    root.appendChild(el('div', 'ntx-recent-h ntx-log-h', selKey === todayKey() ? "Today's log" : 'Log'));
+    root.appendChild(renderTimeline(entries));
+    root.appendChild(renderTrend());
+    var planEl = renderPlannedMeals();
+    if (planEl) root.appendChild(planEl);
     var cookEl = renderCookbookLink(totals, goals);
     if (cookEl) root.appendChild(cookEl);
-    root.appendChild(renderFind());
-    root.appendChild(renderTimeline(entries));
     host.appendChild(root);
   }
 
@@ -516,17 +520,12 @@
     head.appendChild(el('span', null, "Today's Planned Meals"));
     card.appendChild(head);
 
+    // Nothing to show is one line, not a 230px empty state (A3).
     if (!meals.length) {
-      var empty = el('div', 'empty-state');
-      empty.appendChild(el('div', 'empty-icon', '🍽'));
-      if (signedIn) {
-        empty.appendChild(el('div', 'empty-text', 'No meals planned for today'));
-        empty.appendChild(el('div', 'empty-sub', "Build your week in Mike's Cookbook and it'll show up here"));
-      } else {
-        empty.appendChild(el('div', 'empty-text', "Sign in to see today's planned meals"));
-        empty.appendChild(el('div', 'empty-sub', "Plan your week in Mike's Cookbook, then sign in here to link them"));
-      }
-      card.appendChild(empty);
+      card.classList.add('is-empty');
+      card.appendChild(el('div', 'ntx-plan-empty', signedIn
+        ? "No meals planned today. Plan your week in Mike's Cookbook."
+        : "Sign in to see today's planned meals from Mike's Cookbook."));
       return card;
     }
 
@@ -653,20 +652,21 @@
     var h = 0;
     while (h < 24) {
       var list = byHour[h] || [];
-      // A run of 3+ consecutive empty hours (never including "now", so the
-      // current hour is always visible on its own) collapses into one
-      // tappable strip instead of an unbroken wall of empty + buttons.
+      // Every run of consecutive empty hours (never including "now", so the
+      // current hour and its + are always visible on their own) collapses
+      // into one tappable strip instead of a wall of empty + buttons. It was
+      // runs of 3+ until app-areas-roadmap.md A2.
       if (!list.length && h !== nowHour && !isExpandedHour(h)) {
         var runStart = h, runEnd = h;
         while (runEnd + 1 < 24 && !(byHour[runEnd + 1] || []).length &&
                runEnd + 1 !== nowHour && !isExpandedHour(runEnd + 1)) runEnd++;
         var runLen = runEnd - runStart + 1;
-        if (runLen >= 3) {
+        if (runLen >= 1) {
           (function (start, end) {
             var strip = el('div', 'ntx-hr-collapsed');
             strip.setAttribute('role', 'button');
             strip.tabIndex = 0;
-            var label = hourLabel(start) + ' – ' + hourLabel(end) + ' · nothing logged';
+            var label = (start === end ? hourLabel(start) : hourLabel(start) + ' – ' + hourLabel(end)) + ' · nothing logged';
             strip.textContent = label + '  ▸';
             function expand() { expandedRuns[start] = { start: start, end: end }; render(); }
             strip.onclick = expand;
@@ -1558,6 +1558,11 @@
       '.ntx-plan-target{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:10px;' +
         'padding-bottom:10px;border-bottom:1px solid var(--border2);}' +
       '.ntx-plan-list{display:flex;flex-direction:column;gap:8px;}' +
+      /* an empty plan is one line (app-areas-roadmap.md A3) */
+      '.ntx-plan.is-empty{padding:11px 14px;}' +
+      '.ntx-plan.is-empty .ntx-plan-h{margin-bottom:4px;}' +
+      '.ntx-plan-empty{font-size:12px;font-weight:700;color:var(--muted);line-height:1.45;}' +
+      '.ntx-log-h{margin:4px 0 6px;}' +
       '.ntx-plan-row{display:flex;align-items:center;gap:10px;}' +
       '.ntx-plan-ic{font-size:19px;flex:0 0 auto;width:30px;text-align:center;}' +
       '.ntx-plan-info{flex:1;min-width:0;}' +
