@@ -193,3 +193,34 @@ The owner confirms between phases.
   it now pins `--muted` to the dark step (ink-7, 5.03:1 on #111; light's
   ink-6 was 3.23:1). Its drag handle painted its 12px touch padding as a
   grey block; `background-clip:content-box` draws only the bar.
+
+## H7 shipped (2026-12-05)
+
+- **Search** (`MC_LIFT_HISTORY.search()`): every word must match. Lifts match
+  on their own name and list workouts and best set, opening the lift page.
+  Workouts match on split, saved name, program name (passed in by the page,
+  since the entry does not carry it) or any lift in them, newest first, the
+  newest 50 shown. The box sits outside `#logContent`, so a re-render never
+  takes the focus out of it.
+- **Jump to a date**: a native date input laid over a 48px calendar button,
+  so the phone's own picker opens on every platform. It goes to the newest
+  session on or before the day (the oldest when the date is before all of
+  them), opens its folded week and outlines the card.
+- **Share as image** from the ⋯ menu (now Open · Share as image · Delete):
+  drawn on a canvas on the phone; the system share sheet takes the PNG where
+  the browser can share files, else it downloads. Nothing is uploaded.
+  `shareModel()` marks a lift PR exactly as the card does.
+- **End-of-block summary** (`blockSummary()`): a phase of a phased program,
+  or the whole block of one without phases, counts as finished once the day
+  is past its last day or every lift day in it is banked. A "Block complete"
+  row in the Active header opens it: lift days done (logged, or banked in the
+  progress record), sets, PRs (one per lift per workout, as the cards mark
+  them), volume from the first week to the last non-deload week, and each
+  lift's estimated max, first two workouts against the last two (first
+  against last for a lift done two or three times). Share this block, or see
+  every workout in it (a list by the saved `prog` and `week`).
+- **Changed from mock-up 4: no "Most-skipped" panel.** A finished workout
+  saves the sets done, not the sets planned per lift, so a skip is not
+  recorded anywhere a summary could read it.
+- The summary opens in the bottom sheet, like H6's, rather than as its own
+  screen.

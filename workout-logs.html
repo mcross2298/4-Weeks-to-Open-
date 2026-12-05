@@ -205,6 +205,40 @@ html[data-theme="light"] .ap-mus{background:rgba(28,26,23,0.05);border-color:rgb
 /* The bottom sheet stays dark in both themes, so its grey text keeps the
    dark step: light's --muted (ink-6) is 3.23:1 on #111, ink-7 is 5.03:1. */
 .wl-sheet{--muted:var(--ink-7);}
+/* history redesign H7: search, date jump, block summary, results views */
+.wl-tools{display:flex;gap:8px;margin:0 0 18px;}
+.wl-search{flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#111;color:var(--muted);font-size:var(--fs-lg);}
+.wl-search:focus-within{border-color:rgba(212,175,55,0.5);}
+.wl-search input{flex:1;min-width:0;min-height:46px;background:none;border:0;outline:none;color:var(--text);font:inherit;font-size:var(--fs-xl);font-weight:600;}
+.wl-search input::placeholder{color:var(--muted);}
+.wl-date{position:relative;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#111;color:var(--text);}
+.wl-date:focus-within{border-color:rgba(212,175,55,0.5);}
+.wl-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;}
+.sr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.sr-head .section-label{margin-bottom:0;flex:1;}
+.sr-clear{min-height:48px;padding:0 4px 0 12px;border:0;background:none;color:var(--muted);font:inherit;font-size:var(--fs-xs);font-weight:800;cursor:pointer;}
+.sr-lift{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:8px 16px;margin-bottom:8px;border-radius:14px;background:#111;border:1px solid rgba(255,255,255,0.07);color:inherit;text-decoration:none;}
+.sr-lift b{display:block;font-size:var(--fs-sm);font-weight:800;color:#ede7d9;}
+.sr-lift span span{font-size:var(--fs-2xs);color:var(--muted);font-weight:600;}
+.sr-lift > span:last-child{color:var(--muted);font-size:var(--fs-lg);}
+.sr-none{font-size:var(--fs-sm);color:var(--muted);padding:8px 2px 16px;}
+.log-card.wl-flash{box-shadow:0 0 0 2px var(--prog-color,#d4af37);}
+.ap-blk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.ap-blk-txt{display:flex;flex-direction:column;gap:2px;}
+.ap-blk-e{font-size:var(--fs-3xs);font-weight:900;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);}
+.ap-blk-t{font-size:var(--fs-xs);font-weight:800;color:#ede7d9;}
+.ap-blk > span:last-child{color:var(--muted);}
+.blk-big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
+.blk-big div{background:#0d0d0d;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:12px;}
+.blk-big b{display:block;font-size:var(--fs-2xl);font-weight:900;color:#fff;}
+.blk-big span{font-size:var(--fs-2xs);color:var(--muted);font-weight:700;}
+.blk-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:none;color:#ede7d9;font:inherit;font-size:var(--fs-sm);font-weight:900;cursor:pointer;}
+.blk-btn.gold{background:#d4af37;border-color:#d4af37;color:#000;}
+.blk-btn + .blk-btn{margin-top:8px;}
+.wk-plan .up{color:#5fd39b;}
+html[data-theme="light"] .wl-search,html[data-theme="light"] .wl-date,html[data-theme="light"] .sr-lift{background:#faf7f0;border-color:rgba(28,26,23,0.12);}
+html[data-theme="light"] .sr-lift b,html[data-theme="light"] .ap-blk-t{color:#1c1a17;}
+html[data-theme="light"] .ap-blk{background:rgba(28,26,23,0.03);border-color:rgba(28,26,23,0.1);}
 /* history redesign H4: comparisons, PR names, week summaries, folding, Undo */
 .set-row.has-cmp{flex-wrap:wrap;row-gap:2px;}
 .set-arw{font-weight:900;width:14px;text-align:center;font-size:var(--fs-sm);flex:none;}
@@ -273,6 +307,12 @@ html[data-theme="light"] .wl-undo button{color:#e5c55a;}
 <div id="backupStatus" style="display:none;"></div>
 
 <div class="content">
+  <!-- history redesign H7: search, and a jump to a date. Outside #logContent,
+       so a re-render never takes the focus out of the box mid-word. -->
+  <div class="wl-tools" role="search">
+    <label class="wl-search"><span aria-hidden="true">⌕</span><input type="search" id="wlQ" placeholder="Search lifts or workouts" aria-label="Search lifts or workouts" autocomplete="off" enterkeyhint="search"></label>
+    <span class="wl-date"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="wlDate" aria-label="Jump to a date"></span>
+  </div>
   <div id="logContent"></div>
 </div>
 
@@ -565,10 +605,9 @@ function openMore(card){
     title,
     lines: [(card.querySelector('.log-when')||{}).textContent || ''],
     actions: [
-      {key:'open', label: daily ? 'Resume' : 'Open workout', primary:true},
-      {key:'delete', label:'Delete'}
-    ]
-  }).then(k=>{ if(k==='open') openCard(card); else if(k==='delete') act(); });
+      {key:'open', label: daily ? 'Resume' : 'Open workout', primary:true}
+    ].concat(daily ? [] : [{key:'share', label:'Share as image'}], [{key:'delete', label:'Delete'}])
+  }).then(k=>{ if(k==='open') openCard(card); else if(k==='share') shareWorkout(card.dataset.logid); else if(k==='delete') act(); });
 }
 document.addEventListener('click', e=>{
   const card = e.target.closest && e.target.closest('.log-card[data-kind]');
@@ -845,7 +884,7 @@ function activeHeader(ap, items){
             <span class="prog-progress-pct">${pct}%</span>
           </div>
           <div class="prog-bar-track"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
-        </div>` + weekRow(ap, P, def, info.week);
+        </div>` + weekRow(ap, P, def, info.week) + blockRows(ap, P, def, rec, info.day);
     }catch(e){ body = ''; }
   }
   if(!body){
@@ -909,6 +948,239 @@ document.addEventListener('click', e=>{
   if(e.target.closest && e.target.closest('[data-week-sheet]')) openWeekSheet();
 });
 
+// ---- end-of-block summary (history redesign H7) -----------------------------
+// A phase of a phased program, or the whole block of one without phases, is
+// finished once the athlete's day is past its last day, or every lift day in
+// it is banked. Only programs with a schedule get one, as the mock-up said.
+let BLOCKS = [];   // finished blocks of the active program, newest first
+function blockList(P, rec){
+  const ph = rec.phases || [];
+  const named = ph.length && P.splits && P.splits.length === ph.length && P.splits.every(x=>/^phase/i.test(x));
+  let start = 1;
+  return (ph.length ? ph : [{weeks: rec.weeks}]).map((b,i)=>{
+    const from = start, to = start + (b.weeks||0) - 1; start = to + 1;
+    const label = !ph.length ? 'Weeks 1–' + to : (named ? P.splits[i] : 'Phase ' + (i+1));
+    return {i, from, to, label};
+  }).filter(b=>b.to >= b.from);
+}
+function blockRows(ap, P, def, rec, cur){
+  const PP = window.MC_PROGRAM_PROGRESS, H = window.MC_LIFT_HISTORY;
+  if(!H || !H.blockSummary || !PP || !PP.week) return '';
+  const sc = P.schedule, lifts = {};
+  (sc.days||[]).forEach(d=>{ if(d && (parseInt(d.sets,10)||0) > 0) lifts[d.id] = true; });
+  const done = [];
+  blockList(P, rec).forEach(b=>{
+    const days = [];
+    for(let w=b.from; w<=b.to; w++) PP.week(ap.id, w, def).forEach(d=>days.push(d));
+    const liftDays = days.filter(d=>!d.rest && lifts[d.workoutId]);
+    const lastDay = b.to * rec.perWeek;
+    if(!(cur > lastDay || (liftDays.length && liftDays.every(d=>d.complete)))) return;
+    const byDay = {}; days.forEach(d=>{ byDay[d.day] = d; });
+    b.sum = H.blockSummary({entries: LOGS, prog: ap.id, fromWeek: b.from, toWeek: b.to,
+      weekDays: w=>PP.week(ap.id, w, def), dayDefs: sc.days, deloadWeeks: rec.deloadWeeks || [],
+      isDone: d=>!!(byDay[d] && byDay[d].complete), ann: ANN});
+    b.prog = ap.id; b.name = progLabel({name: ap.name || P.name});
+    done.push(b);
+  });
+  BLOCKS = done.reverse();
+  return BLOCKS.map((b,k)=>`
+    <button type="button" class="ap-blk" data-blk="${k}" aria-haspopup="dialog">
+      <span class="ap-blk-txt">${k===0?'<span class="ap-blk-e">Block complete</span>':''}<span class="ap-blk-t">${escH(b.label)} · summary</span></span>
+      <span aria-hidden="true">›</span>
+    </button>`).join('');
+}
+function pctTxt(p){ return (p>0?'+':p<0?'−':'') + Math.abs(p) + '%'; }
+function blockDates(b){
+  const s = b.sum;
+  if(!s.first) return '';
+  return shortDate(new Date(s.first.date).getTime()) + ' – ' + shortDate(new Date(s.last.date).getTime());
+}
+function openBlockSheet(k){
+  const b = BLOCKS[k]; if(!b) return;
+  const s = b.sum;
+  const pct = s.liftDays ? Math.round(s.liftDaysDone/s.liftDays*100) : 0;
+  const vol = s.volume ? `<div><b>${escH(pctTxt(s.volume.pct))}</b><span>volume, week ${s.volume.fromWeek} → ${s.volume.toWeek}</span></div>`
+                       : `<div><b>—</b><span>volume change needs two weeks</span></div>`;
+  const str = s.strength.slice(0,6).map(x=>`<div class="wk-plan"><span>${escH(x.name)}</span><span class="${x.dir==='up'?'up':''}">${x.start} → ${x.end} lb · ${ARROW[x.dir]}${x.pct?' '+Math.abs(x.pct)+'%':''}</span></div>`).join('')
+    || '<div class="wl-empty-note">A lift needs two workouts in the block to show a change.</div>';
+  const sub = [b.name, b.from===b.to ? 'Week '+b.from : 'Weeks '+b.from+'–'+b.to, blockDates(b)].filter(Boolean).join(' · ');
+  document.getElementById('wlSheetBody').innerHTML = `
+    <div class="ap-blk-e">Block complete</div>
+    <div class="wl-sheet-title">${escH(b.label)}</div>
+    <div class="wl-sheet-sub">${escH(sub)}</div>
+    <div class="blk-big">
+      <div><b>${s.liftDaysDone} / ${s.liftDays}</b><span>lift days done (${pct}%)</span></div>
+      <div><b>${s.sets}</b><span>sets logged</span></div>
+      <div><b>${s.prs}</b><span>PR${s.prs===1?'':'s'}</span></div>
+      ${vol}
+    </div>
+    <div class="wk-panel"><div class="wk-panel-h">Strength, start → end</div><div class="wk-panel-s">Estimated 1-rep max, first two workouts against the last two (first against last for a lift done two or three times).</div>${str}</div>
+    <button type="button" class="blk-btn gold" data-blk-share="${k}">Share this block</button>
+    <button type="button" class="blk-btn" data-blk-list="${k}">See every workout in it</button>`;
+  document.getElementById('wlOverlay').classList.add('open');
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest && e.target.closest('[data-blk],[data-blk-share],[data-blk-list],[data-clear-view]');
+  if(!t) return;
+  if(t.hasAttribute('data-blk')) return openBlockSheet(+t.dataset.blk);
+  if(t.hasAttribute('data-blk-share')) return shareBlock(+t.dataset.blkShare);
+  if(t.hasAttribute('data-blk-list')){
+    const b = BLOCKS[+t.dataset.blkList]; if(!b) return;
+    VIEW = {label: b.label, prog: b.prog, from: b.from, to: b.to};
+    closeDetail(); setQuery(''); renderHistory(); window.scrollTo(0, 0);
+    return;
+  }
+  VIEW = null; setQuery(''); renderHistory();
+});
+
+// ---- search and the block list (H7) ----------------------------------------
+let QUERY = '', VIEW = null;   // VIEW: one block's workouts {label, prog, from, to}
+function setQuery(q){ QUERY = q; const i = document.getElementById('wlQ'); if(i && i.value !== q) i.value = q; }
+document.getElementById('wlQ').addEventListener('input', e=>{ QUERY = e.target.value; VIEW = null; renderHistory(); });
+function cardsFor(entries){
+  return entries.map(e=>{ const i = LOGS.indexOf(e); return i < 0 ? '' : renderSessionCard('finished', i, resolveProgram(e.pageId||''), false); }).join('');
+}
+const SEARCH_MAX = 50;
+function renderResults(){
+  const H = window.MC_LIFT_HISTORY;
+  if(VIEW && !QUERY.trim()){
+    const list = LOGS.filter(e=>String(e.prog||'').toLowerCase()===String(VIEW.prog).toLowerCase() && +e.week >= VIEW.from && +e.week <= VIEW.to)
+      .sort((a,b)=>new Date(b.date) - new Date(a.date));
+    return `<div class="sr-head"><div class="section-label">${escH(VIEW.label)} · ${list.length} workout${list.length===1?'':'s'}</div><button type="button" class="sr-clear" data-clear-view>All history</button></div>` +
+      (list.length ? cardsFor(list) : '<div class="sr-none">No workouts saved with this block\'s weeks.</div>');
+  }
+  const r = H && H.search ? H.search(LOGS, QUERY, {extra: e=>{ const p = resolveProgram(e.pageId||''); return [p.name, progLabel(p)]; }}) : null;
+  if(!r) return '';
+  let html = '';
+  if(r.lifts.length){
+    html += `<div class="section-label">Lifts</div>` + r.lifts.slice(0,8).map(x=>`
+      <a class="sr-lift" href="lift.html?name=${encodeURIComponent(x.name)}"><span><b>${escH(x.name)}</b><span>${x.count} workout${x.count===1?'':'s'} · best ${x.best.w ? escH(fmtN(x.best.w))+' lb × '+x.best.r : x.best.r+' reps'}</span></span><span aria-hidden="true">›</span></a>`).join('');
+  }
+  const n = r.workouts.length;
+  html += `<div class="sr-head" style="margin-top:${r.lifts.length?16:0}px"><div class="section-label">Workouts · ${n}</div><button type="button" class="sr-clear" data-clear-view>Clear</button></div>`;
+  html += n ? cardsFor(r.workouts.slice(0, SEARCH_MAX)) + (n > SEARCH_MAX ? `<div class="sr-none">Showing the newest ${SEARCH_MAX}. Add a word to narrow it.</div>` : '')
+            : `<div class="sr-none">Nothing matches “${escH(QUERY.trim())}”.</div>`;
+  return html;
+}
+
+// ---- jump to a date (H7) -----------------------------------------------------
+// The newest session on or before the picked day; the oldest one when the
+// date is before all of them. Its week opens, and the card is outlined.
+document.getElementById('wlDate').addEventListener('change', e=>{
+  const v = e.target.value; e.target.value = '';
+  if(v) jumpTo(v);
+});
+function jumpTo(v){
+  const p = v.split('-'); if(p.length!==3) return;
+  const end = new Date(+p[0], +p[1]-1, +p[2], 23, 59, 59).getTime();
+  const all = LOGS.map(l=>({ts: new Date(l.date).getTime()||0, sel: '.log-card[data-logid="'+CSS.escape(MC_LOG.workoutKey(l))+'"]'}))
+    .concat(DAILY.map(d=>{ const q = (d.date||'').split('-'); return {ts: q.length===3 ? new Date(+q[0], +q[1]-1, +q[2], 12).getTime() : 0,
+      sel: '.log-card[data-kind="daily"][data-date="'+CSS.escape(d.date||'')+'"][data-pid="'+CSS.escape(d.pid||'')+'"]'}; }));
+  if(!all.length) return;
+  const before = all.filter(x=>x.ts <= end).sort((a,b)=>b.ts-a.ts);
+  const hit = before[0] || all.sort((a,b)=>a.ts-b.ts)[0];
+  VIEW = null; setQuery(''); saFilter = 'all';
+  const ws = weekStart(hit.ts); OPEN_WEEKS.add('a|'+ws); OPEN_WEEKS.add('s|'+ws);
+  renderHistory();
+  const el = document.querySelector(hit.sel);
+  if(!el) return;
+  const still = document.documentElement.getAttribute('data-motion')==='off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({block:'center', behavior: still ? 'auto' : 'smooth'});
+  el.classList.add('wl-flash'); el.focus({preventScroll:true});
+  setTimeout(()=>el.classList.remove('wl-flash'), 2400);
+}
+
+// ---- share as an image (H7) ------------------------------------------------
+// Drawn on a canvas here, so nothing leaves the phone until the athlete picks
+// where it goes in the share sheet. Where the browser cannot share a file,
+// the PNG downloads instead.
+function drawShareCard(c){
+  const W = 1080, P = 72, lineH = 76;
+  const rows = c.lines.length;
+  const H = P + 40 + 24 + 100 + 52 + 40 + rows*lineH + 40 + 60 + P;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const g = x.createLinearGradient(0, 0, W*0.6, H);
+  g.addColorStop(0, '#16140f'); g.addColorStop(0.6, '#0a0a0a'); g.addColorStop(1, '#0a0a0a');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(212,175,55,0.35)'; x.lineWidth = 4; x.strokeRect(2, 2, W-4, H-4);
+  const fit = (t, max) => { t = String(t); if(x.measureText(t).width <= max) return t; while(t.length > 1 && x.measureText(t+'…').width > max) t = t.slice(0,-1); return t+'…'; };
+  let y = P + 30;
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = '#d4af37'; x.font = '900 30px '+fam;
+  if('letterSpacing' in x) x.letterSpacing = '8px';
+  x.fillText('MC TRAINING', P, y);
+  if('letterSpacing' in x) x.letterSpacing = '0px';
+  y += 24 + 84;
+  x.fillStyle = '#ffffff'; x.font = '900 84px '+fam; x.fillText(fit(c.title, W-2*P), P, y);
+  y += 52;
+  x.fillStyle = '#a8a196'; x.font = '600 34px '+fam; x.fillText(fit(c.sub, W-2*P), P, y);
+  y += 40;
+  c.lines.forEach((l, i)=>{
+    const top = y + i*lineH;
+    x.font = '700 38px '+fam;
+    const rw = x.measureText(l.r).width;
+    x.fillStyle = l.gold ? '#d4af37' : '#ede7d9';
+    x.textAlign = 'right'; x.fillText(l.r, W-P, top + 50); x.textAlign = 'left';
+    x.fillStyle = '#ede7d9'; x.fillText(fit(l.l, W-2*P-rw-32), P, top + 50);
+    if(i < rows-1){ x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(P, top + lineH - 1, W-2*P, 2); }
+  });
+  y += rows*lineH + 40 + 40;
+  let fx = P;
+  c.foot.forEach(f=>{
+    x.font = '900 38px '+fam; x.fillStyle = '#ffffff'; x.fillText(f[0], fx, y); fx += x.measureText(f[0]).width + 10;
+    x.font = '700 34px '+fam; x.fillStyle = '#a8a196'; x.fillText(f[1], fx, y); fx += x.measureText(f[1]).width + 40;
+  });
+  return cv;
+}
+function shareCard(c, file){
+  const go = () => {
+    const cv = drawShareCard(c);
+    cv.toBlob(blob=>{
+      if(!blob) return;
+      const f = new File([blob], file + '.png', {type: 'image/png'});
+      if(navigator.canShare && navigator.canShare({files: [f]})){
+        navigator.share({files: [f], title: c.title}).catch(()=>{});   // a closed share sheet is not an error
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = f.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go, go);
+}
+function fileSlug(t){ return 'mc-training-' + String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40); }
+function shareWorkout(logid){
+  const log = LOGS.filter(l=>MC_LOG.workoutKey(l)===logid)[0];
+  if(!log || !window.MC_LIFT_HISTORY) return;
+  const prog = resolveProgram(log.pageId||'');
+  const m = MC_LIFT_HISTORY.shareModel(log, ANN[logid]);
+  const title = MC_LOG.splitTitle(log, prog.name);
+  const ts = new Date(log.date).getTime();
+  const sub = [progLabel(prog), log.week ? 'Week '+log.week : '', shortDate(ts)].filter(Boolean).join(' · ');
+  const MAX = 10;
+  const lines = m.lines.slice(0, MAX).map(l=>({l: l.name, r: (l.w ? fmtN(l.w)+' × '+l.r : l.r+' reps') + (l.pr ? ' · PR' : ''), gold: l.pr}));
+  if(m.lines.length > MAX) lines.push({l: '+' + (m.lines.length-MAX) + ' more lifts', r: ''});
+  const mins = /^(\d+)\s*min/.exec(log.duration||'');
+  const foot = [[String(m.sets), 'sets']];
+  if(mins) foot.push([mins[1], 'min']);
+  foot.push([String(m.prs), m.prs===1?'PR':'PRs']);
+  shareCard({title, sub, lines, foot}, fileSlug(title + '-' + (log.date||'').slice(0,10)));
+}
+function shareBlock(k){
+  const b = BLOCKS[k]; if(!b) return;
+  const s = b.sum;
+  const lines = s.strength.slice(0,6).map(x=>({l: x.name, r: x.start+' → '+x.end+' lb'+(x.pct?' · '+pctTxt(x.pct):''), gold: x.dir==='up'}));
+  if(s.volume) lines.push({l: 'Volume, week '+s.volume.fromWeek+' → '+s.volume.toWeek, r: pctTxt(s.volume.pct), gold: s.volume.pct > 0});
+  if(!lines.length) lines.push({l: 'Workouts logged', r: String(s.workouts)});
+  const sub = ['Block complete', b.name, b.from===b.to ? 'Week '+b.from : 'Weeks '+b.from+'–'+b.to].join(' · ');
+  shareCard({title: b.label, sub, lines, foot: [[s.liftDaysDone+'/'+s.liftDays, 'lift days'], [String(s.sets), 'sets'], [String(s.prs), s.prs===1?'PR':'PRs']]},
+    fileSlug(b.name + '-' + b.label));
+}
+
 let saFilter = 'all';   // Standalone filter chip, this page view only
 function setFilter(k){ saFilter = k; renderHistory(); }
 function renderHistory(){
@@ -923,6 +1195,8 @@ function renderHistory(){
       </div>`;
     return;
   }
+  // H7: a search, or one block's workouts, replaces the grouped view
+  if(QUERY.trim() || VIEW){ content.innerHTML = renderResults(); return; }
   const ap = readActive();
   const active = [], standalone = [];
   DAILY.forEach((e,i)=>{
@@ -970,7 +1244,7 @@ function renderHistory(){
   }
 
   // H3: Clear all lives in Settings now; this line says where.
-  html += `<div class="lp-hint">Tap ⋯ on a card to delete it, or long-press the card. Undo shows for a few seconds after.</div>` +
+  html += `<div class="lp-hint">Tap ⋯ on a card to share it as an image or delete it; long-press deletes too. Undo shows for a few seconds after.</div>` +
           `<a class="lp-link" href="workout-settings.html#account">Clear all history in Settings →</a>`;
   content.innerHTML = html;
 }
@@ -993,7 +1267,7 @@ document.addEventListener('click', e => {
 // ---- top-level render ---------------------------------------------------
 let LOGS = [], DAILY = [], ANN = {};
 function render(){
-  WEEK = null;
+  WEEK = null; BLOCKS = [];
   // a delete waiting on its Undo bar is already gone from the view
   LOGS = getLogs().filter(l=>!isPending('finished', MC_LOG.workoutKey(l)));
   DAILY = dailyEntries().filter(e=>!isPending('daily', e.date+'|'+e.pid));

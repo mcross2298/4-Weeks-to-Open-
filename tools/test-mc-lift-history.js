@@ -100,5 +100,52 @@ check('day rows carry title, planned, done', P.days[0].title === 'Chest' && P.da
 check('muscles: done sets, most first', JSON.stringify(P.muscles) === JSON.stringify([{ label: 'Legs', sets: 3 }, { label: 'Chest', sets: 2 }, { label: 'Biceps', sets: 1 }]), P.muscles);
 check('nothing given -> an empty week, no throw', H.programWeek().days.length === 0);
 
+console.log('search (H7)');
+const S = H.search(log, 'press', { L });
+check('lift found by name, with workouts and best set', S.lifts.length === 1 && S.lifts[0].name === 'Press' && S.lifts[0].count === 4 && S.lifts[0].best.w === 65 && S.lifts[0].best.r === 8, S.lifts);
+check('workouts containing it, newest first', S.workouts.map(e => e.id).join() === 'e,c,b,a', S.workouts.map(e => e.id));
+check('every word must match', H.search(log, 'chest curl', { L }).workouts.map(e => e.id).join() === 'e,c' && H.search(log, 'chest curl', { L }).lifts.length === 0);
+check('split matches, any case', H.search(log, 'LEGS', { L }).workouts.map(e => e.id).join() === 'd,b');
+check('extra text (the program name) matches', H.search(log, 'modality', { L, extra: e => e.prog === 'mm' ? 'The Modality Matrix' : '' }).workouts.length === 5);
+check('empty query -> null', H.search(log, '   ', { L }) === null);
+
+console.log('blockSummary (H7)');
+function bw(id, day, week, d, lifts) { const e = w(id, day, 'X', lifts, 'mm'); e.week = week; e.day = d; return e; }
+const blk = [
+  bw('k1', 1, 1, 1, [['Press', [[60, 8], [60, 8]]], ['Squat', [[100, 5]]]]),
+  bw('k2', 3, 1, 2, [['Curl', [[30, 12]]]]),
+  bw('k3', 8, 2, 8, [['Press', [[62, 8]]], ['Squat', [[100, 5]]]]),
+  bw('k4', 15, 3, 15, [['Press', [[65, 8], [65, 8]]], ['Squat', [[105, 5]]]]),
+  bw('k5', 22, 4, 22, [['Press', [[70, 8], [70, 8], [70, 8]]], ['Squat', [[100, 5]]]]),
+  bw('k6', 29, 5, 29, [['Press', [[40, 8]]]]),
+  bw('out', 36, 6, 36, [['Press', [[90, 8]]]])];
+const wd = wk => [1, 2, 3].map(p => ({ day: (wk - 1) * 7 + p, position: p, rest: p === 3, workoutId: p === 1 ? 'a' : 'b' }));
+const bd = [{ id: 'a', title: 'A', sets: 10 }, { id: 'b', title: 'B', sets: 8 }];
+const BS = H.blockSummary({ entries: blk, prog: 'MM', fromWeek: 1, toWeek: 5, weekDays: wd, dayDefs: bd, deloadWeeks: [5],
+  isDone: d => d === 9, ann: H.annotate(blk, L), L: Le });
+check('only this block\'s weeks count (week 6 left out)', BS.workouts === 6 && BS.first.id === 'k1' && BS.last.id === 'k6', [BS.workouts, BS.first && BS.first.id, BS.last && BS.last.id]);
+check('lift days: 2 a week x 5; done = logged days + record-only day 9', BS.liftDays === 10 && BS.liftDaysDone === 7, [BS.liftDays, BS.liftDaysDone]);
+check('sets summed', BS.sets === 3 + 1 + 2 + 3 + 4 + 1, BS.sets);
+check('volume: week 1 against week 4, the deload week 5 skipped', BS.volume && BS.volume.fromWeek === 1 && BS.volume.toWeek === 4 && BS.volume.pct === Math.round((2180 - 1820) / 1820 * 100), BS.volume);   // week 1: 960+500+360; week 4: 1680+500
+const sp = BS.strength.find(x => x.name === 'Press'), sq = BS.strength.find(x => x.name === 'Squat');
+const e = (wt, r) => Math.round(wt * (1 + r / 30));
+check('Press (5 sessions): first two against last two', sp && sp.start === Math.round((e(60, 8) + e(62, 8)) / 2) && sp.end === Math.round((e(70, 8) + e(40, 8)) / 2) && sp.sessions === 5, sp);
+check('Squat (4 sessions): up, first two vs last two', sq && sq.dir === 'up' && sq.start === e(100, 5) && sq.end === Math.round((e(105, 5) + e(100, 5)) / 2), sq);
+check('a lift done once is left out', !BS.strength.some(x => x.name === 'Curl'));
+check('most-done lift first', BS.strength[0].name === 'Press');
+const annB = H.annotate(blk, L);
+const prsIn = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'].reduce((t, id) => t + Object.values(annB[id].lifts).filter(l => l.prs.length).length, 0);
+const kinds = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'].reduce((t, id) => t + Object.values(annB[id].lifts).reduce((u, l) => u + l.prs.length, 0), 0);
+check('a lift with two kinds of PR in one workout counts once', kinds > prsIn, [kinds, prsIn]);
+check('PRs counted from the annotation, this block only', BS.prs === prsIn && prsIn > 0, [BS.prs, prsIn]);
+check('nothing given -> empty, no throw', H.blockSummary().workouts === 0 && H.blockSummary().volume === null);
+
+console.log('shareModel (H7)');
+const an = H.annotate(log, L);
+const SM = H.shareModel(log[2], an.c, L);
+check('one line per lift, top set', SM.lines.map(l => l.name + ' ' + l.w + 'x' + l.r).join() === 'Press 65x8,Fly 30x14,Curl 30x12', SM.lines);
+check('PR marks match the card (Press, Fly)', SM.lines.map(l => l.pr).join() === 'true,true,false' && SM.prs === 2, SM.lines);
+check('sets counted', SM.sets === 4);
+
 if (fails) { console.log('\n' + fails + ' failed'); process.exit(1); }
 console.log('\nall passed');
