@@ -72,8 +72,8 @@ local gates before its PR; any CI re-baseline goes through
 ## Status
 
 - **Phase A** shipped in PR #511 (2026-12-05).
-- **Phase B** is PR #512.
-- **Phase C** is built on the same branch after #512. Notes for whoever
+- **Phase B** shipped in PR #512 (2026-12-05).
+- **Phase C** is the PR after #512. Notes for whoever
   touches it next:
   - The Library's star button no longer reaches over the exercise name: its
     negative inline margin covers only the 10px gap, now that the muscle emoji
