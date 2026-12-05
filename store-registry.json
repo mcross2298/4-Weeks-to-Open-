@@ -562,6 +562,13 @@
       "export": false,
       "note": "The dashboard tab and per-tab scroll this browsing session was on, so Back from a workout returns there (R5 step 6). A fresh launch opens on Home."
     },
+    "mc_rest_push_v1": {
+      "owner": "mc-timer.js",
+      "storage": "session",
+      "sync": false,
+      "export": false,
+      "note": "A '10 secs left in your rest' push is armed on the server (rest-push-roadmap.md). Set when the page hides mid-rest, cleared when it is shown again; the next page load in this tab cancels a push whose rest did not survive the navigation. Meaningless anywhere but this tab."
+    },
     "mc_ui_landing_v1": {
       "owner": "mc-program-tabs.js",
       "storage": "session",

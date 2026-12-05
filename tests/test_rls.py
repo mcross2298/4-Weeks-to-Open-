@@ -412,3 +412,37 @@ def test_ops_refresh_refused_to_attacker(attacker):
     _require_refresh(attacker)
     with pytest.raises(psycopg.Error):
         attacker.execute("select public.ops_refresh_training()")
+
+
+# ---------------------------------------------------------------------------
+# rest_push (phase21-rest-push.sql, rest-push-roadmap.md): only the rest-push
+# Edge Function (service role) reads or writes it. Skipped until applied.
+# ---------------------------------------------------------------------------
+
+def _require_rest_push(cur):
+    cur.execute("select to_regclass('public.rest_push')")
+    if cur.fetchone()[0] is None:
+        pytest.skip("rest_push not applied yet: run supabase/phase21-rest-push.sql")
+
+
+def test_rest_push_has_rls(service):
+    _require_rest_push(service)
+    service.execute("select relrowsecurity from pg_class where oid = 'public.rest_push'::regclass")
+    assert service.fetchone()[0], "row-level security is OFF on rest_push"
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_rest_push_no_client_grant(service, role):
+    _require_rest_push(service)
+    for priv in ("select", "insert", "update", "delete"):
+        service.execute("select has_table_privilege(%s, 'public.rest_push', %s)", (role, priv))
+        assert service.fetchone()[0] is False, f"{role} holds {priv} on rest_push"
+
+
+def test_rest_push_cannot_be_written_by_a_user(attacker):
+    _require_rest_push(attacker)
+    with pytest.raises(psycopg.Error):
+        attacker.execute(
+            "insert into public.rest_push(user_id, token, fire_at) "
+            "values (auth.uid(), gen_random_uuid(), now())"
+        )

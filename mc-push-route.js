@@ -14,7 +14,10 @@
   var ROUTES = {
     pr: { url: 'workout-logs.html', keepOpen: true, stack: true },
     checkin: { url: 'stats.html' },
-    streak: { url: HOME }
+    streak: { url: HOME },
+    // rest-push-roadmap.md: fires mid-rest, so a tap returns to the open
+    // workout; a newer one replaces the last (no stack).
+    rest: { url: HOME, keepOpen: true }
   };
 
   function route(payload) {

@@ -23,7 +23,7 @@ const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT")     ?? "mailto:noreply@example.com";
 const SB_URL        = Deno.env.get("SUPABASE_URL")!;
 const SB_SERVICE    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PUSH_TYPES = ["pr", "checkin", "streak"];
+const PUSH_TYPES = ["pr", "checkin", "streak", "rest"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
