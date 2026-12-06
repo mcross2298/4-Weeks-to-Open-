@@ -1067,7 +1067,11 @@ function _mcRestPushArm() {
   const delay = _mcRestPushDelay(Date.now(), TMR.startTime, TMR.duration);
   if (delay == null) return;
   try { sessionStorage.setItem(MC_REST_PUSH_KEY, '1'); } catch (e) {}
-  sb.restPush('schedule', delay).catch(function () {});
+  // The page and theme a tap should bring back (2026-12-06: the tap opened
+  // Home, in Sand, after a rest begun in dark on a workout page).
+  const page = (location.pathname.split('/').pop() || '') + location.search;
+  const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  sb.restPush('schedule', delay, { page: page, theme: theme }).catch(function () {});
 }
 function _mcRestPushDisarm() {
   let armed = false;

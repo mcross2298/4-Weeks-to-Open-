@@ -84,6 +84,11 @@ check('weekly-checkin skips a muted user', /if \(body === null\) \{ muted\+\+; c
 const rp = read('supabase/functions/rest-push/index.ts');
 check('rest-push skips a muted user', /store_key", "mc_notify_v1"[\s\S]{0,200}prefs\.rest === false/.test(rp));
 check('mc-supabase.js restPush skips a muted schedule', /mc_notify_v1[\s\S]{0,80}muted\.rest === false/.test(read('mc-supabase.js')));
+for (const bad of ['../x.html', '/x.html', 'x.js', 'javascript:x.html', 'a/b.html', 'x.html#y']) {
+  check('rest push url ' + bad + ' is refused', R.route({ type: 'rest', url: bad }).url === 'dashboard.html');
+}
+check('a rest push drops a planted from=/theme= from its url', R.route({ type: 'rest', url: 'mm-p1.html?theme=light&day=2' }).url === 'mm-p1.html?day=2');
+check('only light/dark pass as a theme', R.route({ type: 'rest', theme: 'x' }).theme === undefined && R.route({ type: 'pr', theme: 'dark' }).theme === undefined);
 check('a rest push replaces the last one (same tag)', R.tag({ type: 'rest' }) === 'mc-rest');
 check('mc_notify_v1 syncs per key', /'mc_notify_v1':\s*'dictBase'/.test(read('mc-sync.js')));
 
@@ -130,6 +135,12 @@ async function click(data, windows) {
   check('streak tap focuses an open Home', r.focused.length === 1 && !r.opened.length, JSON.stringify(r));
   r = await click({ type: 'rest' }, [B + 'mm-p1.html?day=2']);
   check('rest tap mid-session focuses the open workout', r.focused[0] === B + 'mm-p1.html?day=2' && !r.opened.length, JSON.stringify(r));
+  r = await click({ type: 'rest', url: 'mm-p1.html?day=2', theme: 'dark' }, []);
+  check('rest tap with no window reopens the workout page, in its theme', r.opened[0] === './mm-p1.html?day=2&from=push&theme=dark', JSON.stringify(r));
+  r = await click({ type: 'rest', url: 'mm-p1.html?day=2', theme: 'dark' }, [B + 'dashboard.html', B + 'mm-p1.html?day=2']);
+  check('rest tap focuses the workout window when it is still open', r.focused[0] === B + 'mm-p1.html?day=2' && !r.opened.length, JSON.stringify(r));
+  r = await click({ type: 'rest', url: 'https://evil.example/x.html', theme: 'dark' }, []);
+  check('a rest push naming another site opens Home', r.opened[0] === './dashboard.html?from=push&theme=dark', JSON.stringify(r));
   r = await click(null, []);
   check('an untyped push opens Home, as before SP1', r.opened[0] === './dashboard.html?from=push', JSON.stringify(r));
   r = await click({ type: 'stats' }, [B + 'workout-logs.html']);

@@ -138,8 +138,14 @@ THEME_BOOT = (
     "var _lv=null;try{_lv=JSON.parse(localStorage.getItem('mc_look_v1')||'null');}catch(e){}"
     "if(!_lv||typeof _lv!=='object')_lv={};"
     "var _mq=window.matchMedia&&matchMedia('(prefers-color-scheme: light)');"
+    # rest-push-roadmap.md: a window opened from a tapped rest push carries
+    # the theme the athlete was resting in (?from=push&theme=dark), and that
+    # wins for this page load. A rest started in dark came back in Sand on the
+    # owner's phone (2026-12-06); whatever the relaunch re-read, the page the
+    # push reopens should look like the one they left.
+    "var _pt0=/[?&]from=push(&|$)/.test(location.search)&&/[?&]theme=(light|dark)(&|$)/.exec(location.search);"
     "var _ap=function(){"
-    "var _l=!_lk&&(_lv.mode==='auto'?!!(_mq&&_mq.matches):localStorage.getItem('mc_theme_mode')==='light');"
+    "var _l=!_lk&&(_pt0?_pt0[1]==='light':_lv.mode==='auto'?!!(_mq&&_mq.matches):localStorage.getItem('mc_theme_mode')==='light');"
     "if(_l)_he0.setAttribute('data-theme','light');else _he0.removeAttribute('data-theme');"
     "var _pl=_l?_lv.day:_lv.night;"
     "if(_pl==='hc'||(!_l&&_pl==='graphite'))_he0.setAttribute('data-palette',_pl);else _he0.removeAttribute('data-palette');"

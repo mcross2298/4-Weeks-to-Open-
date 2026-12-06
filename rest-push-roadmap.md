@@ -62,3 +62,25 @@ The phone cannot wake itself at the right moment, so the server sends a push
 
 Apply `supabase/phase21-rest-push.sql`, then deploy the `rest-push` function
 and redeploy `push-notify` (its `PUSH_TYPES` gained `rest`).
+
+## Follow-up (2026-12-06): the tap opened Home, in Sand
+
+The owner's first real push arrived. Tapping it had two problems:
+
+1. **It opened Home, not the workout.** The push did not say which page it
+   came from, and on iPhone the tap found no open app window to focus, so the
+   router fell back to Home. Now the client sends the page (`mm-p1.html?day=2`)
+   when it arms the push, `rest_push.page` stores it (`phase23`), and the push
+   carries it. `mc-push-route.js` honours it only as a bare page in the app's
+   folder (`OWN_PAGE`, the same pattern the function checks). The reopened
+   page's `mc-session.js` restores its ticked sets and the running rest from
+   its wall-clock end time.
+2. **It came back in Sand after a rest begun in dark.** The exact cause was
+   not confirmed from here. The likely one is that the relaunched app re-read
+   its look fresh instead of keeping what was on screen. Now the push also
+   carries the theme on screen when it was armed, and the head boot gives
+   `?from=push&theme=light|dark` precedence for that page load only.
+   `theme=` without `from=push` is ignored.
+
+Owner action: apply `supabase/phase23-rest-push-page.sql` before redeploying
+`rest-push`, because the function now selects those columns.

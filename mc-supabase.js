@@ -910,7 +910,7 @@
   }
   // action: 'schedule' (with delayMs) or 'cancel'. Best-effort: callers
   // swallow the rejection.
-  function restPush(action, delayMs) {
+  function restPush(action, delayMs, ctx) {
     if (action === 'schedule') {
       try {
         var muted = JSON.parse(localStorage.getItem('mc_notify_v1') || '{}');
@@ -918,6 +918,7 @@
       } catch (e) {}
     }
     var payload = action === 'schedule' ? { action: 'schedule', delay_ms: Math.max(0, Math.round(delayMs)) } : { action: 'cancel' };
+    if (action === 'schedule' && ctx) { payload.page = ctx.page; payload.theme = ctx.theme; }
     if (restAuth) return restPushPost(restAuth, payload);
     return primeRestPush().then(function (t) { return t ? restPushPost(t, payload) : null; });
   }

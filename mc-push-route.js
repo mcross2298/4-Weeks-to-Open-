@@ -17,13 +17,23 @@
     streak: { url: HOME },
     // rest-push-roadmap.md: fires mid-rest, so a tap returns to the open
     // workout; a newer one replaces the last (no stack).
-    rest: { url: HOME, keepOpen: true }
+    rest: { url: HOME, keepOpen: true, own: true }
   };
+  // A rest push names the workout page it was armed on, so a tap reopens THAT
+  // page (mc-session.js restores its sets and the running rest), and the theme
+  // the athlete was in (rest-push-roadmap.md, 2026-12-06). Only a bare page in
+  // this folder is honoured: no scheme, no slash, no '..', so a push can never
+  // steer a tap off the app.
+  var OWN_PAGE = /^[a-z0-9][a-z0-9-]*\.html(\?[a-z0-9=&_.%-]*)?$/i;
 
   function route(payload) {
     var p = payload && typeof payload === 'object' ? payload : {};
     var r = typeof p.type === 'string' && Object.prototype.hasOwnProperty.call(ROUTES, p.type) ? ROUTES[p.type] : null;
-    return r ? { type: p.type, url: r.url, keepOpen: !!r.keepOpen } : { type: null, url: HOME, keepOpen: false };
+    if (!r) return { type: null, url: HOME, keepOpen: false };
+    var own = r.own && typeof p.url === 'string' && OWN_PAGE.test(p.url) ? p.url.replace(/[?&](from|theme)=[^&]*/g, '').replace(/^([^?&]*)&/, '$1?') : null;
+    var out = { type: p.type, url: own || r.url, keepOpen: !!r.keepOpen && !own };
+    if (r.own && (p.theme === 'light' || p.theme === 'dark')) out.theme = p.theme;
+    return out;
   }
 
   // A notification with the same tag REPLACES the one before it. That is right
