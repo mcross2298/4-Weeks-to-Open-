@@ -15,6 +15,21 @@ log through its rolling draft PR (`claude/ci-decision-log`).
 - Licensed program content is not changed by CI agents.
 - The repository is public: no personal or athlete data on GitHub, ever.
 
+## Proposed by retro — owner to confirm
+
+Not in force until the owner moves it into Standing principles. Agents read
+it as a signal, not a rule.
+
+- **Changes to how a workout session behaves are owner-initiated.** Ideas
+  that change what happens during a session (what opens, what is prefilled,
+  what is kept or flagged) went 0 approved of 7 decided since 2026-11-01:
+  #414, #415, #426, #427, #428, #429, #457. Every MC Training idea approved
+  in that time was a gate, a CI or deploy check, a layout call or a
+  reliability fix (#416, #435, #440, #473, #476, #497). Proposed: the scout
+  raises an in-session behaviour change as a `needs-decision` question with
+  its evidence, not as a `ci-idea`, unless the owner filed the problem.
+  (2026-12 retro)
+
 ## Log
 
 <!-- Newest first. One entry per decided idea:
