@@ -8,12 +8,12 @@
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
      mc-sync.js @ line 3397
-     mc-biometric.js @ line 4570
-     program-overrides.js @ line 4674
-     mc-hints.js @ line 5658
-     mc-card-actions.js @ line 5786
-     program-manager.js @ line 7029
-     mc-live-tracker.js @ line 8907
+     mc-biometric.js @ line 4584
+     program-overrides.js @ line 4688
+     mc-hints.js @ line 5672
+     mc-card-actions.js @ line 5800
+     program-manager.js @ line 7043
+     mc-live-tracker.js @ line 8921
 */
 
 /* ---- mc-replace.js ---- */
@@ -3674,11 +3674,24 @@ try {
   function pageHidden() {
     try { return typeof document !== 'undefined' && document.visibilityState === 'hidden'; } catch (e) { return false; }
   }
+  // #458: a foreground push can also lose its request on resume, before the
+  // network stack is back (the overdue 30 s flush, or the cold-launch
+  // pull -> push). So a NETWORK failure is reported only when the previous
+  // foreground push failed on the network too; a real outage still shows
+  // about 30 s later. A server refusal (RLS, 4xx/5xx text) is reported on its
+  // first failure, as before. The streak lives on the function, like
+  // netErr.seen, for the same Node-export reason.
+  function isNetworkFailure(m) {
+    return /Load failed|Failed to fetch|NetworkError/i.test(m || '');
+  }
   function pushFailed(failed, startedHidden) {
     if (startedHidden || pageHidden()) return;
+    var prevNet = pushFailed.netStreak || 0;
+    pushFailed.netStreak = failed.some(function (f) { return isNetworkFailure(f.message); }) ? prevNet + 1 : 0;
     var byMessage = {};
     failed.forEach(function (f) { (byMessage[f.message] = byMessage[f.message] || []).push(f); });
     Object.keys(byMessage).forEach(function (m) {
+      if (isNetworkFailure(m) && prevNet === 0) return;
       var group = byMessage[m];
       netErr({ op: 'push', message: m, at: group[0].at },
         group.length + (group.length === 1 ? ' store: ' : ' stores: ') +
@@ -4360,6 +4373,7 @@ try {
     if (!ops.length) return Promise.resolve();
     return Promise.all(ops).then(function (r) {
       if (failed.length) pushFailed(failed, startedHidden);
+      else if (!startedHidden && !pageHidden()) pushFailed.netStreak = 0;
       return r;
     }, function (e) {
       if (failed.length) pushFailed(failed, startedHidden);
