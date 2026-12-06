@@ -977,6 +977,17 @@ agent falls back to local `main` until the owner allows that host.
   never a fixed `-05`: that is wrong before 1 November and moved an 11pm
   October set onto the next day in this phase's own first test run.
 
+**O3 (ops signals)**
+
+- **`public.ops_refresh_training_state()` in
+  `supabase/phase22-ops-training-state.sql`** writes `training.phase:<uid>` and
+  `training.week_load:<uid>` to `ops_state`; `ops-nightly` calls it after the
+  O2 refresh. It reads synced stores (`mc_active_prog`,
+  `mc_program_progress_v1`, `mc_plan_targets_v1`) from `user_sync`, so a
+  change to those stores' shape needs this function and its test changed too.
+- **The missed-session rule still infers planned days.** O3 did not switch it
+  to the declared schedule; that is its own decision.
+
 **`SP1` shipped (2026-11-21) — a tapped push opens what it is about**
 
 - **`mc-push-route.js` (`MC_PUSH_ROUTE`) is the one router.** `sw.js` loads it

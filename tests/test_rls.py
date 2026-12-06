@@ -414,6 +414,30 @@ def test_ops_refresh_refused_to_attacker(attacker):
         attacker.execute("select public.ops_refresh_training()")
 
 
+# #461 (ops-signals O3) — the state refresh (supabase/phase22-ops-training-state.sql)
+# reads every athlete's synced stores, so the same rule holds for it.
+STATE_REFRESH = "public.ops_refresh_training_state(date, text)"
+
+
+def _require_state_refresh(cur):
+    cur.execute("select to_regprocedure(%s)", (STATE_REFRESH,))
+    if cur.fetchone()[0] is None:
+        pytest.skip("ops_refresh_training_state not applied yet: run supabase/phase22-ops-training-state.sql")
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_ops_state_refresh_is_not_an_rpc(service, role):
+    _require_state_refresh(service)
+    service.execute("select has_function_privilege(%s, %s, 'execute')", (role, STATE_REFRESH))
+    assert service.fetchone()[0] is False, f"{role} can run the ops state refresh"
+
+
+def test_ops_state_refresh_refused_to_attacker(attacker):
+    _require_state_refresh(attacker)
+    with pytest.raises(psycopg.Error):
+        attacker.execute("select public.ops_refresh_training_state()")
+
+
 # ---------------------------------------------------------------------------
 # rest_push (phase21-rest-push.sql, rest-push-roadmap.md): only the rest-push
 # Edge Function (service role) reads or writes it. Skipped until applied.
