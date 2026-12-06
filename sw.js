@@ -505,7 +505,11 @@ self.addEventListener('push', event => {
             badge: './icon.svg',
             tag: R ? R.tag(d) : 'mc-milestone',
             renotify: true,
-            data: { type: typeof d.type === 'string' ? d.type : null }
+            // rest-push-roadmap.md: a rest push also names its page and theme;
+            // the router decides whether either is honoured.
+            data: { type: typeof d.type === 'string' ? d.type : null,
+                    url: typeof d.url === 'string' ? d.url : null,
+                    theme: typeof d.theme === 'string' ? d.theme : null }
         })
     );
 });
@@ -520,7 +524,8 @@ self.addEventListener('notificationclick', event => {
     const r = R ? R.route(event.notification.data) : { url: 'dashboard.html', keepOpen: false };
     event.waitUntil(
         clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-            const onPage = list.find(c => new URL(c.url).pathname.endsWith('/' + r.url));
+            const path = r.url.split('?')[0];
+            const onPage = list.find(c => new URL(c.url).pathname.endsWith('/' + path));
             const target = onPage || (r.keepOpen ? list[0] : null);
             if (target) return target.focus();
             // `from=push` lets this launch past the head boot's cold-launch
@@ -528,7 +533,9 @@ self.addEventListener('notificationclick', event => {
             // is not on Home back to Home -- exactly what a new window opened
             // from a tap is (council audit fix 4). The cache lookup for
             // navigations ignores the query, so offline still finds the page.
-            return clients.openWindow('./' + r.url + (r.url.indexOf('?') < 0 ? '?' : '&') + 'from=push');
+            // A rest push also carries the theme the athlete was resting in;
+            // the head boot honours it only beside from=push.
+            return clients.openWindow('./' + r.url + (r.url.indexOf('?') < 0 ? '?' : '&') + 'from=push' + (r.theme ? '&theme=' + r.theme : ''));
         })
     );
 });
