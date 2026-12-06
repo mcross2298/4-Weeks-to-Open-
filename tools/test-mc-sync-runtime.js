@@ -294,7 +294,7 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         const errlog = [];
         const { store } = loadModule(new Set(), {}, [], [], {
             upsertShouldFail: k => k === 'mc_workout_log_v1' || k === 'mc_body_v1', errlog,
-            failMessage: k => (k === 'mc_body_v1' ? 'permission denied' : 'Load failed')
+            failMessage: k => (k === 'mc_body_v1' ? 'permission denied' : 'server error')
         });
         store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 1 }]);
         store['mc_body_v1'] = JSON.stringify([{ id: 'b1' }]);
@@ -315,7 +315,46 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         ok('hidden: getLastError() still records it', !!(M.getLastError() && M.getLastError().op === 'push'));
         doc.visibilityState = 'visible';
         await M.push();
-        ok('hidden: the change is retried, and a foreground failure IS recorded', errlog.length === 1);
+        ok('hidden: a hidden failure does not count toward #458\'s two-in-a-row', errlog.length === 0);
+        await M.push();
+        ok('hidden: the change is retried, and a second foreground failure IS recorded', errlog.length === 1);
+    }
+
+    // ---- #458: one foreground `Load failed` right after resume is not a
+    // fault; a second in a row is. A server refusal is reported at once. ----
+    {
+        const errlog = [];
+        const { M, store } = loadModule(new Set(), {}, [], [],
+            { upsertShouldFail: () => true, errlog, failMessage: () => 'TypeError: Load failed' });
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 1 }]);
+        await flush();
+        ok('#458: a single foreground network failure records no diagnostics entry', errlog.length === 0);
+        ok('#458: getLastError() still records it', !!(M.getLastError() && M.getLastError().op === 'push'));
+        await M.push();
+        ok('#458: a second network failure in a row IS recorded', errlog.length === 1);
+        ok('#458: the entry is kind network', errlog[0] && errlog[0].k === 'network');
+    }
+    {
+        let fail = true;
+        const errlog = [];
+        const { M, store } = loadModule(new Set(), {}, [], [],
+            { upsertShouldFail: () => fail, errlog, failMessage: () => 'Failed to fetch' });
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 1 }]);
+        await flush();
+        fail = false;
+        await M.push();
+        fail = true;
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 2 }]);
+        await M.push();
+        ok('#458: a successful push in between resets the streak', errlog.length === 0);
+    }
+    {
+        const errlog = [];
+        const { store } = loadModule(new Set(), {}, [], [],
+            { upsertShouldFail: () => true, errlog, failMessage: () => 'new row violates row-level security policy' });
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 1 }]);
+        await flush();
+        ok('#458: a server refusal is still recorded on its first failure', errlog.length === 1);
     }
     {
         // started hidden, rejected after the app came back to the foreground
