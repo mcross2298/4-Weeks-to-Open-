@@ -44,7 +44,7 @@ function run(opts) {
     const attrs = {};
     const win = {
         navigator: { standalone: !!opts.standalone },
-        matchMedia: () => ({ matches: !!opts.standaloneMedia }),
+        matchMedia: q => ({ matches: /color-scheme/.test(q) ? !!opts.phoneLight : !!opts.standaloneMedia }),
         addEventListener: (type, cb) => { (listeners[type] = listeners[type] || []).push(cb); },
     };
     const sandbox = {
@@ -52,7 +52,8 @@ function run(opts) {
         sessionStorage: { getItem: k => (k in sess ? sess[k] : null), setItem: (k, v) => { sess[k] = v; } },
         localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = v; } },
         location: { pathname: opts.pathname || '/mm-p1.html', search: opts.search || '', replace: url => { redirected = url; } },
-        document: { documentElement: { getAttribute: () => null, setAttribute: (k, v) => { attrs[k] = v; } }, querySelector: () => null },
+        document: { documentElement: { getAttribute: () => null, setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: k => { delete attrs[k]; } }, querySelector: () => null },
+        matchMedia: win.matchMedia,
         Date, JSON, Array,
     };
     vm.createContext(sandbox);
@@ -154,6 +155,24 @@ assert(run({ standalone: true, pathname: '/workout-logs.html', search: '?notfrom
     const all = JSON.parse(r.store.mc_errors_v1 || '[]');
     assert(all.length === 20, `S6c: the buffer caps at 20 entries (got ${all.length})`);
     assert(all[0].m === 'e24', 'S6c: the buffer keeps the MOST RECENT entries, oldest dropped first');
+}
+
+// T (rest-push-roadmap.md, 2026-12-06): a page reopened from a tapped rest
+// push wears the theme the athlete rested in, whatever the stored look says.
+{
+    const sandMatch = { mc_look_v1: JSON.stringify({ mode: 'auto' }) };
+    assert(run({ localStorage: sandMatch, phoneLight: true }).attrs['data-theme'] === 'light',
+        'T0: control - Match phone on a light phone is Sand');
+    assert(run({ localStorage: sandMatch, phoneLight: true, search: '?day=2&from=push&theme=dark' }).attrs['data-theme'] === undefined,
+        'T1: from=push&theme=dark keeps the page dark');
+    assert(run({ localStorage: { mc_theme_mode: 'light' }, search: '?from=push&theme=dark' }).attrs['data-theme'] === undefined,
+        'T2: ...even over a stored Day choice');
+    assert(run({ search: '?from=push&theme=light' }).attrs['data-theme'] === 'light',
+        'T3: from=push&theme=light gives Sand on a dark-default phone');
+    assert(run({ localStorage: { mc_theme_mode: 'light' }, search: '?theme=dark' }).attrs['data-theme'] === 'light',
+        'T4: theme= without from=push changes nothing');
+    assert(run({ localStorage: { mc_theme_mode: 'light' }, search: '?from=push&theme=darkish' }).attrs['data-theme'] === 'light',
+        'T5: only exactly light/dark is read');
 }
 
 if (failures) { console.error(`\ntest-head-boot-guard: ${failures} FAILED of ${checks}`); process.exit(1); }

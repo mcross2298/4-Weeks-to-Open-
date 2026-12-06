@@ -19,6 +19,11 @@
   // resolved value comes from the media query, not the stored switch.
   function get() {
     try {
+      // rest-push-roadmap.md: a page reopened from a tapped rest push wears
+      // the theme it was rested in, matching the head boot. Without this,
+      // this module's own apply(get()) on load put Sand straight back.
+      var pt = /[?&]from=push(&|$)/.test(location.search) && /[?&]theme=(light|dark)(&|$)/.exec(location.search);
+      if (pt) return pt[1];
       var lk = JSON.parse(localStorage.getItem('mc_look_v1') || 'null');
       if (lk && lk.mode === 'auto' && window.matchMedia) return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark';

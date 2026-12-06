@@ -216,6 +216,31 @@ async function step(name, fn) {
     await c.close();
   });
 
+  // rest-push-roadmap.md (2026-12-06): a tapped rest push reopens the page it
+  // was armed on as <page>&from=push&theme=<t>. That page must bring back the
+  // ticked set and the SAME running rest, in the theme it was rested in, even
+  // when the stored look says Sand (mc-appearance.js used to undo it).
+  await step('REST-PUSH', async () => {
+    const c = await ctx(browser); const p = await page(c, errs, 'rest-push');
+    await p.goto(BASE + '/mm-p1.html?day=1'); await sleep(1200);
+    await p.evaluate(() => localStorage.setItem('mc_theme_mode', 'light'));
+    await p.reload(); await sleep(1800);
+    await logSet(p.locator('.ex-card').first(), 0, 60, 5); await sleep(600);
+    const before = await p.evaluate(() => ({ running: TMR.isRunning(), end: TMR.startTime + TMR.duration * 1000 }));
+    await sleep(1500);
+    await p.goto(BASE + '/mm-p1.html?day=1&from=push&theme=dark'); await sleep(3500);
+    const after = await p.evaluate(() => ({
+      running: TMR.isRunning(), end: TMR.startTime + TMR.duration * 1000,
+      ticks: document.querySelectorAll('.mcl-ck.done').length,
+      theme: document.documentElement.getAttribute('data-theme')
+    }));
+    check(before.running && after.running && Math.abs(after.end - before.end) < 1500,
+      'REST-PUSH the push-opened page resumes the same rest', JSON.stringify({ before, after }));
+    check(after.ticks >= 1, 'REST-PUSH the ticked set is back', 'ticks=' + after.ticks);
+    check(after.theme === null, 'REST-PUSH it stays dark although Sand is stored', 'data-theme=' + after.theme);
+    await c.close();
+  });
+
   await step('DRAFT', async () => {
     const c = await ctx(browser); const p = await page(c, errs, 'draft');
     await p.goto(BASE + '/mm-p1.html?day=1'); await sleep(1800);

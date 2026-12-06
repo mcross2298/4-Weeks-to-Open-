@@ -26,7 +26,7 @@ function page(opts) {
   const docL = {}, winL = {}, calls = [], primes = [];
   const store = Object.assign({}, o.session || {});
   const sb = {
-    restPush: (action, delay) => { calls.push([action, delay]); return Promise.resolve({}); },
+    restPush: (action, delay, c) => { calls.push([action, delay, c]); return Promise.resolve({}); },
     primeRestPush: () => { primes.push(1); return Promise.resolve('t'); }
   };
   const ctx = {
@@ -38,7 +38,9 @@ function page(opts) {
       setItem: (k, v) => { store[k] = String(v); },
       removeItem: k => { delete store[k]; }
     },
+    location: { pathname: '/4-Weeks-to-Open-/mm-p1.html', search: '?day=2' },
     document: {
+      documentElement: { getAttribute: k => (k === 'data-theme' ? (o.light ? 'light' : null) : null) },
       visibilityState: 'visible',
       addEventListener: (t, cb) => { docL[t] = cb; }
     },
@@ -77,11 +79,19 @@ p.hide();
 check('hide mid-rest schedules one push', p.calls.length === 1 && p.calls[0][0] === 'schedule', JSON.stringify(p.calls));
 check('...10 s before the end', p.calls[0][1] === 90000, String(p.calls[0][1]));
 check('...and records it as armed', p.store.mc_rest_push_v1 === '1');
+check('...naming the workout page it was armed on', p.calls[0][2] && p.calls[0][2].page === 'mm-p1.html?day=2', JSON.stringify(p.calls[0][2]));
+check('...and the dark theme it was resting in', p.calls[0][2].theme === 'dark');
 p.show();
 check('show cancels it', p.calls.length === 2 && p.calls[1][0] === 'cancel', JSON.stringify(p.calls));
 check('...and clears the record', !('mc_rest_push_v1' in p.store));
 p.show();
 check('a second show with nothing armed sends nothing', p.calls.length === 2);
+
+// A rest begun in Sand names Sand.
+p = page({ light: true });
+p.ctx.TMR.startTime = p.ctx.now; p.ctx.TMR.duration = 90;
+p.hide();
+check('a Sand rest names light', p.calls[0][2].theme === 'light');
 
 // No rest: hiding sends nothing.
 p = page();
@@ -122,6 +132,29 @@ check('a hop is authorised by the stored token, not the caller', /action === "ho
 check('only the current token sends (claim by delete)', /\.delete\(\)\s*\n?\s*\.eq\("user_id", userId\)\.eq\("token", token\)/.test(fn));
 check('schedule and cancel require a signed-in user', /auth\.getUser\(jwt\)[\s\S]*action === "cancel"[\s\S]*action === "schedule"/.test(fn));
 check('background work uses EdgeRuntime.waitUntil', /EdgeRuntime\.waitUntil/.test(fn));
+
+check('function stores the page and theme it was given', /page, theme, created_at/.test(fn));
+check('function forwards page and theme in the push', /url: row\.page[\s\S]{0,40}theme: row\.theme/.test(fn));
+const routeSrc = read('mc-push-route.js');
+const rx = s => { const m = s.match(/OWN_PAGE = (\/.+\/i);/); return m && m[1]; };
+check('function and router accept the same pages', rx(fn) && rx(fn) === rx(routeSrc), rx(fn) + ' vs ' + rx(routeSrc));
+const sql23 = read('supabase/phase23-rest-push-page.sql');
+check('phase23 adds page and theme', /add column if not exists page\s+text/.test(sql23) && /add column if not exists theme text/.test(sql23));
+
+// mc-appearance.js re-applies the theme after the head boot on workout pages
+// (mc-nav.js loads it), so it must honour the push link too.
+function appearanceGet(search, stored) {
+  const store = Object.assign({}, stored || {});
+  const sb = { location: { search }, localStorage: { getItem: k => (k in store ? store[k] : null), setItem() {} },
+    document: { documentElement: { getAttribute: () => null, setAttribute() {}, removeAttribute() {} }, dispatchEvent() {} },
+    matchMedia: () => ({ matches: false }), CustomEvent: function () {} };
+  sb.window = sb;
+  vm.createContext(sb);
+  vm.runInContext(read('mc-appearance.js'), sb, { filename: 'mc-appearance.js' });
+  return sb.MC_APPEARANCE.get();
+}
+check('mc-appearance: a push link to dark beats a stored Sand', appearanceGet('?day=1&from=push&theme=dark', { mc_theme_mode: 'light' }) === 'dark');
+check('mc-appearance: without from=push the stored Sand stands', appearanceGet('?theme=dark', { mc_theme_mode: 'light' }) === 'light');
 
 // The table is closed to every client role.
 const sql = read('supabase/phase21-rest-push.sql');

@@ -7,13 +7,13 @@
      mc-strain.js @ line 1027
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
-     mc-sync.js @ line 3397
-     mc-biometric.js @ line 4584
-     program-overrides.js @ line 4688
-     mc-hints.js @ line 5672
-     mc-card-actions.js @ line 5800
-     program-manager.js @ line 7043
-     mc-live-tracker.js @ line 8921
+     mc-sync.js @ line 3398
+     mc-biometric.js @ line 4585
+     program-overrides.js @ line 4689
+     mc-hints.js @ line 5673
+     mc-card-actions.js @ line 5801
+     program-manager.js @ line 7044
+     mc-live-tracker.js @ line 8922
 */
 
 /* ---- mc-replace.js ---- */
@@ -3206,7 +3206,7 @@ try {
   }
   // action: 'schedule' (with delayMs) or 'cancel'. Best-effort: callers
   // swallow the rejection.
-  function restPush(action, delayMs) {
+  function restPush(action, delayMs, ctx) {
     if (action === 'schedule') {
       try {
         var muted = JSON.parse(localStorage.getItem('mc_notify_v1') || '{}');
@@ -3214,6 +3214,7 @@ try {
       } catch (e) {}
     }
     var payload = action === 'schedule' ? { action: 'schedule', delay_ms: Math.max(0, Math.round(delayMs)) } : { action: 'cancel' };
+    if (action === 'schedule' && ctx) { payload.page = ctx.page; payload.theme = ctx.theme; }
     if (restAuth) return restPushPost(restAuth, payload);
     return primeRestPush().then(function (t) { return t ? restPushPost(t, payload) : null; });
   }

@@ -41,6 +41,8 @@ export const MAX_DELAY_MS = 60 * 60 * 1000;  // an hour is not a rest
 export const LATE_MS = 15_000;               // past this, the rest is over: drop it
 const TITLE = "Rest timer";
 const BODY = "10 secs left in your rest";
+// A bare page in the app's folder, as mc-push-route.js's OWN_PAGE accepts.
+const OWN_PAGE = /^[a-z0-9][a-z0-9-]*\.html(\?[a-z0-9=&_.%-]*)?$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CORS = {
@@ -61,11 +63,11 @@ function background(p: Promise<unknown>) {
 }
 
 async function pending(sb: SB, userId: string, token: string) {
-  const { data } = await sb.from("rest_push").select("token, fire_at").eq("user_id", userId).maybeSingle();
+  const { data } = await sb.from("rest_push").select("token, fire_at, page, theme").eq("user_id", userId).maybeSingle();
   return data && data.token === token ? data : null;
 }
 
-async function send(sb: SB, userId: string) {
+async function send(sb: SB, userId: string, row: { page?: string | null; theme?: string | null }) {
   // SP2: the Settings switch (mc_notify_v1, synced; unset is on).
   const { data: prefRow } = await sb.from("user_sync").select("data")
     .eq("user_id", userId).eq("store_key", "mc_notify_v1").maybeSingle();
@@ -81,7 +83,7 @@ async function send(sb: SB, userId: string) {
   try {
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ title: TITLE, body: BODY, type: "rest", icon: "./icon.svg", badge: "./icon.svg" }),
+      JSON.stringify({ title: TITLE, body: BODY, type: "rest", url: row.page ?? undefined, theme: row.theme ?? undefined, icon: "./icon.svg", badge: "./icon.svg" }),
       { TTL: 30, urgency: "high" },
     );
     return "sent";
@@ -113,7 +115,7 @@ async function waitAndSend(sb: SB, userId: string, token: string) {
     .eq("user_id", userId).eq("token", token).select("user_id");
   if (!claimed || !claimed.length) return;
   if (Date.now() - Date.parse(row.fire_at) > LATE_MS) return;
-  await send(sb, userId);
+  await send(sb, userId, row);
 }
 
 Deno.serve(async (req) => {
@@ -145,9 +147,11 @@ Deno.serve(async (req) => {
   if (action === "schedule") {
     const delay = Number(body.delay_ms);
     if (!Number.isFinite(delay) || delay < 0 || delay > MAX_DELAY_MS) return json({ ok: false, reason: "delay" }, 400);
+    const page = typeof body.page === "string" && body.page.length <= 200 && OWN_PAGE.test(body.page) ? body.page : null;
+    const theme = body.theme === "light" || body.theme === "dark" ? body.theme : null;
     const token = crypto.randomUUID();
     const { error: upErr } = await sb.from("rest_push").upsert({
-      user_id: user.id, token, fire_at: new Date(Date.now() + delay).toISOString(), created_at: new Date().toISOString(),
+      user_id: user.id, token, fire_at: new Date(Date.now() + delay).toISOString(), page, theme, created_at: new Date().toISOString(),
     });
     if (upErr) return json({ ok: false, reason: "store" }, 500);
     background(waitAndSend(sb, user.id, token));
