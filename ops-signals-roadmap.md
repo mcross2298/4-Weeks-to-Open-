@@ -85,10 +85,49 @@ Done when: `training.baselines_refreshed` reaches version 7 on 7 consecutive
 days (`cron.job_run_details` shows the nights), and the seeded test's rule
 fires only on the second miss (it does, in CI).
 
-### `O3` — training state and the Cookbook producer
+### `O3` — training state (built 2026-12-06, #461); Cookbook producers deferred
 
-`training.phase` and `training.week_load` into `ops_state`. Cookbook producers
-once it is in production.
+`supabase/phase22-ops-training-state.sql` adds
+`public.ops_refresh_training_state()`, which `ops-nightly` now calls after the
+O2 refresh. Per athlete with an `mc_active_prog` row in `user_sync` it writes:
+
+- `training.phase:<user_id>` — `{ program_id, source, week, weeks, day,
+  started_at }`
+- `training.week_load:<user_id>` — `{ week, planned_days, done_days,
+  targets_7d }`
+
+`ops_state` gains a `user_id` column (cascade on account delete), as
+`ops_events` did in O1. A key's version moves only when its value changes.
+
+Departures, each for a stated reason:
+
+- **Started before O2's 7 nights.** #461 said O3 should wait for them; the
+  owner asked for it to be built now (2026-12-06). O2's "Done when" is still
+  open and is measured separately.
+- **The missed-session rule is unchanged.** #461 asked whether O3 should
+  switch it to the declared schedule. It still infers planned days from
+  history: `training.phase` now exists server-side, but switching the rule is
+  a behaviour change to O2 and gets its own decision.
+- **Two sources for the week.** With an `mc_program_progress_v1` record the
+  day is `mc-program-progress.js`'s `currentDay()`; without one the week
+  counts from `startedAt` and the block's shape fields are null, because it
+  lives in `mc-pm-data.js`, not the database.
+- **`targets_7d` is every program's.** Plan targets are keyed by page and
+  exercise, not program. Counts only, no weight.
+
+Cookbook producers (`mealplan.changed`, `grocery.list_changed`) stay deferred
+until Mike's Cookbook is in production, as #421 says.
+
+Done when: after a night's run, every athlete with an active program has both
+keys, and a second run with no new data leaves every version unchanged (the
+seeded test checks both).
+
+## Known limits (`O3`)
+
+- A program id that is not id-shaped (a custom program's name) is stored as
+  null, so the phase says where the athlete is but not in what.
+- The state is as fresh as the last sync: an athlete who trains offline moves
+  on only after the app syncs and the next night runs.
 
 ## Done when (`O1`)
 

@@ -18,6 +18,9 @@
    Phase 19 (ops-signals-roadmap.md O2) runs in a second, fresh database
    below: public.ops_refresh_training() over seeded histories, pinned to a
    fixed "today" so every date in the assertions is hand-computed.
+
+   Phase 22 (O3) runs in a third: public.ops_refresh_training_state() over
+   seeded user_sync rows, again with a fixed "today".
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +35,9 @@ const SQL = fs.readFileSync(SQL_FILE, 'utf8');
 const SQL19_FILE = path.resolve(__dirname, '../supabase/phase19-ops-baselines.sql');
 if (!fs.existsSync(SQL19_FILE)) { console.error('test-ops-signals: phase19-ops-baselines.sql is missing'); process.exit(1); }
 const SQL19 = fs.readFileSync(SQL19_FILE, 'utf8');
+const SQL22_FILE = path.resolve(__dirname, '../supabase/phase22-ops-training-state.sql');
+if (!fs.existsSync(SQL22_FILE)) { console.error('test-ops-signals: phase22-ops-training-state.sql is missing'); process.exit(1); }
+const SQL22 = fs.readFileSync(SQL22_FILE, 'utf8');
 const ATHLETE = '11111111-1111-4111-8111-111111111111';
 const OTHER = '22222222-2222-4222-8222-222222222222';
 const ADMIN = '33333333-3333-4333-8333-333333333333';
@@ -173,6 +179,7 @@ function ok(name, cond) { if (cond) pass++; else { fail++; console.error('  ✗ 
 
   await db.close();
   await phase19();
+  await phase22();
 
   console.log(fail ? `\ntest-ops-signals: ${fail} FAILED of ${pass + fail}` : `test-ops-signals: all ${pass} assertions passed`);
   process.exit(fail ? 1 : 0);
@@ -283,6 +290,105 @@ async function phase19() {
   }
   const sr = await db.query(`select has_function_privilege('service_role', 'public.ops_refresh_training(date, text)', 'execute') p`);
   ok('the service role (the Edge Function) can run the refresh', sr.rows[0].p === true);
+
+  await db.close();
+}
+
+// ---------------------------------------------------------------------------
+// Phase 22 — training state in ops_state. today = Sun 2026-12-06.
+// ---------------------------------------------------------------------------
+async function phase22() {
+  const A = ATHLETE, B = OTHER, C = '44444444-4444-4444-8444-444444444444',
+        D = '55555555-5555-4555-8555-555555555555', E = '66666666-6666-4666-8666-666666666666';
+  const db = new PGlite();
+  await db.exec(STANDIN);
+  await db.exec(`insert into auth.users values ('${C}'), ('${D}'), ('${E}')`);
+  await db.exec(`create table public.user_sync (
+      user_id uuid not null references auth.users on delete cascade, store_key text not null,
+      data jsonb, updated_at timestamptz default now(), device_id text, primary key (user_id, store_key))`);
+  await db.exec(SQL);
+  await db.exec(SQL19);
+  await db.exec(SQL22);
+  await db.exec(SQL22);
+  ok('phase 22 applies twice without error', true);
+
+  const put = (uid, key, data) => db.query(
+    `insert into public.user_sync (user_id, store_key, data) values ($1, $2, $3::jsonb)
+     on conflict (user_id, store_key) do update set data = excluded.data`, [uid, key, JSON.stringify(data)]);
+  const NOW = Date.parse('2026-12-06T15:00:00Z');
+  const run = async () => (await db.query(`select public.ops_refresh_training_state('2026-12-06'::date) r`)).rows[0].r;
+  const st = async (kind, uid) => (await db.query(`select * from public.ops_state where key = $1`, [`training.${kind}:${uid}`])).rows[0];
+
+  // A: 6-week block, 7 per week, rest 6/7. Days 1-5 and 8-9 done; no cursor,
+  // so the current day is the first incomplete training day, 10 (week 2).
+  const done = {}; for (const d of [1, 2, 3, 4, 5, 8, 9]) done[d] = { ts: NOW };
+  await put(A, 'mc_active_prog', { id: 'ss', name: 'Strength & Supersets', startedAt: '2026-11-23T14:00:00.000Z' });
+  await put(A, 'mc_program_progress_v1', { ss: { weeks: 6, perWeek: 7, rest: [6, 7], completed: done, ts: NOW } });
+  await put(A, 'mc_plan_targets_v1', {
+    'cat-strength|bench': { w: 185, status: 'progress', why: 'x', ts: NOW - 86400000 },
+    'cat-strength|row':   { w: 135, status: 'repeat',   why: 'x', ts: NOW - 2 * 86400000 },
+    'cat-strength|squat': { w: 225, status: 'progress', why: 'x', ts: NOW - 3 * 86400000 },
+    'cat-strength|old':   { w: 95,  status: 'hold',     why: 'x', ts: NOW - 30 * 86400000 },
+  });
+  // B: a cursor inside the block wins (day 15 = week 3, day 1).
+  await put(B, 'mc_active_prog', { id: 'ss', startedAt: '2026-11-01T00:00:00Z' });
+  await put(B, 'mc_program_progress_v1', { ss: { weeks: 6, perWeek: 7, rest: [6, 7], completed: {}, cursor: 15 } });
+  // C: no progress record for the active program: weeks from startedAt.
+  // Started Mon 11-23, so Sun 12-06 is week 2 (from Mon 11-30); two sets on
+  // Tue 12-01 and one on Thu 12-03 are two training days.
+  await put(C, 'mc_active_prog', { id: 'pmc', startedAt: '2026-11-23T13:00:00Z' });
+  await put(C, 'mc_program_progress_v1', { ss: { weeks: 6, perWeek: 7, completed: {} } });
+  for (const [sn, ts] of [[1, '2026-12-01 12:00'], [2, '2026-12-01 12:05'], [3, '2026-12-03 18:00'], [4, '2026-11-27 12:00']]) {
+    await db.exec(`insert into public.workout_logs (user_id, session_id, exercise, set_number, logged_at)
+      values ('${C}', 's${sn}', 'Bench Press', ${sn}, timestamp '${ts}' at time zone 'America/New_York')`);
+  }
+  // D: a custom program whose id is not id-shaped, and nothing else.
+  await put(D, 'mc_active_prog', { id: 'My Heavy Week!', name: 'My Heavy Week!' });
+  // E: no active program row at all — no state.
+
+  let r = await run();
+  ok('the refresh reads every athlete with an active-program row', r.athletes === 4);
+  const pa = await st('phase', A), la = await st('week_load', A);
+  ok('phase: first incomplete training day, from progress', pa && pa.value.day === 10 && pa.value.week === 2 && pa.value.weeks === 6 && pa.value.source === 'progress');
+  ok('phase: program id and start date', pa.value.program_id === 'ss' && pa.value.started_at === '2026-11-23');
+  ok('week_load: 5 planned days, 2 done this week', la.value.planned_days === 5 && la.value.done_days === 2 && la.value.week === 2);
+  ok('week_load: suggestions in the last 7 days, by status (a 30-day-old one is out)',
+     la.value.targets_7d.progress === 2 && la.value.targets_7d.repeat === 1 && Object.keys(la.value.targets_7d).length === 2);
+  ok('state is owned by training and tied to the athlete', pa.owner_app === 'training' && pa.user_id === A);
+  ok('no weight reaches ops_state', !/185|135|225|Strength/.test(JSON.stringify(pa.value) + JSON.stringify(la.value)));
+  const pb = await st('phase', B);
+  ok('a cursor inside the block wins (day 15 is week 3)', pb.value.day === 15 && pb.value.week === 3);
+  const pc = await st('phase', C), lc = await st('week_load', C);
+  ok('no progress record: week from startedAt', pc.value.source === 'started_at' && pc.value.week === 2 && pc.value.weeks === null && pc.value.day === null);
+  ok('no progress record: done days are New York days with a set this week', lc.value.done_days === 2 && lc.value.planned_days === null);
+  const pd = await st('phase', D);
+  ok('a program id that is not id-shaped is not stored', pd && pd.value.program_id === null && pd.value.source === null);
+  ok('no active program row, no state', !(await st('phase', E)));
+
+  r = await run();
+  ok('an unchanged value is not rewritten', r.changed === 0 && Number((await st('phase', A)).version) === 1);
+  await put(A, 'mc_program_progress_v1', { ss: { weeks: 6, perWeek: 7, rest: [6, 7], completed: Object.assign({ 10: { ts: NOW } }, done), ts: NOW } });
+  r = await run();
+  const pa2 = await st('phase', A);
+  ok('a completed day moves the phase on, and its version', pa2.value.day === 11 && Number(pa2.version) === 2 && r.changed === 2);
+
+  // Malformed stores degrade to nulls instead of failing the run.
+  await put(B, 'mc_program_progress_v1', { ss: { weeks: 'six', perWeek: 'x', cursor: 'y', completed: [] } });
+  await put(C, 'mc_active_prog', 'pmc');
+  let threw = false; try { await run(); } catch (e) { threw = true; }
+  ok('malformed stores do not fail the refresh', !threw);
+  ok('...and a non-object active program records no program', (await st('phase', C)).value.program_id === null);
+
+  await db.exec(`delete from auth.users where id = '${A}'`);
+  ok('deleting the account removes its state',
+     (await db.query(`select count(*)::int n from public.ops_state where user_id = '${A}'`)).rows[0].n === 0);
+
+  for (const role of ['anon', 'authenticated']) {
+    const q = await db.query(`select has_function_privilege('${role}', 'public.ops_refresh_training_state(date, text)', 'execute') p`);
+    ok(`${role} cannot run the state refresh`, q.rows[0].p === false);
+  }
+  const sr = await db.query(`select has_function_privilege('service_role', 'public.ops_refresh_training_state(date, text)', 'execute') p`);
+  ok('the service role can run the state refresh', sr.rows[0].p === true);
 
   await db.close();
 }
