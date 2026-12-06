@@ -136,6 +136,14 @@ opens a `needs-decision` issue "Continue <initiative> to phase 2?", and builds
 the next phase the Monday after the owner approves (CLAUDE.md's between-phase
 check-in).
 
+**The builder reports every run, one report per app.** With nothing to
+build it writes `noChange: true` for that app, so an empty queue is not
+mistaken for a missed run. The hub has no builder report for W46 or W48 and
+none for the Cookbook in any week. An approved idea or initiative with no PR
+14 days after approval goes to the digest's `meta/hub.needsYou` as "build,
+re-scope or close?" (#414 was approved on 2026-11-01, never built, and closed
+on 2026-11-30).
+
 ## Escalation — do not wait for Sunday
 
 Send ONE push notification immediately (the PushNotification tool, status
@@ -167,7 +175,11 @@ this rule exists for.
 
 1. **Never merge, never push to `main`, never push to `MC-Training-Rolodex`,
    never close an issue, never remove an owner's label.** Branches are
-   `claude/ci-<agent>-<short-name>`; PRs are drafts.
+   `claude/ci-<agent>-<short-name>`; PRs are drafts. The first line of every
+   agent PR body is `<!-- ci-agent: <agent> -->`, even when the session
+   assigns its own branch name. In W49 the field review's fix (#518) went out
+   on a harness-named branch and not as a draft, so no branch rule could
+   count it as an agent PR.
 2. **The repository is public.** No athlete or owner data in anything written
    to GitHub: no emails, names, user ids, free-text report wording, weights,
    body or health numbers, or screenshots that show real logged data.
@@ -217,6 +229,13 @@ below is only the fallback while the ledger is empty.
 4. **Design** — hierarchy, consistency, contrast, gym-use readability.
 5. **Feature** — new capability backed by usage or a field report.
 
+**Off-lens evidence does not move the ledger.** A scout may file an idea
+outside its lens when the evidence is stronger there (Cross Household's
+money-math rule allows it), but the primary pass still covers the ledger's
+lens that week, and the ledger records only the lens actually covered. In
+W47–W49 the Cross Household scout spent 3 weeks on money math; friction,
+design and feature were never covered there in 30 days (spread 2 of 5).
+
 ## Idea issue format (scout)
 
 Title: `CI idea: <outcome, not solution>` — e.g. "CI idea: fewer taps to log a
@@ -253,6 +272,16 @@ says. Each factor is 1–5:
 - **< 20**, duplicate, conflicts with `DECISIONS.md`, or needs licensed
   content → label `ci-scored` and comment a recommendation to close with the
   reason. The owner closes; agents never do.
+
+**Precedent check.** Before recommending an idea for the digest, read the
+last 60 days of decisions in the same repo and lens (`DECISIONS.md` and closed
+issues). If that repo and lens have 3 or more rejections and no approval,
+recommend backlog whatever the score, and name the rejected issues in the
+comment. Why: in the 30 days to 2026-12-06, 6 of the 12 scored ideas at 45 or
+more were rejected, all of them MC Training friction, performance or contrast
+ideas (#426, #427, #428, #436, #438, #439), while 3 approved ideas scored
+24–32. Approved ideas averaged 53.7 and rejected ones 33.7, so the score
+separates the groups but its ≥45 line was right only half the time.
 
 The score comment starts with the marker line `<!-- ci-score -->` and shows
 the three factors, the product, and one sentence of reasoning per factor.
@@ -324,6 +353,11 @@ and app: **repeat rate** (carried items ÷ all items), **no-change rate**, and
 **ledger spread** (areas covered ÷ areas available, last 30 days). An agent
 with a repeat rate above 40%, or one that covered fewer than half its areas,
 gets a concrete prompt or playbook change proposed in the retro PR.
+The ledger-spread half applies to Live QA and the scout, which choose their
+ground. The critic scores what the scout filed, so its ledger records the
+sources it spot-checked and is reported, not held to the half-of-areas line
+(in W45–W49 it covered 2 of 7 sources in the Cookbook and Cross Household
+because those ideas only cited two).
 
 **7. An idea not approved within 21 days is closed.** Owner rule, chosen
 2026-12-01 (#474). Each week the **digest** closes every open `ci-idea`
@@ -365,6 +399,19 @@ These make next month's numbers comparable with this month's.
 - **A missed week** is a stage with no hub report for that week. A stage that
   was rescheduled counts as missed for the gap it leaves (the field review
   moved from Sunday to Saturday on 2026-11-01, so W44 has no run of it).
+- **Agent PRs also count by marker.** A PR whose body starts with
+  `<!-- ci-agent: <agent> -->` is an agent PR whatever its branch.
+- **Shipped route.** Count each approved idea by who built it: the builder,
+  Live QA or field review (an agent PR), or the owner's own session (any
+  other PR). An idea the owner closes as completed without ever adding
+  `ci-approved` counts as approved, with its close date as the decision date.
+  In the 30 days to 2026-12-06, 17 ideas were approved and 16 were built in
+  owner sessions; the builder built 1 (Cross Household #215). 8 of the 17
+  were filed and built the same day, before the critic scored them.
+- **Owner-session regressions caught.** Count `Regressed by #N` fix PRs
+  whose #N is NOT an agent PR as a separate line. It is the clearest measure
+  of what Live QA catches (3 in the 30 days to 2026-12-06: #487, #213, #318;
+  0 were from agent PRs).
 - **The first retro is the baseline.** Month-over-month change starts the
   month after a retro report exists in the hub.
 - The retro keeps its own coverage ledger, `coverage/retro__<app>`, with the
