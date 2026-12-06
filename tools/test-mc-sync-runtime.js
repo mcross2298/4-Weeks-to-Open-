@@ -349,6 +349,27 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         ok('#458: a successful push in between resets the streak', errlog.length === 0);
     }
     {
+        // #458 recurrence: resume fails, the app is backgrounded and the
+        // hidden flush gets through, then the next resume fails again. The
+        // hidden success proved the network works, so the streak is over.
+        let fail = true;
+        const errlog = [];
+        const { M, store, doc } = loadModule(new Set(), {}, [], [],
+            { upsertShouldFail: () => fail, errlog, failMessage: () => 'TypeError: Load failed' });
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 1 }]);
+        await flush();
+        fail = false;
+        doc.visibilityState = 'hidden';
+        await M.push();
+        doc.visibilityState = 'visible';
+        fail = true;
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'w1', ts: 2 }]);
+        await M.push();
+        ok('#458: a successful push made while hidden also resets the streak', errlog.length === 0);
+        await M.push();
+        ok('#458: after that reset, a second foreground failure in a row is still recorded', errlog.length === 1);
+    }
+    {
         const errlog = [];
         const { store } = loadModule(new Set(), {}, [], [],
             { upsertShouldFail: () => true, errlog, failMessage: () => 'new row violates row-level security policy' });
