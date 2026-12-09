@@ -976,8 +976,11 @@
     });
     if (!ops.length) return Promise.resolve();
     return Promise.all(ops).then(function (r) {
+      // Any clean push ends the streak, hidden or not: the backgrounding
+      // flush getting through proves the network works (#458 recurred when
+      // only a foreground success reset it).
       if (failed.length) pushFailed(failed, startedHidden);
-      else if (!startedHidden && !pageHidden()) pushFailed.netStreak = 0;
+      else pushFailed.netStreak = 0;
       return r;
     }, function (e) {
       if (failed.length) pushFailed(failed, startedHidden);

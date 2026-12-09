@@ -8,12 +8,12 @@
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
      mc-sync.js @ line 3398
-     mc-biometric.js @ line 4585
-     program-overrides.js @ line 4689
-     mc-hints.js @ line 5673
-     mc-card-actions.js @ line 5801
-     program-manager.js @ line 7044
-     mc-live-tracker.js @ line 8922
+     mc-biometric.js @ line 4588
+     program-overrides.js @ line 4692
+     mc-hints.js @ line 5676
+     mc-card-actions.js @ line 5804
+     program-manager.js @ line 7047
+     mc-live-tracker.js @ line 8925
 */
 
 /* ---- mc-replace.js ---- */
@@ -4373,8 +4373,11 @@ try {
     });
     if (!ops.length) return Promise.resolve();
     return Promise.all(ops).then(function (r) {
+      // Any clean push ends the streak, hidden or not: the backgrounding
+      // flush getting through proves the network works (#458 recurred when
+      // only a foreground success reset it).
       if (failed.length) pushFailed(failed, startedHidden);
-      else if (!startedHidden && !pageHidden()) pushFailed.netStreak = 0;
+      else pushFailed.netStreak = 0;
       return r;
     }, function (e) {
       if (failed.length) pushFailed(failed, startedHidden);
