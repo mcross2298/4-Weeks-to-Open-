@@ -384,6 +384,36 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
     check(ratio != null && ratio >= 4.5, `light confirm sheet OK button: ${ratio}:1 (needs 4.5)`);
     await ctx.close();
   }
+  // Nutrition's body-appended sheets turn cream in light theme (dashboard.html),
+  // but mc-macros.js kept their dark-sheet ink: the add-food sheet's
+  // "Describe what you ate" read 1.04:1 and a food's macro % lines 1.13-1.84:1
+  // (live QA, 2026-W50). The made-up athlete supplies a logged food to open.
+  {
+    const { athlete } = require('./fixture-athlete.js');
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
+    await ctx.addInitScript(d => { try { Object.keys(d).forEach(k => localStorage.setItem(k, d[k])); localStorage.setItem('mc_theme_mode', 'light'); } catch (e) {} }, athlete());
+    const p = await ctx.newPage();
+    await p.route(/fonts\.(googleapis|gstatic)|supabase\.co/, r => r.abort());
+    await p.goto(baseUrl + '/dashboard.html?tab=nutrition', { waitUntil: 'load' }); await p.waitForTimeout(1200);
+    const ratios = sel => p.evaluate(sel => {
+      const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+      const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const bgOf = el => { const st = []; for (let e = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] === undefined || c[3] > 0)) { st.push(c); if (c[3] === undefined || c[3] >= 1) break; } }
+        let o = [255, 255, 255]; for (let i = st.length - 1; i >= 0; i--) { const c = st[i], a = c[3] === undefined ? 1 : c[3]; o = o.map((v, k) => c[k] * a + v * (1 - a)); } return o; };
+      return [...document.querySelectorAll('.nt-overlay.open ' + sel)].filter(e => e.offsetParent && e.textContent.trim()).map(e => {
+        const a = lum(rgb(getComputedStyle(e).color)), b = lum(bgOf(e)); return +((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(2); });
+    }, sel);
+    const add = p.locator('.ntx-hr-add:visible').first();
+    await add.scrollIntoViewIfNeeded(); await add.tap(); await p.waitForTimeout(600);
+    const d = await ratios('.nt-btn-describe');
+    check(d.length === 1 && d[0] >= 4.5, `light add-food sheet "Describe what you ate": ${d}:1 (needs 4.5)`);
+    await p.goto(baseUrl + '/dashboard.html?tab=nutrition', { waitUntil: 'load' }); await p.waitForTimeout(1200);
+    const food = p.locator('.ntx-fcard:visible').first();
+    await food.scrollIntoViewIfNeeded(); await food.tap(); await p.waitForTimeout(600);
+    const pct = await ratios('.nt-ring-pct');
+    check(pct.length >= 3 && pct.every(r => r >= 4.5), `light food sheet macro % lines: ${pct.join(', ')}:1 (each needs 4.5)`);
+    await ctx.close();
+  }
   // The active week tab on these pages kept its bright dark-theme hue on the
   // cream bar (1.9:1 amber, 2.5:1 orange). The contrast ratchet counted it but
   // allows one finding over budget, so it could never fail on it.
