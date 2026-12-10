@@ -301,3 +301,21 @@ measures the bar, hero and first card, against every stop of the hero's
 gradient, and the light contrast budget for the page drops from 3 to 0 (measured). `check-contrast.js` seeds only `mc_theme_mode`, so no gate had ever
 rendered a High contrast look; measured fleet-wide by hand, Day High contrast
 raised its 3:1 findings on 5 pages and lowered them on none (program-guide 3 → 24); the other four are left for a separate look.
+
+## Cycle 8 (2026-W50): Nutrition's sheets kept their dark-sheet ink on cream
+
+Found by the weekly live QA run (live site reachable this week; the fix was
+measured against a local `main`). **Objective:** text on Nutrition's
+add-food and food sheets reads in every light look. **Scope:**
+`mc-macros.js`, `tools/check-tap-intent.js`. **Phases:** one.
+
+| Defect | Reach | Root cause | PR |
+|---|---|---|---|
+| In light theme the add-food sheet's "💬 Describe what you ate" reads 1.04:1, invisible on the cream sheet, and a food's macro % lines under its rings read 1.13–1.84:1. The same in Day High contrast. | Every light-theme athlete who opens a food or the hour "+" on Nutrition | `dashboard.html`'s light block turns the body-appended `.nt-sheet` cream, but `mc-macros.js` still paints `.nt-btn-describe` `#e9d5ff` and `.nt-ring-pct` the raw `--macro-*` hues, both tuned for the dark `#0e0e0e` sheet. The contrast ratchet measures pages at rest, so no gate opened these sheets. | `claude/live-qa-nutrition-light-sheet` |
+
+**Fix.** In `mc-macros.js`'s own injected CSS (it loads on three pages, not only
+the dashboard), light theme mixes each hue into the light ink: 45% for the
+describe button, 40% for the % lines (fat, the weakest, measures 5.08:1 on its
+tile). Dark theme is unchanged. **Check:** a new LIGHT pass in
+`tools/check-tap-intent.js` loads the made-up athlete, opens the hour "+" sheet
+and a logged food, and needs 4.5:1 on both; on `main` it fails twice.

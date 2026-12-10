@@ -1649,6 +1649,9 @@
       '.nt-result-kcal span{display:block;font-size:9px;color:var(--muted2);font-weight:700;}' +
       /* natural-language describe flow (4.2) */
       '.nt-btn-describe{background:rgba(192,132,252,0.1);border-color:rgba(192,132,252,0.35);color:#e9d5ff;}' +
+      /* Light theme turns these body-appended sheets cream (dashboard.html), so the
+         pale lavender above read 1.04:1. Mix the hue into the light ink instead. */
+      'html[data-theme="light"] .nt-btn-describe{color:color-mix(in srgb, rgb(192,132,252) 45%, rgb(28,26,23));}' +
       '.nt-describe-wrap{display:flex;flex-direction:column;gap:12px;}' +
       '.nt-describe-input{resize:vertical;min-height:52px;font-family:inherit;margin-bottom:0;}' +
       '.nt-describe-results{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;}' +
@@ -1686,6 +1689,8 @@
       '.nt-ring-val span{display:block;font-size:8px;font-weight:800;color:var(--muted);margin-top:1px;}' +
       '.nt-ring-lbl{font-size:10px;font-weight:800;letter-spacing:0.03em;color:var(--text);margin-top:6px;}' +
       '.nt-ring-pct{font-size:11px;font-weight:900;color:var(--rc);margin-top:3px;min-height:13px;}' +
+      /* The raw macro hues are tuned for the dark sheet: fat's yellow read 1.13:1 on cream. */
+      'html[data-theme="light"] .nt-ring-pct{color:color-mix(in srgb, var(--rc) 40%, rgb(28,26,23));}' +
       '.nt-nutrients{border:1px solid var(--border2);border-radius:14px;padding:4px 14px;}' +
       '.nt-nutrients-h{font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);padding:10px 0 4px;}' +
       '.nt-nrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--border);font-size:13px;font-weight:800;color:var(--text);}' +
