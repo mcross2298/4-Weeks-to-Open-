@@ -8,12 +8,12 @@
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
      mc-sync.js @ line 3398
-     mc-biometric.js @ line 4588
-     program-overrides.js @ line 4692
-     mc-hints.js @ line 5676
-     mc-card-actions.js @ line 5804
-     program-manager.js @ line 7047
-     mc-live-tracker.js @ line 8925
+     mc-biometric.js @ line 4634
+     program-overrides.js @ line 4738
+     mc-hints.js @ line 5722
+     mc-card-actions.js @ line 5850
+     program-manager.js @ line 7093
+     mc-live-tracker.js @ line 8971
 */
 
 /* ---- mc-replace.js ---- */
@@ -3440,6 +3440,9 @@ try {
       prefixStrategy: function () { return prefixStrategy.apply(null, arguments); },
       syncableKeys: function () { return syncableKeys.apply(null, arguments); },
       mergeStore: function () { return mergeStore.apply(null, arguments); },
+      // Fleet audit FLEET-F2-002
+      consumeWriteAllowed: function () { return consumeWriteAllowed.apply(null, arguments); },
+      hashStr: function () { return hashStr.apply(null, arguments); },
       // K-3.2/A-16
       setlogPageOf: function () { return setlogPageOf.apply(null, arguments); },
       splitSetlogByPage: function () { return splitSetlogByPage.apply(null, arguments); },
@@ -3619,6 +3622,23 @@ try {
   var CONSUME = {
     'mc-cookbook:mealplan': 'replace'
   };
+  // Fleet audit FLEET-F2-002: the Cookbook runs on this same origin, so its
+  // localStorage IS this app's localStorage. A 'replace' pull used to put the
+  // server copy over a meal-plan edit the Cookbook had not pushed yet, and the
+  // Cookbook then saw local == server and never pushed it. A consumer pull now
+  // writes only when the key is absent, or when what is there is exactly what
+  // this app's own last consumer pull wrote (its hash is kept below). Anything
+  // else was written by the owning app and is left alone: the owner syncs it.
+  var CONSUME_MARKS_KEY = 'mc_consume_marks_v1';
+  function consumeOwnerPresent() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('mc-cookbook:') === 0 && !CONSUME[k]) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   var PUSH_MS = 30000;
 
   var client = null, user = null;
@@ -3725,6 +3745,18 @@ try {
   }
 
   function readRaw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  // FLEET-F2-001/002: small, stable string hash (djb2) for consumer marks.
+  function hashStr(str) {
+    var h = 5381; str = String(str);
+    for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return 'h' + (h >>> 0).toString(36) + ':' + str.length;
+  }
+  // Pure decision for a consumer ('replace') pull on a shared origin.
+  function consumeWriteAllowed(localRaw, mark, ownerPresent) {
+    if (localRaw == null) return true;                 // nothing local to lose
+    if (mark) return mark === hashStr(localRaw);       // untouched since our own pull
+    return !ownerPresent;                              // no record: only if the owner app never ran here
+  }
   function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
   // S1: previously `try{...}catch(e){}` — a failed write (quota) was
   // indistinguishable from a successful one to every caller. pullKey() would
@@ -4247,6 +4279,7 @@ try {
         // push() never touches CONSUME keys regardless of this snapshot).
         function pullKey(key, strategy) {
           if (strategy === 'setlog') { pullSetlogKey(key); return; }
+          if (strategy === 'replace') { pullConsumeKey(key); return; }
           var local = parse(readRaw(key));
           var remote = remoteByKey[key];
           var before = readRaw(key);
@@ -4270,6 +4303,19 @@ try {
           }
           if (readRaw(key) !== before) pulledChange = true;
           if (wrote) snapshot[key] = remote != null ? JSON.stringify(remote) : null;
+        }
+        // FLEET-F2-002: a store this app only consumes. See CONSUME_MARKS_KEY.
+        function pullConsumeKey(key) {
+          var remote = remoteByKey[key];
+          if (remote == null) return;
+          var before = readRaw(key);
+          var marks = parse(readRaw(CONSUME_MARKS_KEY)) || {};
+          if (!consumeWriteAllowed(before, marks[key], consumeOwnerPresent())) return;
+          if (!writeVal(key, remote)) return;
+          marks[key] = hashStr(readRaw(key));
+          try { localStorage.setItem(CONSUME_MARKS_KEY, JSON.stringify(marks)); } catch (e) {}
+          if (readRaw(key) !== before) pulledChange = true;
+          snapshot[key] = JSON.stringify(remote);
         }
         // K-3.2/A-16: mc_setlog_v1 syncs as per-page rows ('mc_setlog_v1|<page>')
         // instead of one whole-store row — see computeSetlogPullResult()'s own
