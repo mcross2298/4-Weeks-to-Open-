@@ -14,13 +14,28 @@ name: Deploy clean build to MC-Training-Rolodex
 # Requires the repo secret ROLODEX_DEPLOY_TOKEN: a fine-grained PAT scoped to
 # mcross2298/MC-Training-Rolodex with "Contents: read & write" permission.
 
+# Fleet audit B-CI-003: this used to run on every push to main on its own,
+# with three of verify.yml's gates, so a commit that failed the journey or
+# durability shards still reached the public build. It now runs only after
+# "Deploy to GitHub Pages" (which needs the whole of verify.yml) succeeds, and
+# builds that run's commit.
+#
+# Fleet audit FLEET-F2-005: a Mikes-Cookbook merge changes cookbook/ here but
+# never triggered a rebuild, so the Rolodex's cookbook went stale until the next
+# 4-Weeks merge. The nightly run picks those up, and only builds a main whose
+# own Pages deploy passed.
 on:
-  push:
-    branches: ["main"]
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "37 9 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: "rolodex-deploy"
@@ -28,11 +43,27 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'mcross2298/4-Weeks-to-Open-'
+    if: >-
+      github.repository == 'mcross2298/4-Weeks-to-Open-' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Nightly run builds only a main whose Pages deploy passed
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          ok=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/pages.yml/runs?head_sha=${sha}&status=success&per_page=1" --jq '.total_count')
+          if [ "${ok:-0}" -lt 1 ]; then
+            echo "::error::main @ ${sha::7} has no successful Deploy to GitHub Pages run, so the Rolodex is not rebuilt from it."
+            exit 1
+          fi
 
       - name: Checkout Mikes-Cookbook
         uses: actions/checkout@v4
@@ -83,7 +114,7 @@ jobs:
           git config user.name "mc-market-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "Clean build from 4-Weeks-to-Open- @ ${GITHUB_SHA::7}"
+          git commit -m "Clean build from 4-Weeks-to-Open- @ $(git -C "$GITHUB_WORKSPACE" rev-parse --short HEAD), cookbook @ $(git -C "$GITHUB_WORKSPACE/cookbook-src" rev-parse --short HEAD)"
           git push --force \
             "https://x-access-token:${TOKEN}@github.com/mcross2298/MC-Training-Rolodex.git" \
             main
@@ -106,6 +137,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up Playwright (pinned, Ubuntu packages cached)
         uses: ./.github/actions/setup-playwright
