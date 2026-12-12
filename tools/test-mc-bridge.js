@@ -212,5 +212,14 @@ const nowIso = new Date().toISOString();
   eq('wrong-shaped entry #' + i + ' is skipped, not thrown on', got, 'push');
 });
 
+// Fleet audit C-DATA-004: a null or scalar entry in the synced log is skipped
+// by recentWorkouts() too (it threw "reading 'id'" and blanked Cookbook Home).
+{
+  var Bn = loadBridge({ mc_workout_log_v1: JSON.stringify([null, 3, { id: 'w1', pageId: 'p', workoutName: 'Legs', date: nowIso }]) });
+  var rw;
+  try { rw = Bn.recentWorkouts(); } catch (e) { rw = 'threw: ' + e.message; }
+  eq('recentWorkouts skips null/scalar entries', Array.isArray(rw) ? rw.map(function (w) { return w.id; }) : rw, ['w1']);
+}
+
 if (fail) { console.error(`\ntest-mc-bridge: ${pass} passed, ${fail} FAILED`); process.exit(1); }
 console.log(`test-mc-bridge: all ${pass} assertions passed`);

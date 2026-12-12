@@ -154,7 +154,7 @@
   // ---- A. exercise label (page tier) --------------------------------------
   function exSpec(card, nameEl) {
     var key = (MC_PO.cardKey ? MC_PO.cardKey(card) : '') || '';
-    var orig = card.getAttribute('data-mc-orig-name') || (nameEl.textContent || '').trim();
+    var orig = card.getAttribute('data-mc-orig-name') || card.getAttribute('data-mc-swap-from') || (nameEl.textContent || '').trim();
     var PG = pagesId();
     function curEntry() { return ((localDoc().pages || {})[PG] || {})[key] || null; }
     function pubEntry() { return (((MC_PO.published().pages || {})[PG]) || {})[key] || null; }
@@ -231,7 +231,7 @@
   function condSpec(card, nameEl) {
     var key = card.getAttribute('data-cond-id') || '';
     if (!key) return null;
-    var origName = card.getAttribute('data-mc-orig-name') || (nameEl.textContent || '').trim();
+    var origName = card.getAttribute('data-mc-orig-name') || card.getAttribute('data-mc-swap-from') || (nameEl.textContent || '').trim();
     var origTag  = card.getAttribute('data-mc-orig-tag')  || '';
     var origMeta = card.getAttribute('data-mc-orig-meta') || '';
     function curEntry() { return ((localDoc().pages || {})[COND_PAGE] || {})[key] || null; }

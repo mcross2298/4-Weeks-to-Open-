@@ -674,6 +674,18 @@
   }
 
   function doSignOut() {
+    // Fleet audit B-SEC-005: a shared or handed-down phone. The workouts stay
+    // in the account either way; this only decides whether they stay on the
+    // phone too. mc-sync.js asks again if a different account signs in here.
+    var ask = window.MC_SHEET && MC_SHEET.confirm
+      ? MC_SHEET.confirm('Also remove your workouts from this phone? They stay in your account and come back when you sign in again.', { ok: 'Remove from phone', cancel: 'Keep on phone', danger: true })
+      : Promise.resolve(false);
+    ask.catch(function () { return false; }).then(function (clear) {
+      var before = (clear && window.MC_SYNC && MC_SYNC.clearAccountData) ? MC_SYNC.clearAccountData() : Promise.resolve();
+      return before.catch(function () {}).then(signOutNow);
+    });
+  }
+  function signOutNow() {
     MC_SB.signOut().then(function () {
       // full reload gives a clean signed-out state and stops the sync loop
       try { sessionStorage.removeItem('mc_sync_reloaded'); } catch (e) {}

@@ -55,6 +55,14 @@ def _cursor(role, claims):
     tx = conn.transaction(force_rollback=True)
     tx.__enter__()
     cur = conn.cursor()
+    # Fleet audit B-SEC-001: ATTACKER and VICTIM must be real users for the
+    # length of the test, or a refused write is refused by a foreign key
+    # (admins_user_id_fkey) instead of by RLS, and the escalation test passes
+    # on a database with no RLS at all. Rolled back with everything else.
+    cur.execute(
+        "insert into auth.users (id) values (%s), (%s) on conflict do nothing",
+        (ATTACKER, VICTIM),
+    )
     cur.execute(f"set local role {role}")
     if claims is not None:
         cur.execute("select set_config('request.jwt.claims', %s, true)", (claims,))

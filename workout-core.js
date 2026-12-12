@@ -8,12 +8,12 @@
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
      mc-sync.js @ line 3398
-     mc-biometric.js @ line 4634
-     program-overrides.js @ line 4738
-     mc-hints.js @ line 5722
-     mc-card-actions.js @ line 5850
-     program-manager.js @ line 7093
-     mc-live-tracker.js @ line 8971
+     mc-biometric.js @ line 4709
+     program-overrides.js @ line 4813
+     mc-hints.js @ line 5824
+     mc-card-actions.js @ line 5952
+     program-manager.js @ line 7195
+     mc-live-tracker.js @ line 9089
 */
 
 /* ---- mc-replace.js ---- */
@@ -3477,7 +3477,11 @@ try {
   // when this file returns before any of its sync machinery is set up.
   if (typeof window !== 'undefined' && !window.MC_MERGE) {
     window.MC_MERGE = {
-      mergeSetlog: function () { return mergeSetlog.apply(null, arguments); }
+      mergeSetlog: function () { return mergeSetlog.apply(null, arguments); },
+      // Fleet audit B-DB-004: every other store an import touches merges by
+      // the same rule a pull uses, instead of being replaced by the file.
+      strategyFor: function (k) { return STORE_MAP()[k] || prefixStrategy(k); },
+      mergeStore: function () { return mergeStore.apply(null, arguments); }
     };
   }
   if (window.__mcSync) return;
@@ -3488,7 +3492,10 @@ try {
   var DELETED_KEY = 'mc_workout_log_deleted_v1';   // R1 / D-24, see mergeWorkoutLog()
   var UNTICK_KEY = 'mc_setlog_deleted_v1';          // see mergeSetlog()
   // store_key -> merge strategy
-  var STORES = {
+  var STORES = STORE_MAP();
+  // A hoisted function, so MC_MERGE (above the guards) can read the same
+  // map signed out: a backup import merges each store by its sync rule.
+  function STORE_MAP() { return {
     'mc_setlog_v1':          'setlog',
     'mc_custom_workouts_v1': 'arrayByIdTs',
     'mc_custom_programs_v1': 'arrayByIdTs',
@@ -3562,7 +3569,7 @@ try {
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase'
-  };
+  }; }
 
   // Dynamic key FAMILIES, where the key itself carries data (the page id) and
   // so cannot be listed. mc-export.js already solved this with its own
@@ -4560,6 +4567,66 @@ try {
     setInterval(flush, PUSH_MS);
   }
 
+  // ---- whose data is on this phone (fleet audit B-SEC-005) ------------------
+  // Local stores carry no user id, so a phone handed to a second account used
+  // to merge the first account's workouts into the second's rows. The account
+  // that last synced here is recorded; a different account is asked first.
+  var OWNER_KEY = 'mc_sync_owner_v1';
+  // Device settings that say nothing about whose training this is survive a
+  // clear; everything else under mc_ (logs, sets, body, drafts, the outbox,
+  // the biometric credential, the error log) goes.
+  var DEVICE_KEEP = ['mc_device_id', 'mc_theme_mode', 'mc_look_v1', 'mc_personal_theme_v1',
+    'mc_tour_done_v1', 'mc_onboarded', 'mc_hints_seen_v1', 'mc_cal_collapsed',
+    'mc_storage_persist_asked', 'mc_foodapi_cache_v1', 'mc_offline_prefetch_v1'];
+  function hasAccountData() {
+    var keys = syncableKeys();
+    for (var k in keys) { if (readRaw(k) != null) return true; }
+    return false;
+  }
+  function clearAccountData() {
+    [localStorage, sessionStorage].forEach(function (st) {
+      try {
+        for (var i = st.length - 1; i >= 0; i--) {
+          var k = st.key(i);
+          if (k && k.indexOf('mc_') === 0 && DEVICE_KEEP.indexOf(k) < 0) st.removeItem(k);
+        }
+      } catch (e) {}
+    });
+    // The set-log crash journal replays today's ticks into an empty store.
+    try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('mc-setlog-journal'); } catch (e) {}
+    snapshot = {};
+  }
+  function ask(msg, okLabel, danger) {
+    if (window.MC_SHEET && window.MC_SHEET.confirm) return window.MC_SHEET.confirm(msg, { ok: okLabel, cancel: 'Not now', danger: !!danger });
+    return Promise.resolve(window.confirm(msg));
+  }
+  // Resolves true when syncing u may go ahead.
+  function ownerGate(u) {
+    var owner = null;
+    try { owner = localStorage.getItem(OWNER_KEY); } catch (e) {}
+    var mark = function () { try { localStorage.setItem(OWNER_KEY, u.id); } catch (e) {} return true; };
+    if (owner === u.id) return Promise.resolve(true);
+    // First sync recorded on this phone (or nothing to protect): it is yours.
+    if (!owner || !hasAccountData()) return Promise.resolve(mark());
+    var who = u.email || 'this account';
+    return ask('This phone holds workouts from a different account. Remove them from this phone before ' + who + ' syncs? They stay in the account they came from.', 'Remove them', true)
+      .then(function (clear) {
+        if (clear) { clearAccountData(); return mark(); }
+        return ask('Add this phone\'s workouts to ' + who + ' instead?', 'Add them').then(function (keep) {
+          return keep ? mark() : false;   // neither: no sync this visit, asked again next time
+        });
+      })
+      .catch(function () { return false; });
+  }
+  var declinedFor = null;   // "Not now" holds for the rest of this page
+  function startFor(u) {
+    if (declinedFor === u.id) return Promise.resolve();
+    return ownerGate(u).then(function (go) {
+      if (!go) { user = null; declinedFor = u.id; return; }
+      user = u; start();
+    });
+  }
+
   // public hook for manual triggering / tests. kick() starts syncing after a
   // mid-session sign-in (e.g. from the account sheet) without a page reload.
   window.MC_SYNC = {
@@ -4577,7 +4644,15 @@ try {
     },
     kick: function () {
       if (user || !client) return;
-      MC_SB.currentUser().then(function (u) { if (u) { user = u; start(); } }).catch(function () {});
+      MC_SB.currentUser().then(function (u) { if (u) return startFor(u); }).catch(function () {});
+    },
+    // B-SEC-005: "Sign out and remove data from this phone" — upload what is
+    // pending first, so nothing the account has not seen is lost.
+    clearAccountData: function () {
+      return push().catch(function () {}).then(function () {
+        clearAccountData();
+        try { localStorage.removeItem(OWNER_KEY); } catch (e) {}
+      });
     }
   };
 
@@ -4624,7 +4699,7 @@ try {
       } catch (e) {}
       return MC_SB.currentUser();
     })
-    .then(function (u) { if (u && client) { user = u; start(); } })
+    .then(function (u) { if (u && client) return startFor(u); })
     .catch(function () {});
 })();
 } catch (e) { try { e.message = "[mc-sync.js] " + e.message; } catch (_) {} setTimeout(function () { throw e; }); }
@@ -4928,14 +5003,18 @@ try {
   }
 
   // global exercise name from v2 exercises section (no page-level check — caller must do that)
-  function globalExerciseName(origName) {
+  function globalExerciseEntry(origName) {
     var sec = effective().exercises;
     var entry = sec[origName];
     if (!entry) {
       var want = origName.trim().toLowerCase(), k;
       for (k in sec) { if (k.trim().toLowerCase() === want) { entry = sec[k]; break; } }
     }
-    return (entry && entry.name && !entry.reset) ? entry.name : null;
+    return (entry && entry.name && !entry.reset) ? entry : null;
+  }
+  function globalExerciseName(origName) {
+    var entry = globalExerciseEntry(origName);
+    return entry ? entry.name : null;
   }
 
   // original (HTML-authored) name stamped on the card, or its visible text
@@ -4944,6 +5023,11 @@ try {
   function origNameOfCard(card) {
     var attr = card.getAttribute('data-mc-orig-name');
     if (attr) return attr;
+    // Fleet audit B-ENG-002: a card swapped today shows the substitute; the
+    // authored name is in data-mc-swap-from. Keying a PM edit by the visible
+    // substitute filed it under a name no athlete's card carries.
+    var from = card.getAttribute('data-mc-swap-from');
+    if (from) return from;
     var el = card.querySelector(NAME_SEL);
     return el ? el.textContent.trim() : '';
   }
@@ -5311,6 +5395,15 @@ try {
     });
   }
 
+  function setPmLift(card, lift) {
+    if ((card.getAttribute('data-mc-pm-lift') || '') === lift) return;
+    if (lift) card.setAttribute('data-mc-pm-lift', lift);
+    else card.removeAttribute('data-mc-pm-lift');
+    if (window.MCSetlogUtil && MCSetlogUtil.rekeyCard) {
+      try { MCSetlogUtil.rekeyCard(card); } catch (e) {}
+    }
+  }
+
   function applyToCard(card) {
     var nameEl = card.querySelector(NAME_SEL);
     if (!nameEl) return;
@@ -5337,6 +5430,7 @@ try {
         card.removeAttribute('data-mc-orig-name');
         snapshots.delete(card);
       }
+      setPmLift(card, '');
       if (noteEl) noteEl.remove();
       if (tempoEl) tempoEl.remove();
       return;
@@ -5353,6 +5447,13 @@ try {
     // back over it made the card and its history disagree. The PM name
     // returns on its own once the swap is cleared (no attribute → next pass).
     if (effName && !card.getAttribute('data-mc-swap-name')) setText(nameEl, effName);
+    // Fleet audit B-ENG-001: a PM REPLACE (picked from the catalog) is a
+    // different lift, so the set logger keys it by the new name
+    // (mc-setlog.js origNameOf() reads data-mc-pm-lift). A rename keeps the
+    // original's history and sets no attribute.
+    var gEntry = (!o || !o.name) ? globalExerciseEntry(origName) : null;
+    var pmLift = (o && o.name) ? (o.replace ? o.name : '') : ((gEntry && gEntry.replace) ? gEntry.name : '');
+    setPmLift(card, pmLift);
 
     if (o) {
       if (o.sets) {
@@ -5508,6 +5609,7 @@ try {
     isPreview: function () { return previewPublishedOnly; },
     effective: effective,
     globalExerciseName: globalExerciseName,
+    globalExerciseEntry: globalExerciseEntry,
     // PM Phase 2 — resolved layout/theme for a view scope (published+local),
     // honoring preview mode. layoutFor → style id | null; themeFor → config | null.
     layoutFor: function (scope) {
@@ -7786,11 +7888,18 @@ try {
       var opt = e.target.closest('.mc-pm-opt');
       if (opt) {
         document.getElementById('mcPmName').value = opt.dataset.name;
+        // Fleet audit B-ENG-001: a name picked from the catalog is a different
+        // LIFT, not a new label for the same one, so its sets get their own
+        // history. A name typed by hand stays a rename.
+        editorOverlay.dataset.replace = '1';
         togglePicker(false);
       }
     });
     editorOverlay.querySelector('#mcPmSearch').addEventListener('input', renderPickerList);
-    editorOverlay.querySelector('#mcPmName').addEventListener('input', updateTierIndicator);
+    editorOverlay.querySelector('#mcPmName').addEventListener('input', function () {
+      delete editorOverlay.dataset.replace;
+      updateTierIndicator();
+    });
     editorOverlay.querySelector('#mcPmGlobal').addEventListener('change', updateTierIndicator);
   }
 
@@ -7860,6 +7969,11 @@ try {
   function cardOrigName(card) {
     var attr = card.getAttribute('data-mc-orig-name');
     if (attr) return attr;
+    // Fleet audit B-ENG-002: a card swapped today shows the substitute; the
+    // authored name is in data-mc-swap-from. Keying a PM edit by the visible
+    // substitute filed it under a name no athlete's card carries.
+    var from = card.getAttribute('data-mc-swap-from');
+    if (from) return from;
     var el = card.querySelector(NAME_SEL);
     return el ? el.textContent.trim() : '';
   }
@@ -7882,6 +7996,9 @@ try {
     document.getElementById('mcPmOrig').textContent = orig;
     document.getElementById('mcPmGlobal').checked = isGlobal;
     document.getElementById('mcPmName').value  = pageName || globalName || '';
+    var globalEntry = (MC_PO.globalExerciseEntry ? MC_PO.globalExerciseEntry(orig) : null) || {};
+    if (pageName ? entry.replace : (globalName && globalEntry.replace)) editorOverlay.dataset.replace = '1';
+    else delete editorOverlay.dataset.replace;
     document.getElementById('mcPmSets').value  = entry.sets  || '';
     document.getElementById('mcPmRest').value  = entry.rest  || '';
     document.getElementById('mcPmNote').value  = entry.note  || '';
@@ -7924,10 +8041,11 @@ try {
     } else {
       var isGlobal = document.getElementById('mcPmGlobal').checked;
       var nameVal  = document.getElementById('mcPmName').value.trim();
+      var replace  = !!nameVal && editorOverlay.dataset.replace === '1';
       var entry = {};
       var v;
       // sets/rest/note/tempo stay split-specific (page tier) regardless of scope
-      if (!isGlobal && nameVal) entry.name = nameVal;
+      if (!isGlobal && nameVal) { entry.name = nameVal; if (replace) entry.replace = true; }
       if ((v = document.getElementById('mcPmSets').value.trim()))  entry.sets  = v;
       if ((v = document.getElementById('mcPmRest').value.trim()))  entry.rest  = v;
       if ((v = document.getElementById('mcPmNote').value.trim()))  entry.note  = v;
@@ -7938,7 +8056,7 @@ try {
 
       // global tier: only touched when the global box is checked
       if (isGlobal) {
-        if (nameVal) data.exercises[orig] = { name: nameVal };
+        if (nameVal) data.exercises[orig] = replace ? { name: nameVal, replace: true } : { name: nameVal };
         else clearGlobal();
       }
     }

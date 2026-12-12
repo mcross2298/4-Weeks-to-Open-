@@ -91,6 +91,38 @@ async function cardState(p) {
     await ctx.close();
   }
 
+  // Fleet audit B-ENG-001: a PM REPLACE (picked from the catalog) is a
+  // different lift, so a set ticked on it is filed under the new name; a PM
+  // RENAME (typed by hand) keeps the original's history.
+  async function tickedKey(entry) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const o = JSON.stringify({ pages: { [PAGE]: { [orig]: entry } } });
+    await ctx.addInitScript((v) => { try { localStorage.setItem('mc_pm_overrides', v); } catch (e) {} }, o);
+    const p = await ctx.newPage(); await p.goto(URL); await p.waitForTimeout(2500);
+    const r = await p.evaluate(() => {
+      const c = document.querySelector('.ex-card');
+      const ck = c && c.querySelector('.mcl-ck');
+      if (!ck) return { err: 'no set checkbox' };
+      ck.click();
+      return { lift: c.getAttribute('data-mc-pm-lift') };
+    });
+    await p.waitForTimeout(800);
+    const keys = await p.evaluate(() => { try { return Object.keys(JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}')); } catch (e) { return []; } });
+    await ctx.close();
+    return Object.assign(r, { keys });
+  }
+  const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  {
+    const r = await tickedKey({ name: PM, replace: true });
+    check(!r.err && r.lift === PM && r.keys.some((k) => k.indexOf(slug(PM)) >= 0) && !r.keys.some((k) => k.indexOf(slug(orig)) >= 0),
+      'REPLACE: a set on a PM-replaced lift is filed under the new lift — ' + JSON.stringify(r));
+  }
+  {
+    const r = await tickedKey({ name: PM });
+    check(!r.err && !r.lift && r.keys.some((k) => k.indexOf(slug(orig)) >= 0) && !r.keys.some((k) => k.indexOf(slug(PM)) >= 0),
+      'RENAME: a set on a PM-renamed lift keeps the original\'s history — ' + JSON.stringify(r));
+  }
+
   await browser.close();
   console.log('\ntest-mc-swap-vs-override: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);

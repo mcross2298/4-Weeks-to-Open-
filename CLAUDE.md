@@ -89,12 +89,14 @@ node tools/test-mc-quick-pump-catalog.js  # compound-anchor selection vs. the re
 node tools/test-mc-bridge.js           # cross-app bridge read layer
 node tools/test-mc-sync-merge.js       # mc-sync.js merge logic
 node tools/test-mc-archive.js          # workouts past the newest 200 are archived, not dropped; CSV export; backup nudge (R7)
+node tools/test-mc-import-merge.js     # an older backup merges into every store, never erases newer device data (fleet audit B-DB-004)
 node tools/test-mc-split.js            # the split a finished workout trained: schedule title, open day card, display cleanup (history redesign H1)
 node tools/test-mc-lift-history.js     # History card comparisons: same program day, ↑ → ↓, weight/rep/volume PRs (history redesign H4)
 node tools/test-mc-error-beacon.js     # field errors sent once, signed-in only, spaced, trimmed (E / D-35)
 node tools/test-mc-report.js           # Report a problem: queued first, only accepted rows leave, fingerprints match the beacon (FB1)
 node tools/test-field-reports-sync.js  # report/crash -> redacted GitHub issue, de-duplicated; labels/PRs/close -> status (FB2, FB5)
 NODE_PATH=... node tools/test-ops-signals.js   # phase18 SQL executed in PGlite: producer, RLS, grants, cascade (#421); needs @electric-sql/pglite
+NODE_PATH=... node tools/test-sql-replay.js     # rebuild the DB from supabase/*.sql in PGlite: RLS on every table, admins not self-grantable (fleet audit B-DB-002)
 node tools/test-mc-program-progress.js # per-program day model (continuous days, rest-as-data)
 node tools/test-mc-program-tabs.js     # program-landing list model (adaptive depth, day numbers)
 node tools/test-mc-sw.js               # service-worker fetch strategy (L1, L3, L4, L5)

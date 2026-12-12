@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+/*
+  test-sql-replay.js — rebuild the database from the repo's own SQL, in a real
+  Postgres (PGlite), and hold every public table to row-level security.
+
+  Fleet audit B-DB-002 / B-SEC-001 (2026-12-12). RLS on `admins` and its
+  read policy existed only in the live dashboard: replaying the repo's SQL gave
+  an `admins` table with no RLS, so any signed-in user could insert themselves
+  and pass every admin policy. tests/test_rls.py would have said so, but it
+  needs a live database URL and skips (green) without one, so it never ran in
+  CI. This gate needs no credential: it builds the schema from supabase/*.sql
+  on a Supabase stand-in that grants ALL to anon/authenticated by default, as
+  Supabase does, and asserts:
+    1. every table in public has relrowsecurity,
+    2. an ordinary signed-in user cannot add a row to admins,
+    3. anon cannot read the admin list.
+  Files that need server-only extensions (pg_cron, pg_net, vault) are skipped
+  by name; they create no tables.
+
+  Needs @electric-sql/pglite on NODE_PATH (verify.yml installs a pinned copy).
+*/
+'use strict';
+const fs = require('fs');
+const path = require('path');
+let PGlite;
+try { ({ PGlite } = require('@electric-sql/pglite')); }
+catch (e) { console.error('test-sql-replay: @electric-sql/pglite is not installed'); process.exit(1); }
+const { pg_trgm } = require('@electric-sql/pglite/contrib/pg_trgm');   // foods.sql's search index
+const fresh = () => new PGlite({ extensions: { pg_trgm } });
+
+const DIR = path.resolve(__dirname, '../supabase');
+// Server-only: scheduling and HTTP from inside Postgres. No tables.
+// apply-pm-backend.sql is the one-shot consolidated form of schema.sql plus
+// phases 4-7 (a fresh project runs it INSTEAD of those); it is replayed on its
+// own below, so both paths are held to the same rules.
+const SKIP = new Set(['phase20-ops-nightly-cron.sql', 'apply-pm-backend.sql']);
+// Base schema first, then the numbered phases in numeric order, then the
+// unnumbered add-ons, then the hardening pass that rewrites existing policies.
+function order(files) {
+  const num = f => { const m = /^phase(\d+)/.exec(f); return m ? parseInt(m[1], 10) : null; };
+  const first = ['schema.sql', 'daily-health.sql', 'foods.sql'];
+  const last = ['rls-perf-hardening.sql'];
+  const phases = files.filter(f => num(f) != null).sort((a, b) => num(a) - num(b) || a.localeCompare(b));
+  const rest = files.filter(f => num(f) == null && !first.includes(f) && !last.includes(f)).sort();
+  return first.filter(f => files.includes(f)).concat(phases, rest, last.filter(f => files.includes(f)));
+}
+
+const USER = '44444444-4444-4444-8444-444444444444';
+const STANDIN = `
+  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+  create role supabase_admin nologin;
+  create schema auth; create schema extensions;
+  grant usage on schema auth, public to anon, authenticated, service_role;
+  create table auth.users (id uuid primary key, email text);
+  create function auth.uid() returns uuid language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create function auth.role() returns text language sql stable as
+    $$ select nullif(current_setting('request.jwt.claim.role', true), '')::text $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+  grant select on auth.users to authenticated, anon;
+  grant execute on all functions in schema auth to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  insert into auth.users values ('${USER}', 'someone@example.invalid');
+`;
+
+let pass = 0, fail = 0;
+function ok(name, cond, detail) {
+  if (cond) pass++; else { fail++; console.error('  ✗ ' + name + (detail ? ' — ' + detail : '')); }
+}
+
+(async () => {
+  const db = fresh();
+  await db.exec(STANDIN);
+  const files = order(fs.readdirSync(DIR).filter(f => f.endsWith('.sql') && !SKIP.has(f)));
+  for (const f of files) {
+    try { await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8')); }
+    catch (e) { ok(f + ' replays cleanly', false, e.message); try { await db.exec('rollback'); } catch (_) {} }
+  }
+  const noRls = (await db.query(`
+    select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1`)).rows.map(r => r.relname);
+  ok('every public table has row-level security', noRls.length === 0, noRls.join(', '));
+
+  async function as(role, uid, sql) {
+    await db.exec('begin');
+    try {
+      await db.exec(`set local role ${role}`);
+      await db.exec(`select set_config('request.jwt.claim.sub', '${uid || ''}', true)`);
+      await db.exec(`select set_config('request.jwt.claim.role', '${role}', true)`);
+      const r = await db.query(sql);
+      await db.exec('rollback');
+      return { ok: true, r };
+    } catch (e) { await db.exec('rollback'); return { ok: false, e }; }
+  }
+  const ins = await as('authenticated', USER, `insert into public.admins (user_id) values ('${USER}')`);
+  ok('a signed-in user cannot make themselves an admin', !ins.ok, 'the insert succeeded');
+  const read = await as('anon', null, `select count(*)::int as n from public.admins`);
+  ok('anon cannot read the admin list', !read.ok || read.r.rows[0].n === 0, read.ok ? 'rows visible' : '');
+
+  // The consolidated script, on a fresh stand-in.
+  const db2 = fresh();
+  await db2.exec(STANDIN);
+  try { await db2.exec(fs.readFileSync(path.join(DIR, 'apply-pm-backend.sql'), 'utf8')); }
+  catch (e) { ok('apply-pm-backend.sql replays cleanly', false, e.message); }
+  const noRls2 = (await db2.query(`
+    select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+     where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1`)).rows.map(r => r.relname);
+  ok('apply-pm-backend.sql: every table it creates has row-level security', noRls2.length === 0, noRls2.join(', '));
+
+  if (fail) { console.error(`\ntest-sql-replay: ${pass} passed, ${fail} FAILED (${files.length} files)`); process.exit(1); }
+  console.log(`test-sql-replay: all ${pass} assertions passed (${files.length} SQL files replayed)`);
+})().catch(e => { console.error('test-sql-replay:', e); process.exit(1); });

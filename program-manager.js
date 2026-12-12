@@ -694,11 +694,18 @@
       var opt = e.target.closest('.mc-pm-opt');
       if (opt) {
         document.getElementById('mcPmName').value = opt.dataset.name;
+        // Fleet audit B-ENG-001: a name picked from the catalog is a different
+        // LIFT, not a new label for the same one, so its sets get their own
+        // history. A name typed by hand stays a rename.
+        editorOverlay.dataset.replace = '1';
         togglePicker(false);
       }
     });
     editorOverlay.querySelector('#mcPmSearch').addEventListener('input', renderPickerList);
-    editorOverlay.querySelector('#mcPmName').addEventListener('input', updateTierIndicator);
+    editorOverlay.querySelector('#mcPmName').addEventListener('input', function () {
+      delete editorOverlay.dataset.replace;
+      updateTierIndicator();
+    });
     editorOverlay.querySelector('#mcPmGlobal').addEventListener('change', updateTierIndicator);
   }
 
@@ -768,6 +775,11 @@
   function cardOrigName(card) {
     var attr = card.getAttribute('data-mc-orig-name');
     if (attr) return attr;
+    // Fleet audit B-ENG-002: a card swapped today shows the substitute; the
+    // authored name is in data-mc-swap-from. Keying a PM edit by the visible
+    // substitute filed it under a name no athlete's card carries.
+    var from = card.getAttribute('data-mc-swap-from');
+    if (from) return from;
     var el = card.querySelector(NAME_SEL);
     return el ? el.textContent.trim() : '';
   }
@@ -790,6 +802,9 @@
     document.getElementById('mcPmOrig').textContent = orig;
     document.getElementById('mcPmGlobal').checked = isGlobal;
     document.getElementById('mcPmName').value  = pageName || globalName || '';
+    var globalEntry = (MC_PO.globalExerciseEntry ? MC_PO.globalExerciseEntry(orig) : null) || {};
+    if (pageName ? entry.replace : (globalName && globalEntry.replace)) editorOverlay.dataset.replace = '1';
+    else delete editorOverlay.dataset.replace;
     document.getElementById('mcPmSets').value  = entry.sets  || '';
     document.getElementById('mcPmRest').value  = entry.rest  || '';
     document.getElementById('mcPmNote').value  = entry.note  || '';
@@ -832,10 +847,11 @@
     } else {
       var isGlobal = document.getElementById('mcPmGlobal').checked;
       var nameVal  = document.getElementById('mcPmName').value.trim();
+      var replace  = !!nameVal && editorOverlay.dataset.replace === '1';
       var entry = {};
       var v;
       // sets/rest/note/tempo stay split-specific (page tier) regardless of scope
-      if (!isGlobal && nameVal) entry.name = nameVal;
+      if (!isGlobal && nameVal) { entry.name = nameVal; if (replace) entry.replace = true; }
       if ((v = document.getElementById('mcPmSets').value.trim()))  entry.sets  = v;
       if ((v = document.getElementById('mcPmRest').value.trim()))  entry.rest  = v;
       if ((v = document.getElementById('mcPmNote').value.trim()))  entry.note  = v;
@@ -846,7 +862,7 @@
 
       // global tier: only touched when the global box is checked
       if (isGlobal) {
-        if (nameVal) data.exercises[orig] = { name: nameVal };
+        if (nameVal) data.exercises[orig] = replace ? { name: nameVal, replace: true } : { name: nameVal };
         else clearGlobal();
       }
     }

@@ -269,10 +269,26 @@
       plan.writes[WLA] = L.mergeArchive(Array.isArray(localArch) ? localArch : [], data[WLA], del);
       plan.archiveIn = data[WLA].length;
     }
+    // Fleet audit B-DB-004: an older backup used to REPLACE every other store,
+    // erasing bodyweights, conditioning, macro days and maxes logged since.
+    // Each store now merges by its sync rule with no base, which keeps newer
+    // device entries and adds the backup's; a store with no rule keeps the
+    // device's value and is filled from the backup only where it is empty.
+    plan.merged = []; plan.kept = [];
+    var M = window.MC_MERGE;
     Object.keys(data).forEach(function (k) {
       if (!isExportable(k) || k === WL || k === WLD || k === SL || k === WLA || k === SLD) return;
-      plan.writes[k] = data[k];
-      plan.replaced.push(k);
+      var raw = null; try { raw = localStorage.getItem(k); } catch (e) {}
+      if (raw == null) { plan.writes[k] = data[k]; plan.replaced.push(k); return; }
+      var local; try { local = JSON.parse(raw); } catch (e) { local = raw; }
+      var strat = M && M.strategyFor ? M.strategyFor(k) : null;
+      if (strat && M.mergeStore) { plan.writes[k] = M.mergeStore(strat, local, data[k], null); plan.merged.push(k); return; }
+      if (isDict(local) && isDict(data[k])) {
+        var out = {}; Object.keys(data[k]).forEach(function (x) { out[x] = data[k][x]; });
+        Object.keys(local).forEach(function (x) { out[x] = local[x]; });   // device wins per key
+        plan.writes[k] = out; plan.merged.push(k); return;
+      }
+      plan.kept.push(k);
     });
     return plan;
   }
@@ -291,9 +307,15 @@
     }
     if (plan.archiveIn) lines.push('Older workouts: merged with this device’s archive.');
     if (plan.setlogMerged) lines.push('Set history: merged. Nothing on this device is removed.');
+    function names(list) { return list.map(function (k) { return k.replace(/^mc_/, '').replace(/_v\d+$/, '').replace(/[_|]/g, ' '); }).join(', '); }
+    if (plan.merged && plan.merged.length) {
+      lines.push('', 'Merged, keeping everything newer on this device (' + plan.merged.length + '): ' + names(plan.merged) + '.');
+    }
     if (plan.replaced.length) {
-      lines.push('', 'Replaced with the backup’s copy (' + plan.replaced.length + '): ' +
-        plan.replaced.map(function (k) { return k.replace(/^mc_/, '').replace(/_v\d+$/, '').replace(/[_|]/g, ' '); }).join(', ') + '.');
+      lines.push('', 'Added from the backup (empty on this device) (' + plan.replaced.length + '): ' + names(plan.replaced) + '.');
+    }
+    if (plan.kept && plan.kept.length) {
+      lines.push('', 'Kept as on this device (' + plan.kept.length + '): ' + names(plan.kept) + '.');
     }
     return lines.join('\n');
   }
@@ -346,6 +368,7 @@
     exportJSON: exportJSON, importJSON: importJSON,
     exportCSV: exportCSV, buildCSV: buildCSV,                 // R7 / D-36
     lastBackup: lastBackup, lastBackupLabel: lastBackupLabel,
-    shouldNudge: shouldNudge, dismissNudge: dismissNudge
+    shouldNudge: shouldNudge, dismissNudge: dismissNudge,
+    _planImport: planImport, _describe: describe          // tools/test-mc-import-merge.js
   };
 })();

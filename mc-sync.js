@@ -80,7 +80,11 @@
   // when this file returns before any of its sync machinery is set up.
   if (typeof window !== 'undefined' && !window.MC_MERGE) {
     window.MC_MERGE = {
-      mergeSetlog: function () { return mergeSetlog.apply(null, arguments); }
+      mergeSetlog: function () { return mergeSetlog.apply(null, arguments); },
+      // Fleet audit B-DB-004: every other store an import touches merges by
+      // the same rule a pull uses, instead of being replaced by the file.
+      strategyFor: function (k) { return STORE_MAP()[k] || prefixStrategy(k); },
+      mergeStore: function () { return mergeStore.apply(null, arguments); }
     };
   }
   if (window.__mcSync) return;
@@ -91,7 +95,10 @@
   var DELETED_KEY = 'mc_workout_log_deleted_v1';   // R1 / D-24, see mergeWorkoutLog()
   var UNTICK_KEY = 'mc_setlog_deleted_v1';          // see mergeSetlog()
   // store_key -> merge strategy
-  var STORES = {
+  var STORES = STORE_MAP();
+  // A hoisted function, so MC_MERGE (above the guards) can read the same
+  // map signed out: a backup import merges each store by its sync rule.
+  function STORE_MAP() { return {
     'mc_setlog_v1':          'setlog',
     'mc_custom_workouts_v1': 'arrayByIdTs',
     'mc_custom_programs_v1': 'arrayByIdTs',
@@ -165,7 +172,7 @@
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase'
-  };
+  }; }
 
   // Dynamic key FAMILIES, where the key itself carries data (the page id) and
   // so cannot be listed. mc-export.js already solved this with its own
@@ -1163,6 +1170,66 @@
     setInterval(flush, PUSH_MS);
   }
 
+  // ---- whose data is on this phone (fleet audit B-SEC-005) ------------------
+  // Local stores carry no user id, so a phone handed to a second account used
+  // to merge the first account's workouts into the second's rows. The account
+  // that last synced here is recorded; a different account is asked first.
+  var OWNER_KEY = 'mc_sync_owner_v1';
+  // Device settings that say nothing about whose training this is survive a
+  // clear; everything else under mc_ (logs, sets, body, drafts, the outbox,
+  // the biometric credential, the error log) goes.
+  var DEVICE_KEEP = ['mc_device_id', 'mc_theme_mode', 'mc_look_v1', 'mc_personal_theme_v1',
+    'mc_tour_done_v1', 'mc_onboarded', 'mc_hints_seen_v1', 'mc_cal_collapsed',
+    'mc_storage_persist_asked', 'mc_foodapi_cache_v1', 'mc_offline_prefetch_v1'];
+  function hasAccountData() {
+    var keys = syncableKeys();
+    for (var k in keys) { if (readRaw(k) != null) return true; }
+    return false;
+  }
+  function clearAccountData() {
+    [localStorage, sessionStorage].forEach(function (st) {
+      try {
+        for (var i = st.length - 1; i >= 0; i--) {
+          var k = st.key(i);
+          if (k && k.indexOf('mc_') === 0 && DEVICE_KEEP.indexOf(k) < 0) st.removeItem(k);
+        }
+      } catch (e) {}
+    });
+    // The set-log crash journal replays today's ticks into an empty store.
+    try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('mc-setlog-journal'); } catch (e) {}
+    snapshot = {};
+  }
+  function ask(msg, okLabel, danger) {
+    if (window.MC_SHEET && window.MC_SHEET.confirm) return window.MC_SHEET.confirm(msg, { ok: okLabel, cancel: 'Not now', danger: !!danger });
+    return Promise.resolve(window.confirm(msg));
+  }
+  // Resolves true when syncing u may go ahead.
+  function ownerGate(u) {
+    var owner = null;
+    try { owner = localStorage.getItem(OWNER_KEY); } catch (e) {}
+    var mark = function () { try { localStorage.setItem(OWNER_KEY, u.id); } catch (e) {} return true; };
+    if (owner === u.id) return Promise.resolve(true);
+    // First sync recorded on this phone (or nothing to protect): it is yours.
+    if (!owner || !hasAccountData()) return Promise.resolve(mark());
+    var who = u.email || 'this account';
+    return ask('This phone holds workouts from a different account. Remove them from this phone before ' + who + ' syncs? They stay in the account they came from.', 'Remove them', true)
+      .then(function (clear) {
+        if (clear) { clearAccountData(); return mark(); }
+        return ask('Add this phone\'s workouts to ' + who + ' instead?', 'Add them').then(function (keep) {
+          return keep ? mark() : false;   // neither: no sync this visit, asked again next time
+        });
+      })
+      .catch(function () { return false; });
+  }
+  var declinedFor = null;   // "Not now" holds for the rest of this page
+  function startFor(u) {
+    if (declinedFor === u.id) return Promise.resolve();
+    return ownerGate(u).then(function (go) {
+      if (!go) { user = null; declinedFor = u.id; return; }
+      user = u; start();
+    });
+  }
+
   // public hook for manual triggering / tests. kick() starts syncing after a
   // mid-session sign-in (e.g. from the account sheet) without a page reload.
   window.MC_SYNC = {
@@ -1180,7 +1247,15 @@
     },
     kick: function () {
       if (user || !client) return;
-      MC_SB.currentUser().then(function (u) { if (u) { user = u; start(); } }).catch(function () {});
+      MC_SB.currentUser().then(function (u) { if (u) return startFor(u); }).catch(function () {});
+    },
+    // B-SEC-005: "Sign out and remove data from this phone" — upload what is
+    // pending first, so nothing the account has not seen is lost.
+    clearAccountData: function () {
+      return push().catch(function () {}).then(function () {
+        clearAccountData();
+        try { localStorage.removeItem(OWNER_KEY); } catch (e) {}
+      });
     }
   };
 
@@ -1227,6 +1302,6 @@
       } catch (e) {}
       return MC_SB.currentUser();
     })
-    .then(function (u) { if (u && client) { user = u; start(); } })
+    .then(function (u) { if (u && client) return startFor(u); })
     .catch(function () {});
 })();

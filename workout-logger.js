@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3960
-     mc-classify.js @ line 4620
-     mc-suggest.js @ line 4756
-     mc-chart.js @ line 5385
-     mc-exercise-trends.js @ line 5672
-     mc-cues-data.js @ line 6014
-     mc-cues.js @ line 6164
-     mc-rep-progress.js @ line 6254
-     mc-superset-hop.js @ line 6401
+     mc-session.js @ line 3964
+     mc-classify.js @ line 4624
+     mc-suggest.js @ line 4760
+     mc-chart.js @ line 5389
+     mc-exercise-trends.js @ line 5676
+     mc-cues-data.js @ line 6018
+     mc-cues.js @ line 6168
+     mc-rep-progress.js @ line 6258
+     mc-superset-hop.js @ line 6405
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -3042,6 +3042,10 @@ try {
     var card = el.closest('.ex-card, .ss-ex, .ex-item, .lift-card');
     var swapped = !preSwap && card && card.getAttribute('data-mc-swap-name');
     if (swapped) return swapped;
+    // Fleet audit B-ENG-001: a PM-mode replace (program-overrides.js) is a
+    // different lift and keys its own history; a PM rename sets nothing here.
+    var pmLift = card && card.getAttribute('data-mc-pm-lift');
+    if (pmLift) return pmLift;
     var orig = card && card.getAttribute('data-mc-orig-name');
     if (orig) return orig;
     // A swap repaints the visible name, so before it the name is the one the

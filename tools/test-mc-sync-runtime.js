@@ -55,6 +55,8 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
             store[k] = v;
         },
         removeItem: k => { delete store[k]; },
+        get length() { return Object.keys(store).length; },
+        key: i => Object.keys(store)[i] || null,
     };
     const sessionStorage = { getItem: () => null, setItem: () => {} };
 
@@ -78,7 +80,7 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
     const MC_SB = {
         configured: true,
         ready: Promise.resolve(client),
-        currentUser: () => Promise.resolve({ id: 'u1' }),
+        currentUser: () => Promise.resolve(opts.user || { id: 'u1' }),
     };
 
     const doc = {
@@ -106,6 +108,8 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         setInterval: () => 0, clearInterval() {}, setTimeout, clearTimeout,
         console,
     };
+    if (opts.answers) win.MC_SHEET = { confirm: () => Promise.resolve(opts.answers.shift()) };
+    if (opts.preStore) Object.assign(store, opts.preStore);
     if (opts.errlog) win.MC_ERRLOG = { rec: (k, m, x) => opts.errlog.push({ k, m, x }) };
     win.MC_SB = MC_SB;        // module reads window.MC_SB in the early-return guard...
     sandbox.MC_SB = MC_SB;    // ...and bare MC_SB everywhere else (both resolve to `window` in a real page)
@@ -403,6 +407,52 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         await flush();
         ok('S5: an online event retries sync immediately for a pending change',
             log.indexOf('upsert:mc_workout_log_v1') !== -1);
+    }
+
+    // ---- fleet audit B-SEC-005: whose data is on this phone ----
+    // Athlete A synced here and signed out; athlete B signs in on the same phone.
+    {
+        const A = { mc_sync_owner_v1: 'userA', mc_workout_log_v1: JSON.stringify([{ id: 'wA', ts: 1 }]),
+                    mc_body_v1: JSON.stringify([{ id: 'bA', ts: 1 }]), mc_theme_mode: 'dark' };
+        // B chooses "Remove them": A's data leaves the phone, nothing of A's is uploaded.
+        {
+            const log = [];
+            const { store, upserted } = loadModule(new Set(), {}, log, [], { user: { id: 'userB' }, preStore: Object.assign({}, A), answers: [true] });
+            await flush(); await flush();
+            ok('B-SEC-005: removing clears the other account\'s workouts from the phone', !store.mc_workout_log_v1 && !store.mc_body_v1);
+            ok('B-SEC-005: removing keeps device settings', store.mc_theme_mode === 'dark');
+            ok('B-SEC-005: the phone now belongs to B', store.mc_sync_owner_v1 === 'userB');
+            ok('B-SEC-005: nothing of A\'s was uploaded under B', upserted.indexOf('mc_workout_log_v1') < 0 && upserted.indexOf('mc_body_v1') < 0);
+        }
+        // B answers "Not now" twice: no sync at all this visit.
+        {
+            const log = [];
+            const { store, upserted } = loadModule(new Set(), {}, log, [], { user: { id: 'userB' }, preStore: Object.assign({}, A), answers: [false, false] });
+            await flush(); await flush();
+            ok('B-SEC-005: declining both keeps the data and uploads nothing', upserted.length === 0 && !!store.mc_workout_log_v1 && store.mc_sync_owner_v1 === 'userA');
+        }
+        // B chooses "Add them": the old behaviour, by choice.
+        {
+            const log = [];
+            const { store, upserted } = loadModule(new Set(), {}, log, [], { user: { id: 'userB' }, preStore: Object.assign({}, A), answers: [false, true] });
+            await flush(); await flush();
+            ok('B-SEC-005: adopting uploads the phone\'s data under B', upserted.indexOf('mc_workout_log_v1') >= 0 && store.mc_sync_owner_v1 === 'userB');
+        }
+        // The same account again: no question.
+        {
+            const log = [];
+            const answers = [];
+            const { upserted } = loadModule(new Set(), {}, log, [], { user: { id: 'userA' }, preStore: Object.assign({}, A), answers });
+            await flush(); await flush();
+            ok('B-SEC-005: the owning account syncs without being asked', upserted.indexOf('mc_workout_log_v1') >= 0);
+        }
+        // No owner recorded yet (first sync after this change): it is adopted.
+        {
+            const pre = Object.assign({}, A); delete pre.mc_sync_owner_v1;
+            const { store, upserted } = loadModule(new Set(), {}, [], [], { user: { id: 'userB' }, preStore: pre });
+            await flush(); await flush();
+            ok('B-SEC-005: a phone with no recorded owner is adopted by the first sync', store.mc_sync_owner_v1 === 'userB' && upserted.indexOf('mc_workout_log_v1') >= 0);
+        }
     }
 
     console.log(fail ? `\ntest-mc-sync-runtime: ${fail} FAILED of ${pass + fail}` : `test-mc-sync-runtime: all ${pass} assertions passed`);

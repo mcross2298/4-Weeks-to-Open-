@@ -10,6 +10,15 @@ create table if not exists admins (
   user_id uuid primary key references auth.users
 );
 
+-- Fleet audit B-DB-002 (2026-12-12): RLS on admins existed only in the live
+-- dashboard. Without it any signed-in user could insert their own id here and
+-- pass every admin policy. Idempotent, so it is safe on the live project too.
+alter table admins enable row level security;
+drop policy if exists admin_self_read on admins;
+create policy admin_self_read on admins for select to authenticated
+  using ((select auth.uid()) = user_id);
+revoke insert, update, delete on admins from anon, authenticated;
+
 -- One row per overridden exercise, keyed by page filename + original name.
 -- patch holds any of: { name, sets, rest, note, tempo }.
 create table if not exists program_overrides (

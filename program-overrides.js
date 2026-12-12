@@ -191,14 +191,18 @@
   }
 
   // global exercise name from v2 exercises section (no page-level check — caller must do that)
-  function globalExerciseName(origName) {
+  function globalExerciseEntry(origName) {
     var sec = effective().exercises;
     var entry = sec[origName];
     if (!entry) {
       var want = origName.trim().toLowerCase(), k;
       for (k in sec) { if (k.trim().toLowerCase() === want) { entry = sec[k]; break; } }
     }
-    return (entry && entry.name && !entry.reset) ? entry.name : null;
+    return (entry && entry.name && !entry.reset) ? entry : null;
+  }
+  function globalExerciseName(origName) {
+    var entry = globalExerciseEntry(origName);
+    return entry ? entry.name : null;
   }
 
   // original (HTML-authored) name stamped on the card, or its visible text
@@ -207,6 +211,11 @@
   function origNameOfCard(card) {
     var attr = card.getAttribute('data-mc-orig-name');
     if (attr) return attr;
+    // Fleet audit B-ENG-002: a card swapped today shows the substitute; the
+    // authored name is in data-mc-swap-from. Keying a PM edit by the visible
+    // substitute filed it under a name no athlete's card carries.
+    var from = card.getAttribute('data-mc-swap-from');
+    if (from) return from;
     var el = card.querySelector(NAME_SEL);
     return el ? el.textContent.trim() : '';
   }
@@ -574,6 +583,15 @@
     });
   }
 
+  function setPmLift(card, lift) {
+    if ((card.getAttribute('data-mc-pm-lift') || '') === lift) return;
+    if (lift) card.setAttribute('data-mc-pm-lift', lift);
+    else card.removeAttribute('data-mc-pm-lift');
+    if (window.MCSetlogUtil && MCSetlogUtil.rekeyCard) {
+      try { MCSetlogUtil.rekeyCard(card); } catch (e) {}
+    }
+  }
+
   function applyToCard(card) {
     var nameEl = card.querySelector(NAME_SEL);
     if (!nameEl) return;
@@ -600,6 +618,7 @@
         card.removeAttribute('data-mc-orig-name');
         snapshots.delete(card);
       }
+      setPmLift(card, '');
       if (noteEl) noteEl.remove();
       if (tempoEl) tempoEl.remove();
       return;
@@ -616,6 +635,13 @@
     // back over it made the card and its history disagree. The PM name
     // returns on its own once the swap is cleared (no attribute → next pass).
     if (effName && !card.getAttribute('data-mc-swap-name')) setText(nameEl, effName);
+    // Fleet audit B-ENG-001: a PM REPLACE (picked from the catalog) is a
+    // different lift, so the set logger keys it by the new name
+    // (mc-setlog.js origNameOf() reads data-mc-pm-lift). A rename keeps the
+    // original's history and sets no attribute.
+    var gEntry = (!o || !o.name) ? globalExerciseEntry(origName) : null;
+    var pmLift = (o && o.name) ? (o.replace ? o.name : '') : ((gEntry && gEntry.replace) ? gEntry.name : '');
+    setPmLift(card, pmLift);
 
     if (o) {
       if (o.sets) {
@@ -771,6 +797,7 @@
     isPreview: function () { return previewPublishedOnly; },
     effective: effective,
     globalExerciseName: globalExerciseName,
+    globalExerciseEntry: globalExerciseEntry,
     // PM Phase 2 — resolved layout/theme for a view scope (published+local),
     // honoring preview mode. layoutFor → style id | null; themeFor → config | null.
     layoutFor: function (scope) {

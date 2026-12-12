@@ -152,7 +152,8 @@ function resolveProgram(pageId){
   const progs = (window.MC_PM_DATA && MC_PM_DATA.programs) || [];
   for(const p of progs){
     const landing = String(p.href||'').replace(/\.html$/,'');   // SP4: e.g. ss -> cat-strength
-    if(pageId===p.id || pageId.indexOf(p.id+'-')===0 || pageId.indexOf('cat-'+p.id)===0 || (landing && pageId===landing)){
+    const owns = (p.pages||[]).some(stem=>pageId===stem || pageId.indexOf(stem+'-')===0);   // fleet audit B-ENG-009
+    if(owns || pageId===p.id || pageId.indexOf(p.id+'-')===0 || pageId.indexOf('cat-'+p.id)===0 || (landing && pageId===landing)){
       return {id:p.id, name:p.name, color:p.color};
     }
   }

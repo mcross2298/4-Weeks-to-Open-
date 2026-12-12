@@ -120,14 +120,19 @@ function renderEx(ex, wk){
 }
 
 function renderBlocks(blocks, wid){
+  // Fleet audit B-TAP-501: a flat exercise list (Split 5 Core, Split 6 Abs)
+  // is one block of rounds; it used to throw on block.exercises and blank the page.
+  blocks = Array.isArray(blocks) ? blocks : [];
+  if(blocks.length && !blocks.some(b=>b && Array.isArray(b.exercises))) blocks = [{rounds:3, exercises:blocks}];
   return blocks.map((block, bi)=>{
     const rounds = block.rounds || 5;
-    const exHtml = block.exercises.map((ex, ei)=>{
+    const exHtml = (block.exercises||[]).map((ex, ei)=>{
       // support both legacy name-strings and {name, reps} objects (S7 shared source)
       const name = (typeof ex === 'string') ? ex : ex.name;
       const reps = (typeof ex === 'string') ? '' : (ex.reps || '');
+      const sets = (typeof ex === 'string' || reps) ? '' : (ex.sets || '');
       const id=`${wid}-b${bi}-e${ei}`, ck=checkState[id]?'checked':'';
-      return `<div class="block-ex ${ck}" data-id="${id}" data-type="bex"><div class="block-ex-dot"></div><div class="block-ex-name">${name}</div>${reps?`<span class="block-ex-reps">${reps} reps</span>`:''}</div>`;
+      return `<div class="block-ex ${ck}" data-id="${id}" data-type="bex"><div class="block-ex-dot"></div><div class="block-ex-name">${name}</div>${reps?`<span class="block-ex-reps">${reps} reps</span>`:''}${sets?`<span class="block-ex-reps">${sets}</span>`:''}</div>`;
     }).join('');
     const roundBtns = Array.from({length:rounds},(_,i)=>{
       const rid=`${wid}-b${bi}-r${i}`, ck=roundState[rid]?'done':'';
@@ -170,7 +175,7 @@ function applyTheme(workout){
   document.querySelector('.week-badge').style.color = c;
   document.querySelector('.week-badge').style.background = c+'22';
   document.querySelector('.week-badge').style.borderColor = c+'55';
-  document.querySelector('.week-tabs').style.borderBottomColor = c+'1a';
+  const wtabs = document.querySelector('.week-tabs'); if(wtabs) wtabs.style.borderBottomColor = c+'1a';
   document.querySelectorAll('.wtab.active').forEach(t=>{t.style.color=c;t.style.borderBottomColor=c;});
   document.querySelectorAll('.ex-num').forEach(n=>{n.style.background=c+'2e';n.style.color=c;n.style.borderColor=c+'44';});
   document.querySelectorAll('.ex-sets').forEach(s=>{s.style.background=c+'1a';s.style.borderColor=c+'33';});
@@ -196,6 +201,7 @@ function render(){
     const wid = `${currentWorkoutId}-${activeWeek}`;
     const blocks = (workout.s7 && window.PMC_S7) ? PMC_S7.blocksForWeek(activeWeek) : workout.data;
     contentHtml = renderBlocks(blocks, wid);
+    const nRounds = (Array.isArray(blocks) && blocks[0] && Array.isArray(blocks[0].exercises)) ? (blocks[0].rounds || 5) : 3;
     const blockWeekTabs = workout.s7 ? `<div class="week-tabs" style="border-bottom:1px solid ${workout.color}1a;"><div class="wtabs">${tabs}</div></div>` : '';
     document.getElementById('app').innerHTML = `
       <div class="header">
@@ -203,7 +209,7 @@ function render(){
         <div class="header-inner">
           <div class="eyebrow">${workout.icon} PMC · ${workout.split}</div>
           <div class="title">${workout.title}</div>
-          <span class="week-badge">Week ${activeWeek} · complete 5 rounds per lift</span>
+          <span class="week-badge">Week ${activeWeek} · complete ${nRounds} rounds per lift</span>
         </div>
       </div>
       ${blockWeekTabs}
