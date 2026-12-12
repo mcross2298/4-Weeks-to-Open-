@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3964
-     mc-classify.js @ line 4624
-     mc-suggest.js @ line 4760
-     mc-chart.js @ line 5389
-     mc-exercise-trends.js @ line 5676
-     mc-cues-data.js @ line 6018
-     mc-cues.js @ line 6168
-     mc-rep-progress.js @ line 6258
-     mc-superset-hop.js @ line 6405
+     mc-session.js @ line 3958
+     mc-classify.js @ line 4618
+     mc-suggest.js @ line 4754
+     mc-chart.js @ line 5383
+     mc-exercise-trends.js @ line 5670
+     mc-cues-data.js @ line 6012
+     mc-cues.js @ line 6162
+     mc-rep-progress.js @ line 6252
+     mc-superset-hop.js @ line 6399
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -3008,12 +3008,6 @@ try {
   }
 
   // ---- attach to every exercise card -------------------------------------
-  /* MARKET:STRIP influencer-refs START */
-  function liftId(card) {
-    var nm = card.querySelector('.lift-name');
-    return 'psu-' + ((nm ? nm.textContent : '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 20) || 'x');
-  }
-  /* MARKET:STRIP influencer-refs END */
   // Read the prescribed scheme from whichever element a template uses:
   /* MARKET:STRIP influencer-refs START */
   //   .ex-sets        (PMC/MC/Pump/Gainz chip)

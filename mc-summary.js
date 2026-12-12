@@ -303,23 +303,6 @@
     // re-introduces a second control.
     return;
   }
-  function _legacyInjectSummaryButton(){
-    var fwbar=document.querySelector('.fw-bar');
-    if(!fwbar||fwbar.querySelector('.mcs-sumbtn'))return;
-    var btn=document.createElement('button');
-    btn.type='button';
-    btn.className='mcs-sumbtn';
-    btn.innerHTML='📊<span>Workout Summary</span>';
-    btn.addEventListener('click',function(e){
-      e.preventDefault();e.stopPropagation();
-      var host=document.querySelector(SUMSEC_SEL);
-      if(!host)return;
-      var isOpen=host.classList.toggle('mcs-open');
-      btn.classList.toggle('mcs-btn-open',isOpen);
-      if(isOpen) host.scrollIntoView({behavior:'smooth',block:'start'});
-    });
-    fwbar.appendChild(btn);
-  }
 
   /* =========================================================================
      PATH A — MC gold `.summary-section`: keep static breakdown,

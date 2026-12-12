@@ -2632,12 +2632,6 @@
   }
 
   // ---- attach to every exercise card -------------------------------------
-  /* MARKET:STRIP influencer-refs START */
-  function liftId(card) {
-    var nm = card.querySelector('.lift-name');
-    return 'psu-' + ((nm ? nm.textContent : '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 20) || 'x');
-  }
-  /* MARKET:STRIP influencer-refs END */
   // Read the prescribed scheme from whichever element a template uses:
   /* MARKET:STRIP influencer-refs START */
   //   .ex-sets        (PMC/MC/Pump/Gainz chip)

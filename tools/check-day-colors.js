@@ -54,7 +54,7 @@ const DAY_RE = /(\{type:"(\w+)",label:"[^"]*",session:"[^"]*",color:")(#[0-9a-fA
 
 function pages() {
   return fs.readdirSync(ROOT)
-    .filter(f => f.endsWith('.html') && !f.endsWith('.dc.html') && f !== 'stndr-card-concepts.html')
+    .filter(f => f.endsWith('.html') && !f.endsWith('.dc.html'))
     .sort();
 }
 

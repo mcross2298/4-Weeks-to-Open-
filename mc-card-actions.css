@@ -220,18 +220,6 @@
   overflow-wrap:break-word;word-break:break-word;}
 .mc-sub-tag{font-size:var(--fs-xs);font-weight:600;color:#22d3ee;text-transform:capitalize;}
 
-/* gym-profile summary line / editor entry */
-.mc-sub-gymline{
-  display:flex;align-items:center;gap:10px;width:100%;
-  margin:4px 6px 8px;padding:11px 12px;border-radius:12px;cursor:pointer;
-  background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.18);
-  color:var(--ink-8,#cfc9bf);font-size:var(--fs-sm);font-weight:600;font-family:inherit;text-align:left;
-  -webkit-tap-highlight-color:transparent;
-}
-.mc-sub-gymline:active{background:rgba(34,211,238,0.12);}
-.mc-sub-gymtxt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.mc-sub-edit{font-size:var(--fs-2xs);font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#22d3ee;flex-shrink:0;}
-
 /* alternative rows */
 .mc-sub-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:0 6px 4px;}
 .mc-sub-row{
@@ -273,24 +261,6 @@
 .mc-sub-keep-knob::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink-11,#faf7f0);transition:transform .15s;}
 .mc-sub-keep[aria-checked="true"] .mc-sub-keep-knob{background:#22d3ee;}
 .mc-sub-keep[aria-checked="true"] .mc-sub-keep-knob::after{transform:translateX(18px);}
-.mc-sub-done{justify-content:center;background:#22d3ee;color:#04222a;font-weight:800;margin-top:6px;}
-
-/* gym editor grid */
-.mc-gym-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;}
-.mc-gym-chip{
-  display:flex;align-items:center;gap:8px;padding:14px 12px;border-radius:12px;cursor:pointer;
-  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);
-  color:var(--ink-8,#cfc9bf);font-size:var(--fs-md);font-weight:700;font-family:inherit;text-align:left;
-  -webkit-tap-highlight-color:transparent;
-}
-.mc-gym-chip.on{background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.4);color:#e2f7fb;}
-.mc-gym-ck{
-  width:20px;height:20px;border-radius:6px;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-  font-size:var(--fs-sm);font-weight:900;color:#04222a;
-  background:transparent;border:1.5px solid rgba(138,131,119,0.4);
-}
-.mc-gym-chip.on .mc-gym-ck{background:#22d3ee;border-color:#22d3ee;}
 
 /* the "≈ N lb to start" hint painted on a swapped card */
 .mc-swap-pill{
@@ -367,8 +337,6 @@ html[data-theme="light"] .mc-rb-keep-knob{background:rgba(28,26,23,0.18);}
 html[data-theme="light"] .mc-sub-title{color:#6b6459;}
 html[data-theme="light"] .mc-sub-sub{color:#1c1a17;}
 html[data-theme="light"] .mc-sub-tag{color:#0e7490;}
-html[data-theme="light"] .mc-sub-gymline{color:#6b6459;}
-html[data-theme="light"] .mc-sub-edit{color:#0e7490;}
 
 html[data-theme="light"] .mc-sub-row{background:#faf7f0;border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .mc-sub-row:active{background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.3);}
@@ -392,8 +360,6 @@ html[data-theme="light"] .mc-sub-keep-txt span{color:#6b6459;}
 html[data-theme="light"] .mc-sub-keep-knob{background:rgba(28,26,23,0.18);}
 html[data-theme="light"] .mc-sub-keep[aria-checked="true"] .mc-sub-keep-knob{background:#0e7490;}
 
-html[data-theme="light"] .mc-gym-chip{background:rgba(28,26,23,0.04);border-color:rgba(28,26,23,0.1);color:#6b6459;}
-html[data-theme="light"] .mc-gym-chip.on{background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.4);color:#0e7490;}
 
 html[data-theme="light"] .mc-swap-pill{color:#0e7490;}
 

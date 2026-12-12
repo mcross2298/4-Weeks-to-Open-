@@ -265,7 +265,7 @@ const PROBE = (minRatio) => {
 };
 
 const pages = fs.readdirSync(ROOT)
-  .filter(f => f.endsWith('.html') && !f.endsWith('.dc.html') && f !== 'stndr-card-concepts.html')
+  .filter(f => f.endsWith('.html') && !f.endsWith('.dc.html'))
   .sort();
 
 (async () => {
