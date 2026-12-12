@@ -142,8 +142,6 @@
 
   function setListening(on) {
     listening = on;
-    var btn = document.getElementById('mcVoiceBtn');
-    if (btn) btn.classList.toggle('listening', on);
   }
 
   function start() {
@@ -181,34 +179,6 @@
     // unchanged, so a future surface can mount a control without reviving a
     // floating one.
     return;
-  }
-  function _legacyMountButton() {
-    if (!isSupported() || document.getElementById('mcVoiceBtn')) return;
-    var btn = document.createElement('button');
-    btn.id = 'mcVoiceBtn';
-    btn.className = 'mc-voice-btn';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', 'Toggle voice control');
-    btn.title = 'Voice control — try "log 10 reps", "start timer", "skip rest"';
-    btn.textContent = '🎙️';
-    btn.addEventListener('click', toggle);
-    document.body.appendChild(btn);
-
-    var st = document.createElement('style');
-    st.textContent =
-      '.mc-voice-btn{position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));' +
-        'width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);' +
-        'background:rgba(20,20,20,0.92);backdrop-filter:blur(10px);color:#fff;font-size:20px;' +
-        'display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:98;' +
-        'box-shadow:0 4px 16px rgba(0,0,0,0.4);transition:box-shadow 0.2s,border-color 0.2s;}' +
-      '.mc-voice-btn.listening{border-color:rgba(248,113,113,0.6);box-shadow:0 0 0 4px rgba(248,113,113,0.15),0 4px 16px rgba(0,0,0,0.4);}' +
-      '.mc-voice-toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));' +
-        'transform:translate(-50%,10px);background:#0e0e0e;color:#ede7d9;border:1px solid rgba(255,255,255,0.1);' +
-        'border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;z-index:99;' +
-        'opacity:0;pointer-events:none;transition:opacity 200ms,transform 200ms;white-space:nowrap;}' +
-      '.mc-voice-toast.show{opacity:1;transform:translate(-50%,0);}' +
-      '@media (prefers-reduced-motion: reduce){.mc-voice-btn,.mc-voice-toast{transition:none;}}';
-    document.head.appendChild(st);
   }
 
   document.addEventListener('DOMContentLoaded', function () {

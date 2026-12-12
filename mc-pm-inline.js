@@ -142,9 +142,6 @@
         patch: patch, prev: prev || null }]).catch(function () {});
     } catch (e) {}
   }
-  // nudge program-manager's edit-count pill (it listens to mc:names-changed)
-  function nudgeBar() { try { document.dispatchEvent(new CustomEvent('mc:names-changed')); } catch (e) {} }
-
   // ==========================================================================
   //  Surface specs — each returns an editSpec the popover renders + drives.
   //  An editSpec implements: title, origLabel, fields[], customBody?, preview,

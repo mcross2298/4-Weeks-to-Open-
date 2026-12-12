@@ -93,15 +93,6 @@
   font-size:var(--fs-sm);font-weight:700;color:var(--ink-6,#6b6459);
   letter-spacing:0.1em;text-transform:uppercase;
 }
-.mcs-sets-wrap{display:flex;align-items:baseline;gap:4px;text-align:right;}
-.mcs-sets-live{
-  font-size:var(--fs-lg);font-weight:900;
-  font-variant-numeric:tabular-nums;letter-spacing:-0.01em;
-}
-.mcs-sets-label{
-  font-size:var(--fs-3xs);font-weight:700;color:var(--ink-6,#6b6459);
-  letter-spacing:0.1em;text-transform:uppercase;
-}
 /* Thin progress fill sits at the very bottom of the stat bar */
 .prog-bar-wrap.mcs-stat .prog-bar-fill{
   height:3px;width:0;
@@ -200,24 +191,6 @@ body.mcs-stat-active .summary-section.mcs-open{
   display:block;
 }
 
-/* ── SUMMARY BUTTON ─────────────────────────────────────────────────
-   Secondary action, stacked directly underneath the primary Finish
-   Workout button (appended into .fw-bar by injectSummaryButton() — see
-   base.css's .fw-bar flex-direction:column). Full-width but visually
-   subordinate: no fill, no border, just a quiet link-style row. */
-.mcs-sumbtn{
-  width:100%;display:flex;align-items:center;justify-content:center;gap:6px;
-  padding:8px;border-radius:10px;
-  background:transparent;border:none;
-  color:var(--ink-8,#cfc9bf);font-family:inherit;font-size:var(--fs-xs);font-weight:800;letter-spacing:0.03em;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;
-  transition:all 0.15s;
-}
-.mcs-sumbtn:active{transform:scale(0.97);color:var(--ink-8,#cfc9bf);}
-.mcs-sumbtn.mcs-btn-open{
-  color:var(--accent,#d4af37);
-}
-
 /* ── IN-CARD PROGRESS BAR ────────────────────────────────────────── */
 .mcs-progress{margin-bottom:16px;}
 .mcs-progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
@@ -273,11 +246,6 @@ html[data-theme="light"] .fw-recap-handle{background:rgba(28,26,23,0.15);}
 
 html[data-theme="light"] .prog-bar-wrap.mcs-stat{background:var(--body-bg,#f5f2ec);border-bottom-color:rgba(28,26,23,0.08);}
 html[data-theme="light"] .mcs-timer{color:#1c1a17;}
-html[data-theme="light"] .mcs-sumbtn{color:#6b6459;}
-html[data-theme="light"] .mcs-sumbtn:active{color:#1c1a17;}
-html[data-theme="light"] .mcs-sumbtn.mcs-btn-open{
-  color:var(--accent,#d4af37);
-}
 html[data-theme="light"] .mcs-progress-track{background:rgba(28,26,23,0.08);}
 html[data-theme="light"] .mcs-progress-pct{color:#047857!important;}
 html[data-theme="light"] .mcs-today{border-top-color:rgba(28,26,23,0.08);}

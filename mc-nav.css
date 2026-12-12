@@ -86,7 +86,6 @@ body.mc-has-nav.mc-has-fw .timer-float{bottom:197px;}
    band .timer-float already lifts for above (88px -> 197px) — apply the same
    +109px lift so neither pill sits on top of the Finish bar's stacked rows. */
 body.mc-has-nav.mc-has-fw .mc-qp-trigger{bottom:calc(193px + env(safe-area-inset-bottom));}
-body.mc-has-nav.mc-has-fw .mc-voice-btn{bottom:calc(199px + env(safe-area-inset-bottom));}
 
 /* Theme toggle — injected by mc-nav.js (Phase 7) on pages with no topbar
    icon rail. Fixed circular button, top-right, mirrors .back-link's

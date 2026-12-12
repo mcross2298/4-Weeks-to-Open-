@@ -17,8 +17,8 @@ greppable in every file, it is just not hand-maintained.
   python3 tools/apply-head-contract.py            # write the block into every page
   python3 tools/apply-head-contract.py --check    # CI: fail if any page drifted
 
-Pages excluded: the design comps (*.dc.html) and stndr-card-concepts.html,
-which pages.yml strips from the deploy artifact before publishing.
+Pages excluded: the design comps (*.dc.html, stndr-card-concepts.dc.html
+among them), which pages.yml strips from the deploy artifact before publishing.
 """
 
 import argparse
@@ -30,7 +30,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Stripped from the Pages artifact by pages.yml, so they are never a real URL.
-EXCLUDE = {'stndr-card-concepts.html'}
+EXCLUDE = set()
 
 # Pure redirect stubs — they location.replace() on parse, so a service-worker
 # update listener there would never live long enough to fire. They still get the

@@ -122,7 +122,6 @@ html[data-theme="light"] .done-banner{
 html[data-theme="light"] .set-input{
   background:rgba(28,26,23,0.04);border-color:rgba(28,26,23,0.14);}
 html[data-theme="light"] .set-input::placeholder{color:#b7b0a3;}
-html[data-theme="light"] .setlog-hl{color:#8a8377;}
 html[data-theme="light"] .set-check{border-color:rgba(28,26,23,0.16);}
 
 /* ── mc-setlog.js logger (.mcl-* — shared Log Sets panel on every workout
@@ -383,12 +382,6 @@ html[data-theme="light"] .imp-bad{color:var(--muted);}
    regardless of injection order — several of these modules append their
    CSS at runtime, after this sheet has loaded.
    ═══════════════════════════════════════════════════════════════════ */
-
-/* live set counter — mc-summary.css (47 pages) */
-html[data-theme="light"] .mcs-sets-live{color:#0d7968;}
-
-/* guided-mode entry link — mc-guided.js (47 pages) */
-html[data-theme="light"] .mcgd-entry{color:#826919;}
 
 /* set-log toggle row — mc-setlog.css / mc-superset-hop.js (47 pages) */
 html[data-theme="light"] .mcl-lbl,

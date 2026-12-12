@@ -51,9 +51,7 @@ INCLUDE_FILES = {"manifest.json",
 # Scratch/concept pages — exist in the repo but should not be shipped to
 # every device. (The superseded exercisedata-phase8*.json datasets and other
 # orphans were deleted outright rather than deny-listed.)
-DENY_FILES = {
-    "stndr-card-concepts.html",
-}
+DENY_FILES = set()
 # Suffix deny-list — design comps (`*.dc.html`, the Dashboard/Programs/Program
 # Landing/Conditioning Redesign mockups) live in the repo for reference but must
 # never ship in the precache to every device (L1 Phase C / U6).

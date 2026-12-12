@@ -138,23 +138,6 @@
     // via the guard below.
     return;
   }
-  function _legacyBuildThemeToggle() {
-    if (document.querySelector('.mc-theme-toggle')) return;
-    var btn = document.createElement('div');
-    btn.className = 'mc-theme-toggle mc-theme-toggle-float';
-    btn.setAttribute('role', 'button');
-    btn.setAttribute('tabindex', '0');
-    btn.setAttribute('title', 'Toggle light/dark mode');
-    btn.setAttribute('aria-label', 'Toggle light/dark mode');
-    btn.innerHTML =
-      '<svg class="theme-icon-dark" width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke="#cfc9bf" stroke-width="2" stroke-linejoin="round"/></svg>' +
-      '<svg class="theme-icon-light" width="17" height="17" viewBox="0 0 24 24" fill="none" style="display:none;"><circle cx="12" cy="12" r="4.5" stroke="#cfc9bf" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" stroke="#cfc9bf" stroke-width="2" stroke-linecap="round"/></svg>';
-    btn.addEventListener('click', function () { if (window.MC_APPEARANCE) MC_APPEARANCE.toggle(); });
-    btn.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
-    });
-    document.body.appendChild(btn);
-  }
 
   // ── SMART BACK (history trail fix) ──────────────────────────────────────
   // Every "← Back" is a plain forward <a href> pointing at the page's known
