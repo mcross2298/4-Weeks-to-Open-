@@ -73,6 +73,7 @@ const HOST_GLOBALS = new Set([
   'PublicKeyCredential',                      // mc-biometric.js (Face ID)
   'BarcodeDetector',                          // mc-barcode.js native path
   'Worker',                                   // supabase-vendor.js
+  'ResizeObserver',                           // mc-cond.js re-measures the Finish bar (B-TAP-002)
   'ethereum', 'solana',                       // wallet probes in the vendor bundle
   // always-present window members, read qualified for clarity or in a guard
   'addEventListener', 'removeEventListener', 'matchMedia', 'navigator',

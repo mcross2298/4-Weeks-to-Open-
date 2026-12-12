@@ -1848,7 +1848,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
 <!-- ══════════════════════════════════════
      PROGRAM SELECT SHEET
 ══════════════════════════════════════ -->
-<div class="ps-overlay" id="psOverlay" onclick="closeProgSelectOutside(event)">
+<div class="ps-overlay" id="psOverlay" data-mc-sheet onclick="closeProgSelectOutside(event)">
   <div class="ps-sheet" role="dialog" aria-modal="true" aria-labelledby="psTitle">
     <div class="ps-handle"></div>
     <div class="ps-title" id="psTitle">Set Active Program</div>
@@ -3189,7 +3189,8 @@ function maybeCheckStreak(){
   var who = (window.MC_SB && MC_SB.configured && MC_SB.currentUser) ? MC_SB.currentUser() : null;
   Promise.resolve(who).then(function(u){ decide(!!u); }, function(){ decide(false); });
   document.getElementById('bnGo').addEventListener('click', function(){
-    MCExport.exportJSON(); el.classList.remove('show');
+    // The nudge stays if the share sheet was closed without saving (B-TRUTH-008).
+    MCExport.exportJSON().then(function(how){ if (how !== 'cancelled') el.classList.remove('show'); });
   });
   document.getElementById('bnLater').addEventListener('click', function(){
     MCExport.dismissNudge(); el.classList.remove('show');

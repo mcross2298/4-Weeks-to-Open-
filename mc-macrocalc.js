@@ -78,7 +78,14 @@
     var lb = meas(weightLb);
     var p = Math.round(lb * goal.proteinPerLb);
     var f = Math.round(lb * FAT_PER_LB);
-    var carbKcal = Math.max(0, num(kcal)) - (p * 4) - (f * 9);
+    var budget = Math.max(0, num(kcal));
+    // Bodyweight anchors overshoot the target for a heavy athlete on a cut
+    // (a 250 lb cut at 1,550 kcal came to 1,892 with carbs at 0). Fat gives
+    // way first, to a quarter of the target, then protein, so the three
+    // always add back up to the target (fleet audit B-ENG-007).
+    if (p * 4 + f * 9 > budget) f = Math.min(f, Math.floor(budget * 0.25 / 9));
+    if (p * 4 + f * 9 > budget) p = Math.max(0, Math.floor((budget - f * 9) / 4));
+    var carbKcal = budget - (p * 4) - (f * 9);
     var c = Math.max(0, Math.round(carbKcal / 4));
     return { p: p, f: f, c: c };
   }

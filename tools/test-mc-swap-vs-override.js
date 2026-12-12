@@ -123,6 +123,20 @@ async function cardState(p) {
       'RENAME: a set on a PM-renamed lift keeps the original\'s history — ' + JSON.stringify(r));
   }
 
+  // Fleet audit B-TRUTH-001: today's swap is listed under Stats > My
+  // Substitutions with a Revert (the tour says every active one is).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((s) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('mc_swaps_today_v1', s); } } catch (e) {} }, swaps);
+    const p = await ctx.newPage(); await p.goto(BASE + '/stats.html'); await p.waitForTimeout(1500);
+    const listed = await p.evaluate(() => (document.getElementById('subsCard') || {}).innerText || '');
+    check(listed.indexOf(SUB) >= 0 && /Today on/.test(listed), 'SUBS: today\'s swap is listed in My Substitutions — ' + JSON.stringify(listed));
+    await p.evaluate(() => { const b = document.querySelector('#subsCard .subs-revert'); if (b) b.click(); });
+    const after = await p.evaluate(() => localStorage.getItem('mc_swaps_today_v1'));
+    check(after === null, 'SUBS: Revert clears today\'s swap — ' + after);
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('\ntest-mc-swap-vs-override: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);

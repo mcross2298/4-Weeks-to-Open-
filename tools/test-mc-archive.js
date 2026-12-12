@@ -228,5 +228,33 @@ function W(i, extra) {
   eq('the deleted workout is gone from the log', L.readWorkoutLog().map(e => e.id), [W(2).id]);
 }
 
-console.log('test-mc-archive: ' + pass + ' passed, ' + fail + ' failed');
-process.exit(fail ? 1 : 0);
+// ---- the JSON backup goes through the share sheet, and a closed sheet is
+// not a backup (fleet audit B-TRUTH-008) --------------------------------------
+async function backupSaves() {
+  const run = async (shareResult) => {
+    const sb = makeSandbox({ mc_workout_log_v1: JSON.stringify([W(1), W(2), W(3)]) });
+    const shared = [];
+    sb.Blob = class { constructor(parts) { this.parts = parts; } };
+    sb.File = class { constructor(parts, name) { this.name = name; } };
+    sb.URL = { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} };
+    let downloads = 0;
+    sb.document = { body: { appendChild: () => {} }, createElement: () => ({ click: () => { downloads++; }, remove: () => {} }) };
+    sb.navigator = shareResult === 'none' ? {} : {
+      canShare: () => true,
+      share: (d) => { shared.push(d.files[0].name); return shareResult === 'ok' ? Promise.resolve() : Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })); }
+    };
+    const how = await sb.MCExport.exportJSON();
+    return { how, ts: sb.MCExport.lastBackupLabel(), shared, downloads };
+  };
+  const a = await run('ok');
+  ok('backup: offered through the share sheet', a.how === 'shared' && /\.json$/.test(a.shared[0] || '') && a.ts === 'today');
+  const b = await run('abort');
+  ok('backup: a closed share sheet records no backup', b.how === 'cancelled' && b.ts === 'never');
+  const c = await run('none');
+  ok('backup: no share sheet falls back to a download, which counts', c.how === 'downloaded' && c.downloads === 1 && c.ts === 'today');
+}
+
+backupSaves().catch((e) => ok('backup: ' + e.message, false)).then(() => {
+  console.log('test-mc-archive: ' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+});

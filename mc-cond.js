@@ -202,11 +202,31 @@
     document.body.classList.add('mcc-has-bar');
 
     // some challenge pages ship their own fixed Finish bar — sit above it
+    // Measured, not assumed (fleet audit B-TAP-002/B-TAP-503): a fixed 74px
+    // lift cleared only a one-row Finish bar, and the ones with a progress
+    // line ("0 / 7 steps") are up to ~145px tall, so they covered both
+    // buttons. Sit on the top edge of the Finish bar's outermost fixed box.
+    var watched = null;
     function liftAboveFw() {
-      if (document.querySelector('.fw-bar')) bar.classList.add('mcc-raised');
+      var fw = document.querySelector('.fw-bar');
+      if (!fw) return;
+      var box = fw, n = fw.parentElement;
+      while (n && n !== document.body) {
+        if (getComputedStyle(n).position === 'fixed') box = n;
+        n = n.parentElement;
+      }
+      var r = box.getBoundingClientRect();
+      if (!r.height) return;
+      bar.classList.add('mcc-raised');
+      bar.style.bottom = Math.max(0, Math.round(window.innerHeight - r.top)) + 'px';
+      if (window.ResizeObserver && watched !== box) {
+        watched = box;
+        new ResizeObserver(liftAboveFw).observe(box);
+      }
     }
     liftAboveFw();
     [400, 1200, 2500].forEach(function (d) { setTimeout(liftAboveFw, d); });
+    window.addEventListener('resize', liftAboveFw);
 
     // Only real mm:ss, or whole minutes, up to five hours (fleet audit
     // B-TAP-003): "1.5" used to log as 1:00 and become the PB, "99:99" as

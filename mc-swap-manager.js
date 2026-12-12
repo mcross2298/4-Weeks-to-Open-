@@ -1,9 +1,11 @@
 /* ==========================================================================
    mc-swap-manager.js — "My Substitutions" list (stats.html)
    --------------------------------------------------------------------------
-   mc-card-actions.js's substitute picker writes swaps into mc_replacements_global
-   (applies on every program page) or a page-scoped mc_replacements|<pageId>
-   (only when that exercise already had a page-specific override). Until now
+   Since R5 the substitute picker writes a swap for TODAY on one page
+   (mc_swaps_today_v1, { d, pages: { pageId: { origLower: newName } } }), or,
+   on "Keep this swap", a page-scoped mc_replacements|<pageId>. The legacy
+   mc_replacements_global is still read and listed but nothing writes it. All
+   three are listed here (fleet audit B-TRUTH-001: today's swaps were not). Until now
    the only trace of an active swap was a small "REPLACED" badge on the card
    itself — no list of what's currently swapped, and no way to undo one once
    the picker's few-second Undo toast has passed. This renders that list and
@@ -16,6 +18,17 @@
 (function () {
   var GLOBAL_KEY = 'mc_replacements_global';
   var ACCEPT_KEY = 'mc_swap_accept_v1';
+  var TODAY_KEY = 'mc_swaps_today_v1';
+
+  function localDay() {
+    var t = new Date();
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  }
+  // mc-replace.js's own rule: a record from another day is empty.
+  function todayAll() {
+    var v = readJSON(TODAY_KEY);
+    return (v.d === localDay() && v.pages && typeof v.pages === 'object') ? v : null;
+  }
 
   function readJSON(key) { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; } }
   function writeJSON(key, obj) { try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {} }
@@ -35,7 +48,7 @@
 
   function programNameForPage(pageId) {
     try {
-      var p = window.MC_PM_DATA && MC_PM_DATA.programs.filter(function (x) { return x.href === pageId; })[0];
+      var p = window.MC_PM_DATA && MC_PM_DATA.programs.filter(function (x) { return x.href === pageId || x.href === pageId + '.html'; })[0];
       if (p) return p.name;
     } catch (e) {}
     return pageId.replace(/\.html$/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
@@ -46,6 +59,13 @@
     var g = readJSON(GLOBAL_KEY);
     Object.keys(g).forEach(function (orig) {
       out.push({ scope: 'global', key: GLOBAL_KEY, orig: orig, replacement: g[orig] });
+    });
+    var today = todayAll();
+    if (today) Object.keys(today.pages).forEach(function (pageId) {
+      var m = today.pages[pageId] || {};
+      Object.keys(m).forEach(function (orig) {
+        out.push({ scope: 'today', key: TODAY_KEY, pageId: pageId, orig: orig, replacement: m[orig] });
+      });
     });
     pageScopedKeys().forEach(function (storeKey) {
       var pageId = storeKey.slice('mc_replacements|'.length);
@@ -58,9 +78,19 @@
   }
 
   function revert(entry) {
-    var store = readJSON(entry.key);
-    delete store[entry.orig];
-    writeJSON(entry.key, store);
+    if (entry.scope === 'today') {
+      var all = todayAll();
+      if (all && all.pages[entry.pageId]) {
+        delete all.pages[entry.pageId][entry.orig];
+        if (!Object.keys(all.pages[entry.pageId]).length) delete all.pages[entry.pageId];
+        if (Object.keys(all.pages).length) writeJSON(TODAY_KEY, all);
+        else { try { localStorage.removeItem(TODAY_KEY); } catch (e) {} }
+      }
+    } else {
+      var store = readJSON(entry.key);
+      delete store[entry.orig];
+      writeJSON(entry.key, store);
+    }
 
     // an undone swap shouldn't keep ranking first in the picker
     var accept = readJSON(ACCEPT_KEY);
@@ -85,7 +115,8 @@
     }
     entries.sort(function (a, b) { return a.orig.localeCompare(b.orig); });
     card.innerHTML = '<div class="subs-list">' + entries.map(function (e, i) {
-      var scopeLabel = e.scope === 'global' ? 'Everywhere' : 'On ' + esc(programNameForPage(e.pageId));
+      var scopeLabel = e.scope === 'global' ? 'Everywhere'
+        : (e.scope === 'today' ? 'Today on ' : 'On ') + esc(programNameForPage(e.pageId));
       return '<div class="subs-row">' +
         '<div class="subs-row-main">' +
           '<div class="subs-row-names">' + esc(titleCase(e.orig)) + ' <span class="subs-arrow">&rarr;</span> ' + esc(e.replacement) + '</div>' +

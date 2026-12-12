@@ -127,12 +127,26 @@ near('macro percentages sum to 100', pc.p + pc.f + pc.c, 100, 2);
 // ---- boundaries: a real person types nonsense into these fields ------------
 eq('zero bodyweight cannot prescribe negative protein', C.splitFromCalories(2000, 0, 'cut').p, 0);
 eq('carbs never go negative when protein+fat exceed the target',
-  C.splitFromCalories(100, 250, 'cut').c, 0);
+  C.splitFromCalories(100, 250, 'cut').c >= 0, true);
 [NaN, Infinity, -Infinity, 'abc', null, undefined, {}, -200].forEach((bad) => {
   const r = C.recommend({ sex: 'male', age: 30, heightCm: 180, weightLb: bad, activity: 'moderate', goal: 'cut' });
   truthy(`weightLb=${String(bad)} still yields finite, non-negative targets`,
     [r.kcal, r.p, r.f, r.c].every((v) => Number.isFinite(v) && v >= 0));
 });
+// Fleet audit B-ENG-007: a heavy athlete on a cut. Bodyweight anchors put
+// protein + fat past the target, so the split must give way and still add
+// back up to the target instead of overshooting it with carbs at 0.
+[
+  ['250 lb / 150 cm / 60 y female, sedentary cut', { sex: 'female', age: 60, heightCm: 150, weightLb: 250, activity: 'sedentary', goal: 'cut' }],
+  ['300 lb / 170 cm / 55 y male, sedentary cut', { sex: 'male', age: 55, heightCm: 170, weightLb: 300, activity: 'sedentary', goal: 'cut' }],
+].forEach(([label, prof]) => {
+  const r = C.recommend(prof);
+  near(`the split re-derives its own calorie target for ${label}`, r.p * 4 + r.f * 9 + r.c * 4, r.kcal, 4);
+  truthy(`fat keeps at least a fifth of the calories for ${label}`, r.f * 9 >= r.kcal * 0.2);
+  truthy(`every macro is a finite, non-negative number for ${label}`, [r.kcal, r.p, r.f, r.c].every((v) => Number.isFinite(v) && v >= 0));
+});
+eq('a target too small for any protein still closes', C.splitFromCalories(100, 250, 'cut').p * 4 + C.splitFromCalories(100, 250, 'cut').f * 9 <= 100, true);
+
 const unknown = C.recommend({ sex: 'male', age: 30, heightCm: 180, weightLb: 200, activity: 'nope', goal: 'nope' });
 truthy('an unknown activity/goal falls back rather than producing NaN',
   Number.isFinite(unknown.kcal) && unknown.kcal > 0);
