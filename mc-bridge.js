@@ -155,7 +155,9 @@
   function recentWorkouts(limit) {
     var log = read(WLOG_KEY);
     if (!Array.isArray(log)) return [];
-    return log.slice(0, limit || 7).map(function (e) {
+    // Fleet audit C-DATA-004: a null entry (a synced wrong shape) blanked the
+    // Cookbook's Home. Skip anything that isn't a workout object.
+    return log.filter(function (e) { return e && typeof e === 'object'; }).slice(0, limit || 7).map(function (e) {
       return { id: e.id, pageId: e.pageId, name: e.workoutName, date: e.date, prs: e.prs || 0, duration: e.duration || null };
     });
   }
