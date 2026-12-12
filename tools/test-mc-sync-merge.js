@@ -837,6 +837,22 @@ async function runAsyncTests() {
     ok('two weeks: an untagged set is not split (no week to tell them apart)', Object.keys(out).length === 1, JSON.stringify(out));
   }
 
+  {
+    // Fleet audit FLEET-F2-002: a consumer pull on the shared origin never
+    // overwrites the owning app's unsynced edit.
+    const local = JSON.stringify({ ts: 2000, days: { mon: 'edited' } });
+    ok('consume: absent local is filled', M.consumeWriteAllowed(null, undefined, true) === true, '');
+    ok('consume: owner-written value with no mark is kept when the owner app is present',
+       M.consumeWriteAllowed(local, undefined, true) === false, '');
+    ok('consume: no mark and no owner app here: the consumer may refresh it',
+       M.consumeWriteAllowed(local, undefined, false) === true, '');
+    ok('consume: value untouched since our own pull may be replaced',
+       M.consumeWriteAllowed(local, M.hashStr(local), true) === true, '');
+    ok('consume: owner edited after our pull: kept',
+       M.consumeWriteAllowed(local, M.hashStr('{"ts":1000}'), true) === false, '');
+    ok('consume: hash is stable and length-aware', M.hashStr('abc') === M.hashStr('abc') && M.hashStr('abc') !== M.hashStr('abd'), '');
+  }
+
   if (fail) { console.error(`\ntest-mc-sync-merge: ${pass} passed, ${fail} FAILED`); process.exit(1); }
   console.log(`test-mc-sync-merge: all ${pass} assertions passed`);
 }

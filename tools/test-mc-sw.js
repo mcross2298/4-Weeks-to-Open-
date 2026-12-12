@@ -269,6 +269,10 @@ const fallback = () => ({ status: 200, tag: 'OFFLINE', ok: true, headers: { get:
             'mc-training-v99': new Map([['mm-p2.html', netResp('V99')], ['old-only.html', netResp('V99')]]),
             'mc-training-v100': new Map([['mm-p2.html', netResp('V100')], ['base.css', netResp('OLDCSS')]]),
             'mc-training-fonts-v1': new Map([['f.woff2', { tag: 'FONT' }]]),
+            // FLEET-F2-003: other apps on the same origin
+            'mc-cookbook-ci-269': new Map([['index.html', { tag: 'COOK' }]]),
+            'mc-training-market-ci-448': new Map([['dashboard.html', { tag: 'MKT' }]]),
+            'mc-training-market-carry-v1': new Map(),
             [CARRY]: new Map(),
         };
         named[CUR] = fresh;
@@ -280,6 +284,9 @@ const fallback = () => ({ status: 200, tag: 'OFFLINE', ok: true, headers: { get:
         assert(c.get('mm-p2.html') && c.get('mm-p2.html').tag === 'V100', '9h: the newest old copy is the one carried (v100 over v99, numeric order)');
         assert(c.get('old-only.html') && c.get('old-only.html').tag === 'V99', '9i: a page only an older deploy held is carried too');
         assert(!c.has('base.css'), '9j: nothing this deploy already holds is carried');
+        assert('mc-cookbook-ci-269' in named && 'mc-training-market-ci-448' in named && 'mc-training-market-carry-v1' in named,
+            '9k: the Cookbook\'s and the Rolodex\'s caches on the same origin survive activate (FLEET-F2-003)');
+        assert(!c.has('index.html') && !c.has('dashboard.html'), '9l: nothing from another app is copied into the carry cache');
     }
 
     // 10. Phase T1.4: activate prunes the carry-over cache. A copy this deploy

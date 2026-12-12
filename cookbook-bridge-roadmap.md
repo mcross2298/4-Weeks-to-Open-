@@ -587,3 +587,14 @@ signed-out degradation) green; `node --check` on all touched JS,
 `build-sw.py --check` (both repos), and `build-market.py --check` (leak-clean)
 all pass. Signed-out behavior is unchanged — the bridge is a no-op with no
 cross-app keys present.
+
+## Fleet audit correction (2026-12-12): consumers share the owner's storage
+
+The B0 rule "consumers never write a store they don't own" did not hold on the
+shared `mcross2298.github.io` origin: both apps read and write ONE
+localStorage, so a consumer's `'replace'` pull overwrote the owner's
+not-yet-pushed working copy (FLEET-F2-001 / -002). Both `mc-sync.js` files now
+write a consumed key only when it is absent or still holds exactly what that
+app's own last consumer pull wrote (a hash in `mc_consume_marks_v1` here,
+`mc-cookbook-consume-marks` in the Cookbook). Both service workers also retire
+only caches in their own name scope now (FLEET-F2-003).
