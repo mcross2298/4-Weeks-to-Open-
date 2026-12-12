@@ -166,6 +166,13 @@
       "export": false,
       "note": "Identifies THIS device to the sync layer. Syncing it would defeat its purpose."
     },
+    "mc_consume_marks_v1": {
+      "owner": "mc-sync.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Fleet audit FLEET-F2-002: hash of what this app's last consumer pull wrote into each CONSUME key, so a later pull never overwrites the owning app's unsynced edit on the shared origin. Device-local bookkeeping."
+    },
     "mc_deload_v1": {
       "owner": "mc-readiness-brief.js",
       "storage": "session",
