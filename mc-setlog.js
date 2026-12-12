@@ -1685,6 +1685,30 @@
     if (mini.length <= 1) return mini.length ? mini[0].value.trim() : '';
     return Array.prototype.map.call(mini, function (m) { return m.value.trim() || m.placeholder || ''; }).join('+');
   }
+  // A weight a set may be saved with (fleet audit B-TAP-500). Empty is a
+  // bodyweight set. A negative, unreadable or fat-finger number is refused
+  // with the reason, because a saved one becomes the lift's best, its volume
+  // and the next session's suggestion. `value` is the number as stored, so
+  // "1e3" or "12.50" are written the way they read.
+  var MAX_SET_LB = 2000;
+  function checkWeight(raw) {
+    var v = String(raw == null ? '' : raw).trim();
+    if (v === '') return { ok: true, value: '' };
+    var n = Number(v);
+    if (!isFinite(n)) return { ok: false, why: 'That weight isn\'t a number.' };
+    if (n < 0) return { ok: false, why: 'Weight can\'t be negative.' };
+    if (n > MAX_SET_LB) return { ok: false, why: n + ' lb is more than a set can log (' + MAX_SET_LB + ' lb). Check the weight.' };
+    return { ok: true, value: String(Math.round(n * 100) / 100) };
+  }
+  function refuseWeight(w, why) {
+    try { w.setAttribute('aria-invalid', 'true'); } catch (e) {}
+    var clear = function () { w.removeAttribute('aria-invalid'); w.removeEventListener('input', clear); };
+    w.addEventListener('input', clear);
+    if (window.MC_SHEET && MC_SHEET.alert) {
+      try { MC_SHEET.alert(why); } catch (e) {}
+    }
+    try { w.focus(); w.select(); } catch (e) {}
+  }
   // The row whose tick started the running auto-rest, and that rest's start.
   var lastAutoRest = null;
   function onCheck(card, exId, sn, rs) {
@@ -1742,6 +1766,9 @@
       return;
     }
     var wVal = w ? w.value.trim() : '';
+    var wChk = checkWeight(wVal);
+    if (!wChk.ok) { refuseWeight(w, wChk.why); return; }
+    if (wChk.value !== wVal) { wVal = wChk.value; w.value = wVal; }
     var rVal = clusterRVal(row);
     // EN-7: effort is no longer a per-row control, so it is CARRIED FORWARD
     // from what this set already recorded rather than read off the row. Reading
@@ -2360,7 +2387,7 @@
 
       html += '<div class="mcl-row' + (isDropRow ? ' mcl-row-amrap' : '') + '" id="mclr-' + cid + '-' + sn + '">' +
                 '<div class="mcl-num">' + (isDropRow ? '↓' : sn) + '</div>' +
-                '<input class="mcl-inp mcl-w' + (wGhost ? ' mcl-ghost' : '') + '" type="number" inputmode="decimal" placeholder="' + wPh + '"' +
+                '<input class="mcl-inp mcl-w' + (wGhost ? ' mcl-ghost' : '') + '" type="number" inputmode="decimal" min="0" max="' + MAX_SET_LB + '" step="any" placeholder="' + wPh + '"' +
                   ' enterkeyhint="next" aria-label="' + rowLbl + ' weight, pounds"' +
                   (wValue !== '' ? ' value="' + wValue + '"' : '') +
                   (wFill !== '' ? ' data-fill="' + wFill + '"' : '') +

@@ -138,6 +138,21 @@ ok('readSets keeps real members',
 // since these modules are require()'d by this very suite.
 ok('readWorkoutLog() survives having no storage', Array.isArray(logread.readWorkoutLog()));
 
+// Entered numbers (fleet audit B-TAP-003): a conditioning finish time is real
+// mm:ss or whole minutes, at most five hours; anything else is 0, which the
+// Log result sheet refuses, so a typo can't become the personal best.
+{
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'mc-cond.js'), 'utf8');
+  const at = src.indexOf('function parseTime(');
+  let i = src.indexOf('{', at), depth = 0;
+  for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
+  const parseTime = new Function(src.slice(at, i + 1) + '; return parseTime;')();
+  ok('cond time: mm:ss and whole minutes parse', parseTime('41:32') === 2492 && parseTime('45') === 2700 && parseTime(' 5:05 ') === 305);
+  for (const bad of ['1.5', '99:99', '9999', '300:01', '-5', 'abc', '', '0:00', '41:2'])
+    ok('cond time: "' + bad + '" is refused', parseTime(bad) === 0, String(parseTime(bad)));
+}
+
 console.log('\n' + checked + ' assertions, ' + failed + ' failed');
 console.log(failed ? 'test-mc-numeric-guards: FAIL' : 'test-mc-numeric-guards: pass');
 process.exit(failed ? 1 : 0);

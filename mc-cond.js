@@ -208,9 +208,14 @@
     liftAboveFw();
     [400, 1200, 2500].forEach(function (d) { setTimeout(liftAboveFw, d); });
 
+    // Only real mm:ss, or whole minutes, up to five hours (fleet audit
+    // B-TAP-003): "1.5" used to log as 1:00 and become the PB, "99:99" as
+    // 99:00, and "9999" as 9999:00. Anything else is 0, which validate refuses.
     function parseTime(v) {
-      var m = v.trim().match(/^(\d+):([0-5]?\d)$/);
-      return m ? (parseInt(m[1], 10) * 60 + parseInt(m[2], 10)) : parseInt(v, 10) * 60;
+      var m = String(v || '').trim().match(/^(\d{1,3})(?::([0-5]\d))?$/);
+      if (!m) return 0;
+      var secs = parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+      return secs <= 5 * 3600 ? secs : 0;
     }
     bar.querySelector('.mcc-log').addEventListener('click', function () {
       MCInputSheet.prompt({

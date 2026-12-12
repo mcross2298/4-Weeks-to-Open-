@@ -7,13 +7,13 @@
      mc-strain.js @ line 1027
      mc-finish.js @ line 1342
      mc-supabase.js @ line 2297
-     mc-sync.js @ line 3398
-     mc-biometric.js @ line 4709
-     program-overrides.js @ line 4813
-     mc-hints.js @ line 5824
-     mc-card-actions.js @ line 5952
-     program-manager.js @ line 7195
-     mc-live-tracker.js @ line 9089
+     mc-sync.js @ line 3415
+     mc-biometric.js @ line 4726
+     program-overrides.js @ line 4830
+     mc-hints.js @ line 5876
+     mc-card-actions.js @ line 6004
+     program-manager.js @ line 7247
+     mc-live-tracker.js @ line 9141
 */
 
 /* ---- mc-replace.js ---- */
@@ -2879,8 +2879,20 @@ try {
       return Array.isArray(v) ? v.filter(function (o) { return o && o.entry && (o.op === 'up' || o.op === 'del'); }) : [];
     } catch (e) { return []; }
   }
+  // A queued write that will never be sent is at least recorded (fleet audit
+  // B-ENG-005): the set stays in this device's log, but the cloud copy, the
+  // other device's prefill and the PR baseline will miss it.
+  function noteDropped(n, why) {
+    try {
+      if (n > 0 && window.MC_ERRLOG && window.MC_ERRLOG.rec) {
+        window.MC_ERRLOG.rec('network', 'workout_logs: ' + n + ' queued set write' + (n === 1 ? '' : 's') +
+          ' dropped, never sent (' + why + ')');
+      }
+    } catch (e) {}
+  }
   function writeOutbox(list) {
     try {
+      if (list.length > OUTBOX_MAX) noteDropped(list.length - OUTBOX_MAX, 'queue over ' + OUTBOX_MAX);
       if (list.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(list.slice(-OUTBOX_MAX)));
       else localStorage.removeItem(OUTBOX_KEY);
     } catch (e) {}
@@ -2938,7 +2950,12 @@ try {
     if (_flushing) return _flushing;
     if ('onLine' in navigator && !navigator.onLine) return Promise.resolve(0);
     var now = Date.now();
-    var list = readOutbox().filter(function (o) { return !o.ts || now - o.ts < OUTBOX_TTL; });
+    var all = readOutbox();
+    var list = all.filter(function (o) { return !o.ts || now - o.ts < OUTBOX_TTL; });
+    if (list.length !== all.length) {
+      noteDropped(all.length - list.length, 'older than 7 days');
+      writeOutbox(list);                                // and pruned, not skipped on every flush
+    }
     if (!list.length) { writeOutbox([]); return Promise.resolve(0); }
     var sent = 0;
     // One at a time, in order: the first failure stops the run and leaves the
@@ -4890,14 +4907,46 @@ try {
   // Week 1 (or no week) keeps the bare PAGE_ID so every already-published
   // override on these pages keeps applying unchanged; only weeks ≥ 2 take a
   // "|wN" suffix, which is what makes each later week independently editable.
+  //
+  // No page ever set MC_WEEK, so every in-place week page fell back to one
+  // shared bucket (fleet audit B-WIRE-002). The week is now read where those
+  // pages keep it, in mc-setlog.js weekTag()'s order: the day-identity
+  // resolver (mm, hv, ss), then ?week=, then the page's top-level
+  // `activeWeek` / `week` (classic scripts share one global scope).
   function curWeek() {
     if (window.MC_WEEK != null && window.MC_WEEK !== '') return String(window.MC_WEEK);
-    try { var w = new URLSearchParams(location.search).get('w'); return w ? String(w) : ''; }
-    catch (e) { return ''; }
+    var q = null;
+    try { q = new URLSearchParams(location.search); } catch (e) {}
+    var w = q && (q.get('w') || q.get('week'));
+    if (w) return String(w);
+    try {
+      var cur = window.MC_PROGRAM_DAY && MC_PROGRAM_DAY.current && MC_PROGRAM_DAY.current();
+      if (cur && cur.week != null && cur.week !== '') return String(cur.week);
+    } catch (e2) {}
+    var g = null;
+    try { if (typeof activeWeek !== 'undefined') g = activeWeek; } catch (e3) {}
+    if (g == null) { try { if (typeof week !== 'undefined') g = week; } catch (e4) {} }
+    return (g == null || g === '' || typeof g === 'object') ? '' : String(g);
   }
   function pagesKey() {
     var w = curWeek();
     return (w && w !== '1') ? (PAGE_ID + '|w' + w) : PAGE_ID;
+  }
+  // What one week of this page reads: its own bucket laid over the bare one.
+  // Edits made before the week was read correctly were saved under the bare
+  // key while looking at a later week; laying the week's bucket over it keeps
+  // them showing, and a week's own edit (or reset) wins for that week only.
+  function pageBucket(pages) {
+    var k = pagesKey(), own = pages && pages[k], bare = pages && pages[PAGE_ID];
+    if (k === PAGE_ID || !bare) return own || null;
+    if (!own) return bare;
+    var out = {}, c, b, o;
+    for (c in bare) out[c] = bare[c];
+    for (c in own) {
+      b = bare[c]; o = own[c];
+      out[c] = (b && o && typeof b === 'object' && typeof o === 'object') ? Object.assign({}, b, o) : o;
+    }
+    return out;
   }
 
   var LOCAL_KEY = 'mc_pm_overrides';      // v2: { pages, exercises, programs, splits, badges }
@@ -5070,7 +5119,7 @@ try {
   }
 
   function overrideFor(origName) {
-    var page = effective().pages[pagesKey()];
+    var page = pageBucket(effective().pages);
     if (!page) return null;
     var o = page[origName];
     if (!o) {
@@ -5131,10 +5180,10 @@ try {
     return v;
   }
   function writePersonal(o) { invalidatePassMemo(); try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(o || {})); } catch (e) {} }
-  function personalCard(baseKey) { var pg = readPersonal()[pagesKey()]; return (pg && pg[baseKey]) || null; }
+  function personalCard(baseKey) { var pg = pageBucket(readPersonal()); return (pg && pg[baseKey]) || null; }
 
   function intensifierFor(baseKey, kind) {
-    var page = effective().pages[pagesKey()];
+    var page = pageBucket(effective().pages);
     var e = page && page[baseKey + '@' + kind];
     if (e && !e.reset && (e.on || e.detail || e.reps || e.rest)) return e;        // PM/published wins
     var p = personalCard(baseKey); p = p && p[kind];                              // else personal
@@ -5312,7 +5361,7 @@ try {
   // scope for this pass — only two-exercise pairing.
   var SS_SINGLE_SEL = '.ex-card, .ex-item, .lift-card';   // top-level cards (NOT .ss-ex legs)
   function ssOverrideFor(baseKey) {
-    var page = effective().pages[pagesKey()];
+    var page = pageBucket(effective().pages);
     var e = page && page[baseKey + '@ss'];
     if (e && !e.reset && e.on) return e;                   // PM/published flag
     var p = personalCard(baseKey);                         // OR a personal flag (they combine)
@@ -5575,7 +5624,10 @@ try {
       var store = readPersonal(), pk = pagesKey(), ck = cardKey(card);
       var pg = store[pk] || (store[pk] = {});
       var e = pg[ck] || (pg[ck] = {});
-      if (patch) e[kind] = patch; else delete e[kind];
+      // Turning off on a later week what the bare bucket still turns on is
+      // an explicit 0 in that week's bucket, or the bare one would show through.
+      var bare = pk !== PAGE_ID && store[PAGE_ID] && store[PAGE_ID][ck];
+      if (patch) e[kind] = patch; else if (bare && bare[kind]) e[kind] = 0; else delete e[kind];
       if (!Object.keys(e).length) delete pg[ck];
       if (!Object.keys(pg).length) delete store[pk];
       writePersonal(store); scan();
@@ -5584,7 +5636,7 @@ try {
     // does the owner-published/PM layer (NOT personal) carry this intensifier?
     // used to lock the personal menu items so users can only add their own.
     hasOwnerIntensifier: function (card, kind) {
-      var page = effective().pages[pagesKey()];
+      var page = pageBucket(effective().pages);
       var e = page && page[cardKey(card) + '@' + kind];
       return !!(e && !e.reset && (e.on || e.detail || e.reps || e.rest));
     },

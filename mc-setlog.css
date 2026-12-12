@@ -114,6 +114,7 @@
   font-family:inherit;outline:none;-webkit-tap-highlight-color:transparent;
 }
 .mcl-inp:focus{border-color:rgba(212,175,55,0.5);background:rgba(212,175,55,0.07);}
+.mcl-inp[aria-invalid="true"]{border-color:var(--danger);}
 .mcl-inp::placeholder{color:var(--ink-6,#6b6459);font-size:var(--fs-sm);font-weight:600;}
 /* A-10 + ghost prefill (§3.3): a value shown but not yet confirmed by the
    athlete (last session's weight, or the prescribed reps). Muted color +

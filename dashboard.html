@@ -3133,13 +3133,21 @@ function maybeCheckStreak(){
     // calendar days required disobeying the prescription.
     if(!window.MCActivity) return;
     var streak=MCActivity.get().streak||0;
-    if(streak<7) return;
-    // Don't spam — only push once per streak detection per day
-    var streakKey='mc_streak_push_'+new Date().toISOString().slice(0,10);
-    if(localStorage.getItem(streakKey)) return;
-    localStorage.setItem(streakKey,'1');
+    // One push per milestone (7, 14, 21 …), not one a day while the streak
+    // stays at 7 or more (fleet audit B-ENG-006). The last milestone announced
+    // is kept; a broken streak lowers it, so the next run is announced again.
+    // The old per-day markers (mc_streak_push_<date>) are cleared as we go.
+    for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('mc_streak_push_')===0)localStorage.removeItem(k);}
+    var milestone=Math.floor(streak/7)*7;
+    var said=0;try{said=+(JSON.parse(localStorage.getItem('mc_streak_milestone_v1')||'{}').n)||0;}catch(_){}
+    if(milestone<=said){
+      if(milestone<said) localStorage.setItem('mc_streak_milestone_v1',JSON.stringify({n:milestone}));
+      return;
+    }
+    localStorage.setItem('mc_streak_milestone_v1',JSON.stringify({n:milestone}));
+    if(milestone<7) return;
     if(window.MC_SB&&MC_SB.sendPush){
-      MC_SB.sendPush({type:'streak',title:'🔥 7-Workout Streak!',body:'Seven prescribed sessions in a row, rest days included. Incredible consistency — keep it going!'}).catch(function(){});
+      MC_SB.sendPush({type:'streak',title:'🔥 '+milestone+'-Workout Streak!',body:(milestone===7?'Seven':milestone)+' prescribed sessions in a row, rest days included. Incredible consistency — keep it going!'}).catch(function(){});
     }
   }catch(e){}
 }

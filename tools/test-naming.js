@@ -209,6 +209,42 @@ D.programs.forEach(function (p) {
   });
 });
 
+// ---- fleet audit B-WIRE-002: in-place week pages get their own bucket -----
+{
+  const keyWith = (search, vars) => {
+    const was = global.location.search;
+    global.location.search = search;
+    Object.assign(global, vars || {});
+    const k = PO.pagesKey();
+    for (const n of Object.keys(vars || {})) delete global[n];
+    global.location.search = was;
+    return k;
+  };
+  eq(keyWith(''), PAGE, 'no week: the bare page key');
+  eq(keyWith('?w=3'), PAGE + '|w3', '?w=N still keys the week');
+  eq(keyWith('?week=3'), PAGE + '|w3', '?week=N keys the week (mm-p1.html and friends)');
+  eq(keyWith('', { activeWeek: 4 }), PAGE + '|w4', 'a page-level activeWeek keys the week (cat-strength, weeks-to-open)');
+  eq(keyWith('', { week: 2 }), PAGE + '|w2', 'a page-level week keys the week');
+  eq(keyWith('', { activeWeek: 1 }), PAGE, 'week 1 keeps the bare key, so earlier edits still apply');
+  eq(keyWith('', { MC_PROGRAM_DAY: { current: () => ({ prog: 'hv', week: 3 }) } }), PAGE + '|w3', 'the day-identity resolver keys the week (hv-block)');
+
+  // A week's personal flag lays over the bare one, and turning one off on a
+  // later week does not reach back into week 1.
+  const card = { matches: () => false, querySelector: () => ({ textContent: 'Incline DB Press' }), closest: () => null, getAttribute: () => null, dataset: {} };
+  const ck = PO.cardKey(card);
+  if (ck) {
+    localStorage.removeItem('mc_personal_intensifiers');
+    PO.setPersonalIntensifier(card, 'ss', 1);                    // bare (week 1)
+    global.activeWeek = 3;
+    ok(PO.hasPersonalSS(card), 'a week-1 personal superset still shows on week 3');
+    PO.setPersonalIntensifier(card, 'ss', null);                 // off on week 3 only
+    ok(!PO.hasPersonalSS(card), 'turning it off on week 3 takes effect there');
+    delete global.activeWeek;
+    ok(PO.hasPersonalSS(card), 'and week 1 keeps it');
+    PO.setPersonalIntensifier(card, 'ss', null);
+  } else ok(false, 'cardKey resolved a key for the stub card');
+}
+
 // ---- summary --------------------------------------------------------------
 console.log('\nnaming resolver tests: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

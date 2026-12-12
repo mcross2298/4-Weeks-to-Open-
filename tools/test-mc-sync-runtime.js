@@ -455,6 +455,32 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         }
     }
 
+    // fleet audit B-TRUTH-004: mc-backup-status.js reads MC_SYNC.status()'s
+    // lastError and blocked, so a failing backup does not read as in progress.
+    {
+        const bsSrc = fs.readFileSync(path.join(__dirname, '..', 'mc-backup-status.js'), 'utf8');
+        const show = (st, online = true, acct = true) => {
+            const el = { style: { cssText: '' }, dataset: {}, setAttribute() {}, removeAttribute() {} };
+            const c = { document: { getElementById: () => el, addEventListener() {}, visibilityState: 'visible' },
+                        setInterval() {}, navigator: { onLine: online }, Date, Math };
+            c.window = c; c.MC_SYNC = { status: () => st };
+            if (acct) c.MC_ACCOUNT = { openDiagnostics() {} };
+            vm.createContext(c); vm.runInContext(bsSrc, c);
+            return { text: el.textContent, tap: !!el.dataset.diag };
+        };
+        const now = Date.now(), d3 = now - 3 * 864e5;
+        const a = show({ signedIn: true, pending: 2, lastPush: d3, lastPull: d3, lastError: { op: 'push', at: now }, blocked: [] });
+        ok('B-TRUTH-004: a push failing since the last good one reads as failing, with when it last worked', /Backup failing/.test(a.text) && /3d ago/.test(a.text) && a.tap);
+        ok('B-TRUTH-004: offline with changes waiting reads as waiting, not failing',
+           /Offline/.test(show({ signedIn: true, pending: 2, lastPush: d3, lastPull: 0, lastError: { op: 'push', at: now }, blocked: [] }, false).text));
+        ok('B-TRUTH-004: an old error behind a newer good push reads as backed up',
+           /Backed up/.test(show({ signedIn: true, pending: 0, lastPush: now, lastPull: 0, lastError: { op: 'push', at: d3 }, blocked: [] }).text));
+        ok('B-TRUTH-004: a store this device cannot write is said',
+           /Storage full/.test(show({ signedIn: true, pending: 0, lastPush: now, lastPull: now, lastError: null, blocked: ['mc_setlog_v1'] }).text));
+        ok('B-TRUTH-004: an app without Diagnostics shows the state without a tap target',
+           show({ signedIn: true, pending: 1, lastPush: 0, lastPull: 0, lastError: { op: 'push', at: now }, blocked: [] }, true, false).tap === false);
+    }
+
     console.log(fail ? `\ntest-mc-sync-runtime: ${fail} FAILED of ${pass + fail}` : `test-mc-sync-runtime: all ${pass} assertions passed`);
     process.exit(fail ? 1 : 0);
 })();
