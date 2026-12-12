@@ -260,7 +260,10 @@ workflow below, so a green CI run does not exercise them.
 - **`pr.yml`** — runs `verify.yml` on every pull request.
 - **`pages.yml`** — on push to `main`: runs `verify.yml` (with
   `cross-repo-drift: true`), regenerates `sw.js` with a run-scoped cache
-  version, strips `*.dc.html` design comps from the deploy artifact,
+  version, strips everything `content-manifest.json` lists as scratch
+  (design comps `*.dc.html` included; `build-market.py --check` fails on a
+  comp the manifest doesn't list) and, after minifying, `tools/`,
+  `supabase/` and `tests/` (fleet audit B-CI-006, B-CI-002),
   **minifies the artifact's JavaScript** (`tools/minify-deploy.js`, terser
   pinned at 5.36.0 in a scratch prefix — Phase T2.3), and publishes to GitHub
   Pages. The publish step retries once after 20 s: 5 of 30 deploys failed
@@ -270,7 +273,10 @@ workflow below, so a green CI run does not exercise them.
   crash-journal, identity and flagship-scenario gates against it, so the code
   that deploys is code those gates ran. Bump terser in both files together.
   The Rolodex build (`market-deploy.yml`) is not minified.
-- **`market-deploy.yml`** — on push to `main`: extracts the licensed-
+- **`market-deploy.yml`** — after a successful "Deploy to GitHub Pages" run
+  on `main` (so the Rolodex never ships a commit verify failed, fleet audit
+  B-CI-003), and nightly to pick up Mikes-Cookbook merges, only from a main
+  whose Pages deploy passed (FLEET-F2-005): extracts the licensed-
   content-free tree (`tools/build-market.py`, driven by
   `content-manifest.json`) and force-pushes it to `MC-Training-Rolodex` as a
   single fresh commit.

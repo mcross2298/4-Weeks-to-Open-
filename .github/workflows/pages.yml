@@ -67,7 +67,7 @@ jobs:
           # is "ships to NEITHER build", so honour it whatever the entry is.
           python3 -c "import json; print(chr(10).join(json.load(open('content-manifest.json'))['scratch']))" \
             | xargs -d '\n' -r rm -rf
-          rm -f ./*.dc.html content-manifest.json
+          rm -f content-manifest.json
       - name: Minify the deploy artifact's JavaScript (Phase T2.3)
         # The repository stays unminified; only what is uploaded below is.
         # verify.yml's `minified` job drives the browser gates against a tree
@@ -75,6 +75,12 @@ jobs:
         run: |
           npm install --no-save --prefix /tmp/min-ci terser@5.36.0
           NODE_PATH=/tmp/min-ci/node_modules node tools/minify-deploy.js . --report
+      - name: Drop build tooling from the deploy artifact (fleet audit B-CI-002)
+        # tools/ (gates, visual baselines), supabase/ (SQL, function source)
+        # and tests/ (the RLS attack suite) are never loaded by a page, and
+        # build-sw.py already leaves them out of the precache. Removed here,
+        # after the minify step that runs tools/minify-deploy.js.
+        run: rm -rf tools supabase tests
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

@@ -108,6 +108,13 @@ def check_md_completeness(scratch, shippable):
         p.name for p in ROOT.glob("*.md")
         if p.name not in scratch and p.name not in shippable
     )
+    # Fleet audit B-CI-006: a design comp (*.dc.html) was stripped from the
+    # app deploy by a glob in pages.yml but shipped to the public build. The
+    # manifest is the one rule both deploys read, so a comp must be in it.
+    comps = sorted(p.name for p in ROOT.glob("*.dc.html") if p.name not in scratch)
+    if comps:
+        sys.exit("content-manifest.json's 'scratch' is missing these design "
+                 "comps (*.dc.html ships to neither build): %s" % comps)
     if unclassified:
         sys.exit(
             "content-manifest.json is missing these root .md files from "
