@@ -90,7 +90,7 @@ if (stale.length) {
 
 // ---- 2: registry sync flags vs mc-sync.js STORES -------------------------
 const syncSrc = read('mc-sync.js');
-const storesBlock = syncSrc.match(/var STORES = \{([\s\S]*?)\n  \};/);
+const storesBlock = syncSrc.match(/var STORES = \{([\s\S]*?)\n  \};/) || syncSrc.match(/function STORE_MAP\(\) \{ return \{([\s\S]*?)\n  \}; \}/);
 if (!storesBlock) {
   fail('Could not locate the STORES map in mc-sync.js (shape changed?)');
 } else {

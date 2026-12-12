@@ -103,6 +103,11 @@ body{background:#0a0a0a;min-height:100vh;color:#ede7d9;padding-bottom:120px;}
 .save-bar{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;gap:10px;align-items:center;
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(10,10,10,0.96);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,0.08);}
+/* Fleet audit B-TAP-001: the editor has its own fixed Save bar, which the
+   bottom nav (z 140) covered completely; a tap on Save opened Nutrition and the
+   program was lost. The page leaves through its back link, as a session does. */
+nav.mc-nav{display:none;}
+#saveBtn{min-height:48px;}
 .save-note{font-size:11px;font-weight:700;color:var(--muted);flex:1;}
 .save-btn{padding:13px 26px;border-radius:12px;border:none;background:var(--accent,#d4af37);color:#000;
   font-size:14px;font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:0.03em;-webkit-tap-highlight-color:transparent;}

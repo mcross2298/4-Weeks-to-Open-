@@ -97,6 +97,7 @@ jobs:
           node tools/test-mc-bridge.js
           node tools/test-mc-sync-merge.js
           node tools/test-mc-archive.js
+          node tools/test-mc-import-merge.js
           node tools/test-mc-split.js
           node tools/test-mc-lift-history.js
           node tools/test-mc-error-beacon.js
@@ -353,6 +354,11 @@ jobs:
         run: |
           npm install --no-save --prefix /tmp/pg-ci @electric-sql/pglite@0.2.17
           NODE_PATH=/tmp/pg-ci/node_modules node tools/test-ops-signals.js
+
+      - name: SQL replay — every table has RLS, rebuilt from supabase/*.sql (fleet audit B-DB-002 / B-SEC-001)
+        # Needs no credential, so unlike TEST 5 it cannot skip green. Reuses the
+        # pinned PGlite the step above installed.
+        run: NODE_PATH=/tmp/pg-ci/node_modules node tools/test-sql-replay.js
 
       - name: Gesture contract (overscroll-behavior + touch-action — findings U1/U3)
         # A source check, like check-topbar-inset.js below — a real Android

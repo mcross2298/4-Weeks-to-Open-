@@ -387,12 +387,12 @@ function dailyEntries(){
 // unrelated entries instead of grouping sanely. Resolves against
 // mc-pm-data.js (the same source of truth the rest of the app uses for
 // program id/name/color) via each program's own file-naming prefix, so a new
-// flagship program groups correctly with zero changes here. A handful of
-// legacy day pages predate that naming convention and don't carry a
-// program-id prefix at all — they fall through to the Individual/Standalone
-// bucket below rather than being guessed at (this file ships to the public
-// market build too, so it deliberately never hardcodes a licensed program's
-// own filenames to special-case them — see tools/build-market.py's leak scan).
+// flagship program groups correctly with zero changes here. Day pages that
+// don't carry the program id (Kitchen Sink, and the licensed programs) are
+// listed in that program's own `pages` in mc-pm-data.js (fleet audit
+// B-ENG-009) — this file ships to the public market build too, so it never
+// names a licensed program's filenames itself (tools/build-market.py's leak
+// scan); anything no program claims falls to Individual/Standalone.
 const STANDALONE_PROG = {id:'bonus', name:'📋 Individual / Standalone', color:'#a8a196'};
 const CW_KEY = 'mc_custom_workouts_v1';
 function getCustomWorkout(id){
@@ -443,7 +443,12 @@ function resolveProgram(pageId){
     // A program whose workouts are trained on its own landing (Strength &
     // Supersets: id 'ss', page 'cat-strength') matches by its href (SP4).
     const landing = String(p.href||'').replace(/\.html$/,'');
-    if(pageId===p.id || pageId.indexOf(p.id+'-')===0 || pageId.indexOf('cat-'+p.id)===0 || (landing && pageId===landing)){
+    // Fleet audit B-ENG-009: a program whose day pages don't carry its id
+    // (Kitchen Sink, and the licensed programs) lists them in mc-pm-data.js
+    // as `pages`, so the names live in the data file's MARKET:STRIP block
+    // and never in this shared page.
+    const owns = (p.pages||[]).some(stem=>pageId===stem || pageId.indexOf(stem+'-')===0);
+    if(owns || pageId===p.id || pageId.indexOf(p.id+'-')===0 || pageId.indexOf('cat-'+p.id)===0 || (landing && pageId===landing)){
       return {id:p.id, name:p.name, color:p.color, total:(p.splits||[]).length};
     }
   }

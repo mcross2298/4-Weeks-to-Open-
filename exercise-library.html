@@ -133,7 +133,9 @@ var activeFilter="All";
 // where applyReplacements() repaints the card with its REPLACED badge.
 var _params=new URLSearchParams(location.search);
 var REPLACE_ORIG=_params.get('replace')||"";
-var RETURN_PAGE=_params.get('from')||"";
+// Fleet audit B-ENG-003: from= is a page in this app, nothing else. A
+// javascript: or off-site URL used to run, or open, after a pick.
+var RETURN_PAGE=(function(f){f=f||"";return /^[a-z0-9][a-z0-9-]*\.html$/i.test(f)?f:"";})(_params.get('from'));
 
 function renderReplaceBanner(){
   if(!REPLACE_ORIG) return;

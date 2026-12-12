@@ -166,6 +166,13 @@
       "export": false,
       "note": "Identifies THIS device to the sync layer. Syncing it would defeat its purpose."
     },
+    "mc_sync_owner_v1": {
+      "owner": "mc-sync.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "The account that last synced this phone (fleet audit B-SEC-005). A different account signing in is asked to remove or adopt the local data first. Device-only by definition."
+    },
     "mc_consume_marks_v1": {
       "owner": "mc-sync.js",
       "storage": "local",

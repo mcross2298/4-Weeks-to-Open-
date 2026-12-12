@@ -2666,6 +2666,10 @@
     var card = el.closest('.ex-card, .ss-ex, .ex-item, .lift-card');
     var swapped = !preSwap && card && card.getAttribute('data-mc-swap-name');
     if (swapped) return swapped;
+    // Fleet audit B-ENG-001: a PM-mode replace (program-overrides.js) is a
+    // different lift and keys its own history; a PM rename sets nothing here.
+    var pmLift = card && card.getAttribute('data-mc-pm-lift');
+    if (pmLift) return pmLift;
     var orig = card && card.getAttribute('data-mc-orig-name');
     if (orig) return orig;
     // A swap repaints the visible name, so before it the name is the one the

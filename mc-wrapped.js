@@ -64,7 +64,11 @@
 
   // ---- compute -----------------------------------------------------------------
   function compute(p) {
-    var logs = read('mc_workout_log_v1', '[]');
+    // Fleet audit B-WIRE-003 / R7: the whole history, archive included; the
+    // log alone holds only the newest 200, so a busy year was cut short.
+    var logs = (window.MC_LOG && typeof MC_LOG.readAllWorkouts === 'function')
+      ? MC_LOG.readAllWorkouts() : read('mc_workout_log_v1', '[]');
+    if (!Array.isArray(logs)) logs = [];
     var act = read('mc_activity', '{}');
     var maxes = read('mc_max_v1', '[]');
 

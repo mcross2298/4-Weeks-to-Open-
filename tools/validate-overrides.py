@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 # fields allowed inside a single override "patch" object
-PATCH_FIELDS = {"name", "sets", "rest", "note", "tempo", "reset", "label", "color", "icon", "desc"}
+PATCH_FIELDS = {"name", "sets", "rest", "note", "tempo", "reset", "label", "color", "icon", "desc", "replace"}
 ONE_LEVEL = ("exercises", "programs")          # { key -> patch }
 TWO_LEVEL = ("pages", "splits", "badges")      # { outer -> { key -> patch } }
 
@@ -33,9 +33,9 @@ def check_patch(p, where):
     for k, v in p.items():
         if k not in PATCH_FIELDS:
             fail("%s: unknown field %r (allowed: %s)" % (where, k, ", ".join(sorted(PATCH_FIELDS))))
-        if k == "reset":
+        if k in ("reset", "replace"):
             if not isinstance(v, bool):
-                fail("%s.reset must be a boolean" % where)
+                fail("%s.%s must be a boolean" % (where, k))
         elif not isinstance(v, str):
             fail("%s.%s must be a string" % (where, k))
 
