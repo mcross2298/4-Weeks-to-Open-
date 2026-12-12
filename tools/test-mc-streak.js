@@ -190,5 +190,36 @@ eq('dayKey is local-date, zero-padded', S._dayKey(new Date(2026, 0, 5)), '2026-0
 eq('codeOf maps Monday to mon', S._codeOf(new Date(2026, 8, 7)), 'mon');
 eq('codeOf maps Sunday to sun', S._codeOf(new Date(2026, 8, 6)), 'sun');
 
+/* The milestone push (dashboard.html maybeCheckStreak, fleet audit B-ENG-006):
+   once per milestone, not once a day while the streak stays at 7 or more. */
+{
+  const html = fs.readFileSync(path.join(ROOT, 'dashboard.html'), 'utf8');
+  const start = html.indexOf('function maybeCheckStreak(){');
+  let i = html.indexOf('{', start), depth = 0;
+  for (; i < html.length; i++) { if (html[i] === '{') depth++; else if (html[i] === '}' && --depth === 0) break; }
+  const src = html.slice(start, i + 1);
+  const store = new Map();
+  const localStorage = {
+    get length() { return store.size; }, key: n => [...store.keys()][n] || null,
+    getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k)
+  };
+  const pushes = [];
+  let streak = 0;
+  const pctx = { localStorage, JSON, Math, window: {} };
+  pctx.window.MCActivity = pctx.MCActivity = { get: () => ({ streak }) };
+  pctx.window.MC_SB = pctx.MC_SB = { sendPush: p => { pushes.push(p.title); return Promise.resolve(); } };
+  vm.createContext(pctx);
+  vm.runInContext(src + '; this.run = maybeCheckStreak;', pctx);
+  store.set('mc_streak_push_2026-12-01', '1');
+  const run = n => { streak = n; pctx.run(); };
+  [6, 7, 7, 8, 12, 13].forEach(run);
+  eq('streak push: 7 is announced once however many days it holds', JSON.stringify(pushes), '["🔥 7-Workout Streak!"]');
+  run(14); run(15);
+  eq('streak push: the next milestone is announced once', pushes.length === 2 && pushes[1] === '🔥 14-Workout Streak!', true);
+  run(2); run(7);
+  eq('streak push: a broken streak that reaches 7 again is announced again', pushes.length === 3 && pushes[2] === '🔥 7-Workout Streak!', true);
+  eq('streak push: the old per-day markers are cleared', [...store.keys()].some(k => k.indexOf('mc_streak_push_') === 0), false);
+}
+
 console.log('test-mc-streak: ' + pass + ' passed, ' + fail + ' failed');
 if (fail) process.exit(1);

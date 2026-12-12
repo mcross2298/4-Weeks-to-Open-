@@ -313,5 +313,26 @@ ok('"15, 12, 10 / 3× AMRAP" still targets 15 on row 1',
   ok('R4 the catalog has 500+ exercises to derive from', E.length > 500, 'got ' + E.length);
 })();
 
+// fleet audit B-TAP-500: the weight a ticked set may be saved with.
+(function () {
+  const fs = require('fs'), path = require('path');
+  const src = fs.readFileSync(path.resolve(__dirname, '../mc-setlog.js'), 'utf8');
+  const start = src.indexOf('  var MAX_SET_LB');
+  const fnAt = src.indexOf('function checkWeight(', start);
+  let i = src.indexOf('{', fnAt), depth = 0;
+  for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
+  const checkWeight = new Function(src.slice(start, i + 1) + '; return checkWeight;')();
+  const r = (v) => JSON.stringify(checkWeight(v));
+  ok('B-TAP-500 an empty weight is a bodyweight set', r('') === '{"ok":true,"value":""}', r(''));
+  ok('B-TAP-500 a negative weight is refused', checkWeight('-5').ok === false, r('-5'));
+  ok('B-TAP-500 a fat-finger weight is refused', checkWeight('9999').ok === false, r('9999'));
+  ok('B-TAP-500 an unreadable weight is refused', checkWeight('abc').ok === false, r('abc'));
+  ok('B-TAP-500 exponent form is stored as it reads', checkWeight('1e3').value === '1000', r('1e3'));
+  ok('B-TAP-500 a real weight passes, trailing zeros dropped', checkWeight('12.50').value === '12.5' && checkWeight('225').value === '225', r('12.50'));
+  ok('B-TAP-500 the tick path checks the weight before saving',
+     /var wChk = checkWeight\(wVal\);\s*if \(!wChk\.ok\)[^\n]*return;/.test(src) &&
+     src.indexOf('var wChk = checkWeight(wVal)') < src.indexOf('save(exId, sn, wVal, rVal'));
+})();
+
 console.log(`test-mc-setlog-plan: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

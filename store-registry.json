@@ -478,6 +478,13 @@
       "export": false,
       "note": "L6: one-time flag so navigator.storage.persist() is requested at most once ever, on the first completed workout."
     },
+    "mc_streak_milestone_v1": {
+      "owner": "dashboard.html",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "The last streak milestone (7, 14, ...) announced by push, so each is pushed once. Device-scoped bookkeeping (fleet audit B-ENG-006)."
+    },
     "mc_swap_accept_v1": {
       "owner": "mc-card-actions.js",
       "storage": "local",
@@ -639,7 +646,7 @@
       "storage": "local",
       "sync": false,
       "export": false,
-      "note": "Per-streak push dedup marker. Device-scoped bookkeeping, meaningless on another device."
+      "note": "Legacy per-day streak push marker, replaced by mc_streak_milestone_v1 (fleet audit B-ENG-006). Only read to be removed."
     },
     "mc_client_assign_dismissed|": {
       "owner": "dashboard.html",

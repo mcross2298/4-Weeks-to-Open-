@@ -583,8 +583,20 @@
       return Array.isArray(v) ? v.filter(function (o) { return o && o.entry && (o.op === 'up' || o.op === 'del'); }) : [];
     } catch (e) { return []; }
   }
+  // A queued write that will never be sent is at least recorded (fleet audit
+  // B-ENG-005): the set stays in this device's log, but the cloud copy, the
+  // other device's prefill and the PR baseline will miss it.
+  function noteDropped(n, why) {
+    try {
+      if (n > 0 && window.MC_ERRLOG && window.MC_ERRLOG.rec) {
+        window.MC_ERRLOG.rec('network', 'workout_logs: ' + n + ' queued set write' + (n === 1 ? '' : 's') +
+          ' dropped, never sent (' + why + ')');
+      }
+    } catch (e) {}
+  }
   function writeOutbox(list) {
     try {
+      if (list.length > OUTBOX_MAX) noteDropped(list.length - OUTBOX_MAX, 'queue over ' + OUTBOX_MAX);
       if (list.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(list.slice(-OUTBOX_MAX)));
       else localStorage.removeItem(OUTBOX_KEY);
     } catch (e) {}
@@ -642,7 +654,12 @@
     if (_flushing) return _flushing;
     if ('onLine' in navigator && !navigator.onLine) return Promise.resolve(0);
     var now = Date.now();
-    var list = readOutbox().filter(function (o) { return !o.ts || now - o.ts < OUTBOX_TTL; });
+    var all = readOutbox();
+    var list = all.filter(function (o) { return !o.ts || now - o.ts < OUTBOX_TTL; });
+    if (list.length !== all.length) {
+      noteDropped(all.length - list.length, 'older than 7 days');
+      writeOutbox(list);                                // and pruned, not skipped on every flush
+    }
     if (!list.length) { writeOutbox([]); return Promise.resolve(0); }
     var sent = 0;
     // One at a time, in order: the first failure stops the run and leaves the

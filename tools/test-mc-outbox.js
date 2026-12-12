@@ -209,6 +209,31 @@ const set = (n, w) => ({ session_id: 's1', exercise: 'Incline DB Press', set_num
     ok(!t.outbox().some(o => o.entry.set_number === 4), '11f: a refused direct write is not queued for a retry');
   }
 
+  // 12. Writes the outbox will never send are recorded, and expired ones pruned
+  //     (fleet audit B-ENG-005).
+  {
+    const t = load();
+    const recs = []; vmRec(t, recs);
+    t.nav.onLine = false;
+    for (let n = 1; n <= 305; n++) await t.SB.logSet(set(n, 50)).catch(() => {});
+    ok(t.outbox().length === 300, '12a: the queue keeps its newest 300 (got ' + t.outbox().length + ')');
+    ok(recs.some(r => r[0] === 'network' && /dropped/.test(r[1]) && /over 300/.test(r[1])), '12b: writes dropped over the cap are recorded in diagnostics');
+  }
+  {
+    const t = load();
+    const recs = []; vmRec(t, recs);
+    t.nav.onLine = false;
+    await t.SB.logSet(set(1, 50)).catch(() => {});
+    await t.SB.logSet(set(2, 50)).catch(() => {});
+    const q = t.outbox(); q[0].ts = Date.now() - 8 * 24 * 60 * 60 * 1000; t.ls[KEY] = JSON.stringify(q);
+    t.nav.onLine = true;
+    await t.SB.flushOutbox();
+    ok(recs.some(r => /dropped/.test(r[1]) && /7 days/.test(r[1])), '12c: an expired queued write is recorded in diagnostics');
+    t.net.up = true;
+    await t.SB.flushOutbox();
+    ok(t.outbox().length === 0 && !t.net.rows.has('s1|Incline DB Press|1'), '12d: the expired write is pruned, not sent and not kept');
+  }
+
   // 8. A corrupt outbox reads as empty rather than throwing.
   {
     const t = load();

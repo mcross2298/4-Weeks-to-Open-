@@ -30,21 +30,58 @@
     if (!window.MC_SYNC || !MC_SYNC.status) return;
     var st = MC_SYNC.status();
     if (!st.signedIn) { el.style.display = 'none'; return; }
-    var txt, color;
-    if (st.pending > 0) {
+    var txt, color, failing = false;
+    // A push that keeps failing used to read "Backing up…" forever (fleet
+    // audit B-TRUTH-004). A push error newer than the last good push is a
+    // failing backup, said as such with when it last worked; offline is
+    // waiting, not failing; a store this device can't write is said too.
+    var err = st.lastError;
+    var pushFailing = !!(err && err.op === 'push' && err.at && err.at > (st.lastPush || 0));
+    var offline = ('onLine' in navigator) && !navigator.onLine;
+    if (st.pending > 0 && offline) {
+      txt = '☁️ Offline · will back up when connected';
+      color = '#a8a196';
+    } else if (pushFailing) {
+      txt = '⚠️ Backup failing · ' + (st.lastPush ? 'last backed up ' + ago(st.lastPush) : 'nothing backed up yet');
+      color = '#f59e0b';
+      failing = true;
+    } else if (st.blocked && st.blocked.length) {
+      txt = '⚠️ Storage full on this device · some synced data can\'t be saved';
+      color = '#f59e0b';
+      failing = true;
+    } else if (st.pending > 0) {
       txt = '☁️ Backing up…';
       color = '#a8a196';
     } else if (st.lastPush || st.lastPull) {
-      txt = '☁️ Backed up · ' + ago(Math.max(st.lastPush, st.lastPull));
+      txt = '☁️ Backed up · ' + ago(Math.max(st.lastPush || 0, st.lastPull || 0));
       color = '#34d399';
     } else {
       txt = '☁️ Sync ready';
       color = '#a8a196';
     }
+    // A failing state opens Diagnostics, where the recorded error is, on an
+    // app that has it, and is then a 48px tap target.
+    var diag = failing && window.MC_ACCOUNT && MC_ACCOUNT.openDiagnostics;
     el.style.display = 'block';
     el.style.cssText += ';display:block;text-align:center;font-size:11px;font-weight:700;'
-      + 'letter-spacing:0.04em;padding:6px 0;color:' + color + ';';
+      + 'letter-spacing:0.04em;padding:' + (diag ? '17px 0' : '6px 0') + ';color:' + color + ';';
     el.textContent = txt;
+    if (diag && !el.dataset.diag) {
+      el.dataset.diag = '1';
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.title = 'Open Diagnostics';
+      el.style.cursor = 'pointer';
+      el.onclick = function () { if (el.dataset.diag) MC_ACCOUNT.openDiagnostics(); };
+      el.onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && el.dataset.diag) { e.preventDefault(); MC_ACCOUNT.openDiagnostics(); } };
+    } else if (!diag && el.dataset.diag) {
+      delete el.dataset.diag;
+      el.removeAttribute('role');
+      el.removeAttribute('tabindex');
+      el.removeAttribute('title');
+      el.style.cursor = '';
+      el.onclick = el.onkeydown = null;
+    }
   }
 
   render();
