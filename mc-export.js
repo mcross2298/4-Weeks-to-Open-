@@ -81,15 +81,15 @@
     });
     var payload = { app: '4-weeks-to-open', exportedAt: new Date().toISOString(), data: data };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'mc-training-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    noteBackup();
+    var name = 'mc-training-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    // The share sheet first, like the CSV, since an <a download> of a blob is
+    // unreliable in an installed iPhone app; and "Last backup" is recorded only
+    // when the file was shared or downloaded, not when the sheet was closed
+    // (fleet audit B-TRUTH-008). Resolves 'shared', 'downloaded' or 'cancelled'.
+    return shareOrDownload(blob, name, 'application/json', 'Training backup').then(function (how) {
+      if (how !== 'cancelled') noteBackup();
+      return how;
+    });
   }
 
   // ---- when this device last saved a backup (flagship readiness R7 / D-36) --
@@ -179,13 +179,16 @@
     var name = 'mc-training-sets-' + t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate()) + '.csv';
     var csv = buildCSV();
     var blob = new Blob([csv], { type: 'text/csv' });
+    return shareOrDownload(blob, name, 'text/csv', 'Training log');
+  }
+  function shareOrDownload(blob, name, type, title) {
     var file = null;
-    try { file = new File([blob], name, { type: 'text/csv' }); } catch (e) { file = null; }
+    try { file = new File([blob], name, { type: type }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.share) {
       var ok = false;
       try { ok = navigator.canShare({ files: [file] }); } catch (e) { ok = false; }
       if (ok) {
-        return navigator.share({ files: [file], title: 'Training log' }).then(function () { return 'shared'; },
+        return navigator.share({ files: [file], title: title }).then(function () { return 'shared'; },
           function (err) {
             if (err && err.name === 'AbortError') return 'cancelled';
             download(blob, name); return 'downloaded';

@@ -465,9 +465,10 @@
       }
     } catch (e) {}
     wrap.querySelector('#acctExport').addEventListener('click', function () {
-      MCExport.exportJSON();
-      var lb = wrap.querySelector('#acctLastBackup b');
-      if (lb && MCExport.lastBackupLabel) lb.textContent = MCExport.lastBackupLabel();
+      Promise.resolve(MCExport.exportJSON()).then(function () {
+        var lb = wrap.querySelector('#acctLastBackup b');
+        if (lb && MCExport.lastBackupLabel) lb.textContent = MCExport.lastBackupLabel();
+      });
     });
     var csvBtn = wrap.querySelector('#acctCsv');
     if (csvBtn) csvBtn.addEventListener('click', function () {

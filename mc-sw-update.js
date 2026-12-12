@@ -110,14 +110,22 @@
   // 46px .prog-bar-wrap.mcs-stat session bar, a notch inset, or nothing).
   function positionBanner(b) {
     var top = 0;
-    var nodes = document.querySelectorAll('body > *');
+    // A page's own top bar is usually position:sticky, often nested, so the
+    // fixed body children alone missed it and the offline banner sat over
+    // Back, the menu and the theme toggle (fleet audit B-TAP-505).
+    // Most pages' top bars are in the flow, not fixed, so it counts the page
+    // header on screen at the top as well; the banner also takes no taps.
+    var heads = document.querySelectorAll('.topbar, header, .header, .hdr, .page-header');
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('body > *'))
+      .concat(Array.prototype.slice.call(heads));
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el === b) continue;
       var cs = getComputedStyle(el);
-      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+      var isHead = Array.prototype.indexOf.call(heads, el) !== -1;
+      if ((!isHead && cs.position !== 'fixed' && cs.position !== 'sticky') || cs.display === 'none' || cs.visibility === 'hidden') continue;
       var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top <= 4 && r.bottom > top) top = r.bottom;
+      if (r.height > 0 && r.height < innerHeight / 3 && r.top <= 20 && r.bottom > top) top = r.bottom;
     }
     b.style.top = (top + 8) + 'px';
   }
@@ -154,6 +162,8 @@
         'font-size:13px;font-weight:800;color:#f87171;text-align:center;' +
         'letter-spacing:0.03em;box-shadow:0 6px 20px rgba(0,0,0,0.5);}' +
         '.mc-offlinebar.show{display:block;}' +
+        // A notice, not a control: a tap goes through to whatever is under it.
+        '.mc-offlinebar{pointer-events:none;}' +
         // Same light-mode fix ensureBanner()'s CSS above already carries for
         // its own green (audit: --success/red at low opacity land far under
         // AA on the cream #f5f2ec body) — a darker, more saturated variant.
