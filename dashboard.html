@@ -2466,15 +2466,18 @@ function renderYourProgram(){
   const builtIn=!activeProg.cprogId&&!activeProg.pubId;
   const cls=builtIn?(' '+esc(activeProg.id)):'';
   const nm=window.MC_ICONS?MC_ICONS.strip(activeProg.name):activeProg.name;
+  const openHref=activeProgramHref();
   slot.innerHTML='<div class="tier-label">Your program</div>'+
     '<div class="cat-card is-current yp-card'+cls+'" style="'+(builtIn?curProgColors(activeProg.id):'')+'">'+
     '<span class="cur-dot">Current</span>'+
-    '<a href="#" class="yp-open" aria-label="Open your program, '+esc(nm)+'">'+
+    '<a href="'+esc(openHref||'dashboard.html?tab=programs')+'" class="yp-open" aria-label="Open your program, '+esc(nm)+'">'+
     '<div class="cat-name">'+esc(nm)+'</div>'+
     '<div class="yp-line">'+esc(line)+'</div>'+segs+'</a>'+
-    '<a href="'+(goHref?esc(goHref):'#')+'" class="yp-go">'+esc(go)+'</a></div>';
-  slot.querySelector('.yp-open').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
-  if(!goHref) slot.querySelector('.yp-go').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
+    '<a href="'+esc(goHref||openHref||'dashboard.html?tab=programs')+'" class="yp-go">'+esc(go)+'</a></div>';
+  if(!openHref){
+    slot.querySelector('.yp-open').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
+    if(!goHref) slot.querySelector('.yp-go').addEventListener('click',function(e){e.preventDefault();openActiveProgram();});
+  }
 }
 // Two quiet rows under today's card: days trained this week and the last
 // session. Read from the saved log (MC_LOG.readAllWorkouts), so they count
@@ -2699,13 +2702,18 @@ function heroNextLift(p){
 // Hero tap → open the CURRENT program (not the change-program sheet — that
 // lives on "See all"). If completion data points at an in-progress lift for
 // this program, jump straight to it; otherwise open the program's page.
-function openActiveProgram(){
-  if(!activeProg){openProgSelect();return;}
+// Where the Your-program card leads, as a real href (fleet audit B-PLAT-007),
+// or '' when there is nowhere to go yet and the picker opens instead.
+function activeProgramHref(){
+  if(!activeProg) return '';
   const nx=heroNextLift(activeProg);
-  if(nx.resumeHref){location.href=nx.resumeHref;return;}
-  let url=activeProg.href
+  if(nx.resumeHref) return nx.resumeHref;
+  return activeProg.href
     ||(activeProg.cprogId?'cat-custom.html?prog='+encodeURIComponent(activeProg.cprogId)
     :(activeProg.pubId?'cat-custom.html?pub='+encodeURIComponent(activeProg.pubId):''));
+}
+function openActiveProgram(){
+  const url=activeProgramHref();
   if(url)location.href=url;else openProgSelect();
 }
 
