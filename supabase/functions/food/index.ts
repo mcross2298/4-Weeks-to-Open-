@@ -166,9 +166,12 @@ function dedupe(items: Item[]): Item[] {
   return [...map.values()];
 }
 // Best-effort cache; never let a write failure break the response.
+// Fleet audit B-SEC-003: a call writes at most this many rows to the shared
+// table, whatever the upstream APIs returned.
+const MAX_CACHE_PER_CALL = 20;
 async function cache(items: Item[]) {
   try {
-    const rows = items.map(itemToRow);
+    const rows = items.slice(0, MAX_CACHE_PER_CALL).map(itemToRow);
     const barcoded = rows.filter((r) => r.barcode);
     if (barcoded.length) await db.from("foods").upsert(barcoded, { onConflict: "barcode" });
     for (const row of rows.filter((r) => !r.barcode && r.source_id)) {
@@ -318,16 +321,46 @@ async function handleLookup(code: string): Promise<Item | null> {
 }
 
 // ---- entry ------------------------------------------------------------------
+// Fleet audit B-SEC-003: the function was open to anyone, and every call
+// spends the shared USDA key and writes public.foods with the service role.
+// It now answers only callers presenting this project's anon key, as both
+// apps do (mc-foodapi.js, the Cookbook's tracker-foodapi.js). That is the
+// same bar verify_jwt=true sets, kept here too so a redeploy that drops the
+// setting cannot reopen it (supabase/config.toml records it).
+// The signature itself is checked by the platform (verify_jwt = true); this
+// also accepts a token for this project by its claims, in case the injected
+// key is in the newer publishable format rather than the legacy JWT.
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const PROJECT_REF = ((Deno.env.get("SUPABASE_URL") || "").match(/^https:\/\/([a-z0-9]+)\./) || [])[1] || "";
+function claims(token: string): Record<string, unknown> | null {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+  } catch (_) { return null; }
+}
+export function allowed(headers: Headers, anonKey = ANON_KEY, ref = PROJECT_REF): boolean {
+  const key = headers.get("apikey") || "";
+  const bearer = (headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (anonKey && (key === anonKey || bearer === anonKey)) return true;
+  const c = claims(bearer) || claims(key);
+  return !!(c && ref && c.ref === ref && (c.role === "anon" || c.role === "authenticated"));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (!allowed(req.headers)) return json({ error: "unauthorized", items: [] }, 401);
   try {
     const url = new URL(req.url);
-    const barcode = (url.searchParams.get("barcode") || "").replace(/\D/g, "");
-    const q = (url.searchParams.get("q") || "").trim();
+    const barcode = (url.searchParams.get("barcode") || "").replace(/\D/g, "").slice(0, 14);
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
     if (barcode) return json({ item: await handleLookup(barcode) });
     if (q.length >= 2) return json({ items: await handleSearch(q) });
     return json({ items: [] });
   } catch (e) {
-    return json({ error: String((e as Error).message || e), items: [] }, 200);
+    // A failure is a 5xx, so the client falls back to Open Food Facts direct,
+    // and the raw message stays in the function log rather than the response.
+    console.error("food", (e as Error)?.message || e);
+    return json({ error: "lookup_failed", items: [] }, 502);
   }
 });

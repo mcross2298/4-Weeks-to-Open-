@@ -67,13 +67,41 @@
     return m ? { kcal: m.calories || 0, p: m.protein_g || 0, f: m.fat_g || 0, c: m.carbs_g || 0 } : null;
   }
 
-  // consecutive-day streak counting back from today; matches mc-live-tracker.js.
-  function streakFrom(days) {
-    if (!days) return 0;
-    var cur = new Date(), n = 0;
-    if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1); // today not logged yet: don't break it
-    while (days[dayKey(cur)]) { n++; cur.setDate(cur.getDate() - 1); }
-    return n;
+  // The training streak, counted the way the workout app counts it (fleet
+  // audit B-WIRE-004). Inside MC Training, MCActivity.get() (mc-live-tracker.js
+  // over mc-streak.js) is the one answer: schedule, history or calendar mode.
+  // Anywhere else (the cookbook) the history rule is applied here: a weekday
+  // the athlete historically rests on (likelyTrainingDays() false) neither
+  // counts nor breaks the run, so a Mon-Fri athlete's weekend is not a miss.
+  // With no established pattern it falls back to consecutive calendar days.
+  // Returns { n, unit } — unit is 'workout' when rest days are skipped, else 'day'.
+  var STREAK_MAX_WALK_DAYS = 730;
+  function streakInfo(days) {
+    try {
+      if (typeof window !== "undefined" && window.MCActivity && typeof window.MCActivity.get === "function") {
+        var g = window.MCActivity.get();
+        if (g && typeof g.streak === "number") return { n: g.streak, unit: g.streakUnit || "day" };
+      }
+    } catch (e) {}
+    days = days || {};
+    var pattern = likelyTrainingDays();
+    var hasPattern = DAYS.some(function (c) { return pattern[c]; });
+    var cur = new Date(), n = 0, walked = 0;
+    if (!hasPattern) {
+      if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1); // today not logged yet: don't break it
+      while (days[dayKey(cur)] && walked++ < STREAK_MAX_WALK_DAYS) { n++; cur.setDate(cur.getDate() - 1); }
+      return { n: n, unit: "day" };
+    }
+    var codeOf = function (d) { return DAYS[(d.getDay() + 6) % 7]; };
+    if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1);
+    while (walked++ < STREAK_MAX_WALK_DAYS) {
+      if (pattern[codeOf(cur)]) {             // same rule as mc-streak.js historyStreak()
+        if (!days[dayKey(cur)]) break;        // a missed training weekday ends it
+        n++;
+      }
+      cur.setDate(cur.getDate() - 1);
+    }
+    return { n: n, unit: "workout" };
   }
   function weekStartMs() {
     var d = new Date(); d.setHours(0, 0, 0, 0);
@@ -136,9 +164,11 @@
   function todaysWorkout() {
     var a = read(ACT_KEY) || {};
     var days = a.days || {}, last = a.last || null;
+    var st = streakInfo(days);
     return {
       trainedToday: !!days[dayKey()],
-      streak: streakFrom(days),
+      streak: st.n,
+      streakUnit: st.unit,
       last: last ? { pageId: last.pageId, title: last.title, done: last.done, total: last.total, ts: last.ts } : null
     };
   }
@@ -176,6 +206,7 @@
     return {
       trainedToday: w.trainedToday,
       streak: w.streak,
+      streakUnit: w.streakUnit,
       workoutsThisWeek: workoutsSince(),
       recentWorkouts: recentWorkouts(7)
     };

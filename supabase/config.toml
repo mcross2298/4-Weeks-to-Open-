@@ -1,0 +1,57 @@
+# Per-function Edge Function settings (fleet audit FLEET-SB-004).
+#
+# verify_jwt is a per-function property and the CLI's default is ON. Nothing
+# in this repo used to record which functions are deliberately public, so a
+# redeploy with defaults could flip a cron function to verify_jwt=true (every
+# scheduled call 401s at the gateway) or leave an open one open. Every function
+# is listed, including the ones that use the default, so the setting is stated
+# rather than inherited. tools/check-edge-config.js fails CI when a function
+# directory has no entry here, or an entry names no function.
+#
+# These functions are deployed by hand (the owner), not by CI. Deploy with
+# this file in place so the CLI reads it.
+#
+# project_id is the CLI's local-stack identifier, not the remote project ref.
+project_id = "mc-training"
+
+# --- Called by a signed-in athlete (a user JWT) ---------------------------
+[functions.push-notify]
+verify_jwt = true
+
+[functions.coach-claude]
+verify_jwt = true
+
+[functions.coach-substitute]
+verify_jwt = true
+
+[functions.pm-lookup-client]
+verify_jwt = true
+
+[functions.upsert-health]
+verify_jwt = true
+
+# --- Called with the anon key, signed in or not (the nutrition tracker) ----
+# Was deployed false (fleet audit B-SEC-003, B-SB-003): open to the internet,
+# spending the USDA and Anthropic keys. Both apps send the anon JWT, which
+# verify_jwt=true accepts. The functions also check it themselves (allowed()).
+[functions.food]
+verify_jwt = true
+
+[functions.parse-food]
+verify_jwt = true
+
+# --- No Supabase session: the function authenticates its caller itself ----
+# GitHub Actions / pg_cron with x-cron-secret.
+[functions.weekly-checkin]
+verify_jwt = false
+
+[functions.field-reports]
+verify_jwt = false
+
+[functions.ops-nightly]
+verify_jwt = false
+
+# Schedule/cancel check the user JWT in code (auth.getUser); a hop is the
+# function calling itself with a stored token, checked against rest_push.
+[functions.rest-push]
+verify_jwt = false
