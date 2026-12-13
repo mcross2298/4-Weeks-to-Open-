@@ -416,7 +416,10 @@ stable: `quick-tour.html` 7 → **0**, `quick-tour-overview.html` 15 → **0**,
 not with `--update`, which `P4` records as untrustworthy from an agent sandbox.
 
 - **`mc-pdf.js`** (`window.MC_PDF`) — a hand-rolled PDF 1.4 writer behind the
-  Executive Summary's **Export PDF** button. No library, no build step, the two
+  Executive Summary's **Export PDF** button, in both this app and
+  Mikes-Cookbook: the cookbook's copy is byte-identical and drift-gated, like
+  `supabase-vendor.js` (fleet audit FLEET-F2-007), so edit it here and run
+  `tools/sync-shared-modules.py`. No library, no build step, the two
   Core-14 fonts every reader already has, so nothing is embedded or fetched and
   it works with zero signal from the SW cache. It reads the page off the **live
   DOM** rather than re-describing it: that page is hand-authored prose that

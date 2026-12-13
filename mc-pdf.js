@@ -1,19 +1,21 @@
 /* PDF export — a self-contained writer, behind the Executive Summary's
-   "Export PDF" button.
+   "Export PDF" button. Shared, byte-identical, with Mikes-Cookbook (fleet
+   audit FLEET-F2-007): edit it here and run tools/sync-shared-modules.py;
+   the Cookbook's CI fails on a copy that drifted.
 
-   No library, no build step, no bundler — the same constraint as every other
-   mc-*.js module. It writes PDF 1.4 by hand using the two Core-14 fonts every
-   reader already has, so nothing is embedded and nothing is fetched, and it
-   works with zero signal from the service worker's cache like any other asset.
+   No library, no build step, no bundler. It writes PDF 1.4 by hand using the
+   two Core-14 fonts every reader already has, so nothing is embedded and
+   nothing is fetched, and it works offline from the service worker's cache
+   like any other asset.
 
-   The content is read off the LIVE DOM rather than re-described here:
-   quick-tour-overview.html is hand-authored prose that changes whenever the
-   app does (CLAUDE.md's Documentation currency rule), and a second copy of it
-   inside a generator is exactly the drift that rule exists to prevent.
-   Anything marked .no-pdf is skipped.
+   The content is read off the LIVE DOM rather than re-described here: the
+   Executive Summary (quick-tour-overview.html in both apps) is hand-authored
+   prose that changes whenever the app does (each repo's Documentation
+   currency rule), and a second copy of it inside a generator is exactly the
+   drift that rule exists to prevent. Anything marked .no-pdf is skipped.
 
    Emoji and other characters outside WinAnsi are folded or dropped (see FOLD)
-   — this app's copy is full of them, and a dropped glyph is preferable to a
+   — both apps' copy is full of them, and a dropped glyph is preferable to a
    byte a reader rejects.
 
    MC_PDF.fromElement(el, opts).build(label) -> a PDF string
