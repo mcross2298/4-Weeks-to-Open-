@@ -49,11 +49,12 @@ function matchIn(map, req, opts) {
 // `store` is THIS deploy's cache (CACHE_NAME) and every name the test does not
 // list in `named`. `named` holds the rest by cache name: the R3 carry-over
 // cache, an old deploy's cache for the activate tests, and so on.
-function loadSW(fetchImpl, store, named) {
+function loadSW(fetchImpl, store, named, origin) {
     named = named || {};
+    const listeners = {};
     const cacheFor = name => named[name] || store;
     const sandbox = {
-        self: { addEventListener() {}, registration: {}, clients: {} },
+        self: { addEventListener(t, f) { listeners[t] = f; }, location: { origin: origin || 'https://mcross2298.github.io' }, registration: {}, clients: {} },
         clients: {},
         caches: {
             open: async name => {
@@ -90,6 +91,7 @@ function loadSW(fetchImpl, store, named) {
     if (typeof sandbox.staleWhileRevalidate !== 'function') {
         console.error('FAIL: staleWhileRevalidate not found in sw.js'); process.exit(1);
     }
+    sandbox.__listeners = listeners;
     return sandbox;
 }
 
@@ -104,6 +106,18 @@ const netResp = (tag, opts) => ({
 const fallback = () => ({ status: 200, tag: 'OFFLINE', ok: true, headers: { get: () => null }, clone() { return this; } });
 
 (async () => {
+    // 0. Fleet audit B-PLAT-003: the fetch handler serves its OWN origin,
+    // whatever host that is. It used to compare against the production host,
+    // so on localhost, a preview or a mirror it precached everything and then
+    // served nothing offline.
+    for (const origin of ['https://mcross2298.github.io', 'http://localhost:8213', 'https://preview.example.app']) {
+        const sw = loadSW(async () => netResp('NET'), new Map(), {}, origin);
+        const onFetch = sw.__listeners.fetch;
+        const handled = url => { let hit = false; onFetch({ request: { url, method: 'GET' }, respondWith() { hit = true; }, waitUntil() {} }); return hit; };
+        assert(handled(origin + '/4-Weeks-to-Open-/dashboard.html'), '0: ' + origin + ' — a page on the worker\'s own origin is served');
+        assert(!handled('https://dhlx.supabase.example/rest/v1/foods'), '0: ' + origin + ' — another origin passes through');
+        assert(!handled(origin + '.evil.example/x.html'), '0: ' + origin + ' — a lookalike host passes through');
+    }
     // 1. cache HIT -> instant cache, revalidate behind
     {
         const store = new Map([['u1', { tag: 'CACHED' }]]);

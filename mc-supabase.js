@@ -10,7 +10,6 @@
                              supabase-js itself failed (almost always offline)
      MC_SB.currentUser()    -> Promise<user|null>
      MC_SB.isOwner()        -> Promise<bool>   (uid present in admins table)
-     MC_SB.signIn(email)    -> magic-link sign-in
      MC_SB.sendCode(email)  -> emails a one-time sign-in code (existing accounts only)
      MC_SB.verifyCode(email, code) -> Promise<session data>; signs in with that code
      MC_SB.signOut()
@@ -47,8 +46,8 @@
   // build-time state) -- this is set only when the SDK itself failed to
   // fetch, almost always because the device is offline. mc-account.js reads
   // it to show "sign-in needs a connection" instead of the sign-in form
-  // failing with the misleading "Supabase not configured" error signIn/
-  // signInPassword throw when `client` is null for any reason.
+  // failing with the misleading "Supabase not configured" error
+  // signInPassword throws when `client` is null for any reason.
   var sdkLoadFailed = false;
 
   function loadSDK() {
@@ -115,13 +114,9 @@
     });
   }
 
-  // magic-link sign-in (kept as an alternative; not used by the default flow)
-  function signIn(email) {
-    return ready.then(function (c) {
-      if (!c) throw new Error('Supabase not configured');
-      return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.href } });
-    });
-  }
+  // There is no magic-link signIn() any more (fleet audit B-SEC-004): nothing
+  // called it, and it used signInWithOtp's default shouldCreateUser:true, so
+  // it was a way to make an account the invite-only flow below refuses.
 
   // Email-code sign-in (mc-account.js "Email me a code instead"). The code is
   // typed into the app itself, so an installed iPhone app signs in without the
@@ -1060,7 +1055,6 @@
     get sdkLoadFailed() { return sdkLoadFailed; },
     currentUser: currentUser,
     isOwner: isOwner,
-    signIn: signIn,
     signInPassword: signInPassword,
     sendCode: sendCode,
     verifyCode: verifyCode,

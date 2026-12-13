@@ -150,12 +150,9 @@ def main():
     _, post = rest.split(END, 1)
     new_src = pre + block.strip() + post
 
-    # keep the SW's own origin constant + fetch-handler origin gate in step
-    # with the deploy URL (matters when rebuilding for the market repo)
-    new_src = re.sub(r"const BASE = '[^']*';", f"const BASE = '{base}';", new_src, count=1)
-    origin = re.match(r"(https?://[^/]+)", base).group(1)
-    new_src = re.sub(r"url\.startsWith\('https?://[^']*'\)",
-                     f"url.startsWith('{origin}')", new_src)
+    # sw.js holds no deploy URL of its own any more: precache URLs are
+    # relative and the fetch handler compares against self.location.origin
+    # (fleet audit B-PLAT-003), so the same file is right on any host.
 
     name_re = re.compile(r"const CACHE_NAME = 'mc-training-([^']+)';")
     m = name_re.search(new_src)

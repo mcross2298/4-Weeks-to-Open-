@@ -7,13 +7,13 @@
      mc-strain.js @ line 1033
      mc-finish.js @ line 1348
      mc-supabase.js @ line 2303
-     mc-sync.js @ line 3421
-     mc-biometric.js @ line 4732
-     program-overrides.js @ line 4836
-     mc-hints.js @ line 5882
-     mc-card-actions.js @ line 6010
-     program-manager.js @ line 7253
-     mc-live-tracker.js @ line 9147
+     mc-sync.js @ line 3415
+     mc-biometric.js @ line 4726
+     program-overrides.js @ line 4830
+     mc-hints.js @ line 5876
+     mc-card-actions.js @ line 6004
+     program-manager.js @ line 7247
+     mc-live-tracker.js @ line 9141
 */
 
 /* ---- mc-replace.js ---- */
@@ -2312,7 +2312,6 @@ try {
                              supabase-js itself failed (almost always offline)
      MC_SB.currentUser()    -> Promise<user|null>
      MC_SB.isOwner()        -> Promise<bool>   (uid present in admins table)
-     MC_SB.signIn(email)    -> magic-link sign-in
      MC_SB.sendCode(email)  -> emails a one-time sign-in code (existing accounts only)
      MC_SB.verifyCode(email, code) -> Promise<session data>; signs in with that code
      MC_SB.signOut()
@@ -2349,8 +2348,8 @@ try {
   // build-time state) -- this is set only when the SDK itself failed to
   // fetch, almost always because the device is offline. mc-account.js reads
   // it to show "sign-in needs a connection" instead of the sign-in form
-  // failing with the misleading "Supabase not configured" error signIn/
-  // signInPassword throw when `client` is null for any reason.
+  // failing with the misleading "Supabase not configured" error
+  // signInPassword throws when `client` is null for any reason.
   var sdkLoadFailed = false;
 
   function loadSDK() {
@@ -2417,13 +2416,9 @@ try {
     });
   }
 
-  // magic-link sign-in (kept as an alternative; not used by the default flow)
-  function signIn(email) {
-    return ready.then(function (c) {
-      if (!c) throw new Error('Supabase not configured');
-      return c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: location.href } });
-    });
-  }
+  // There is no magic-link signIn() any more (fleet audit B-SEC-004): nothing
+  // called it, and it used signInWithOtp's default shouldCreateUser:true, so
+  // it was a way to make an account the invite-only flow below refuses.
 
   // Email-code sign-in (mc-account.js "Email me a code instead"). The code is
   // typed into the app itself, so an installed iPhone app signs in without the
@@ -3362,7 +3357,6 @@ try {
     get sdkLoadFailed() { return sdkLoadFailed; },
     currentUser: currentUser,
     isOwner: isOwner,
-    signIn: signIn,
     signInPassword: signInPassword,
     sendCode: sendCode,
     verifyCode: verifyCode,
