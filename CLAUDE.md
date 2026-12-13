@@ -96,7 +96,7 @@ node tools/test-mc-error-beacon.js     # field errors sent once, signed-in only,
 node tools/test-mc-report.js           # Report a problem: queued first, only accepted rows leave, fingerprints match the beacon (FB1)
 node tools/test-field-reports-sync.js  # report/crash -> redacted GitHub issue, de-duplicated; labels/PRs/close -> status (FB2, FB5)
 NODE_PATH=... node tools/test-ops-signals.js   # phase18 SQL executed in PGlite: producer, RLS, grants, cascade (#421); needs @electric-sql/pglite
-NODE_PATH=... node tools/test-sql-replay.js     # rebuild the DB from supabase/*.sql in PGlite: RLS on every table, admins not self-grantable (fleet audit B-DB-002); the live policy set (supabase/live-policies.json) and live-only objects (live-parity.sql) (B-DB-003)
+NODE_PATH=... node tools/test-sql-replay.js     # rebuild the DB from supabase/*.sql in PGlite: RLS on every table, admins not self-grantable (fleet audit B-DB-002); the live policy set (supabase/live-policies.json) and live-only objects (live-parity.sql) (B-DB-003); anon holds SELECT on the five catalog tables only, authenticated no TRUNCATE (grants-hardening.sql, A-DB-010)
 node tools/test-mc-program-progress.js # per-program day model (continuous days, rest-as-data)
 node tools/test-mc-program-tabs.js     # program-landing list model (adaptive depth, day numbers)
 node tools/test-mc-sw.js               # service-worker fetch strategy (L1, L3, L4, L5)
