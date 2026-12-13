@@ -61,6 +61,14 @@
       white-space: nowrap;
     }
     .back-btn:hover { color: #a78bfa; }
+    /* This is the only page whose back link sits in its own .top-nav rather
+       than the shared header, so mc-summary.css's session-toolbar offsets
+       missed it and the toolbar covered "← Back" (fleet audit B-TAP-504).
+       The nav takes the toolbar's height (same inset-aware expression
+       mc-summary.css uses) and the hero under it keeps its own padding, so
+       the toolbar's space is not added twice. */
+    body.mcs-stat-active .top-nav { padding-top: calc(16px + 46px + max(12px, env(safe-area-inset-top,0px))); }
+    body.mcs-stat-active .top-nav + .hero { padding-top: 20px; }
     .nav-title {
       font-size: 15px;
       font-weight: 700;
