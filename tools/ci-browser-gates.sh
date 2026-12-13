@@ -170,6 +170,10 @@ shard_durability-b() {
   # 300 ms after a tick loses it from localStorage; the IndexedDB
   # journal must put it back on the next load, and an untick likewise.
   gate test-mc-crash-journal tools/test-mc-crash-journal.js "$URL"
+  # The journal across midnight (fleet audit B-ENG-008): a set ticked at
+  # 23:58 and lost from localStorage is replayed when the app reopens after
+  # midnight, under last night's session.
+  gate test-mc-journal-midnight tools/test-mc-journal-midnight.js "$URL"
 }
 
 shard_flagship() {
@@ -262,7 +266,7 @@ shard_min-journeys() {
 }
 shard_min-durability-a() {
   gate "tools/test-mc-session-durability.js --part=a (minified)" tools/test-mc-session-durability.js "$URL" --part=a
-  for g in tools/test-mc-crash-journal.js tools/test-mc-exercise-identity.js; do
+  for g in tools/test-mc-crash-journal.js tools/test-mc-journal-midnight.js tools/test-mc-exercise-identity.js; do
     gate "$g (minified)" "$g" "$URL"
   done
 }

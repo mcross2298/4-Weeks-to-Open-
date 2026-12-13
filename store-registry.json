@@ -71,7 +71,7 @@
       "storage": "local",
       "sync": "arrayByIdTs",
       "export": true,
-      "note": "Manual daily wellness entry (restingHr/sleepHrs/readiness) — flagship-immersive-roadmap.md H3. Not consumed by mc-readiness.js's per-muscle formula; see that phase's own note."
+      "note": "Manual daily wellness entry (restingHr/sleepHrs/readiness) \u2014 flagship-immersive-roadmap.md H3. Not consumed by mc-readiness.js's per-muscle formula; see that phase's own note."
     },
     "mc_cal_collapsed": {
       "owner": "mc-calendar.js",
@@ -199,7 +199,7 @@
       "storage": "local",
       "sync": false,
       "export": false,
-      "note": "S6: capped ring buffer (last 20) of window 'error'/'unhandledrejection' events, written by the generated head-boot script on every page. Local debug breadcrumbs, not user data — deliberately not synced or backed up."
+      "note": "S6: capped ring buffer (last 20) of window 'error'/'unhandledrejection' events, written by the generated head-boot script on every page. Local debug breadcrumbs, not user data \u2014 deliberately not synced or backed up."
     },
     "mc_reports_seen_v1": {
       "owner": "mc-report.js",
@@ -258,7 +258,7 @@
       "storage": "local",
       "sync": false,
       "export": false,
-      "note": "K-3.4/G-11: one-time contextual coach-mark dismissal flags, keyed by hint id. Meaningless on another device — each shows itself again there if never marked seen, which is the correct fallback, not a bug."
+      "note": "K-3.4/G-11: one-time contextual coach-mark dismissal flags, keyed by hint id. Meaningless on another device \u2014 each shows itself again there if never marked seen, which is the correct fallback, not a bug."
     },
     "mc_interval_snap": {
       "owner": "mc-interval.js",
@@ -380,7 +380,7 @@
       "storage": "local",
       "sync": "dictBase",
       "export": true,
-      "note": "Which day of a program you are on, which days are done, and that program's rest pattern / per-week day order. Training data (K-1.3) — mid-block progress must follow you to a second device. Keyed by program id and merged per key, exactly as mc_weekly_overrides_v1 is, so advancing one program on the phone and another on the tablet does not clobber either. Day identity cannot be derived from mc_workout_log_v1 on a multi-day SPA page (see the module header)."
+      "note": "Which day of a program you are on, which days are done, and that program's rest pattern / per-week day order. Training data (K-1.3) \u2014 mid-block progress must follow you to a second device. Keyed by program id and merged per key, exactly as mc_weekly_overrides_v1 is, so advancing one program on the phone and another on the tablet does not clobber either. Day identity cannot be derived from mc_workout_log_v1 on a multi-day SPA page (see the module header)."
     },
     "mc_published_programs_v1": {
       "owner": "mc-program-pub.js",
@@ -631,6 +631,13 @@
       "sync": false,
       "export": false,
       "note": "Per-set cloud writes (workout_logs upserts and deletes) made with no signal, replayed when the network returns (flagship readiness R3 / D-19). Device-local by nature: it holds this device's undelivered writes, and the set itself is already in mc_setlog_v1."
+    },
+    "hv_week_collapsed": {
+      "owner": "cat-hv.html",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Whether the HV block's week list is collapsed. UI state for this device. Not an mc_ key, so the gate only saw it once it read Web Storage calls directly (fleet audit B-WIRE-001)."
     }
   },
   "prefixes": {
@@ -654,6 +661,13 @@
       "sync": false,
       "export": false,
       "note": "Per-client dismissal of an assignment banner. UI dismissal state."
+    },
+    "mc_swap_suggest|": {
+      "owner": "mc-card-actions.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Per-page weight carried onto a swapped exercise ({ nameLower: weightLb }). A suggestion for this device's next set, so not synced or backed up. Declared after fleet audit B-WIRE-001 found the gate could not see a 'mc_x|' + id key."
     }
   }
 }
