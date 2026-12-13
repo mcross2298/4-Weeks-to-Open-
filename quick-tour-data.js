@@ -381,7 +381,7 @@
     if(s.cta){
       var cls=s.last?'finish-cta':'try-cta';
       if(s.last){
-        h+='<a class="finish-cta" href="'+s.cta.href+'" onclick="markDone()">'+s.cta.ico+' '+s.cta.name+' →</a>';
+        h+='<a class="finish-cta" href="'+s.cta.href+'" onclick="MC_TOUR.markDone()">'+s.cta.ico+' '+s.cta.name+' →</a>';
       } else {
         h+='<a class="try-cta" href="'+s.cta.href+'">'
           +'<div class="try-cta-ico">'+s.cta.ico+'</div>'
@@ -392,5 +392,10 @@
     return h;
   }
 
-  window.MC_TOUR = { SLIDES: SLIDES, slideBodyHTML: slideBodyHTML };
+  /* Marks the tour seen. It lives here, beside the renderer that emits the
+     finish button, because quick-tour-full.html renders the same slides and
+     never had quick-tour.html's own markDone(), so its finish button threw
+     (fleet audit B-TAP-502). */
+  function markDone(){ try{ localStorage.setItem('mc_tour_done_v1','1'); }catch(e){} }
+  window.MC_TOUR = { SLIDES: SLIDES, slideBodyHTML: slideBodyHTML, markDone: markDone };
 })();

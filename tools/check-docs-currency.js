@@ -111,6 +111,21 @@ if (!tourSrc) {
         if (typeof html !== 'string' || !html.trim()) {
           fail.push(where + ' — slideBodyHTML() returned nothing');
         }
+        // An inline handler in the rendered markup runs on two pages
+        // (quick-tour.html and quick-tour-full.html), so it may only call
+        // what this file itself provides on MC_TOUR. A bare markDone() lived
+        // only in quick-tour.html and threw on the other page (fleet audit
+        // B-TAP-502).
+        String(html || '').replace(/\son\w+="([^"]*)"/g, (m, code) => {
+          const calls = code.match(/[A-Za-z_$][\w$.]*(?=\()/g) || [];
+          calls.forEach(c => {
+            const parts = c.split('.');
+            if (parts[0] !== 'MC_TOUR' || parts.length !== 2 || typeof T[parts[1]] !== 'function') {
+              fail.push(where + ' — rendered handler calls ' + c + '(), which MC_TOUR does not provide; quick-tour-full.html has no page-local copy');
+            }
+          });
+          return m;
+        });
       });
       note.push(T.SLIDES.length + ' slides render');
     }

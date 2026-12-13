@@ -85,7 +85,6 @@
 //   narration, steps:[], tip?, cta?:{label,name,href,ico}}
 const SLIDES = (window.MC_TOUR && MC_TOUR.SLIDES) || [];
 
-const TOUR_KEY='mc_tour_done_v1';
 let idx=0, seen=new Set([0]);
 const deck=document.getElementById('deck');
 const dotsWrap=document.getElementById('dots');
@@ -148,7 +147,7 @@ function go(dir){
 }
 function jump(i){ if(i<0||i>=SLIDES.length) return; idx=i; seen.add(i); update(); }
 
-function markDone(){ try{ localStorage.setItem(TOUR_KEY,'1'); }catch(e){} }
+function markDone(){ MC_TOUR.markDone(); }
 
 // keyboard
 document.addEventListener('keydown',function(e){

@@ -66,6 +66,7 @@ body{background:#0a0a09;min-height:100vh;padding-bottom:210px;color:#ede7d9;}
 .rn-ctrl.go{background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;box-shadow:0 4px 16px rgba(220,38,38,0.35);}
 .rn-ctrl.pause{background:rgba(251,146,60,0.16);color:#fb923c;border:1px solid rgba(251,146,60,0.35);}
 .rn-ctrl.skip{background:rgba(14,165,233,0.14);color:#7dd3fc;border:1px solid rgba(14,165,233,0.3);}
+.rn-ctrl.skip:disabled{opacity:.45;cursor:default;}
 .rn-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center;}
 .rn-chip{font-size:11px;font-weight:800;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:var(--muted);}
 .rn-chip.done{border-color:rgba(52,211,153,0.45);background:rgba(52,211,153,0.12);color:#6ee7b7;}
@@ -234,7 +235,7 @@ var BOX={
         '<div class="rn-disp" id="rndisp-'+st.key+'">'+fmt(st.work)+'</div>'+
         '<div class="rn-phaselabel" id="rnlabel-'+st.key+'">Press start</div>'+
         '<div class="rn-ctrls"><button class="rn-ctrl go" id="rngo-'+st.key+'" onclick="BOX.ivStartOrPause(\''+st.key+'\')">▶ Start</button>'+
-        '<button class="rn-ctrl skip" onclick="BOX.ivSkip(\''+st.key+'\')">⤳ Skip</button></div>'+
+        '<button class="rn-ctrl skip" id="rnskip-'+st.key+'"'+(st.iphase==='work'||st.iphase==='rest'?'':' disabled')+' onclick="BOX.ivSkip(\''+st.key+'\')">⤳ Skip</button></div>'+
         '<div class="rn-chips" id="rnchips-'+st.key+'"></div></div>';
     } else if(st.type==='timed'){
       target='3:00'+(st.logReps?' · max reps':'')+' · '+st.note;
@@ -273,6 +274,9 @@ var BOX={
     if(st.iphase==='work'){ badge.className='badge work';badge.textContent='🔥 Round '+(st.iround+1);label.textContent='WORK — 3 minutes';move.textContent='Round '+(st.iround+1)+' / '+st.rounds;if(go){go.textContent='⏸ Pause';go.className='rn-ctrl pause';} }
     else if(st.iphase==='rest'){ badge.className='badge rest';badge.textContent='💧 Rest';label.textContent='REST — 30 seconds';move.textContent='Round '+(st.iround+1)+' / '+st.rounds+' done';if(go){go.textContent='⏸ Pause';go.className='rn-ctrl pause';} }
     else if(st.iphase==='done'){ badge.className='badge green';badge.textContent='✓ Done';label.textContent='ALL ROUNDS DONE';move.textContent=st.rounds+' rounds complete';disp.textContent='✓'; }
+    /* Skip only means something while a round runs (fleet audit B-TAP-006):
+       an idle or finished round has nothing to skip, so the button is off. */
+    var sk=document.getElementById('rnskip-'+st.key); if(sk) sk.disabled=!(st.iphase==='work'||st.iphase==='rest');
     this._ivChips(st);
   },
   _ivChips:function(st){ var host=document.getElementById('rnchips-'+st.key);if(!host)return;var h='';for(var i=0;i<st.rounds;i++){var cls='rn-chip';if(st.iphase!=='idle'&&i<st.iround)cls+=' done';else if(st.iphase==='done')cls+=' done';else if(st.iphase!=='idle'&&i===st.iround)cls+=' current';h+='<span class="'+cls+'">R'+(i+1)+'</span>';}host.innerHTML=h; },
