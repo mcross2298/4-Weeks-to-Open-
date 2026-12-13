@@ -88,7 +88,11 @@ FAMILIES = {
                      r"|bonus-pump-(cst|lats))\.html$",
     "freq-split":    r"^(2on-1off|3on-1off-high-freq|5on-2off|every-(arms|chest)-day"
                      r"|lets-get-shredded|mens-(lean-bulk|shred))\.html$",
-    "split-index":   r"^(mc|pmc)-split\d+\.html$",
+    # The five MC split hubs load split-hub.js (their shared week tabs, fleet
+    # audit B-RED-001); the seven PMC hubs are separate designs and do not, so
+    # the two are separate clone groups, each held to its own manifest.
+    "mc-split-index":  r"^mc-split\d+\.html$",
+    "pmc-split-index": r"^pmc-split\d+\.html$",
     "instructions":  r"^[a-z0-9]+-instructions\.html$",
     "kitchen-sink":  r"^kitchen-sink(-s\d+)?\.html$",
 }
