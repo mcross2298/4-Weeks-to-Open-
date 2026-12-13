@@ -132,6 +132,13 @@ check('a hop is authorised by the stored token, not the caller', /action === "ho
 check('only the current token sends (claim by delete)', /\.delete\(\)\s*\n?\s*\.eq\("user_id", userId\)\.eq\("token", token\)/.test(fn));
 check('schedule and cancel require a signed-in user', /auth\.getUser\(jwt\)[\s\S]*action === "cancel"[\s\S]*action === "schedule"/.test(fn));
 check('background work uses EdgeRuntime.waitUntil', /EdgeRuntime\.waitUntil/.test(fn));
+// Fleet audit B-SEC-002: a push goes to every device with pushes on, and a
+// subscription the push service no longer knows (404 or 410) is removed.
+const pn = read('supabase/functions/push-notify/index.ts');
+[['rest-push', fn], ['push-notify', pn]].forEach(([n, src]) => {
+  check(n + ' sends to every subscription, not one', !/push_subscriptions[\s\S]{0,200}\.limit\(1\)/.test(src) && /for \(const sub of rows\)/.test(src));
+  check(n + ' prunes a 404 as well as a 410', /statusCode === 404 \|\| err\?\.statusCode === 410/.test(src));
+});
 
 check('function stores the page and theme it was given', /page, theme, created_at/.test(fn));
 check('function forwards page and theme in the push', /url: row\.page[\s\S]{0,40}theme: row\.theme/.test(fn));

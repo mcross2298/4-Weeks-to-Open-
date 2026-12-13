@@ -64,7 +64,7 @@ const SRC = f => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8');
     [{ readiness: 1 }]
   ];
   cases.forEach(([entry], i) => {
-    const store = { mc_vitals_v1: JSON.stringify([Object.assign({ id: 'x', date: '2026-11-23T08:00:00Z' }, entry)]) };
+    const store = { mc_vitals_v1: JSON.stringify([Object.assign({ id: 'x', date: new Date(Date.now() - 3600e3).toISOString() }, entry)]) };
     const sb = sandbox(store);
     vm.runInContext(SRC('mc-vitals.js'), sb);
     const V = sb.window.MC_VITALS, x = V.explain();
@@ -75,6 +75,15 @@ const SRC = f => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8');
   const sb = sandbox({});
   vm.runInContext(SRC('mc-vitals.js'), sb);
   eq('vitals: no entry, nothing to explain', sb.window.MC_VITALS.explain(), null);
+
+  // Fleet audit B-TRUTH-003: an old entry is not today's recovery.
+  const old = sandbox({ mc_vitals_v1: JSON.stringify([{ id: 'o', date: new Date(Date.now() - 40 * 3600e3).toISOString(), readiness: 4, sleepHrs: 7 }]) });
+  vm.runInContext(SRC('mc-vitals.js'), old);
+  const OV = old.window.MC_VITALS;
+  eq('vitals: an entry 40 h old gives no score', OV.recoveryScore(), null);
+  eq('vitals: and nothing to explain', OV.explain(), null);
+  eq('vitals: latest() still returns it', !!OV.latest(), true);
+  eq('vitals: 35 h old still counts', OV.current(Date.parse(OV.latest().date) + 35 * 3600e3) !== null, true);
 }
 
 console.log('test-mc-lift-sheet: ' + pass + ' passed, ' + fail + ' failed');

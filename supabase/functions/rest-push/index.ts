@@ -75,23 +75,27 @@ async function send(sb: SB, userId: string, row: { page?: string | null; theme?:
   if (prefs && prefs.rest === false) return "muted";
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) return "vapid_not_configured";
 
+  // Fleet audit B-SEC-002: every device with pushes on, not one arbitrary row.
   const { data: rows } = await sb.from("push_subscriptions")
-    .select("endpoint, p256dh, auth").eq("user_id", userId).limit(1);
+    .select("endpoint, p256dh, auth").eq("user_id", userId);
   if (!rows || !rows.length) return "no_subscription";
-  const sub = rows[0];
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
-  try {
-    await webpush.sendNotification(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ title: TITLE, body: BODY, type: "rest", url: row.page ?? undefined, theme: row.theme ?? undefined, icon: "./icon.svg", badge: "./icon.svg" }),
-      { TTL: 30, urgency: "high" },
-    );
-    return "sent";
-  } catch (err: any) {
-    if (err?.statusCode === 410) await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-    console.error("rest-push send", err?.statusCode, err?.message);
-    return "send_failed";
+  const message = JSON.stringify({ title: TITLE, body: BODY, type: "rest", url: row.page ?? undefined, theme: row.theme ?? undefined, icon: "./icon.svg", badge: "./icon.svg" });
+  let sent = 0;
+  for (const sub of rows) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+        message,
+        { TTL: 30, urgency: "high" },
+      );
+      sent++;
+    } catch (err: any) {
+      if (err?.statusCode === 404 || err?.statusCode === 410) await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+      console.error("rest-push send", err?.statusCode, err?.message);
+    }
   }
+  return sent ? "sent" : "send_failed";
 }
 
 async function waitAndSend(sb: SB, userId: string, token: string) {

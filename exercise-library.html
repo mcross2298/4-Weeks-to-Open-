@@ -151,25 +151,32 @@ function pickReplacement(el){
   var newName=el&&el.dataset?el.dataset.pickname:"";
   if(!REPLACE_ORIG||!newName) return;
   var orig=REPLACE_ORIG.toLowerCase();
-  function write(key){
-    var m={};
-    try{ m=JSON.parse(localStorage.getItem(key)||"{}"); }catch(e){ m={}; }
-    // re-root chains: if orig is already a replacement target, update that
-    // original key instead of forking a new one.
+  // Fleet audit B-ENG-004: a pick here is a swap for TODAY on that page, the
+  // same as the substitute sheet's (flagship readiness R5 / D-10). It used to
+  // be saved for good, with no Keep switch and no Undo, and a link with no
+  // from= wrote the legacy all-pages key. With no from= the page you came
+  // from is used; with neither, there is no page to swap on and nothing is saved.
+  var page=RETURN_PAGE||(function(){
+    try{ var r=new URL(document.referrer); if(r.origin!==location.origin) return "";
+      var f=r.pathname.split("/").pop(); return /^[a-z0-9][a-z0-9-]*\.html$/i.test(f)?f:""; }catch(e){ return ""; }
+  })();
+  function readObj(k){ try{ var v=JSON.parse(localStorage.getItem(k)||"{}"); return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}; }catch(e){ return {}; } }
+  if(page){
+    var t=new Date(), day=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+    var all=readObj("mc_swaps_today_v1");
+    if(all.d!==day||!all.pages||typeof all.pages!=="object") all={d:day,pages:{}};
+    var m=Object.assign({},all.pages[page]||{});
+    // re-root chains: if orig is already a replacement target (kept or
+    // today's), update that original key instead of forking a new one.
+    var seen=Object.assign({},readObj("mc_replacements_global"),readObj("mc_replacements|"+page),m);
     var rootKey=orig;
-    Object.keys(m).forEach(function(k){ if(m[k]&&String(m[k]).toLowerCase()===orig) rootKey=k; });
+    Object.keys(seen).forEach(function(k){ if(seen[k]&&String(seen[k]).toLowerCase()===orig) rootKey=k; });
     m[rootKey]=newName;
-    try{ localStorage.setItem(key,JSON.stringify(m)); }catch(e){}
+    all.pages[page]=m;
+    try{ localStorage.setItem("mc_swaps_today_v1",JSON.stringify(all)); }catch(e){}
   }
-  if(RETURN_PAGE){
-    write("mc_replacements|"+RETURN_PAGE);
-    window.location.href=RETURN_PAGE;
-  } else {
-    // Legacy link with no origin page: fall back to the global key (mc-replace.js
-    // migrates it into the scoped key on the next program-page load) and go back.
-    write("mc_replacements");
-    if(history.length>1) history.back(); else window.location.href="index.html";
-  }
+  if(RETURN_PAGE) window.location.href=RETURN_PAGE;
+  else if(history.length>1) history.back(); else window.location.href="index.html";
 }
 
 // ── Favorites (device-local) ──────────────────────────────────────────────

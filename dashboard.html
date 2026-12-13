@@ -233,10 +233,14 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:calc
   cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;
   /* 32px tall at just padding:8px 14px on 12px text — under the 44px touch
      floor. Same min-height fix base.css's own .back-link already uses
-     (W-I2), so the same shape applies unchanged. */
-  min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;
+     (W-I2), so the same shape applies unchanged. 48px is the owner's floor
+     now that the strip always shows (fleet audit B-TRUTH-003). */
+  min-height:48px;display:inline-flex;align-items:center;box-sizing:border-box;
 }
 .vt-log:active{transform:scale(0.96);}
+/* The strip shows on every Home now (B-TRUTH-003), so the cream ground sees
+   it for the first time: the dark ground's #2dd4bf text is 1.67:1 there. */
+html[data-theme="light"] .vt-log{color:#0f766e;border-color:rgba(15,118,110,0.45);background:rgba(15,118,110,0.08);}
 
 /* ── Readiness Brief (flagship-immersive-roadmap.md H4, muscle-scoping H4b)
    — pre-session interstitial fusing H1's body map (Recovery mode, dimmed
@@ -1509,7 +1513,10 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
          built-in program that declares a `schedule` in mc-pm-data.js; every
          other case (custom, owner-published, or a built-in not yet given a
          schedule) falls through to #heroCard below, unchanged. -->
-    <div id="dayModule"><div id="dmBar"></div><div id="dmHero"></div><div id="dmBlock"></div></div>
+    <div id="dayModule"><div id="dmBar"></div><div id="dmHero"></div><div id="dmBlock"></div>
+      <!-- Fleet audit B-TOUR-007: #heroOffline lives in the hidden #heroCard
+           whenever this module shows, so the day module carries its own. -->
+      <div class="hero-offline" id="dayOffline" style="padding:0 12px 10px;">Available offline ✓</div></div>
     <!-- The fatigue chips live inside #heroCard, so they would vanish for any
          program showing the day module instead. Second target, same class —
          renderFatigue() paints every .hero-fatigue, so neither branch loses
@@ -1588,8 +1595,8 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
   </div>
 
   <!-- Daily Vitals strip (flagship-immersive-roadmap.md H3) — manual
-       sleep/resting-HR/readiness entry, its own Recovery ring. Hidden with
-       no entry logged yet, same convention as the two strips above. -->
+       sleep/resting-HR/readiness entry, its own Recovery ring. With no entry
+       in the last 36 hours it shows as a "Log today's vitals" prompt. -->
   <div class="vitals-strip" id="vitalsStrip">
     <!-- command-center-roadmap.md PR 2: the ring and its line open what the
          score is made of (mc-recovery-sheet.js). -->
@@ -2079,21 +2086,31 @@ document.getElementById('flagCount').textContent=document.querySelectorAll('#fla
 // ONLY mc_vitals_v1, never mc_workout_log_v1 — deliberately separate from
 // mc-readiness.js's per-muscle recovery reading elsewhere in the app (see
 // mc-vitals.js's own header for why this phase doesn't merge the two).
-// Hidden with no entry logged yet, same convention as the two strips above.
+// With no entry from the last 36 hours it offers Log instead (B-TRUTH-003).
 function paintVitalsStrip(){
   if(!window.MC_VITALS) return;
   const strip=document.getElementById('vitalsStrip');
   if(!strip) return;
   const score=MC_VITALS.recoveryScore();
-  if(score==null){ strip.classList.remove('show'); return; }
   const ringEl=document.getElementById('vtRing');
+  const vo=document.getElementById('vtOpen');
+  // Fleet audit B-TRUTH-003: the strip used to hide with no recent entry, and
+  // its Log button with it, so a first entry could never be made.
+  if(score==null){
+    if(ringEl) ringEl.innerHTML='';
+    document.getElementById('vtLine').textContent='Log today\u2019s vitals';
+    document.getElementById('vtSub').textContent='Sleep, resting heart rate, readiness';
+    if(vo){vo.setAttribute('aria-label','Log today\u2019s vitals');
+      vo.onclick=function(){const b=document.getElementById('vtLog'); if(b) b.click();};}
+    strip.classList.add('show');
+    return;
+  }
   if(ringEl && window.MC_CHART) ringEl.innerHTML=MC_CHART.ring(score,{size:40,stroke:4,color:'#2dd4bf'});
   const e=MC_VITALS.latest();
   const bits=[];
   if(e.sleepHrs!=null) bits.push(e.sleepHrs+'h sleep');
   if(e.restingHr!=null) bits.push(e.restingHr+' bpm resting');
   document.getElementById('vtLine').textContent=score+'% recovery';
-  const vo=document.getElementById('vtOpen');
   if(vo){vo.setAttribute('aria-label',score+'% recovery. Explain this figure.');
     vo.onclick=function(){if(window.MC_RECOVERY_SHEET)MC_RECOVERY_SHEET.vitals();};}
   document.getElementById('vtSub').textContent=bits.length?bits.join(' · '):'Recovery';
@@ -2594,10 +2611,10 @@ function renderHero(){
 // record still paints first (instant, no promise), and verify() then asks the
 // Cache API and corrects it either way.
 function updateHeroOffline(){
-  const el=document.getElementById('heroOffline');
-  if(!el||!activeProg||!window.MCOfflinePrefetch) return;
+  const els=['heroOffline','dayOffline'].map(x=>document.getElementById(x)).filter(Boolean);
+  if(!els.length||!activeProg||!window.MCOfflinePrefetch) return;
   const id=activeProg.id;
-  const paint=(on)=>{ el.classList.toggle('show', !!on); };
+  const paint=(on)=>{ els.forEach(el=>el.classList.toggle('show', !!on)); };
   const check=()=>{
     if(!MCOfflinePrefetch.verify) return;
     MCOfflinePrefetch.verify(id).then((v)=>{

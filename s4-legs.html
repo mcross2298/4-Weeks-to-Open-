@@ -263,7 +263,8 @@ if(typeof updateProgress!=="undefined")updateProgress();
       if (!nameEl) return;
       const origName = nameEl.dataset.orig || nameEl.textContent.trim();
       nameEl.dataset.orig = origName;
-      const url = 'exercise-library.html?replace=' + encodeURIComponent(origName);
+      const url = 'exercise-library.html?replace=' + encodeURIComponent(origName) +
+        '&from=' + encodeURIComponent(location.pathname.split('/').pop() || 's4-legs.html');
       var q = 'Replace "' + origName.substring(0,40) + '"? This opens the Exercise Library.';
       (window.MC_SHEET?MC_SHEET.confirm(q,{ok:'Open library'}):Promise.resolve(window.confirm(q))).then(function (ok) { if (ok) window.location.href = url; });
     }, 600);
