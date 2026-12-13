@@ -497,6 +497,15 @@
       setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},350);
     }
 
+    // A tap on the backdrop closes the sheet and keeps the session. mc-sheet.js
+    // closes a sheet with exactly this click when Escape or Back is pressed,
+    // and before this the next thing it tried was the cancel control, which
+    // here is Exit & discard (fleet audit B-TAP-005).
+    el.addEventListener('click',function(e){
+      if(e.target!==el)return;
+      closeSheet();                       // the session clock keeps running
+    });
+
     // Exit & discard — mc-finish.js's _FW.discard() owns the real purge
     // (session state, today's setlog draft, activity resume pointer); this
     // sheet only stops its own timer and gets out of the way.

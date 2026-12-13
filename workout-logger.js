@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 3985
-     mc-classify.js @ line 4645
-     mc-suggest.js @ line 4781
-     mc-chart.js @ line 5410
-     mc-exercise-trends.js @ line 5697
-     mc-cues-data.js @ line 6039
-     mc-cues.js @ line 6189
-     mc-rep-progress.js @ line 6279
-     mc-superset-hop.js @ line 6426
+     mc-session.js @ line 4015
+     mc-classify.js @ line 4675
+     mc-suggest.js @ line 4811
+     mc-chart.js @ line 5440
+     mc-exercise-trends.js @ line 5727
+     mc-cues-data.js @ line 6069
+     mc-cues.js @ line 6219
+     mc-rep-progress.js @ line 6309
+     mc-superset-hop.js @ line 6456
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -622,6 +622,22 @@ try {
       if (r.entry == null) { dropSet(s, r); return; }
       if (!s[r.k]) s[r.k] = [];
       var sess = s[r.k][0];
+      // B-ENG-008: a journal record from last night belongs to its own day's
+      // session, which may sit beneath one already logged today.
+      if (sess && sess.d !== r.d) {
+        var older = sessFor(s[r.k], r.d);
+        if (older) { older.sets[r.sn] = r.entry; return; }
+        if (isoDay(r.d) && isoDay(sess.d) && r.d < sess.d) {
+          var pos = 0;
+          while (pos < s[r.k].length && isoDay(s[r.k][pos].d) && s[r.k][pos].d > r.d) pos++;
+          if (pos >= 5) return;                             // older than the five kept
+          var mid = { d: r.d, sets: {}, ts: r.ts || Date.now() };
+          mid.sets[r.sn] = r.entry;
+          s[r.k].splice(pos, 0, mid);
+          s[r.k] = s[r.k].slice(0, 5);
+          return;
+        }
+      }
       if (!sess || sess.d !== r.d) {
         // EN-10 / FIX-06: `d` WAS a day label with no year, so a merge across
         // two devices had nothing to order by and its five-session cap fell
@@ -644,13 +660,24 @@ try {
   // five-session cap does not spend a slot on one.
   function dropSet(s, r) {
     var list = s[r.k];
-    var top = Array.isArray(list) ? list[0] : null;
-    if (!top || top.d !== r.d || !top.sets || !(r.sn in top.sets)) return;
+    var top = Array.isArray(list) ? sessFor(list, r.d) : null;
+    if (!top || !top.sets || !(r.sn in top.sets)) return;
     delete top.sets[r.sn];
     if (!Object.keys(top.sets).length) {
-      list.shift();
+      list.splice(list.indexOf(top), 1);
       if (!list.length) delete s[r.k];
     }
+  }
+  function isoDay(d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d); }
+  function sessFor(list, d) {
+    for (var i = 0; i < (list || []).length; i++) if (list[i] && list[i].d === d) return list[i];
+    return null;
+  }
+  // The day before a YYYY-MM-DD stamp, in local time.
+  function dayBefore(d) {
+    if (!isoDay(d)) return null;
+    var x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) - 1);
+    return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2);
   }
 
   // forget() drops recent records for a page. Discard needs it: without it
@@ -824,13 +851,15 @@ try {
           t.onerror = t.onabort = function () { resolve([]); };
         } catch (e) { resolve([]); }
       }).then(function (recs) {
-        var today = dayStamp(), store = st(), stale = [], todo = [];
+        // Today's records, and last night's (B-ENG-008): a set ticked at
+        // 23:58 whose write was lost must survive the app reopening at 00:01.
+        var today = dayStamp(), yday = dayBefore(today), store = st(), stale = [], todo = [];
         recs.forEach(function (r) {
           if (!r || !r.k || r.sn == null) return;
-          if (r.d !== today) { stale.push(r.id); return; }
+          if (r.d !== today && r.d !== yday) { stale.push(r.id); return; }
           if (r.k.indexOf(PID + '|') !== 0) return;          // another page's: it replays there
-          var top = Array.isArray(store[r.k]) ? store[r.k][0] : null;
-          var cur = (top && top.d === r.d && top.sets) ? top.sets[r.sn] : null;
+          var top = Array.isArray(store[r.k]) ? sessFor(store[r.k], r.d) : null;
+          var cur = (top && top.sets) ? top.sets[r.sn] : null;
           if (r.entry == null) { if (cur && !(cur.t > r.ts)) todo.push(r); }
           else if (!cur || (cur.t || 0) < r.ts) todo.push(r);
         });
@@ -843,6 +872,7 @@ try {
           // Repaint what is already on screen; anything built later reads the
           // repaired store through the usual restore.
           todo.forEach(function (r) {
+            if (r.d !== today) return;                       // last night's: in the store, not on today's screen
             var exId = r.k.slice(PID.length + 1);
             // A week slot ("2@3") is set 2's row, and only on week 3's screen.
             if (String(r.sn).indexOf('@') >= 0 && slotFor(lsess(exId) && lsess(exId).sets, baseSn(r.sn), weekTag()) !== String(r.sn)) return;

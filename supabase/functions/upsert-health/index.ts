@@ -10,6 +10,12 @@
 // what is deployed; nothing was cleaned up on the way in, so this file can be
 // trusted as the record of what actually runs.
 //
+// CHANGED 2026-12-13 (fleet audit B-DB-001), NOT YET DEPLOYED: healthRow()
+// (health-row.mjs) writes only the fields an upload carries, validates them and reads
+// the date as a New York day. Until the owner redeploys upsert-health, the
+// live function is the earlier body, which wrote NULL over any field an
+// upload left out.
+//
 //   POST /functions/v1/upsert-health
 //   Header: Authorization: Bearer <user JWT>
 //   Body:   { date, steps?, resting_heart_rate?, hrv_ms?, sleep_hours?,
@@ -42,6 +48,8 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { healthRow } from './health-row.mjs';
+
 
 Deno.serve(async (req: Request) => {
   // Only allow POST
@@ -55,11 +63,6 @@ Deno.serve(async (req: Request) => {
     body = await req.json();
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON body' }), { status: 400 });
-  }
-
-  // Require date
-  if (!body.date) {
-    return new Response(JSON.stringify({ error: 'Missing required field: date' }), { status: 400 });
   }
 
   // Get user from JWT (verify_jwt: true means this is already validated)
@@ -81,17 +84,12 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
   }
 
-  // Upsert the health row for this user+date
-  const payload = {
-    user_id: user.id,
-    date: body.date,
-    steps: body.steps ?? null,
-    resting_heart_rate: body.resting_heart_rate ?? null,
-    hrv_ms: body.hrv_ms ?? null,
-    sleep_hours: body.sleep_hours ?? null,
-    active_calories: body.active_calories ?? null,
-    updated_at: new Date().toISOString()
-  };
+  // Upsert only the fields this upload carries (health-row.mjs).
+  const built: { row?: Record<string, unknown>; error?: string } = healthRow(body, user.id, new Date().toISOString());
+  if (built.error) {
+    return new Response(JSON.stringify({ error: built.error }), { status: 400 });
+  }
+  const payload = built.row as Record<string, unknown>;
 
   const { error } = await supabase
     .from('daily_health')
@@ -102,7 +100,7 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 });
   }
 
-  return new Response(JSON.stringify({ ok: true, date: body.date }), {
+  return new Response(JSON.stringify({ ok: true, date: payload.date }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' }
   });

@@ -67,7 +67,9 @@ const LEGACY_BANNED = [
 ];
 
 const HAS_MC_TIMER = /<script\s+src="mc-timer\.js"><\/script>/;
-const LOCAL_TMR_DECL = /^[ \t]*(?:const|var)\s+TMR\s*=/m;
+// Any declaration of TMR, wherever it sits on its line (fleet audit B-TRUTH-005:
+// `<script>const TMR={}` on one line and `let TMR` both used to pass).
+const LOCAL_TMR_DECL = /(?:^|[\s;{}>(])(?:const|let|var)\s+TMR\s*=/m;
 const ORPHAN_CHIP = /rest-timer idle/;
 
 const pages = fs.readdirSync(ROOT)
@@ -92,7 +94,7 @@ for (const p of pages) {
   if (hasSharedTimer && hasLocalTmr) {
     bad++;
     console.error(`::error file=${p}::loads mc-timer.js AND declares a local ` +
-      `"const/var TMR" — two top-level TMR declarations in one document throw ` +
+      `"const/let/var TMR" — two top-level TMR declarations in one document throw ` +
       `a SyntaxError the moment the second one parses. Delete the local copy; ` +
       `see tools/check-one-timer.js.`);
   }

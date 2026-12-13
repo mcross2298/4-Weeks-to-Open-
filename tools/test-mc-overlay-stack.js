@@ -158,6 +158,42 @@ async function reachable(page, sel) {
     }
   }
 
+  // ── 6. Escape and Back on "Finish and log workout?" keep the session (fleet audit B-TAP-005) ──
+  // mc-sheet.js closes a sheet by clicking its backdrop, then its cancel
+  // control; the recap had no backdrop close, so its cancel control,
+  // "Exit & discard", was what Escape and Back pressed.
+  for (const how of ['Escape', 'Back']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route(/fonts\.(googleapis|gstatic)\.com|supabase\.co/, (r) => r.abort());
+    await page.goto(BASE + '/program-guide.html');
+    await page.goto(BASE + '/mm-p1.html?day=1');
+    await page.waitForSelector('.ex-card .mcl-row', { timeout: 15000 });
+    await page.waitForTimeout(800);
+    const row = page.locator('.ex-card').first().locator('.mcl-row').first();
+    await row.scrollIntoViewIfNeeded();
+    const inp = row.locator('input');
+    await inp.nth(0).fill('135'); await inp.nth(1).fill('5');
+    await row.locator('.mcl-ck').click();
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window._FW && window._FW.open());
+    await page.waitForSelector('#fwRecap.open', { timeout: 5000 });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.MC_SHEET && MC_SHEET.check());
+    if (how === 'Back') await page.goBack().catch(() => {}); else await page.keyboard.press('Escape');
+    await page.waitForTimeout(900);
+    const st = await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}');
+      const sets = Object.keys(s).reduce((n, k) => n + (s[k] || []).reduce((m, x) => m + (x && x.sets ? Object.keys(x.sets).length : 0), 0), 0);
+      const recap = document.getElementById('fwRecap');
+      return { page: location.pathname.split('/').pop(), recapOpen: !!recap && recap.classList.contains('open'),
+        discardAsked: !!document.querySelector('.mcsh-overlay [role="alertdialog"], .mcsh-overlay[role="alertdialog"]'),
+        sets, ticked: document.querySelectorAll('.mcl-ck.done').length };
+    }).catch(() => ({ page: '?' }));
+    check(st.page === 'mm-p1.html' && st.recapOpen === false && !st.discardAsked && st.sets === 1 && st.ticked === 1,
+      `mm-p1.html: ${how} on "Finish and log workout?" closes it and keeps the session — ${JSON.stringify(st)}`);
+    await page.close();
+  }
+
   await browser.close();
   console.log(`\n${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);

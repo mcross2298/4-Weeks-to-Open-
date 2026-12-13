@@ -123,6 +123,7 @@ node tools/test-mc-setlog-concurrency.js http://localhost:8080  # two-tab set-lo
 node tools/test-mc-store-resilience.js http://localhost:8080    # corrupt-store shapes, 5 pages (FIX-04, L-03)
 node tools/test-mc-crash-recovery.js http://localhost:8080      # process kill + cloud rehydrate (FIX-02, L-02)
 node tools/test-mc-crash-journal.js http://localhost:8080       # SIGKILL 300 ms after a tick/untick: the IndexedDB journal puts it back (R1 step 9, T2.2)
+node tools/test-mc-journal-midnight.js http://localhost:8080    # a tick lost at 23:58 comes back after midnight, under last night's session (fleet audit B-ENG-008)
 node tools/test-mc-session-durability.js http://localhost:8080 [--part=a|b]  # week round trip, mid-rest refresh, focused draft, untick, Finish, import, wake lock, rest-end bar, add set/skip, reorder, sheets, Back (flagship readiness R1/R2/R5)
 node tools/check-tap-intent.js http://localhost:8080          # an in-card control never also checks the card off; dialogs above nav/hop bar; Session Complete fits 320x568 (QA collision audit)
 node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1; ratchet in tools/touch-budgets.json (UX review #3)
@@ -162,6 +163,7 @@ node tools/check-workout-log-writers.js # every write to mc_workout_log_v1 goes 
 node tools/check-push-chain.js         # the notification opt-in chain is reachable end to end (Phase 1.1)
 node tools/test-mc-push.js             # a subscription made under an old VAPID key is replaced on load (key rotation, 2026-10-26)
 node tools/test-check-deploy-artifact.js # the Rolodex leak scan: only a 404 is absent, a 5xx/network error is retried then 'unverified' (live QA, 2026-11-19)
+node tools/test-upsert-health.js       # Apple Health upload: only sent fields written, validated, New York day (fleet audit B-DB-001)
 node tools/check-docs-currency.js      # the tour renders; every non-licensed program has its guide; module list pinned
 node tools/check-store-coverage.js     # store-registry.json vs mc-sync.js STORES / mc-export.js KEYS
 node tools/check-edge-config.js       # supabase/config.toml states verify_jwt for every function; food/parse-food anon-key guard (FLEET-SB-004)

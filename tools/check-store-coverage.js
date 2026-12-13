@@ -69,9 +69,16 @@ const usedKeys = new Map();                     // key -> first file seen in
 for (const f of sourceFiles) {
   let text;
   try { text = read(f); } catch (e) { continue; }
-  const re = /['"](mc_[A-Za-z0-9_]+)['"]/g;
+  // An mc_ literal, including a per-page prefix written as 'mc_x|' + id
+  // (fleet audit B-WIRE-001: the old pattern stopped at the '|', so
+  // mc_swap_suggest| was never seen) ...
+  const re = /['"](mc_[A-Za-z0-9_]+\|?)['"]/g;
   let m;
   while ((m = re.exec(text))) if (!usedKeys.has(m[1])) usedKeys.set(m[1], f);
+  // ... and any literal key handed straight to Web Storage, whatever its
+  // name: hv_week_collapsed was a store this gate could not see at all.
+  const ws = /\b(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*['"]([^'"]+)['"]/g;
+  while ((m = ws.exec(text))) if (!usedKeys.has(m[1])) usedKeys.set(m[1], f);
 }
 const matchesPrefix = k => prefixList.some(p => k.indexOf(p) === 0 || p.indexOf(k) === 0);
 
