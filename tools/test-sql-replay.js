@@ -35,11 +35,11 @@ const DIR = path.resolve(__dirname, '../supabase');
 // own below, so both paths are held to the same rules.
 const SKIP = new Set(['phase20-ops-nightly-cron.sql', 'apply-pm-backend.sql']);
 // Base schema first, then the numbered phases in numeric order, then the
-// unnumbered add-ons, then the hardening pass that rewrites existing policies.
+// unnumbered add-ons, then the hardening passes: policies, then grants.
 function order(files) {
   const num = f => { const m = /^phase(\d+)/.exec(f); return m ? parseInt(m[1], 10) : null; };
   const first = ['schema.sql', 'daily-health.sql', 'foods.sql'];
-  const last = ['rls-perf-hardening.sql'];
+  const last = ['rls-perf-hardening.sql', 'grants-hardening.sql'];
   const phases = files.filter(f => num(f) != null).sort((a, b) => num(a) - num(b) || a.localeCompare(b));
   const rest = files.filter(f => num(f) == null && !first.includes(f) && !last.includes(f)).sort();
   return first.filter(f => files.includes(f)).concat(phases, rest, last.filter(f => files.includes(f)));
@@ -117,6 +117,30 @@ function ok(name, cond, detail) {
   ok('a signed-in user cannot make themselves an admin', !ins.ok, 'the insert succeeded');
   const read = await as('anon', null, `select count(*)::int as n from public.admins`);
   ok('anon cannot read the admin list', !read.ok || read.r.rows[0].n === 0, read.ok ? 'rows visible' : '');
+
+  // Fleet audit A-DB-010 / FLEET-SB-007: grants match the policies.
+  const CATALOG = ['foods', 'naming_overrides', 'program_overrides', 'published_exercises', 'published_programs'];
+  const anonGrants = (await db.query(`select table_name || ':' || privilege_type as k
+    from information_schema.role_table_grants
+   where grantee = 'anon' and table_schema = 'public' order by 1`)).rows.map(r => r.k);
+  const anonBad = anonGrants.filter(k => { const [t, p] = k.split(':'); return !(CATALOG.includes(t) && p === 'SELECT'); });
+  ok('anon holds only SELECT, and only on the five catalog tables', anonBad.length === 0, anonBad.join(', '));
+  const anonMissing = CATALOG.filter(t => !anonGrants.includes(t + ':SELECT'));
+  ok('signed-out pages can still read every catalog table', anonMissing.length === 0, anonMissing.join(', '));
+  const authBad = (await db.query(`select table_name || ':' || privilege_type as k
+    from information_schema.role_table_grants
+   where grantee = 'authenticated' and table_schema = 'public'
+     and privilege_type in ('TRUNCATE', 'REFERENCES', 'TRIGGER') order by 1`)).rows.map(r => r.k);
+  ok('authenticated holds no TRUNCATE, REFERENCES or TRIGGER', authBad.length === 0, authBad.join(', '));
+  const trunc = await as('anon', null, `truncate public.workout_logs`);
+  ok('anon cannot truncate a user table', !trunc.ok, 'the truncate succeeded');
+  const cat = await as('anon', null, `select count(*)::int as n from public.published_programs`);
+  ok('anon can still read published programs', cat.ok, cat.ok ? '' : cat.e.message);
+  await db.exec('create table public.__grant_probe (id int)');
+  const probeG = (await db.query(`select count(*)::int as n from information_schema.role_table_grants
+    where table_name = '__grant_probe' and (grantee = 'anon' or (grantee = 'authenticated' and privilege_type = 'TRUNCATE'))`)).rows[0].n;
+  ok('a new table gets no anon grant and no authenticated TRUNCATE', probeG === 0, probeG + ' grants');
+  await db.exec('drop table public.__grant_probe');
 
   // The consolidated script, on a fresh stand-in.
   const db2 = fresh();
