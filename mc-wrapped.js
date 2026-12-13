@@ -110,14 +110,28 @@
       if (t >= p.from && t <= p.to) s.maxes++;
     });
 
-    // training days + longest streak inside the period
+    // training days + longest streak inside the period. Fleet audit
+    // B-WIRE-004: counted by the rule the dashboard's streak uses
+    // (mc-streak.js history mode) — a weekday the athlete historically rests
+    // on neither counts nor breaks a run — so a Mon-Fri athlete's best is not
+    // capped at 5 here while Home shows 20. With no established pattern it
+    // falls back to consecutive calendar days, and says so in its unit.
     var days = act.days || {};
+    var pattern = null;
+    try { if (window.MCBridge && MCBridge.likelyTrainingDays) pattern = MCBridge.likelyTrainingDays(); } catch (e) {}
+    var CODES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    var usePattern = !!pattern && CODES.some(function (c) { return pattern[c]; });
+    s.streakUnit = usePattern ? 'workout' : 'day';
     var run = 0, cur = new Date(p.from);
     while (cur.getTime() <= p.to) {
       var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') +
                 '-' + String(cur.getDate()).padStart(2, '0');
-      if (days[key]) { s.days++; run++; if (run > s.streak) s.streak = run; }
-      else run = 0;
+      var restDay = usePattern && !pattern[CODES[(cur.getDay() + 6) % 7]];
+      if (days[key]) s.days++;
+      if (!restDay) {
+        if (days[key]) { run++; if (run > s.streak) s.streak = run; }
+        else run = 0;
+      }
       cur = new Date(cur.getTime() + DAY);
     }
     return s;
@@ -131,7 +145,7 @@
       ['🏋️', s.workouts + ' workouts', s.days + ' training days'],
       ['🔩', s.sets + ' sets logged', fmtTons(s.tonnage) + ' lb moved'],
     ];
-    if (s.streak > 1) out.push(['🔥', s.streak + '-day best streak', '']);
+    if (s.streak > 1) out.push(['🔥', s.streak + '-' + (s.streakUnit || 'day') + ' best streak', '']);
     if (s.topPr) out.push(['🏆', s.prs + ' PRs', 'biggest: ' + s.topPr.name + ' · ' + s.topPr.w + ' lb']);
     else if (s.prs) out.push(['🏆', s.prs + ' PRs', '']);
     if (s.maxes) out.push(['🥇', s.maxes + ' verified max' + (s.maxes > 1 ? 'es' : ''), 'tested in Max-Out Mode']);

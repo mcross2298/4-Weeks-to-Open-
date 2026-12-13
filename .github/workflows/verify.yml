@@ -532,6 +532,11 @@ jobs:
         # This is the gate that makes that class of drift impossible to reland.
         run: node tools/check-store-coverage.js
 
+      - name: Edge Function config (verify_jwt stated for every function; anon-key guard)
+        # Fleet audit FLEET-SB-004 / B-SEC-003: nothing recorded which functions
+        # are deliberately public, so a hand redeploy could flip one either way.
+        run: node tools/check-edge-config.js
+
       - name: Settings scope tags (every switch says This phone / Account, and it is true)
         # Settings review Phase 1: a tag is checked against store-registry.json's
         # sync flag, so a store that starts syncing cannot keep a "This phone" tag.

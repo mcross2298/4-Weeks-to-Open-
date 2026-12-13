@@ -8,7 +8,7 @@
 // {query, qty, unit} — it never supplies nutrition numbers itself, so macro
 // data always stays grounded in the real food database, never invented.
 //
-// No authentication beyond the Supabase anon apikey (matches the `food`
+// Callers must present this project's anon key (allowed() below; matches the `food`
 // function's precedent) — parsing free text touches no private user data,
 // and the nutrition tracker is deliberately usable signed-out. Input length
 // and item count are capped to bound cost and abuse given there's no
@@ -58,8 +58,36 @@ const PARSE_TOOL = {
   },
 };
 
+// Fleet audit B-SB-003 / B-SEC-003: the function was open to anyone, and
+// every call spends the owner's Anthropic key. Same guard as food/index.ts
+// (tools/check-edge-config.js holds the two copies identical).
+// It now answers only callers presenting this project's anon key, as both
+// apps do (mc-foodapi.js, the Cookbook's tracker-foodapi.js). That is the
+// same bar verify_jwt=true sets, kept here too so a redeploy that drops the
+// setting cannot reopen it (supabase/config.toml records it).
+// The signature itself is checked by the platform (verify_jwt = true); this
+// also accepts a token for this project by its claims, in case the injected
+// key is in the newer publishable format rather than the legacy JWT.
+const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
+const PROJECT_REF = ((Deno.env.get("SUPABASE_URL") || "").match(/^https:\/\/([a-z0-9]+)\./) || [])[1] || "";
+function claims(token: string): Record<string, unknown> | null {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+  } catch (_) { return null; }
+}
+export function allowed(headers: Headers, anonKey = ANON_KEY, ref = PROJECT_REF): boolean {
+  const key = headers.get("apikey") || "";
+  const bearer = (headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (anonKey && (key === anonKey || bearer === anonKey)) return true;
+  const c = claims(bearer) || claims(key);
+  return !!(c && ref && c.ref === ref && (c.role === "anon" || c.role === "authenticated"));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  if (!allowed(req.headers)) return json({ error: "unauthorized" }, 401);
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   let body: { text?: string };

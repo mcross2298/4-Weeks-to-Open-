@@ -117,13 +117,47 @@ let act = B.recentActivity();
 ok('workoutsThisWeek counted', act.workoutsThisWeek >= 1);
 eq('recentWorkouts mapped', act.recentWorkouts[0].name, 'Back & Traps');
 
+// 3b. Fleet audit B-WIRE-004: the streak skips the athlete's historical rest
+// weekdays, the rule mc-streak.js applies in MC Training. Four weeks of
+// Mon-Fri training is a 20-ish workout streak, not a 0-5 calendar run, and a
+// missed training weekday still ends it.
+(function () {
+  const isWeekday = d => d.getDay() >= 1 && d.getDay() <= 5;
+  const daysBack = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+  function fixture(skip) {
+    const act = {}, log = [];
+    let expected = 0;
+    for (let i = 28; i >= 1; i--) {
+      const d = daysBack(i);
+      if (!isWeekday(d)) continue;
+      if (skip && i === skip) { expected = 0; continue; }
+      act[dayKey(d)] = true; expected++;
+      log.push({ id: 'w|' + i, pageId: 'x.html', workoutName: 'W', date: d.toISOString() });
+    }
+    return { store: { 'mc_activity': JSON.stringify({ days: act }), 'mc_workout_log_v1': JSON.stringify(log.reverse()) }, expected };
+  }
+  let f = fixture(0);
+  let wk = loadBridge(f.store, undefined).todaysWorkout();
+  eq('Mon-Fri for 4 weeks: weekends skipped, every workout counts', wk.streak, f.expected);
+  eq('Mon-Fri streak is counted in workouts', wk.streakUnit, 'workout');
+  ok('Mon-Fri streak is longer than any calendar run could be', wk.streak > 5);
+  // Miss one training weekday ten-plus days back: only the workouts after it count.
+  let skip = 0;
+  for (let i = 14; i >= 10; i--) if (isWeekday(daysBack(i))) { skip = i; break; }
+  f = fixture(skip);
+  wk = loadBridge(f.store, undefined).todaysWorkout();
+  eq('a missed training weekday ends the streak', wk.streak, f.expected);
+  ok('the missed day really shortened it', f.expected < fixture(0).expected);
+  eq('recentActivity carries the same streak', loadBridge(f.store, undefined).recentActivity().streak, f.expected);
+})();
+
 // 4. Signed-out / empty degrades cleanly (no cross-app keys present).
 B = loadBridge({}, undefined);
 eq('todaysMeals -> []', B.todaysMeals(), []);
 eq('macroTargets -> null', B.macroTargets(), null);
 eq('recentWorkouts -> []', B.recentWorkouts(), []);
 eq('today() shape intact', B.today(),
-  { meals: [], workout: { trainedToday: false, streak: 0, last: null }, targets: null, expenditure: 0, strain: null });
+  { meals: [], workout: { trainedToday: false, streak: 0, streakUnit: 'day', last: null }, targets: null, expenditure: 0, strain: null });
 eq('energyToday() with no MC_STRAIN loaded -> zeroed/null, not a throw', B.energyToday(), { kcal: 0, strain: null });
 eq('likelyTrainingDays -> {} with no log', B.likelyTrainingDays(), {});
 
