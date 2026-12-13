@@ -3184,3 +3184,10 @@ body.cond-elite input::placeholder{color:var(--c-muted);opacity:1;}
     text-shadow:none;
   }
 }
+
+/* Fleet audit B-PLAT-005: the round controls used mid-set (Set Complete,
+   Burnout Complete, the burnout's Swap and + Log Set) clear the 48px floor. */
+body.cond-elite .pstep-complete,
+body.cond-elite .burn-complete,
+body.cond-elite .bp-swap,
+body.cond-elite .burn-chunk-add button { min-height: 48px; }

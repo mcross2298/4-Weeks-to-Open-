@@ -83,6 +83,25 @@ function ok(name, cond, detail) {
      where n.nspname = 'public' and c.relkind = 'r' and not c.relrowsecurity order by 1`)).rows.map(r => r.relname);
   ok('every public table has row-level security', noRls.length === 0, noRls.join(', '));
 
+  // Fleet audit B-DB-003: the replay must give the LIVE policy set, not just
+  // "RLS on". supabase/live-policies.json is read from the live project's
+  // pg_policies (table|policy|command); a policy made in the dashboard and
+  // never written back, or one the repo drops that live still has, fails here.
+  const want = JSON.parse(fs.readFileSync(path.join(DIR, 'live-policies.json'), 'utf8')).policies;
+  const got = (await db.query(`select tablename || '|' || policyname || '|' || cmd as k
+    from pg_policies where schemaname = 'public' order by 1`)).rows.map(r => r.k);
+  const missing = want.filter(k => !got.includes(k)), extra = got.filter(k => !want.includes(k));
+  ok('the replay builds every live policy', missing.length === 0, 'missing: ' + missing.join(', '));
+  ok('the replay builds no policy live does not have', extra.length === 0, 'extra: ' + extra.join(', '));
+
+  // B-DB-003: the live-only objects now in supabase/live-parity.sql.
+  const trg = (await db.query(`select 1 from pg_trigger where tgname = 'daily_health_updated_at'`)).rows.length;
+  ok('daily_health keeps updated_at current (daily_health_updated_at trigger)', trg === 1);
+  await db.exec('create table public.__rls_probe (id int)');
+  const probe = (await db.query(`select relrowsecurity from pg_class where oid = 'public.__rls_probe'::regclass`)).rows[0];
+  ok('a new public table gets row-level security on its own (ensure_rls)', !!(probe && probe.relrowsecurity));
+  await db.exec('drop table public.__rls_probe');
+
   async function as(role, uid, sql) {
     await db.exec('begin');
     try {
