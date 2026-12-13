@@ -30,12 +30,12 @@
       title:"Your Dashboard at a glance",
       tagline:"The dashboard is your hub. Three zones, one bottom tab bar — learn these and you can reach anything.",
       scene:{glyph:'⚡',caption:'Current Program · Training Tools · bottom tabs',color:'rgba(212,175,55,0.3)',glow:'rgba(212,175,55,0.14)'},
-      narration:"Start at the top: your Current Program hero card, with the search icon right beside the calendar and theme toggle. Below the hero, the Training Tools grid — Library, Logs, Build Your Own, Program Guide, and this tour. And pinned to the bottom: Dashboard, Programs, Conditioning, Nutrition and History. That bar is the same on every screen and follows you everywhere.",
+      narration:"Start at the top: your Current Program hero card, with the search icon right beside the calendar and theme toggle. Below the hero, the Training Tools grid — Exercise Library, Build Your Own, Quick Pump, Program Builder, Program Guide, Max-Out Calculator, Stats, MC Wrapped, and this tour. And pinned to the bottom: Dashboard, Programs, Conditioning, Nutrition and History. That bar is the same on every screen and follows you everywhere.",
       steps:[
         {tx:"<b>Top-right — Search:</b> tap the 🔍 icon on any tab to search your own lifts (each with your last and best set), every program, the conditioning routines and the full exercise catalog at once — tap a result to jump straight there."},
         {tx:"<b>Top — Current Program:</b> the program you've pinned shows here with its splits. Its card breathes with a soft glow in the program's colour, the one card on the app that moves, so you can always spot what you're running."},
         {tx:"<b>Just below it:</b> two quiet rows, <b>Trained this week</b> and <b>Last session</b> (date and sets). Tap Last session to open your logs."},
-        {tx:"<b>Middle — Training Tools:</b> your 2×2 grid of power tools (plus this Quick Tour)."},
+        {tx:"<b>Middle — Training Tools:</b> Exercise Library, Build Your Own, Quick Pump, Program Builder, Program Guide, Max-Out Calculator, Stats and MC Wrapped (plus this Quick Tour). Your workout history is <span class='tap'>History</span> in the bottom bar."},
         {tx:"<b>Bottom tabs:</b> <span class='tap'>Dashboard</span> · <span class='tap'>Programs</span> · <span class='tap'>Conditioning</span> · <span class='tap'>Nutrition</span> · <span class='tap'>History</span> — the same five on every screen, always one tap away. The tab you're on is lit in gold. <b>Stats</b> is in Training Tools here, and at the top of History."},
         {tx:"<b>A finished workout</b> (tap one in History) shows every lift beside the <b>last time</b> you did it — top set, total reps, and how much the top weight moved. Tap the line to open that earlier workout, or the lift's name to open its history."},
         {tx:"<b>🤖 Coach Note:</b> tap to expand this collapsed card for a short AI read on your last 30 days — a headline summary plus chips for any per-lift flags, muscle-volume warnings, and swap ideas. Signed-in only; refreshes once a day."},
@@ -76,7 +76,7 @@
       scene:{glyph:'🏋️',caption:'Programs tab → category → split → today’s workout',color:'rgba(139,92,246,0.35)',glow:'rgba(139,92,246,0.14)'},
       narration:"Tap Programs on the bottom bar. You'll see the color-coded programs — Flagship tier: Strength & Supersets, Project Muscle Confusion, Mike Cross' Favorites, Everything Under the Kitchen Sink, The Modality Matrix, and the High-Volume Training Template"+
         /* MARKET:STRIP influencer-tour START */
-        "; Influencer tier: STNDR, Daily Pump, Daily Gainz, PSU Football"+
+        "; Influencer tier: STNDR, Daily Pump, Daily Gainz, PSU Football, Foundational Fitness"+
         /* MARKET:STRIP influencer-tour END */
         ". Tap one, pick a split, and you're on the workout page with every exercise laid out.",
       steps:[
@@ -174,11 +174,11 @@
       eyebrow:'Module 6 · ⭐ Core skill',
       title:"Finish Workout, PRs & live summary",
       tagline:"As you check off sets, a live stat strip tracks your session. Finishing logs it — PRs and all.",
-      scene:{glyph:'🏆',caption:'Live timer + sets done → Summary → Finish → PRs logged',color:'rgba(212,175,55,0.32)',glow:'rgba(212,175,55,0.14)'},
-      narration:"The moment you check your first set, a timer and a sets-done counter come alive at the top. Tap Summary anytime to see your session take shape. When you're done, hit Finish Workout — the app saves the session, counts your sets, and flags any personal records you just set. That's how PRs get earned.",
+      scene:{glyph:'🏆',caption:'Live timer + sets done → set counter → Finish → PRs logged',color:'rgba(212,175,55,0.32)',glow:'rgba(212,175,55,0.14)'},
+      narration:"The moment you check your first set, a timer and a sets-done counter come alive at the top. Tap the set counter (it reads like 1/46) anytime to see your session take shape. When you're done, hit Finish Workout — the app saves the session, counts your sets, and flags any personal records you just set. That's how PRs get earned.",
       steps:[
         {tx:"Check off sets — the <b>sticky stat strip</b> tracks duration + total sets live. The small gold ring beside the count fills as you go, the same ring Home uses for your week."},
-        {tx:"Tap <span class='tap'>Summary</span> to expand your in-progress session card."},
+        {tx:"Tap the <span class='tap'>set counter</span> (it reads like <b>1/46</b>) to open your in-progress session summary."},
         {tx:"Tap <span class='tap'>Finish / Exit</span>, then <b>Log workout</b> on the confirm dialog — <b>PRs are detected and saved automatically</b>. Changed your mind, or opened it by accident? <b>Exit &amp; discard</b> asks you to confirm exactly how many sets you're about to lose, then backs out with nothing saved to your history. Discarded by mistake? The dashboard offers a one-tap <b>Restore discarded workout</b> banner right after — it goes away once you log a new workout, so use it right away."},
         {tx:"The Session Complete screen adds a gold <b>Strain ring</b> with your estimated <b>calories burned</b> in the middle — a real estimate from the weight you actually moved, your logged bodyweight, and session length, not a flat guess. The ring reads your <b>strain for the day (0–21)</b> against your own recent training, not anyone else's — it needs a few sessions of history before it can compare, so it starts quiet on a brand-new account and fills in as you log more."},
         {tx:"Right below that, a gold <b>Refuel</b> card recommends a single-feeding <b>protein target</b> (plus the session's calories) sized to what you just did — harder sessions bump the number up. Tap <span class='tap'>Find a recipe →</span> to jump straight into Mike's Cookbook with a search already sized to hit it."}
@@ -192,7 +192,7 @@
       scene:{glyph:'📊',caption:'Workouts · Sets Logged · PRs Set — your full training record',color:'rgba(212,175,55,0.3)',glow:'rgba(212,175,55,0.12)'},
       narration:"Open History from the bottom bar. Up top: three running totals — workouts, sets logged, and PRs set. Your Active program comes next, with the week and day you're on, how many training days are done, and this week's lift days and sets against the plan, then its sessions, grouped by week. Everything else is under Standalone. Each card is named for the split you lifted, and each lift on it shows an arrow against the same program day last time: up, the same, or down, with the figure. Records are named: a weight PR, a rep PR or a volume PR. Older weeks fold to one line. Tap a card to open that exact workout, set by set. This is your proof of work and your roadmap for next time.",
       steps:[
-        {tx:"Dashboard → <span class='tap'>📊 Workout Logs</span> tile."},
+        {tx:"Tap <span class='tap'>History</span> in the bottom bar."},
         {tx:"Read your <b>three-stat bar</b>: Workouts · Sets Logged · PRs Set. Tap any of the three to see exactly how it is counted — the same on Stats."},
         {tx:"At the top is your <b>Active program</b>: how far through the block you are (week, day and training days done) and what's <b>up next</b>. Under that, <b>This week</b> counts the lift days and sets you've done against the program's listed ones, with your top muscles; tap it for sets per muscle and each day's planned vs done. Then every session you've logged for it. Everything else — other programs, custom workouts, one-offs — is under <b>Standalone</b>. Both are grouped by week, and live sessions appear even before you tap Finish."},
         {tx:"Each card is named for the <b>split you lifted</b> — <b>Chest</b>, <b>Legs</b>, <b>Push Day</b> — with the program in small text under it, then the date and one line per exercise with your <b>best set</b>. Train more than one program? Tap a <span class='tap'>filter chip</span> above Standalone to show just one."},
@@ -333,7 +333,7 @@
         "Pin your Current Program from the dashboard",
         "Log sets with weight, reps & auto rest timer",
         "Finish Workout to bank your PRs",
-        "Review everything in Workout Logs",
+        "Review everything in History",
         "Build & run your own custom workouts",
         "Track macros, scan barcodes & log favorite foods"
       ],
@@ -396,6 +396,6 @@
      finish button, because quick-tour-full.html renders the same slides and
      never had quick-tour.html's own markDone(), so its finish button threw
      (fleet audit B-TAP-502). */
-  function markDone(){ try{ localStorage.setItem('mc_tour_done_v1','1'); }catch(e){} }
+  function markDone(){ try{ localStorage.setItem('mc_tour_done_v1','1'); }catch(e){} try{ sessionStorage.removeItem('mc_tour_step_v1'); }catch(e){} }
   window.MC_TOUR = { SLIDES: SLIDES, slideBodyHTML: slideBodyHTML, markDone: markDone };
 })();

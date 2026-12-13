@@ -513,6 +513,13 @@
       "export": false,
       "note": "Appearance. Owner-classified device preference (K-1.3): a phone and a tablet may reasonably differ."
     },
+    "mc_tour_step_v1": {
+      "owner": "quick-tour.html",
+      "storage": "session",
+      "sync": false,
+      "export": false,
+      "note": "The Quick Tour step this tab is on, so a reload resumes there (fleet audit B-TOUR-005)."
+    },
     "mc_tour_done_v1": {
       "owner": "quick-tour.html",
       "storage": "local",
