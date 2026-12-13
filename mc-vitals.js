@@ -75,8 +75,20 @@
   // only and does not move the score — moving it would need a personal
   // baseline history this phase deliberately doesn't build (a single reading
   // means nothing without one to compare against). No entry at all -> null.
-  function recoveryScore() {
+  /* Fleet audit B-TRUTH-003: a months-old entry was shown, undated, as
+     today's recovery, on Home and in the Readiness Brief. A score is read
+     only from an entry logged in the last 36 hours. */
+  var FRESH_MS = 36 * 3600 * 1000;
+  function current(now) {
     var e = latest();
+    if (!e) return null;
+    var t = Date.parse(e.date || e.id);
+    if (!isFinite(t) || (now == null ? Date.now() : now) - t > FRESH_MS) return null;
+    return e;
+  }
+
+  function recoveryScore() {
+    var e = current();
     if (!e) return null;
     var score = (e.readiness != null) ? e.readiness * 20 : 70;
     if (e.sleepHrs != null) score += Math.max(-15, Math.min(15, (e.sleepHrs - 8) * 6));
@@ -87,7 +99,7 @@
   // sheet. Built from the same arithmetic as recoveryScore() above and checked
   // against it, so the sheet adds up to the ring.
   function explain() {
-    var e = latest();
+    var e = current();
     if (!e) return null;
     var parts = [];
     var base = (e.readiness != null) ? e.readiness * 20 : 70;
@@ -102,5 +114,5 @@
     return { score: recoveryScore(), date: e.date, parts: parts };
   }
 
-  window.MC_VITALS = { log: log, latest: latest, recoveryScore: recoveryScore, explain: explain };
+  window.MC_VITALS = { log: log, latest: latest, current: current, recoveryScore: recoveryScore, explain: explain };
 })();

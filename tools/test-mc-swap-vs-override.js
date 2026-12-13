@@ -137,6 +137,30 @@ async function cardState(p) {
     await ctx.close();
   }
 
+  // Fleet audit B-ENG-004: a pick in the Exercise Library is today's swap on
+  // the page it came from, like the substitute sheet's; and the legacy
+  // all-pages key moves once into mc_replacements_global instead of being
+  // copied into every page and coming back after it is removed.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage();
+    await p.goto(BASE + '/exercise-library.html?replace=' + encodeURIComponent('Wide Grip Lat Pulldowns') + '&from=mc-s1-back.html');
+    await p.waitForSelector('.pickable', { state: 'attached' });
+    await p.evaluate(() => document.querySelector('.pickable').click());
+    await p.waitForURL(/mc-s1-back/); await p.waitForTimeout(800);
+    const st = await p.evaluate(() => ({ today: localStorage.getItem('mc_swaps_today_v1'), kept: localStorage.getItem('mc_replacements|mc-s1-back.html') }));
+    check(!!st.today && /mc-s1-back/.test(st.today) && !st.kept, 'LIBRARY: a library pick is today-only — ' + JSON.stringify(st));
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('mc_replacements', JSON.stringify({ 'wide grip lat pulldowns': 'DB 21s' })); });
+    await p.goto(BASE + '/mc-s1-back.html'); await p.waitForTimeout(800);
+    const moved = await p.evaluate(() => ({ g: localStorage.getItem('mc_replacements_global'), legacy: localStorage.getItem('mc_replacements'), page: localStorage.getItem('mc_replacements|mc-s1-back.html') }));
+    check(!!moved.g && !moved.legacy && !moved.page, 'LIBRARY: the legacy key moves once to the global key — ' + JSON.stringify(moved));
+    await p.evaluate(() => localStorage.removeItem('mc_replacements_global'));
+    await p.goto(BASE + '/mc-s2-back.html'); await p.reload(); await p.waitForTimeout(800);
+    const left = await p.evaluate(() => Object.keys(localStorage).filter((k) => k.indexOf('mc_replacements') === 0));
+    check(left.length === 0, 'LIBRARY: a removed legacy swap stays removed — ' + JSON.stringify(left));
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('\ntest-mc-swap-vs-override: ' + passed + ' passed, ' + failed + ' failed');
   process.exit(failed ? 1 : 0);

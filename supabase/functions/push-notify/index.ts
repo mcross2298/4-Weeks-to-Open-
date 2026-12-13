@@ -66,12 +66,13 @@ Deno.serve(async (req) => {
     if (prefs && prefs[type] === false) return json({ sent: false, reason: "muted" });
   }
 
-  // Look up the user's push subscription
+  // Fleet audit B-SEC-002: every device the athlete turned pushes on for, as
+  // weekly-checkin does. One row with no order went to an arbitrary device,
+  // often an old phone, so the push the athlete asked for never showed.
   const { data: rows } = await sb
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
-    .eq("user_id", user.id)
-    .limit(1);
+    .eq("user_id", user.id);
 
   if (!rows || rows.length === 0) {
     return json({ sent: false, reason: "no_subscription" });
@@ -81,22 +82,26 @@ Deno.serve(async (req) => {
     return json({ sent: false, reason: "vapid_not_configured" }, 503);
   }
 
-  const sub = rows[0];
   webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
-
-  try {
-    await webpush.sendNotification(
-      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify({ title, body, type, icon: "./icon.svg", badge: "./icon.svg" })
-    );
-    return json({ sent: true });
-  } catch (err: any) {
-    // 410 Gone = subscription expired; remove it
-    if (err?.statusCode === 410) {
-      await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-      return json({ sent: false, reason: "subscription_expired" });
+  const message = JSON.stringify({ title, body, type, icon: "./icon.svg", badge: "./icon.svg" });
+  let sent = 0, expired = 0;
+  for (const sub of rows) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, message);
+      sent++;
+    } catch (err: any) {
+      // 404 / 410: the push service no longer knows this subscription (an
+      // uninstalled app, a reset phone); remove it.
+      if (err?.statusCode === 404 || err?.statusCode === 410) {
+        await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+        expired++;
+      } else {
+        console.error("push error", err?.statusCode, err?.message);
+      }
     }
-    console.error("push error", err?.message);
-    return json({ sent: false, reason: "send_failed" }, 502);
   }
+  if (sent) return json({ sent: true, devices: sent });
+  if (expired === rows.length) return json({ sent: false, reason: "subscription_expired" });
+  return json({ sent: false, reason: "send_failed" }, 502);
 });

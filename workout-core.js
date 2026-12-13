@@ -3,17 +3,17 @@
    Flagship readiness J (D-40): 12 shared modules in one request.
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
-     mc-log-read.js @ line 202
-     mc-strain.js @ line 1027
-     mc-finish.js @ line 1342
-     mc-supabase.js @ line 2297
-     mc-sync.js @ line 3415
-     mc-biometric.js @ line 4726
-     program-overrides.js @ line 4830
-     mc-hints.js @ line 5876
-     mc-card-actions.js @ line 6004
-     program-manager.js @ line 7247
-     mc-live-tracker.js @ line 9141
+     mc-log-read.js @ line 208
+     mc-strain.js @ line 1033
+     mc-finish.js @ line 1348
+     mc-supabase.js @ line 2303
+     mc-sync.js @ line 3421
+     mc-biometric.js @ line 4732
+     program-overrides.js @ line 4836
+     mc-hints.js @ line 5882
+     mc-card-actions.js @ line 6010
+     program-manager.js @ line 7253
+     mc-live-tracker.js @ line 9147
 */
 
 /* ---- mc-replace.js ---- */
@@ -25,15 +25,20 @@ try {
 (function() {
   const _PAGE_ID = location.pathname.split('/').pop().split('?')[0];
   const REPLACE_KEY = 'mc_replacements|' + _PAGE_ID;
-  // Option-B migration: copy any existing global entries into this page's scoped key
+  // The legacy unscoped 'mc_replacements' meant every page. It used to be
+  // copied into each page's key on load and never cleared, so a swap removed
+  // from a page came back on the next load and spread to every page visited
+  // (fleet audit B-ENG-004). It moves ONCE into mc_replacements_global, which
+  // also means every page, ranks below a page's own key the way the copy did,
+  // and can be removed in Manage swaps; the legacy key is then deleted.
   (function(){
     try{
       var _old = JSON.parse(localStorage.getItem('mc_replacements')||'{}');
-      if(Object.keys(_old).length){
-        var _scoped = JSON.parse(localStorage.getItem(REPLACE_KEY)||'{}');
-        var _merged = Object.assign({}, _old, _scoped);
-        localStorage.setItem(REPLACE_KEY, JSON.stringify(_merged));
+      if(_old && typeof _old === 'object' && !Array.isArray(_old) && Object.keys(_old).length){
+        var _g = JSON.parse(localStorage.getItem('mc_replacements_global')||'{}');
+        localStorage.setItem('mc_replacements_global', JSON.stringify(Object.assign({}, _old, _g)));
       }
+      localStorage.removeItem('mc_replacements');
     }catch(e){}
   }());
   // Swaps made from the meatball menu (mc-card-actions.js) default to a
@@ -46,7 +51,8 @@ try {
   // TODAY, on THIS page, unless the athlete chooses "Keep this swap". It used
   // to be written to the global key, so swapping a busy machine once changed
   // that lift on every program page for good. The global key is still READ,
-  // so a swap kept before this change keeps working; nothing writes it now.
+  // so a swap kept before this change keeps working; nothing writes it now
+  // except the one-time move of the legacy 'mc_replacements' key above.
   // { d: 'YYYY-MM-DD' (local), pages: { pageId: { origLower: newName } } }.
   // Anything from another day reads as empty.
   const TODAY_KEY = 'mc_swaps_today_v1';
