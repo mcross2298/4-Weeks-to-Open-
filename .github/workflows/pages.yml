@@ -26,8 +26,10 @@ jobs:
     with:
       # Deploy-only: this compares against Mikes-Cookbook's current main, and
       # fails by design between a shared-module PR merging here and the matching
-      # cookbook PR merging there. Re-run this workflow once the cookbook PR
-      # lands. It must not gate pull requests — see verify.yml's step comment.
+      # cookbook PR merging there. deploy-retry.yml re-runs a red deploy of the
+      # current main head (once at once, then on a 6-hour schedule up to 3
+      # attempts), so it publishes once the cookbook PR lands. It must not
+      # gate pull requests — see verify.yml's step comment.
       cross-repo-drift: true
     secrets:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
