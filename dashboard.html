@@ -233,8 +233,9 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:calc
   cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;
   /* 32px tall at just padding:8px 14px on 12px text — under the 44px touch
      floor. Same min-height fix base.css's own .back-link already uses
-     (W-I2), so the same shape applies unchanged. */
-  min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;
+     (W-I2), so the same shape applies unchanged. 48px is the owner's floor
+     now that the strip always shows (fleet audit B-TRUTH-003). */
+  min-height:48px;display:inline-flex;align-items:center;box-sizing:border-box;
 }
 .vt-log:active{transform:scale(0.96);}
 
