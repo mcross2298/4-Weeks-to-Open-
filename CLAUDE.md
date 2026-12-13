@@ -861,8 +861,8 @@ agent falls back to local `main` until the owner allows that host.
   now carry a stack (`x`). The account sheet's **Diagnostics** reads it.
 - **Repair is an allowlist** (`REPAIR_LOCAL_KEYS` in `mc-account.js`), not
   "every unsynced key": that set holds the live session, drafts and the
-  outbox. It is refused offline. `phase14-client-errors.sql` is still **not
-  applied**.
+  outbox. It is refused offline. `phase14-client-errors.sql` is applied
+  (closed 2026-10-25, see Owner items above); `client_errors` is live.
 
 **Phase T1: the small gaps**
 
@@ -972,8 +972,10 @@ agent falls back to local `main` until the owner allows that host.
 
 **O1 (ops signals)**
 
-- **`supabase/phase18-ops-signals.sql` is not applied until the owner runs it.**
-  `tests/test_rls.py` skips the ops tables by name until then. The file is
+- **`supabase/phase18-ops-signals.sql` is applied** (confirmed by the fleet
+  audit, 2026-12: `ops_events` holds rows and the `ops_workout_logged`
+  trigger is installed). `tests/test_rls.py` skips an ops table only if it is
+  missing. The file is
   tested without a credential by `tools/test-ops-signals.js`, which executes
   it in PGlite, a real Postgres.
 - **The trigger on `workout_logs` must never fail a set.** Its failure becomes
@@ -1084,7 +1086,7 @@ agent falls back to local `main` until the owner allows that host.
 - `mc-macros.js`: nutrition sheet contrast — `.nt-ring-lbl` + `.nt-nrow` upgraded from `var(--muted)` → `var(--text)`, font-weight 700→800
 
 ### Phase 3 — Exercise Intelligence ✅ Complete (4-Weeks-to-Open- only)
-- **Task 3.1:** Done — `exercise-catalog.js` has `equipment` and `movement` fields on all 577 exercises; the actual picker (`mc-card-actions.js` → `openSubstitute()`, powered by `mc-biomech.js`'s `alternatives()`) shows the top 3 closest matches (same muscle + same movement first, then same muscle any movement) plus a "Browse all for [muscle]" link, with gym-profile filtering removed so results are catalog-driven only, matching the locked decision. `Smith` exists as a 7th equipment value alongside the original 6 — left as-is rather than force-folded into Barbell/Machine, since it's a real distinct equipment type on gym floors.
+- **Task 3.1:** Done — `exercise-catalog.js` has `equipment` and `movement` fields on all 580 exercises; the actual picker (`mc-card-actions.js` → `openSubstitute()`, powered by `mc-biomech.js`'s `alternatives()`) shows the top 3 closest matches (same muscle + same movement first, then same muscle any movement) plus a "Browse all for [muscle]" link, with gym-profile filtering removed so results are catalog-driven only, matching the locked decision. `Smith` exists as a 7th equipment value alongside the original 6 — left as-is rather than force-folded into Barbell/Machine, since it's a real distinct equipment type on gym floors.
 - **Task 3.2:** Closed (verified in roadmap Phase L0, 2026-07-13) — the swap flow is coherent: the meatball "Replace exercise" route (`mc-card-actions.js` `doReplace()`) uses a `confirm()` dialog before navigating to `exercise-library.html?replace=`, and the biomechanical in-place substitute (`applySwap()`) uses a recoverable Undo toast (deliberate gym-floor fat-thumb recovery), persisting `{origLower:newName}` to `mc_replacements_global`/`mc_replacements|<pageId>` which `mc-replace.js::applyReplacements()` re-paints on reload. `mc-live-tracker.js` reads progress from `mc_setlog_v1` + live DOM card counts, **not** `mc_daily_v1` (the store name in the old note was stale — no file references it); the setlog+DOM source is internally consistent, so no code change was needed.
 - **Task 3.3:** Done — `mc-suggest.js` has the equipment-aware increment table (Cable/Machine ×0.5 step, Dumbbell "per hand" label) and `mc-maxout.js` has the Cable/Machine ×0.85 Epley coefficient. Regression coverage is wired in: `verify.yml` runs `tools/test-mc-suggest.js` and `tools/test-mc-maxout.js`, and both `pr.yml` and `pages.yml` call `verify.yml`.
 - **New:** `exercisedata.json` (904 records, no `equipment`/`movement` fields) was a legacy, unenriched dataset superseded by `exercise-catalog.js` — **retired** (verified gone in roadmap Phase L0, 2026-07-13): no `*.js`/`*.html`/`*.json` file references it, and `tools/build-sw.py` explicitly excludes the superseded datasets from the precache.

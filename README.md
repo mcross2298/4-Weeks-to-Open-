@@ -14,11 +14,11 @@ is the source of truth for contribution rules.
 
 ## What's in the app
 
-- **10 training programs** (`mc-pm-data.js`) — 6 flagship (Strength &
+- **11 training programs** (`mc-pm-data.js`) — 6 flagship (Strength &
   Supersets, Project Muscle Confusion, Mike Cross' Favorite Splits,
   Everything Under the Kitchen Sink, The Modality Matrix, High-Volume
-  Training Template) and 4 licensed-influencer programs (STNDR, Daily Pump,
-  Daily Gainz, PSU Football).
+  Training Template) and 5 licensed-influencer programs (STNDR, Daily Pump,
+  Daily Gainz, PSU Football, Foundational Fitness).
 - **A 580-exercise catalog** (`exercise-catalog.js`), deduplicated to true
   mechanical variations, every entry tagged with `equipment` and `movement`
   so the substitute picker (`mc-card-actions.js` + `mc-biomech.js`) can

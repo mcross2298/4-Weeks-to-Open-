@@ -85,7 +85,12 @@
 //   narration, steps:[], tip?, cta?:{label,name,href,ico}}
 const SLIDES = (window.MC_TOUR && MC_TOUR.SLIDES) || [];
 
-let idx=0, seen=new Set([0]);
+// Fleet audit B-TOUR-005: the step you're on survives a reload (this tab only).
+var STEP_KEY='mc_tour_step_v1';
+function savedStep(){ try{ var n=parseInt(sessionStorage.getItem(STEP_KEY),10); return (n>=0&&n<SLIDES.length)?n:0; }catch(e){ return 0; } }
+function saveStep(){ try{ sessionStorage.setItem(STEP_KEY,String(idx)); }catch(e){} }
+let idx=savedStep(), seen=new Set();
+for(var _s=0;_s<=idx;_s++) seen.add(_s);
 const deck=document.getElementById('deck');
 const dotsWrap=document.getElementById('dots');
 
@@ -126,6 +131,7 @@ function update(){
     d.classList.toggle('seen',i!==idx && seen.has(i));
   });
   // progress
+  saveStep();
   var pct=Math.round(((idx+1)/SLIDES.length)*100);
   document.getElementById('progFill').style.width=pct+'%';
   document.getElementById('pmStep').textContent='Step '+(idx+1);
@@ -148,6 +154,9 @@ function go(dir){
 function jump(i){ if(i<0||i>=SLIDES.length) return; idx=i; seen.add(i); update(); }
 
 function markDone(){ MC_TOUR.markDone(); }
+
+// Skip is a choice not to take the tour, so it clears the NEW badge as Finish does.
+document.getElementById('skipLink').addEventListener('click',function(){ markDone(); });
 
 // keyboard
 document.addEventListener('keydown',function(e){

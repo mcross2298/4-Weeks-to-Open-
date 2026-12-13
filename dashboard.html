@@ -1656,7 +1656,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
       <a href="exercise-library.html" class="tool-card gold">
         <div class="tool-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5A1.5 1.5 0 0 0 20 18.5z"/></svg></div>
         <div class="tool-name">Exercise Library</div>
-        <div class="tool-sub" id="libCountDash">539 exercises by muscle group</div>
+        <div class="tool-sub" id="libCountDash">542 exercises by muscle group</div>
       </a>
       <a href="build-workout.html" class="tool-card">
         <div class="tool-icon-wrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#cfc9bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M3 21l1-4L15 6l3 3L7 20z"/></svg></div>
@@ -1733,7 +1733,7 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
     <nav class="prog-tools" aria-label="Training tools">
       <a href="exercise-library.html" class="prog-tool">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5A1.5 1.5 0 0 0 20 18.5z"/></svg>
-        <span class="prog-tool-name">Exercise Library<br><span class="prog-tool-sub">577 exercises</span></span>
+        <span class="prog-tool-name">Exercise Library<br><span class="prog-tool-sub" id="libCountProg">542 exercises</span></span>
       </a>
       <a href="build-program.html" class="prog-tool">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e6c579" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -3237,6 +3237,8 @@ function maybeCheckStreak(){
   var n=EXERCISES.filter(function(e){return !skip[e.muscle];}).length;
   var dash=document.getElementById('libCountDash');
   if(dash)dash.textContent=n+' exercises by muscle group';
+  var prog=document.getElementById('libCountProg'); // Programs tab, same count (fleet audit B-TRUTH-002)
+  if(prog)prog.textContent=n+' exercises';
 })();
 </script>
 </body>
