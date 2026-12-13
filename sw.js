@@ -1,11 +1,10 @@
 // MC Training — Service Worker v2
 // Relative-path precache so the app works at any GitHub Pages project subpath
 
-const CACHE_NAME = 'mc-training-v224';
+const CACHE_NAME = 'mc-training-v225';
 // SP1: where a tapped push opens. Guarded so a vm sandbox without
 // importScripts (tools/test-mc-sw.js) still loads this file.
 if (typeof importScripts === 'function') { try { importScripts('./mc-push-route.js'); } catch (_) {} }
-const BASE = 'https://mcross2298.github.io/4-Weeks-to-Open-/';
 
 // DG-1/DG-2: the app's one type identity (Archivo+Manrope) is loaded from
 // Google Fonts on every page now, via tools/apply-head-contract.py's
@@ -481,7 +480,10 @@ self.addEventListener('fetch', event => {
     }
 
     // Only handle same-origin GETs (POSTs, Supabase calls, etc. pass through).
-    if (!url.startsWith('https://mcross2298.github.io')) return;
+    // The worker's own origin, not a hard-coded host (fleet audit B-PLAT-003):
+    // on localhost, a preview or a mirror it used to precache everything and
+    // then serve nothing offline.
+    if (!url.startsWith(self.location.origin + '/')) return;
 
     // L1: strip the query/hash before the extension check — `.pop().includes('.')`
     // on `mm-p1.html?day=3&week=2` matched via the `.html` inside the QUERY
