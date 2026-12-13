@@ -17,6 +17,7 @@ Two kinds of copies live in Mikes-Cookbook:
       mc-install.js
       mc-backup-status.js
       tools/test-mc-bridge.js
+      mc-pdf.js, supabase-vendor.js   (FLEET-F2-007)
 
 Canonical files must stay app-agnostic: no hard dependency on a module only
 one app loads (the mc-barcode.js MCInputSheet regression is the cautionary
@@ -55,6 +56,10 @@ IDENTICAL = [
     "mc-install.js",
     "mc-backup-status.js",
     "tools/test-mc-bridge.js",
+    # FLEET-F2-007: identical apart from header comments and one global name
+    # (the Cookbook's page now reads MC_PDF too), so held identical here.
+    "mc-pdf.js",
+    "supabase-vendor.js",
 ]
 
 BANNER_TMPL = (

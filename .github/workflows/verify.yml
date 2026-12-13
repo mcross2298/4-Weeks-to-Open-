@@ -599,7 +599,8 @@ jobs:
           mkdir -p /tmp/cookbook-mirror/tools
           base="https://raw.githubusercontent.com/mcross2298/Mikes-Cookbook/main"
           for f in tracker-foodapi.js tracker-calc.js tracker-barcode.js \
-                   mc-bridge.js mc-install.js mc-backup-status.js tools/test-mc-bridge.js; do
+                   mc-bridge.js mc-install.js mc-backup-status.js tools/test-mc-bridge.js \
+                   mc-pdf.js supabase-vendor.js; do
             curl -fsSL --retry 3 "$base/$f" -o "/tmp/cookbook-mirror/$f"
           done
           python3 tools/sync-shared-modules.py --check --cookbook-dir /tmp/cookbook-mirror

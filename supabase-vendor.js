@@ -5,9 +5,12 @@
    Vendored (F-I2 / C-I3, VOC/VOA Kaizen audit): the sign-in SDK previously
    loaded from cdn.jsdelivr.net, which sw.js cannot precache (cross-origin),
    so offline sign-in failed every time regardless of whether the device had
-   ever been online. This file is same-origin and precached (see
-   tools/build-sw.py's LAZY_ASSETS), so once a device has loaded it once
-   while online, sign-in works offline too. mc-supabase.js loads it lazily
+   ever been online. This file is same-origin and cached by each app's
+   service worker (in 4-Weeks-to-Open-, on first use: tools/build-sw.py's
+   LAZY_ASSETS), so once a device has loaded it once while online, sign-in
+   works offline too. Shared, byte-identical, with Mikes-Cookbook (fleet audit
+   FLEET-F2-007): update it here and run tools/sync-shared-modules.py.
+   mc-supabase.js loads it lazily
    (script-injection on demand, not a page-wide <script> tag) so pages that
    never touch auth don't parse 212KB for nothing.
    To update: bump the version above, re-download, re-verify the SHA1 against
