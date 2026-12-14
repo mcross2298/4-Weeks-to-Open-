@@ -2,7 +2,7 @@
 
 Audited 2026-11-30 against `main @ 963364b`. **This is a proposal only.** Nothing in the app was changed. The one repo edit outside `docs/` puts `docs` on `content-manifest.json`'s `scratch` list, so the review never ships to either build.
 
-Mocks and the visual review: [`mocks/index.html`](mocks/index.html) (open it with the local server running; image paths are relative). Screenshots: `screens/before/` (38), `screens/benchmark/` removed on 2026-12-01 (app audit B-10): this repository is public, so household-app screens are not kept in it, fixture or not. §4 and Addendum 2 describe the patterns in words.
+Mocks and the visual review: [`mocks/index.html`](mocks/index.html) (open it with the local server running; image paths are relative). Screenshots: `screens/before/` (38) and the later `screens/after*/` sets were removed from the tree on 2026-12-13 (fleet audit B-RED-002: 18 MB that every clone and CI checkout paid for). They are kept at commit `28c986e`: browse https://github.com/mcross2298/4-Weeks-to-Open-/tree/28c986ea4e9497fca9f7b72bb83720c76564b998/docs/ux-review/screens or run `git show 28c986e:docs/ux-review/screens/<dir>/<file>.png > shot.png`; the mocks page loads its *Before* shots from that commit. Earlier, `screens/benchmark/` removed on 2026-12-01 (app audit B-10): this repository is public, so household-app screens are not kept in it, fixture or not. §4 and Addendum 2 describe the patterns in words.
 
 **What "verified" means here.** Everything marked *measured* was read from the code or a headless render in this session. Anything that came from the brief and was not re-checked is marked *(brief)*. Effort scores are estimates, not measurements.
 
