@@ -32,6 +32,7 @@
   border-radius:20px; padding:3px 10px;
 }
 .mps-arrow{ font-size:var(--fs-xl); color:var(--mps-accent); flex-shrink:0; }
+html[data-palette="graphite"]:not([data-theme="light"]) :is(.mps-arrow,.mps-prog){ color:var(--mps-accent-night,var(--mps-accent)); }
 .mps-dismiss{
   flex-shrink:0; width:44px; border:1px solid rgba(255,255,255,0.1); border-radius:14px;
   background:rgba(255,255,255,0.03); color:#a19a8e; font-size:var(--fs-lg); cursor:pointer;

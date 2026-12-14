@@ -126,7 +126,8 @@ node tools/test-mc-crash-journal.js http://localhost:8080       # SIGKILL 300 ms
 node tools/test-mc-journal-midnight.js http://localhost:8080    # a tick lost at 23:58 comes back after midnight, under last night's session (fleet audit B-ENG-008)
 node tools/test-mc-session-durability.js http://localhost:8080 [--part=a|b]  # week round trip, mid-rest refresh, focused draft, untick, Finish, import, wake lock, rest-end bar, add set/skip, reorder, sheets, Back (flagship readiness R1/R2/R5)
 node tools/check-tap-intent.js http://localhost:8080          # an in-card control never also checks the card off; dialogs above nav/hop bar; Session Complete fits 320x568 (QA collision audit)
-node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1; ratchet in tools/touch-budgets.json (UX review #3)
+node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1, text under 13px; ratchet in tools/touch-budgets.json (UX review #3)
+node tools/check-sheets-open.js http://localhost:8080        # sheets measured OPEN (account, search, confirm, Finish, input, cues): same probes plus AA contrast; ratchet in tools/sheet-budgets.json (Beyond the fixes D0.3)
 node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
@@ -212,7 +213,7 @@ workflow below, so a green CI run does not exercise them.
   them and re-runs PR checks. **Never add a temporary re-baseline job to
   `pr.yml` again**; that was three CI rounds per change. The gate list (everything above, plus a
   headless-Chromium render smoke test, a contrast ratchet
-  (`tools/check-contrast.js`, light-mode budgets in `tools/contrast-budgets.json`;
+  (`tools/check-contrast.js`, WCAG AA since Beyond the fixes D0.1: 4.5:1, large text 3:1; light-mode budgets in `tools/contrast-budgets.json`;
   `--dark` runs the same probe against dark's own `tools/contrast-budgets-dark.json`,
   informational-only until that file is seeded from a real CI run — W-I3, see
   the file's own header for why an agent sandbox can't seed it; `--look

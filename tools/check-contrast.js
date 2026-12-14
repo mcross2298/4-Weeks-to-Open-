@@ -87,7 +87,14 @@ const path = require('path');
 const fontCache = require('./font-cache');
 
 const ROOT = path.resolve(__dirname, '..');
-const MIN_RATIO = 3.0;            // WCAG AA large-text floor
+// WCAG 2.x AA, 1.4.3: 4.5:1 for body text, 3:1 for LARGE text (24px and up,
+// or 18.66px and up at weight 700+). Until Dec 2026 this gate held every
+// element to the large-text 3:1, so body text at 3.0-4.49:1 passed: 483
+// failing elements in dark and 1,061 in light by the fleet audit's count
+// (B-PLAT-004). The budgets were re-baselined in the same change, so this
+// raises the bar without turning the build red; the tail can only shrink.
+const MIN_RATIO = { normal: 4.5, large: 3.0 };
+const RATIO_LABEL = 'AA (4.5:1, large text 3:1)';
 
 // The first baseline used a flat 250ms wait, which was enough on a fast dev
 // container and not on a CI runner: cat-custom.html was still showing its "…"
@@ -134,7 +141,7 @@ const BUDGETS = path.join(__dirname, dark ? 'contrast-budgets-dark.json' : 'cont
 // pass/fail number for an unbaselined axis would be exactly as wrong as
 // skipping the axis, just quieter about it.
 const NO_BASELINE = dark && !update && !fs.existsSync(BUDGETS);
-if (!base) {
+if (!base && require.main === module) {
   console.error('usage: node tools/check-contrast.js <baseUrl> [--update] [--dark] [--look day:hc|night:graphite|night:hc]');
   process.exit(1);
 }
@@ -143,6 +150,10 @@ if (!base) {
 // opaque ancestor background — the real question, since a light shell around a
 // still-dark card is the failure mode that motivated this.
 const PROBE = (minRatio) => {
+  const isLarge = cs => {
+    const px = parseFloat(cs.fontSize) || 0;
+    return px >= 24 || (px >= 18.66 && (parseInt(cs.fontWeight, 10) || 400) >= 700);
+  };
   function parse(c) {
     const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(c || '');
     return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
@@ -220,7 +231,8 @@ const PROBE = (minRatio) => {
   const EMOJI_ONLY = /^[\s\u200d\ufe0f\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]+$/u;
   let bad = 0;
   const worst = [];
-  for (const el of document.querySelectorAll('body *')) {
+  // scope: tools/check-sheets-open.js measures inside one open overlay only.
+  for (const el of document.querySelectorAll((minRatio.scope || 'body') + ' *')) {
     const t = Array.from(el.childNodes).filter(n => n.nodeType === 3)
       .map(n => n.textContent.trim()).join('');
     if (!t) continue;
@@ -253,7 +265,7 @@ const PROBE = (minRatio) => {
       const r2 = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
       if (r2 < ratio) { ratio = r2; bg = c; }
     }
-    if (ratio < minRatio) {
+    if (ratio < (isLarge(cs) ? minRatio.large : minRatio.normal)) {
       bad++;
       if (worst.length < 3) {
         const cls = (typeof el.className === 'string' ? el.className : '').split(/\s+/)[0] || el.tagName.toLowerCase();
@@ -268,7 +280,8 @@ const pages = fs.readdirSync(ROOT)
   .filter(f => f.endsWith('.html') && !f.endsWith('.dc.html'))
   .sort();
 
-(async () => {
+module.exports = { PROBE, MIN_RATIO };
+if (require.main === module) (async () => {
   const budgets = fs.existsSync(BUDGETS) ? JSON.parse(fs.readFileSync(BUDGETS, 'utf8')) : {};
   const browser = await chromium.launch(
     process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {}
@@ -312,7 +325,7 @@ const pages = fs.readdirSync(ROOT)
     const budget = budgets[pg] === undefined ? 0 : budgets[pg];
     if (r.bad > budget + TOLERANCE) {
       over++;
-      console.error(`::error file=${pg}::${LABEL}-mode contrast regressed — ${r.bad} element(s) below ${MIN_RATIO}:1, budget is ${budget}`);
+      console.error(`::error file=${pg}::${LABEL}-mode contrast regressed — ${r.bad} element(s) below ${RATIO_LABEL}, budget is ${budget}`);
       r.worst.forEach(w => console.error(`         ${w}`));
     } else if (!lookArg && r.bad < budget - TOLERANCE) {
       under++;

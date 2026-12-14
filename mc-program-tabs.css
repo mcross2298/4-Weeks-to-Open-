@@ -30,6 +30,7 @@
    backgrounds keep the raw accent — only text changes. */
 .mpt{ --mpt-accent-text:var(--mpt-accent,#c9505a); }
 html[data-theme="light"] .mpt{ --mpt-accent-text:var(--mpt-accent-ink,#1c1a17); }
+html[data-palette="graphite"]:not([data-theme="light"]) .mpt{ --mpt-accent-text:var(--mpt-accent-night,var(--mpt-accent,#c9505a)); --mpt-ink-3:#9c9488; }
 
 /* ── tab bar ───────────────────────────────────────────────────────────── */
 .mpt-tabs{
