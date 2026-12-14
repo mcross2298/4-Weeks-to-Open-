@@ -16,6 +16,16 @@
    Include it (cache-busted) near the end of every page that should self-update.
    ========================================================================== */
 (function () {
+  // Beyond the fixes D2 (dock-roadmap.md): the one dock for bottom bars.
+  // mc-dock.js guards itself against a second load.
+  if (!window.MC_DOCK && !document.querySelector('script[src="mc-dock.js"]')) {
+    var dk = document.createElement('script');
+    dk.src = 'mc-dock.js';
+    (document.head || document.documentElement).appendChild(dk);
+  }
+})();
+
+(function () {
   if (!navigator.serviceWorker) return;
   if (window.__mcSwUpdate) return;
   window.__mcSwUpdate = true;

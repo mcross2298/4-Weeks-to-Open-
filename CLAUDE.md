@@ -128,6 +128,7 @@ node tools/test-mc-session-durability.js http://localhost:8080 [--part=a|b]  # w
 node tools/check-tap-intent.js http://localhost:8080          # an in-card control never also checks the card off; dialogs above nav/hop bar; Session Complete fits 320x568 (QA collision audit)
 node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1, text under 13px; ratchet in tools/touch-budgets.json (UX review #3)
 node tools/check-sheets-open.js http://localhost:8080        # sheets measured OPEN (account, search, confirm, Finish, input, cues): same probes plus AA contrast; ratchet in tools/sheet-budgets.json (Beyond the fixes D0.3)
+node tools/check-dock.js http://localhost:8080               # every page scrolled to the bottom, at rest and with a set ticked: no control under a bottom bar; a canary bar must be cleared by mc-dock.js (Beyond the fixes D2, dock-roadmap.md)
 node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
@@ -545,6 +546,7 @@ copied below word for word, not summarized.
 | Programs tab plan | [`programs-tab-roadmap.md`](programs-tab-roadmap.md) |
 | Seven-area plan | [`app-areas-roadmap.md`](app-areas-roadmap.md) |
 | Rest-timer push | [`rest-push-roadmap.md`](rest-push-roadmap.md) |
+| Dock plan | [`dock-roadmap.md`](dock-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 

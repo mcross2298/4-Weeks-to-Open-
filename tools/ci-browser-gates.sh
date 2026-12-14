@@ -95,6 +95,10 @@ shard_layout() {
   # Sand 390. Ratcheted in tools/sheet-budgets.json; a sheet that does
   # not open fails rather than measuring nothing.
   gate check-sheets-open tools/check-sheets-open.js "$URL"
+  # Beyond the fixes D2: every page scrolled to the bottom, at rest and
+  # with a set ticked; no control may sit under a bottom bar, and a new
+  # canary bar must be cleared by mc-dock.js (dock-roadmap.md).
+  gate check-dock tools/check-dock.js "$URL"
   # App audit B-02: every page that logs sets, at 320px, at rest and
   # with ?day=1 — boxes at least 44px wide, every logger control on
   # screen. pmc-s7-giant.html shipped with 10px boxes and an
