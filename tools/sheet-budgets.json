@@ -2,26 +2,26 @@
   "account@dark-390": {
     "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   },
   "account@light-390": {
     "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   },
   "account-diagnostics@dark-390": {
     "targets": 0,
     "icons": 0,
-    "text": 1,
+    "text": 0,
     "contrast": 0
   },
   "account-diagnostics@light-390": {
     "targets": 0,
     "icons": 0,
-    "text": 1,
-    "contrast": 2
+    "text": 0,
+    "contrast": 0
   },
   "account-backup@dark-390": {
     "targets": 0,
@@ -39,7 +39,7 @@
     "targets": 0,
     "icons": 0,
     "text": 0,
-    "contrast": 1
+    "contrast": 0
   },
   "global-search@light-390": {
     "targets": 0,
@@ -51,7 +51,7 @@
     "targets": 0,
     "icons": 0,
     "text": 0,
-    "contrast": 1
+    "contrast": 0
   },
   "confirm@light-390": {
     "targets": 0,
@@ -60,39 +60,39 @@
     "contrast": 0
   },
   "finish@dark-390": {
-    "targets": 2,
+    "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   },
   "finish@light-390": {
     "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   },
   "input-prompt@dark-390": {
-    "targets": 2,
+    "targets": 0,
     "icons": 0,
-    "text": 1,
+    "text": 0,
     "contrast": 0
   },
   "input-prompt@light-390": {
-    "targets": 2,
+    "targets": 0,
     "icons": 0,
-    "text": 1,
+    "text": 0,
     "contrast": 0
   },
   "cues@dark-390": {
     "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   },
   "cues@light-390": {
     "targets": 0,
     "icons": 0,
-    "text": 2,
+    "text": 0,
     "contrast": 0
   }
 }

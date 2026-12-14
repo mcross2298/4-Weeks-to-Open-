@@ -182,7 +182,7 @@
       '.mcgs-row-body{min-width:0;flex:1;}' +
       '.mcgs-row-name{display:block;font-size:14px;font-weight:700;color:#ede7d9;overflow-wrap:break-word;}' +
       '.mcgs-row-sub{display:block;font-size:12px;color:#797267;font-weight:600;margin-top:2px;}' +
-      '.mcgs-msg{padding:24px 12px;color:#59534b;font-size:13px;font-weight:600;text-align:center;}' +
+      '.mcgs-msg{padding:24px 12px;color:#a8a196;font-size:13px;font-weight:600;text-align:center;}' +
       // Sand (item 23): the overlay kept its dark glass on the cream app.
       'html[data-theme="light"] .mcgs-overlay{background:rgba(245,242,236,0.94);}' +
       'html[data-theme="light"] .mcgs-bar{border-bottom-color:rgba(28,26,23,0.1);}' +

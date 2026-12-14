@@ -291,7 +291,7 @@
       '.mcsh-row{display:flex;gap:8px;}' +
       '.mcsh-btn{flex:1;min-height:48px;border-radius:var(--r-md,12px);font:inherit;font-size:15px;font-weight:800;' +
         'cursor:pointer;border:1px solid var(--hairline,rgba(255,255,255,0.14));background:transparent;color:inherit;}' +
-      '.mcsh-btn.ok{background:var(--accent,#e6c579);color:#1c1a17;border-color:transparent;}' +
+      '.mcsh-btn.ok{background:var(--accent,#e6c579);color:#000;border-color:transparent;}' +
       '.mcsh-btn.ok.danger{background:#dc2626;color:#fff;}' +
       'html[data-theme="light"] .mcsh-card{background:#fffdf8;color:#1c1a17;border-color:rgba(28,26,23,0.12);}' +
       // Light theme's --accent is the darker #826919, so dark ink on it is
