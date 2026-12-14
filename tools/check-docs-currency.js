@@ -277,6 +277,7 @@ const KNOWN_MODULES = [
   'mc-sync.js',
   'mc-theme.js',
   'mc-timer.js',
+  'mc-track.js',
   'mc-usage.js',
   'mc-vitals.js',
   'mc-voice.js',

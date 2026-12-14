@@ -336,3 +336,17 @@ html[data-theme="light"] .mpm-reset{color:#57514a;}
   .mwb-arrow,.mwb-day,.mwb-day-mark,.mdh-btn{transition:none;}
   .mdh-btn:active{transform:none;}
 }
+
+/* ── compact day card (Beyond the fixes D3, home-finish-roadmap.md) ──────
+   Home drops the 168px band for one row: the icon tile, the eyebrow and the
+   block track. The band's tile is absolutely placed, so here it flows. */
+.mdh.is-compact .mdh-body{padding-top:12px;}
+.mdh.is-compact .mdh-title{margin-bottom:6px;}
+.mdh.is-compact .mdh-tags{margin-bottom:10px;}
+.mdh.is-compact .mdh-stats{padding-top:10px;margin-bottom:12px;}
+.mdh-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.mdh-head .mdh-art-glyph{position:static;flex:0 0 auto;width:44px;height:44px;border-radius:12px;}
+.mdh-head-txt{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.mdh-head-txt .mdh-eyebrow{margin-bottom:0;}
+.mdh-done-badge.is-inline{position:static;padding:4px 10px;}
+.mdh-track{margin:0 0 10px;}

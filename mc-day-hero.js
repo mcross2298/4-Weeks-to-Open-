@@ -29,6 +29,7 @@
        dayMeta: fn(workoutId) -> { title, tags[], exercises, sets, minutes,
                                    icon, color },
        bannerHtml,                 // optional slot, rendered above the card
+       compact, trackHtml,         // Home: no band; icon + eyebrow + track row
        onStart: fn(day, workoutId),
        onView:  fn(day, workoutId),
        onLog:   fn(day, logId),
@@ -91,6 +92,16 @@
       '</div>';
   }
 
+  // Beyond the fixes D3 (home-finish-roadmap.md): Home's card drops the band
+  // for a row with the icon tile, the eyebrow and the block track, so Start
+  // sits within thumb reach. Other callers keep the band.
+  function compactHead(glyph, kind, done, eyebrow, trackHtml) {
+    return '<div class="mdh-head">' + glyphHtml(glyph, kind) +
+      '<div class="mdh-head-txt"><div class="mdh-eyebrow">' + eyebrow + '</div>' +
+      (done ? '<div class="mdh-done-badge is-inline"><span class="mdh-done-tick" aria-hidden="true">✓</span>Completed</div>' : '') +
+      '</div></div>' + (trackHtml ? '<div class="mdh-track">' + trackHtml + '</div>' : '');
+  }
+
   function tagRow(tags) {
     if (!tags || !tags.length) return '';
     return '<div class="mdh-tags">' + tags.map(function (t) {
@@ -142,10 +153,12 @@
       ? '<button type="button" class="mdh-btn mdh-btn-ghost" data-act="start" data-day="' + nextDay + '">Train anyway</button>'
       : '';
 
-    return '<div class="mdh mdh-rest" style="--mdh-accent:' + accent + ';--mdh-accent-rgb:' + hexToRgb(accent) + ';">' +
-      artBand(glyph, false, isFullRest ? 'moon' : 'walk') +
+    var eyebrow = 'Day ' + info.day + ' · Week ' + info.week;
+    return '<div class="mdh mdh-rest' + (cfg.compact ? ' is-compact' : '') + '" style="--mdh-accent:' + accent + ';--mdh-accent-rgb:' + hexToRgb(accent) + ';">' +
+      (cfg.compact ? '' : artBand(glyph, false, isFullRest ? 'moon' : 'walk')) +
       '<div class="mdh-body">' +
-      '<div class="mdh-eyebrow">Day ' + info.day + ' · Week ' + info.week + '</div>' +
+      (cfg.compact ? compactHead(glyph, isFullRest ? 'moon' : 'walk', false, eyebrow, cfg.trackHtml)
+                   : '<div class="mdh-eyebrow">' + eyebrow + '</div>') +
       '<h2 class="mdh-title">' + escapeHtml(title) + '</h2>' +
       '<div class="mdh-rest-since">' + escapeHtml(daysSinceText(stats.daysSinceLast)) + '</div>' +
       statGrid([
@@ -186,11 +199,14 @@
       secondary = '';
     }
 
-    return '<div class="mdh' + (done ? ' is-done' : '') + '" style="--mdh-accent:' + escapeHtml(accent) +
+    var kind = /condition|cardio|hiit|interval/i.test(meta.title || '') ? 'pulse' : 'dumbbell';
+    var eyebrow = 'Day ' + info.day + ' · Week ' + info.week;
+    return '<div class="mdh' + (done ? ' is-done' : '') + (cfg.compact ? ' is-compact' : '') + '" style="--mdh-accent:' + escapeHtml(accent) +
       ';--mdh-accent-rgb:' + hexToRgb(accent) + ';">' +
-      artBand(meta.icon || '🏋️', done, /condition|cardio|hiit|interval/i.test(meta.title || '') ? 'pulse' : 'dumbbell') +
+      (cfg.compact ? '' : artBand(meta.icon || '🏋️', done, kind)) +
       '<div class="mdh-body">' +
-      '<div class="mdh-eyebrow">Day ' + info.day + ' · Week ' + info.week + '</div>' +
+      (cfg.compact ? compactHead(meta.icon || '🏋️', kind, done, eyebrow, cfg.trackHtml)
+                   : '<div class="mdh-eyebrow">' + eyebrow + '</div>') +
       '<h2 class="mdh-title">' + escapeHtml(meta.title || ('Day ' + info.day)) + '</h2>' +
       tagRow(meta.tags) +
       stats +

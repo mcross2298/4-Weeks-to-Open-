@@ -96,9 +96,9 @@
     // here is an explicit choice of Home.
     { label: 'Dashboard',    href: HUB + '?tab=dashboard',    ico: SVG('<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>') },
     { label: 'Programs',     href: HUB + '?tab=programs',     ico: SVG('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>') },
-    { label: 'Conditioning', href: HUB + '?tab=conditioning', ico: SVG('<path d="M12 3c1.6 3 4 4.2 4 7.5A4 4 0 0 1 8 11c0-1 .3-1.7.8-2.4C8 9 7 10.3 7 12.5A5 5 0 0 0 17 12.5"/>') },
-    { label: 'Nutrition',    href: HUB + '?tab=nutrition',    ico: SVG('<path d="M12 8c-2-3 1-5 2-5-1 2 .5 3 1.5 4A5 5 0 1 1 8 8.5C9 10 11 10 12 8z"/>') },
-    { label: 'History',      href: 'workout-logs.html',       ico: SVG('<rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 9h16M9 3v3M15 3v3"/>'),
+    { label: 'Conditioning', href: HUB + '?tab=conditioning', ico: SVG('<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>') },
+    { label: 'Nutrition',    href: HUB + '?tab=nutrition',    ico: SVG('<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 0-3.5 2.5-3.5 6v4H17"/>') },
+    { label: 'History',      href: 'workout-logs.html',       ico: SVG('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
       // a finished workout's detail page is part of History
       here: /(^|\/)(workout-logs|workout-detail)\.html$/ }
   ];

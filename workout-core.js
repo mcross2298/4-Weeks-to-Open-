@@ -6,14 +6,14 @@
      mc-log-read.js @ line 208
      mc-strain.js @ line 1033
      mc-finish.js @ line 1348
-     mc-supabase.js @ line 2303
-     mc-sync.js @ line 3415
-     mc-biometric.js @ line 4726
-     program-overrides.js @ line 4830
-     mc-hints.js @ line 5876
-     mc-card-actions.js @ line 6004
-     program-manager.js @ line 7247
-     mc-live-tracker.js @ line 9141
+     mc-supabase.js @ line 2340
+     mc-sync.js @ line 3452
+     mc-biometric.js @ line 4763
+     program-overrides.js @ line 4867
+     mc-hints.js @ line 5913
+     mc-card-actions.js @ line 6041
+     program-manager.js @ line 7284
+     mc-live-tracker.js @ line 9178
 */
 
 /* ---- mc-replace.js ---- */
@@ -1713,12 +1713,12 @@ try {
   // Celebratory "Session Complete" recap shown after Log Workout.
   var doneHTML='<div class="fw-modal-overlay" id="fwDone">'+
     '<div class="fw-modal fw-done-card">'+
-      '<div class="fw-done-emoji" id="fwDoneEmoji">💪</div>'+
-      '<div class="fw-done-title">Session Complete</div>'+
+      '<div class="fw-done-ring" id="fwDoneRing"></div>'+
+      '<div class="fw-done-title" id="fwDoneTitle">Session Complete</div>'+
       '<div class="fw-done-sub" id="fwDoneSub"></div>'+
+      '<div class="fw-done-track" id="fwDoneTrack"></div>'+
       '<div class="fw-strain-wrap" id="fwStrainWrap"></div>'+
       '<div class="fw-muscle-wrap" id="fwMuscleWrap"></div>'+
-      '<div class="fw-done-grid" id="fwDoneGrid"></div>'+
       '<div class="fw-done-prs" id="fwDonePRs"></div>'+
       '<div class="fw-refuel-wrap" id="fwRefuelWrap"></div>'+
       '<button class="fw-confirm" style="flex:none;width:100%;" onclick="_FW.doneClose()">Done</button>'+
@@ -1730,7 +1730,14 @@ try {
     var st=document.createElement('style');st.id='fwDoneCss';
     st.textContent=
       '.fw-done-card{text-align:center;}'+
-      '.fw-done-emoji{font-size:46px;line-height:1;margin-bottom:6px;animation:fwPop .5s ease-out;}'+
+      '.fw-done-ring{position:relative;width:96px;height:96px;margin:0 auto 10px;animation:fwPop .5s ease-out;}'+
+      '.fw-done-ring svg{display:block;transform:rotate(-90deg);}'+
+      '.fw-done-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}'+
+      '.fw-done-ring-v{font-size:22px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}'+
+      '.fw-done-ring-v small{font-size:13px;font-weight:800;color:#a8a196;}'+
+      '.fw-done-ring .fw-done-lbl{margin-top:3px;letter-spacing:0;text-transform:none;font-size:13px;color:#a8a196;}'+
+      '.fw-done-track:not(:empty){margin:-6px auto 16px;max-width:240px;}'+
+      'html[data-motion="off"] .fw-done-ring{animation:none;}'+
       '@keyframes fwPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1)}}'+
       '.fw-done-title{font-size:22px;font-weight:900;letter-spacing:-0.02em;color:#fff;}'+
       '.fw-done-sub{font-size:13px;color:#797267;font-weight:700;margin:2px 0 16px;}'+
@@ -1749,13 +1756,13 @@ try {
            floor. Same min-height fix base.css's own .back-link uses (W-I2). */
         'min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box;}'+
       '.fw-muscle-save:active{transform:scale(0.97);}'+
-      '.fw-done-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}'+
-      '.fw-done-cell{background:#141414;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px 8px;}'+
-      '.fw-done-num{font-size:22px;font-weight:900;color:var(--accent,#d4af37);letter-spacing:-0.01em;}'+
-      '.fw-done-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#797267;margin-top:4px;}'+
+      '.fw-done-lbl{font-size:13px;font-weight:700;color:#a8a196;}'+
       '.fw-done-prs:not(:empty){margin-bottom:16px;}'+
       '.fw-done-prs-title{font-size:11px;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:#d4af37;margin-bottom:8px;}'+
-      '.fw-pr-chip{display:inline-block;margin:3px;padding:7px 12px;border-radius:10px;background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.35);color:#f5d76e;font-size:12px;font-weight:800;}'+
+      '.fw-pr-chip{display:flex;align-items:center;gap:10px;margin:6px 0;padding:8px 12px;border-radius:12px;background:rgba(212,175,55,0.10);border:1px solid rgba(212,175,55,0.30);color:#f5d76e;font-size:13px;font-weight:800;text-align:left;}'+
+      '.fw-pr-medal{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e9cb7d,#c79c4f);color:#1a1409;font-size:13px;font-weight:900;box-shadow:0 0 0 2px rgba(212,175,55,0.35);}'+
+      '.fw-pr-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}'+
+      '.fw-pr-w{flex:0 0 auto;font-variant-numeric:tabular-nums;}'+
       /* Roadmap Phase 4 step 5: the one ask, shown under the records it is
          about. Both controls clear the 44px touch floor — the H2/H3/H4
          buttons missed it by reusing classes whose padding base.css scopes
@@ -1778,16 +1785,46 @@ try {
       'html[data-theme="light"] .fw-strain-lbl,html[data-theme="light"] .fw-muscle-lbl,html[data-theme="light"] .fw-push-no{color:#6b6459;}'+
       'html[data-theme="light"] .fw-strain-val,html[data-theme="light"] .fw-done-prs-title,html[data-theme="light"] .fw-refuel-title{color:#7a5a12;}'+
       'html[data-theme="light"] .fw-muscle-save,html[data-theme="light"] .fw-pr-chip,html[data-theme="light"] .fw-push-yes{color:#6e4f0c;background:rgba(169,118,47,0.10);border-color:rgba(169,118,47,0.40);}'+
-      'html[data-theme="light"] .fw-done-cell{background:rgba(28,26,23,0.04);border-color:rgba(28,26,23,0.08);}'+
-      'html[data-theme="light"] .fw-done-num{color:#7a5a12;}'+
+      'html[data-theme="light"] .fw-done-ring-v{color:#1c1a17;}'+
+      'html[data-theme="light"] .fw-done-ring-v small,html[data-theme="light"] .fw-done-ring .fw-done-lbl{color:#6b6459;}'+
       'html[data-theme="light"] .fw-push-offer{border-top-color:rgba(28,26,23,0.10);}'+
       'html[data-theme="light"] .fw-push-line,html[data-theme="light"] .fw-refuel-sub{color:#2e2a24;}'+
       'html[data-theme="light"] .fw-push-no{border-color:rgba(28,26,23,0.16);}';
     document.head.appendChild(st);
   }
 
-  function cell(val,lbl){
-    return '<div class="fw-done-cell"><div class="fw-done-num">'+val+'</div><div class="fw-done-lbl">'+lbl+'</div></div>';
+  // Beyond the fixes D3.3: sets logged against sets planned, as a ring.
+  function ringHtml(done,planned){
+    var light=document.documentElement.getAttribute('data-theme')==='light';
+    var tot=Math.max(planned||0,done,1), f=Math.min(done/tot,1);
+    var R=42, C=2*Math.PI*R;
+    return '<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">'+
+        '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="'+(light?'rgba(28,26,23,0.10)':'rgba(255,255,255,0.08)')+'" stroke-width="8"/>'+
+        '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="'+(light?'#7a5a12':'#d4af37')+'" stroke-width="8" stroke-linecap="round" '+
+          'stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>'+
+      '</svg>'+
+      '<div class="fw-done-ring-c"><div class="fw-done-ring-v">'+done+(planned?'<small>/'+planned+'</small>':'')+'</div>'+
+      '<div class="fw-done-lbl">sets</div></div>';
+  }
+  function loadTrack(){
+    return new Promise(function(res){
+      if(window.MC_TRACK) return res(window.MC_TRACK);
+      var t=document.createElement('script');
+      t.src='mc-track.js';
+      t.onload=function(){res(window.MC_TRACK||null);};
+      t.onerror=function(){res(null);};
+      document.head.appendChild(t);
+    });
+  }
+  function renderTrack(entry){
+    var host=document.getElementById('fwDoneTrack');
+    if(!host)return;
+    host.innerHTML='';
+    if(!entry.prog||!entry.week)return;
+    try{ if(!(JSON.parse(localStorage.getItem('mc_program_progress_v1')||'{}')||{})[entry.prog])return; }catch(e){return;}
+    loadTrack().then(function(T){
+      if(T)host.innerHTML=T.html(T.fromStore(entry.prog,entry.week));
+    });
   }
   // CI roadmap Phase 2 / Initiative 01 — session kcal (mc-strain.js's
   // session(), a pure function over the entry just saved) plus today's
@@ -1927,29 +1964,28 @@ try {
         '<a class="fw-refuel-btn" href="'+href+'" target="_blank" rel="noopener">Find a recipe →</a>';
     }catch(e){wrap.innerHTML='';}
   }
-  function showDone(entry){
+  function showDone(entry,planned){
     var sets=entry.sets||[];
     var prList=prSpotlight(sets);
     renderStrain(entry);
     renderMuscleReveal(entry);
     renderRefuel(entry);
-    var grid=document.getElementById('fwDoneGrid');
-    if(grid){
-      grid.innerHTML=
-        cell(entry.duration,'Duration')+
-        cell(sets.length,'Sets')+
-        cell(fmtLb(sessionTonnage(sets)),'Volume (lb)')+
-        cell(prList.length?('🏆 '+prList.length):'—','PRs');
-    }
+    renderTrack(entry);
+    var ring=document.getElementById('fwDoneRing');
+    if(ring)ring.innerHTML=ringHtml(sets.length,planned||0);
+    var title=document.getElementById('fwDoneTitle');
+    if(title)title.textContent=entry.split?(entry.split+' done'):(entry.workoutName?entry.workoutName+' done':'Session Complete');
     var sub=document.getElementById('fwDoneSub');
-    if(sub)sub.textContent=entry.workoutName||'';
-    var emoji=document.getElementById('fwDoneEmoji');
-    if(emoji)emoji.textContent=prList.length?'🏆':'💪';
+    if(sub){
+      var lb=sessionTonnage(sets);
+      sub.textContent=[entry.duration,lb>0?fmtLb(lb)+' lb moved':''].filter(Boolean).join(' \u00b7 ');
+    }
     var prEl=document.getElementById('fwDonePRs');
     if(prEl){
       prEl.innerHTML=prList.length
-        ?('<div class="fw-done-prs-title">New Personal Records</div>'+
-          prList.map(function(p){return '<div class="fw-pr-chip">🏆 '+esc(p.name)+' · '+p.weight+' lb</div>';}).join(''))
+        ?('<div class="fw-done-prs-title">'+(prList.length===1?'New personal record':prList.length+' new personal records')+'</div>'+
+          prList.map(function(p){return '<div class="fw-pr-chip"><span class="fw-pr-medal" aria-hidden="true">PR</span>'+
+            '<span class="fw-pr-name">'+esc(p.name)+'</span><span class="fw-pr-w">'+p.weight+' lb</span></div>';}).join(''))
         :'';
     }
     if(prList.length)MC_HAPTICS.pr();else MC_HAPTICS.confirm();
@@ -2233,6 +2269,7 @@ try {
     },
     confirm:function(){
       window._FW.finished=true;
+      var planned=0; try{planned=getTotalSets();}catch(e){}
       var entry=saveWorkout();
       saveSessionSummary(entry);
       // R2: a rest left running would keep holding the screen after the
@@ -2275,7 +2312,7 @@ try {
       // backstop for a session that is never finished, not the primary rule.
       try{ sessionStorage.removeItem('mc_deload_v1'); }catch(e){}
       // Celebratory recap instead of just a button flash
-      showDone(entry);
+      showDone(entry,planned);
       // Flash confirmation on the bar too
       var btn=document.querySelector('.fw-btn');
       if(btn){btn.textContent='✓ Saved!';btn.style.background='#34d399';}

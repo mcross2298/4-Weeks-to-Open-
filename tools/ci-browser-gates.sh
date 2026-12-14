@@ -99,6 +99,10 @@ shard_layout() {
   # with a set ticked; no control may sit under a bottom bar, and a new
   # canary bar must be cleared by mc-dock.js (dock-roadmap.md).
   gate check-dock tools/check-dock.js "$URL"
+  # Beyond the fixes D3.1: Home's day card at 375x667 and 390x844, dark
+  # and Sand: Start on screen above the nav with no scroll, the actions
+  # gold, the block track present (home-finish-roadmap.md).
+  gate check-home-hero tools/check-home-hero.js "$URL"
   # App audit B-02: every page that logs sets, at 320px, at rest and
   # with ?day=1 — boxes at least 44px wide, every logger control on
   # screen. pmc-s7-giant.html shipped with 10px boxes and an
