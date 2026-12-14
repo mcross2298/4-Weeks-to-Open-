@@ -549,6 +549,7 @@ copied below word for word, not summarized.
 | Rest-timer push | [`rest-push-roadmap.md`](rest-push-roadmap.md) |
 | Dock plan | [`dock-roadmap.md`](dock-roadmap.md) |
 | Home/finish plan | [`home-finish-roadmap.md`](home-finish-roadmap.md) |
+| Inputs plan | [`inputs-states-roadmap.md`](inputs-states-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 
