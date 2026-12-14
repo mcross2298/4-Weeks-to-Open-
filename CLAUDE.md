@@ -182,7 +182,8 @@ python3 tools/build-market.py --check  # no licensed content leaks into the Rolo
 ```
 
 `tools/dom-parity.js`, `tools/ks-parity.js`, `tools/extract-shared-modules.py`,
-`tools/measure-first-visit.js` (first-visit cost on emulated Slow 3G, J)
+`tools/measure-first-visit.js` (first-visit cost on emulated Slow 3G, J),
+`tools/render-icons.js` (the install PNGs from `icon.svg`, D5)
 and `tools/add-pwa-meta.py` are manual / one-off tools — not wired into any
 workflow below, so a green CI run does not exercise them.
 
@@ -550,6 +551,7 @@ copied below word for word, not summarized.
 | Dock plan | [`dock-roadmap.md`](dock-roadmap.md) |
 | Home/finish plan | [`home-finish-roadmap.md`](home-finish-roadmap.md) |
 | Inputs plan | [`inputs-states-roadmap.md`](inputs-states-roadmap.md) |
+| Motion/family plan | [`motion-family-roadmap.md`](motion-family-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 

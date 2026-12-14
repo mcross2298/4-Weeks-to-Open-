@@ -141,6 +141,8 @@
 /* R6: the one control hit on every set had no press feedback (cards, strips
    and the ±15s buttons all had one). */
 .mcl-ck:active{transform:scale(0.92);background:rgba(255,255,255,0.1);}
+.mcl-ck.mcl-pop{animation:mclPop .28s ease-out;}
+@keyframes mclPop{0%{transform:scale(1);}45%{transform:scale(1.18);}100%{transform:scale(1);}}
 .mcl-ck.done{background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.45);color:#34d399;}
 /* R6 declutter: a finished row is TINTED, not faded. Opacity 0.55 plus a
    strike-through made the numbers an athlete just logged the hardest text on

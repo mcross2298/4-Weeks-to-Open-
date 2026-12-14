@@ -144,6 +144,27 @@
     return t;
   }
   function fmtLb(n){ return Math.round(n).toLocaleString('en-US'); }
+  // Beyond the fixes D5: a finished figure counts up from 0 instead of
+  // jumping. Motion off (Settings or the OS) writes the final figure at once.
+  function motionOff(){
+    var de=document.documentElement;
+    return de.getAttribute('data-motion')==='off'||
+      !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function countUp(el,to,fmt){
+    if(!el)return;
+    fmt=fmt||function(n){return String(Math.round(n));};
+    if(motionOff()||!(to>0)){el.textContent=fmt(to);return;}
+    var t0=null,dur=600;
+    function step(t){
+      if(t0===null)t0=t;
+      var k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);
+      el.textContent=fmt(to*e);
+      if(k<1)requestAnimationFrame(step);
+    }
+    el.textContent=fmt(0);
+    requestAnimationFrame(step);
+  }
   // Dynamic "1 sec" / "45 sec" / "1h 12m" duration text for the exit-dialog
   // stats row — distinct from getDuration() above, whose coarser "<1 min"/"N
   // min" format is a stored field on the mc_workout_log_v1 entry and must
@@ -392,6 +413,8 @@
       '.fw-done-track:not(:empty){margin:-6px auto 16px;max-width:240px;}'+
       'html[data-motion="off"] .fw-done-ring{animation:none;}'+
       '@keyframes fwPop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1)}}'+
+      '.fw-done-arc{animation:fwSweep .7s ease-out;}@keyframes fwSweep{from{stroke-dasharray:0 264;}}'+
+      '.fw-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}'+
       '.fw-done-title{font-size:22px;font-weight:900;letter-spacing:-0.02em;color:#fff;}'+
       '.fw-done-sub{font-size:13px;color:#797267;font-weight:700;margin:2px 0 16px;}'+
       '.fw-strain-wrap:not(:empty){display:flex;flex-direction:column;align-items:center;margin-bottom:16px;}'+
@@ -453,10 +476,10 @@
     var R=42, C=2*Math.PI*R;
     return '<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">'+
         '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="'+(light?'rgba(28,26,23,0.10)':'rgba(255,255,255,0.08)')+'" stroke-width="8"/>'+
-        '<circle cx="48" cy="48" r="'+R+'" fill="none" stroke="'+(light?'#7a5a12':'#d4af37')+'" stroke-width="8" stroke-linecap="round" '+
+        '<circle class="fw-done-arc" cx="48" cy="48" r="'+R+'" fill="none" stroke="'+(light?'#7a5a12':'#d4af37')+'" stroke-width="8" stroke-linecap="round" '+
           'stroke-dasharray="'+(C*f).toFixed(1)+' '+C.toFixed(1)+'"/>'+
       '</svg>'+
-      '<div class="fw-done-ring-c"><div class="fw-done-ring-v">'+done+(planned?'<small>/'+planned+'</small>':'')+'</div>'+
+      '<div class="fw-done-ring-c"><div class="fw-done-ring-v"><span class="fw-vh">'+done+'</span><span aria-hidden="true" data-fw-count="'+done+'">'+done+'</span>'+(planned?'<small>/'+planned+'</small>':'')+'</div>'+
       '<div class="fw-done-lbl">sets</div></div>';
   }
   function loadTrack(){
@@ -625,13 +648,21 @@
     renderRefuel(entry);
     renderTrack(entry);
     var ring=document.getElementById('fwDoneRing');
-    if(ring)ring.innerHTML=ringHtml(sets.length,planned||0);
+    if(ring){
+      ring.innerHTML=ringHtml(sets.length,planned||0);
+      countUp(ring.querySelector('[data-fw-count]'),sets.length);
+    }
     var title=document.getElementById('fwDoneTitle');
     if(title)title.textContent=entry.split?(entry.split+' done'):(entry.workoutName?entry.workoutName+' done':'Session Complete');
     var sub=document.getElementById('fwDoneSub');
     if(sub){
       var lb=sessionTonnage(sets);
-      sub.textContent=[entry.duration,lb>0?fmtLb(lb)+' lb moved':''].filter(Boolean).join(' \u00b7 ');
+      var line=[entry.duration,lb>0?fmtLb(lb)+' lb moved':''].filter(Boolean).join(' \u00b7 ');
+      if(lb>0){
+        sub.innerHTML='<span class="fw-vh">'+esc(line)+'</span><span aria-hidden="true">'+
+          (entry.duration?esc(entry.duration)+' \u00b7 ':'')+'<span data-fw-lb></span> lb moved</span>';
+        countUp(sub.querySelector('[data-fw-lb]'),lb,fmtLb);
+      }else sub.textContent=line;
     }
     var prEl=document.getElementById('fwDonePRs');
     if(prEl){

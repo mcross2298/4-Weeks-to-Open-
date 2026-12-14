@@ -355,6 +355,19 @@ html[data-motion="subtle"] .rail-card{animation:none!important;}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}
 }
 
+/* Beyond the fixes D5 (motion-family-roadmap.md): every enabled control dims
+   while pressed. :where() keeps this at zero specificity so a control's own
+   :active rule wins; filter, not transform, so positioned controls keep theirs. */
+:where(button,[role="button"]):not(:disabled):active{filter:brightness(0.88);}
+/* Skeleton rows: a card's shape while its data loads, never a blank. */
+.mc-skel{display:grid;gap:10px;padding:14px 0;}
+.mc-skel i{display:block;height:12px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--ink-3) 25%,var(--ink-4) 50%,var(--ink-3) 75%);background-size:200% 100%;animation:mcSkel 1.2s ease-in-out infinite;}
+.mc-skel i:nth-child(2){width:80%;}
+.mc-skel i:nth-child(3){width:55%;}
+html[data-theme="light"] .mc-skel i{background:linear-gradient(90deg,var(--ink-9) 25%,var(--ink-10) 50%,var(--ink-9) 75%);background-size:200% 100%;}
+@keyframes mcSkel{0%{background-position:100% 0;}100%{background-position:-100% 0;}}
+.mc-skel .mc-skel-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
 /* ── PM Phase 2 — Program Cards layout styles (applied to #flagGrid) ──── */
 /* lay-stack is the shipped default (vertical stack); the rest are opt-in. */
 .prog-cards.lay-stack{display:block;}
