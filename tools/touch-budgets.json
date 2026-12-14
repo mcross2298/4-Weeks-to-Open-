@@ -2,72 +2,72 @@
  "dark-390|2on-1off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-390|3on-1off-high-freq.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 6
  },
  "dark-390|45-minute-burner.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 10
  },
  "dark-390|5on-2off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-390|arnold-legacy.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 14
  },
  "dark-390|back-traps-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-390|battle-ropes.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "dark-390|bis-tris-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-390|bonus-pump-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-390|bonus-pump-lats.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-390|bonus-workouts.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-390|boxing-camp.html": {
   "targets": 0,
   "icons": 0,
-  "text": 38
+  "text": 33
  },
  "dark-390|boxing-routine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 71
+  "text": 66
  },
  "dark-390|bro-split.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "dark-390|build-program.html": {
   "targets": 0,
@@ -77,7 +77,7 @@
  "dark-390|build-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-390|cat-custom.html": {
   "targets": 0,
@@ -152,12 +152,12 @@
  "dark-390|chest-tri-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-390|collections.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-390|conditioning-timer.html": {
   "targets": 0,
@@ -172,32 +172,32 @@
  "dark-390|driveway-demolition.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "dark-390|every-arms-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-390|every-chest-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-390|exercise-library.html": {
   "targets": 0,
   "icons": 0,
-  "text": 165
+  "text": 164
  },
  "dark-390|faint-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 41
  },
  "dark-390|ff-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-390|field-log.html": {
   "targets": 0,
@@ -207,37 +207,37 @@
  "dark-390|foundational-fitness.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 21
  },
  "dark-390|full-body-pyramid.html": {
   "targets": 0,
   "icons": 0,
-  "text": 98
+  "text": 96
  },
  "dark-390|gainz-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 46
  },
  "dark-390|hams-glutes-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-390|hell-week.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "dark-390|hv-block.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 15
  },
  "dark-390|hv-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 20
  },
  "dark-390|import.html": {
   "targets": 0,
@@ -252,57 +252,57 @@
  "dark-390|iron-engine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "dark-390|kitchen-sink-s3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-390|kitchen-sink-s4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-390|kitchen-sink-s5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 13
  },
  "dark-390|kitchen-sink-s6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-390|kitchen-sink.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "dark-390|ks-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 45
  },
  "dark-390|legacy-prep.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 18
  },
  "dark-390|legs-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-390|legs-s3-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "dark-390|lets-get-shredded.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-390|lift.html": {
   "targets": 0,
@@ -317,7 +317,7 @@
  "dark-390|mc-cardio.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 14
  },
  "dark-390|mc-home.html": {
   "targets": 0,
@@ -327,197 +327,197 @@
  "dark-390|mc-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 47
  },
  "dark-390|mc-s1-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-390|mc-s1-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s1-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s1-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s1-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-390|mc-s2-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-390|mc-s2-chest-bis.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 13
  },
  "dark-390|mc-s2-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s2-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s2-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "dark-390|mc-s3-back-bis-forearms.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s3-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s3-chest.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s3-legs-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s3-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s3-shoulders-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s4-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 10
  },
  "dark-390|mc-s4-chest-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-390|mc-s4-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-s5-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-390|mc-s5-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-390|mc-s5-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|mc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 24
+  "text": 22
  },
  "dark-390|mc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 23
+  "text": 21
  },
  "dark-390|mc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 23
  },
  "dark-390|mc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 19
  },
  "dark-390|mc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "dark-390|mens-lean-bulk.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-390|mens-shred.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-390|mm-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 39
  },
  "dark-390|mm-p1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-390|mm-p2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-390|mm-p3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-390|pm-mode-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 35
+  "text": 34
  },
  "dark-390|pmc-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-390|pmc-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-390|pmc-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-390|pmc-home.html": {
   "targets": 0,
@@ -532,12 +532,12 @@
  "dark-390|pmc-legs-hams.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-390|pmc-legs-quad.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-390|pmc-s7-giant.html": {
   "targets": 0,
@@ -547,32 +547,32 @@
  "dark-390|pmc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-390|pmc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-390|pmc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-390|pmc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 57
+  "text": 55
  },
  "dark-390|pmc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "dark-390|pmc-split6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 54
+  "text": 53
  },
  "dark-390|pmc-split7.html": {
   "targets": 0,
@@ -587,7 +587,7 @@
  "dark-390|popeye.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "dark-390|program-guide.html": {
   "targets": 0,
@@ -597,102 +597,102 @@
  "dark-390|psu-strength.html": {
   "targets": 0,
   "icons": 0,
-  "text": 33
+  "text": 31
  },
  "dark-390|pump-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 56
+  "text": 50
  },
  "dark-390|push-pull-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 11
  },
  "dark-390|quads-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 19
  },
  "dark-390|quick-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 15
  },
  "dark-390|quick-tour-full.html": {
   "targets": 0,
   "icons": 0,
-  "text": 249
+  "text": 231
  },
  "dark-390|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 59
+  "text": 58
  },
  "dark-390|quick-tour.html": {
   "targets": 18,
   "icons": 0,
-  "text": 13
+  "text": 12
  },
  "dark-390|run-program.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-390|run-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-390|s3-back-traps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-390|s3-chest-biceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "dark-390|s3-shoulders-triceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "dark-390|s3-upper-body.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-390|s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 18
  },
  "dark-390|s4-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-390|s4-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-390|shoulders-back-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-390|shoulders-bis-forearms-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 16
  },
  "dark-390|ss-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 79
+  "text": 71
  },
  "dark-390|stats.html": {
   "targets": 0,
@@ -702,22 +702,22 @@
  "dark-390|stndr-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 62
+  "text": 55
  },
  "dark-390|the-500.html": {
   "targets": 0,
   "icons": 0,
-  "text": 76
+  "text": 74
  },
  "dark-390|turn-and-burn.html": {
   "targets": 0,
   "icons": 0,
-  "text": 42
+  "text": 37
  },
  "dark-390|weeks-to-open.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "dark-390|workout-detail.html": {
   "targets": 0,
@@ -742,72 +742,72 @@
  "dark-430|2on-1off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-430|3on-1off-high-freq.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 6
  },
  "dark-430|45-minute-burner.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 10
  },
  "dark-430|5on-2off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-430|arnold-legacy.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 14
  },
  "dark-430|back-traps-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-430|battle-ropes.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "dark-430|bis-tris-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-430|bonus-pump-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-430|bonus-pump-lats.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-430|bonus-workouts.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-430|boxing-camp.html": {
   "targets": 0,
   "icons": 0,
-  "text": 38
+  "text": 33
  },
  "dark-430|boxing-routine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 71
+  "text": 66
  },
  "dark-430|bro-split.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "dark-430|build-program.html": {
   "targets": 0,
@@ -817,7 +817,7 @@
  "dark-430|build-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-430|cat-custom.html": {
   "targets": 0,
@@ -892,12 +892,12 @@
  "dark-430|chest-tri-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-430|collections.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-430|conditioning-timer.html": {
   "targets": 0,
@@ -912,32 +912,32 @@
  "dark-430|driveway-demolition.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "dark-430|every-arms-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-430|every-chest-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-430|exercise-library.html": {
   "targets": 0,
   "icons": 0,
-  "text": 165
+  "text": 164
  },
  "dark-430|faint-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 41
  },
  "dark-430|ff-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-430|field-log.html": {
   "targets": 0,
@@ -947,37 +947,37 @@
  "dark-430|foundational-fitness.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 21
  },
  "dark-430|full-body-pyramid.html": {
   "targets": 0,
   "icons": 0,
-  "text": 98
+  "text": 96
  },
  "dark-430|gainz-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 46
  },
  "dark-430|hams-glutes-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "dark-430|hell-week.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "dark-430|hv-block.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 15
  },
  "dark-430|hv-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 20
  },
  "dark-430|import.html": {
   "targets": 0,
@@ -992,57 +992,57 @@
  "dark-430|iron-engine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "dark-430|kitchen-sink-s3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-430|kitchen-sink-s4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-430|kitchen-sink-s5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 13
  },
  "dark-430|kitchen-sink-s6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "dark-430|kitchen-sink.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "dark-430|ks-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 45
  },
  "dark-430|legacy-prep.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 18
  },
  "dark-430|legs-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-430|legs-s3-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "dark-430|lets-get-shredded.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "dark-430|lift.html": {
   "targets": 0,
@@ -1057,7 +1057,7 @@
  "dark-430|mc-cardio.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 14
  },
  "dark-430|mc-home.html": {
   "targets": 0,
@@ -1067,197 +1067,197 @@
  "dark-430|mc-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 47
  },
  "dark-430|mc-s1-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-430|mc-s1-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s1-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s1-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s1-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-430|mc-s2-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-430|mc-s2-chest-bis.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 13
  },
  "dark-430|mc-s2-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s2-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s2-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "dark-430|mc-s3-back-bis-forearms.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s3-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s3-chest.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s3-legs-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s3-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s3-shoulders-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s4-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 10
  },
  "dark-430|mc-s4-chest-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-430|mc-s4-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-s5-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "dark-430|mc-s5-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "dark-430|mc-s5-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|mc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 24
+  "text": 22
  },
  "dark-430|mc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 23
+  "text": 21
  },
  "dark-430|mc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 23
  },
  "dark-430|mc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 19
  },
  "dark-430|mc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "dark-430|mens-lean-bulk.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-430|mens-shred.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "dark-430|mm-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 39
  },
  "dark-430|mm-p1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-430|mm-p2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-430|mm-p3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "dark-430|pm-mode-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 35
+  "text": 34
  },
  "dark-430|pmc-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-430|pmc-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-430|pmc-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-430|pmc-home.html": {
   "targets": 0,
@@ -1272,12 +1272,12 @@
  "dark-430|pmc-legs-hams.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-430|pmc-legs-quad.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "dark-430|pmc-s7-giant.html": {
   "targets": 0,
@@ -1287,32 +1287,32 @@
  "dark-430|pmc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-430|pmc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-430|pmc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "dark-430|pmc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 57
+  "text": 55
  },
  "dark-430|pmc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "dark-430|pmc-split6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 54
+  "text": 53
  },
  "dark-430|pmc-split7.html": {
   "targets": 0,
@@ -1327,7 +1327,7 @@
  "dark-430|popeye.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "dark-430|program-guide.html": {
   "targets": 0,
@@ -1337,102 +1337,102 @@
  "dark-430|psu-strength.html": {
   "targets": 0,
   "icons": 0,
-  "text": 33
+  "text": 31
  },
  "dark-430|pump-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 56
+  "text": 50
  },
  "dark-430|push-pull-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 11
  },
  "dark-430|quads-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 19
  },
  "dark-430|quick-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 15
  },
  "dark-430|quick-tour-full.html": {
   "targets": 0,
   "icons": 0,
-  "text": 249
+  "text": 231
  },
  "dark-430|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 59
+  "text": 58
  },
  "dark-430|quick-tour.html": {
   "targets": 18,
   "icons": 0,
-  "text": 13
+  "text": 12
  },
  "dark-430|run-program.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-430|run-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "dark-430|s3-back-traps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-430|s3-chest-biceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "dark-430|s3-shoulders-triceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "dark-430|s3-upper-body.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "dark-430|s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 18
  },
  "dark-430|s4-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-430|s4-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "dark-430|shoulders-back-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "dark-430|shoulders-bis-forearms-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 16
  },
  "dark-430|ss-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 79
+  "text": 71
  },
  "dark-430|stats.html": {
   "targets": 0,
@@ -1442,22 +1442,22 @@
  "dark-430|stndr-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 62
+  "text": 55
  },
  "dark-430|the-500.html": {
   "targets": 0,
   "icons": 0,
-  "text": 76
+  "text": 74
  },
  "dark-430|turn-and-burn.html": {
   "targets": 0,
   "icons": 0,
-  "text": 42
+  "text": 37
  },
  "dark-430|weeks-to-open.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "dark-430|workout-detail.html": {
   "targets": 0,
@@ -1482,72 +1482,72 @@
  "light-390|2on-1off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "light-390|3on-1off-high-freq.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 6
  },
  "light-390|45-minute-burner.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 10
  },
  "light-390|5on-2off.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "light-390|arnold-legacy.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 14
  },
  "light-390|back-traps-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "light-390|battle-ropes.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "light-390|bis-tris-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "light-390|bonus-pump-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "light-390|bonus-pump-lats.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "light-390|bonus-workouts.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "light-390|boxing-camp.html": {
   "targets": 0,
   "icons": 0,
-  "text": 38
+  "text": 33
  },
  "light-390|boxing-routine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 71
+  "text": 66
  },
  "light-390|bro-split.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "light-390|build-program.html": {
   "targets": 0,
@@ -1557,7 +1557,7 @@
  "light-390|build-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "light-390|cat-custom.html": {
   "targets": 0,
@@ -1632,12 +1632,12 @@
  "light-390|chest-tri-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "light-390|collections.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "light-390|conditioning-timer.html": {
   "targets": 0,
@@ -1652,32 +1652,32 @@
  "light-390|driveway-demolition.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "light-390|every-arms-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "light-390|every-chest-day.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "light-390|exercise-library.html": {
   "targets": 0,
   "icons": 0,
-  "text": 165
+  "text": 164
  },
  "light-390|faint-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 41
  },
  "light-390|ff-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "light-390|field-log.html": {
   "targets": 0,
@@ -1687,37 +1687,37 @@
  "light-390|foundational-fitness.html": {
   "targets": 0,
   "icons": 0,
-  "text": 37
+  "text": 21
  },
  "light-390|full-body-pyramid.html": {
   "targets": 0,
   "icons": 0,
-  "text": 98
+  "text": 96
  },
  "light-390|gainz-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 46
  },
  "light-390|hams-glutes-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 17
+  "text": 14
  },
  "light-390|hell-week.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "light-390|hv-block.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 15
  },
  "light-390|hv-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 20
  },
  "light-390|import.html": {
   "targets": 0,
@@ -1732,57 +1732,57 @@
  "light-390|iron-engine.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "light-390|kitchen-sink-s3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "light-390|kitchen-sink-s4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "light-390|kitchen-sink-s5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 13
  },
  "light-390|kitchen-sink-s6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 13
  },
  "light-390|kitchen-sink.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 12
  },
  "light-390|ks-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 45
  },
  "light-390|legacy-prep.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 18
  },
  "light-390|legs-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "light-390|legs-s3-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "light-390|lets-get-shredded.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 6
  },
  "light-390|lift.html": {
   "targets": 0,
@@ -1797,7 +1797,7 @@
  "light-390|mc-cardio.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 14
  },
  "light-390|mc-home.html": {
   "targets": 0,
@@ -1807,197 +1807,197 @@
  "light-390|mc-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 52
+  "text": 47
  },
  "light-390|mc-s1-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "light-390|mc-s1-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s1-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s1-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s1-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "light-390|mc-s2-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "light-390|mc-s2-chest-bis.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 13
  },
  "light-390|mc-s2-cst.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s2-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s2-legs2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 12
+  "text": 9
  },
  "light-390|mc-s3-back-bis-forearms.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s3-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s3-chest.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s3-legs-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s3-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s3-shoulders-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s4-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 13
+  "text": 10
  },
  "light-390|mc-s4-chest-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "light-390|mc-s4-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-s5-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 9
+  "text": 6
  },
  "light-390|mc-s5-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 8
  },
  "light-390|mc-s5-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|mc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 24
+  "text": 22
  },
  "light-390|mc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 23
+  "text": 21
  },
  "light-390|mc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 23
  },
  "light-390|mc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 19
  },
  "light-390|mc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 17
  },
  "light-390|mens-lean-bulk.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "light-390|mens-shred.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 6
  },
  "light-390|mm-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 50
+  "text": 39
  },
  "light-390|mm-p1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "light-390|mm-p2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "light-390|mm-p3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 25
+  "text": 13
  },
  "light-390|pm-mode-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 35
+  "text": 34
  },
  "light-390|pmc-back.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "light-390|pmc-bis-tris.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "light-390|pmc-chest-shoulders.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "light-390|pmc-home.html": {
   "targets": 0,
@@ -2012,12 +2012,12 @@
  "light-390|pmc-legs-hams.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "light-390|pmc-legs-quad.html": {
   "targets": 0,
   "icons": 0,
-  "text": 11
+  "text": 7
  },
  "light-390|pmc-s7-giant.html": {
   "targets": 0,
@@ -2027,32 +2027,32 @@
  "light-390|pmc-split1.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "light-390|pmc-split2.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "light-390|pmc-split3.html": {
   "targets": 0,
   "icons": 0,
-  "text": 55
+  "text": 53
  },
  "light-390|pmc-split4.html": {
   "targets": 0,
   "icons": 0,
-  "text": 57
+  "text": 55
  },
  "light-390|pmc-split5.html": {
   "targets": 0,
   "icons": 0,
-  "text": 46
+  "text": 45
  },
  "light-390|pmc-split6.html": {
   "targets": 0,
   "icons": 0,
-  "text": 54
+  "text": 53
  },
  "light-390|pmc-split7.html": {
   "targets": 0,
@@ -2067,7 +2067,7 @@
  "light-390|popeye.html": {
   "targets": 0,
   "icons": 0,
-  "text": 29
+  "text": 27
  },
  "light-390|program-guide.html": {
   "targets": 0,
@@ -2077,102 +2077,102 @@
  "light-390|psu-strength.html": {
   "targets": 0,
   "icons": 0,
-  "text": 33
+  "text": 31
  },
  "light-390|pump-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 56
+  "text": 50
  },
  "light-390|push-pull-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 11
  },
  "light-390|quads-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 22
+  "text": 19
  },
  "light-390|quick-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 16
+  "text": 15
  },
  "light-390|quick-tour-full.html": {
   "targets": 0,
   "icons": 0,
-  "text": 249
+  "text": 231
  },
  "light-390|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 59
+  "text": 58
  },
  "light-390|quick-tour.html": {
   "targets": 18,
   "icons": 0,
-  "text": 13
+  "text": 12
  },
  "light-390|run-program.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "light-390|run-workout.html": {
   "targets": 0,
   "icons": 0,
-  "text": 6
+  "text": 5
  },
  "light-390|s3-back-traps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "light-390|s3-chest-biceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "light-390|s3-shoulders-triceps.html": {
   "targets": 0,
   "icons": 0,
-  "text": 14
+  "text": 11
  },
  "light-390|s3-upper-body.html": {
   "targets": 0,
   "icons": 0,
-  "text": 10
+  "text": 7
  },
  "light-390|s4-legs.html": {
   "targets": 0,
   "icons": 0,
-  "text": 21
+  "text": 18
  },
  "light-390|s4-pull.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "light-390|s4-push.html": {
   "targets": 0,
   "icons": 0,
-  "text": 20
+  "text": 17
  },
  "light-390|shoulders-back-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 18
+  "text": 15
  },
  "light-390|shoulders-bis-forearms-pump.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 16
  },
  "light-390|ss-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 79
+  "text": 71
  },
  "light-390|stats.html": {
   "targets": 0,
@@ -2182,22 +2182,22 @@
  "light-390|stndr-instructions.html": {
   "targets": 0,
   "icons": 0,
-  "text": 62
+  "text": 55
  },
  "light-390|the-500.html": {
   "targets": 0,
   "icons": 0,
-  "text": 76
+  "text": 74
  },
  "light-390|turn-and-burn.html": {
   "targets": 0,
   "icons": 0,
-  "text": 42
+  "text": 37
  },
  "light-390|weeks-to-open.html": {
   "targets": 0,
   "icons": 0,
-  "text": 19
+  "text": 12
  },
  "light-390|workout-detail.html": {
   "targets": 0,

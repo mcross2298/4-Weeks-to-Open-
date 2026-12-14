@@ -934,7 +934,7 @@ body.cond-elite .header{
 }
 body.cond-elite .header-inner{max-width:680px;margin:0 auto;}
 body.cond-elite .eyebrow{
-  font-size:var(--fs-2xs);font-weight:800;letter-spacing:0.25em;color:var(--c-ember);
+  font-size:var(--fs-sm);font-weight:800;letter-spacing:0.14em;color:var(--c-ember);
   text-transform:uppercase;margin-bottom:8px;
 }
 body.cond-elite .title{
@@ -943,7 +943,7 @@ body.cond-elite .title{
 body.cond-elite .schedule{
   display:inline-block;background:rgba(var(--c-accent-rgb),0.12);
   border:1px solid rgba(var(--c-accent-rgb),0.40);border-radius:6px;
-  padding:5px 14px;font-size:var(--fs-xs);color:var(--c-ember);font-weight:700;letter-spacing:0.04em;
+  padding:5px 14px;font-size:var(--fs-sm);color:var(--c-ember);font-weight:700;letter-spacing:0.04em;
 }
 body.cond-elite .content{max-width:680px;margin:20px auto 0;padding:0 16px;}
 
@@ -957,7 +957,7 @@ body.cond-elite .intro-warn a{color:var(--c-ember);font-weight:800;}
 
 /* ── SECTION HEADINGS ── */
 body.cond-elite .sec-head{
-  font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.2em;color:var(--c-ember);
+  font-size:var(--fs-sm);font-weight:900;letter-spacing:0.2em;color:var(--c-ember);
   text-transform:uppercase;margin:18px 0 10px;display:flex;align-items:center;gap:10px;
 }
 body.cond-elite .sec-head::after{
@@ -2038,7 +2038,7 @@ body.cond-elite .header{
 }
 body.cond-elite .header-inner{max-width:680px;margin:0 auto;}
 body.cond-elite .eyebrow{
-  font-size:var(--fs-2xs);font-weight:800;letter-spacing:0.25em;
+  font-size:var(--fs-sm);font-weight:800;letter-spacing:0.14em;
   color:var(--c-ember);text-transform:uppercase;margin-bottom:8px;
 }
 body.cond-elite .title{
@@ -2050,7 +2050,7 @@ body.cond-elite .schedule{
   background:rgba(var(--c-accent-rgb),0.12);
   border:1px solid rgba(var(--c-accent-rgb),0.4);
   border-radius:6px;padding:5px 14px;
-  font-size:var(--fs-xs);color:var(--c-ember);font-weight:700;letter-spacing:0.04em;
+  font-size:var(--fs-sm);color:var(--c-ember);font-weight:700;letter-spacing:0.04em;
 }
 
 /* ── TABS ── */
@@ -3191,3 +3191,6 @@ body.cond-elite .pstep-complete,
 body.cond-elite .burn-complete,
 body.cond-elite .bp-swap,
 body.cond-elite .burn-chunk-add button { min-height: 48px; }
+
+/* D1: the 48px back link needs the same room base.css gives it on every other header. */
+body.cond-elite .header:has(> .back-link){padding-top:max(76px,calc(66px + var(--sp-2,8px)));}

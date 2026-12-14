@@ -449,6 +449,12 @@ body .picker-workout{min-height:48px;display:flex;align-items:center;box-sizing:
 /* The back-link floats absolutely; hero headers need top room so it
    doesn't overlap the eyebrow/title (the .header class reserves 76px). */
 .back-link + .hero{padding-top:64px;}
+/* D1: the back link grew to 48px (W-I2) but the room under it did not.
+   34 pages drew it over their eyebrow: a .header reserving 60px under a
+   link that ends at 66px, and a .hero right after a link that ends at 86px.
+   `body` + :has outranks each page's own single-class padding. */
+body .header:has(> .back-link){padding-top:max(76px,calc(66px + var(--sp-2,8px)));}
+body .back-link + .hero{padding-top:96px;}
 
 /* .back — the OTHER back control: a circular topbar icon button, distinct
    from .back-link above (an absolutely-positioned pill). VOC/VOA Kaizen
@@ -481,11 +487,11 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 /* ── HEADER ─────────────────────────────────────────────────────── */
 .header{padding:76px 20px 22px;position:relative;}
 .header-inner{max-width:680px;margin:0 auto;}
-.eyebrow{font-family:var(--font-display);font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:0.25em;text-transform:uppercase;margin-bottom:var(--sp-2);color:var(--accent);}
+.eyebrow{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:var(--sp-2);color:var(--accent);}
 .title{font-family:var(--font-display);font-size:var(--fs-title);font-weight:var(--fw-black);color:#fff;margin-bottom:var(--sp-2);letter-spacing:-0.02em;}
 .week-badge{
   display:inline-block;border-radius:6px;padding:5px 14px;
-  font-size:var(--fs-xs);font-weight:700;
+  font-size:var(--fs-sm);font-weight:700;
   background:rgba(var(--accent-rgb),0.15);
   border:1px solid rgba(var(--accent-rgb),0.35);
   color:var(--accent);
@@ -496,9 +502,9 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 .wtabs{max-width:680px;margin:0 auto;display:flex;}
 .wtab{
   flex:1;padding:13px 8px;border:none;cursor:pointer;
-  font-weight:900;font-size:var(--fs-2xs);background:transparent;
+  font-weight:900;font-size:var(--fs-sm);background:transparent;
   border-bottom:3px solid transparent;text-align:center;
-  letter-spacing:0.05em;min-height:48px;
+  letter-spacing:0.02em;min-height:48px;
   color:var(--ink-8,#cfc9bf);
 }
 .wtab.active{
@@ -511,14 +517,14 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 /* ── CONTENT AREA ───────────────────────────────────────────────── */
 .content{max-width:680px;margin:20px auto 0;padding:0 16px;}
 .tap-hint{
-  font-size:var(--fs-2xs);font-weight:700;letter-spacing:0.1em;
+  font-size:var(--fs-sm);font-weight:700;letter-spacing:0.06em;
   text-transform:uppercase;margin-bottom:16px;
-  text-align:center;opacity:0.6;color:var(--accent);
+  text-align:center;color:var(--muted);
 }
 .sec-head{
-  font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.2em;
+  font-size:var(--fs-sm);font-weight:900;letter-spacing:0.12em;
   text-transform:uppercase;margin:18px 0 10px;
-  display:flex;align-items:center;gap:8px;opacity:0.8;
+  display:flex;align-items:center;gap:8px;
   color:var(--accent);
 }
 .sec-head::after{
