@@ -5893,7 +5893,7 @@ try {
       // History redesign H5: the lift's own page, offered off a workout page only
       '.mct-full{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:10px;' +
         'border:1px solid rgba(212,175,55,0.35);color:#d4af37;font-size:var(--fs-sm,13px);font-weight:800;text-decoration:none;}' +
-      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(130,105,25,0.4);}' +
+      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(122,98,20,0.4);}' +
       '.mct-h{font-size:var(--fs-sm,13px);font-weight:800;color:#a8a196;margin:12px 0 0;text-transform:uppercase;letter-spacing:0.04em;}';
     document.head.appendChild(st);
   }

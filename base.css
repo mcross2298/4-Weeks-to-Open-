@@ -72,7 +72,7 @@
   --card-bg:      var(--ink-2);
   --text:         var(--ink-11);
   --muted:        var(--ink-7);
-  --muted2:       var(--ink-6);
+  --muted2:       var(--ink-7);   /* D1: ink-6 was 3.59:1 on black; AA needs ink-7 */
   --border-faint: rgba(255,255,255,0.07);
   --border-dim:   rgba(255,255,255,0.1);
   --surface-bg:   var(--ink-1);
@@ -1169,7 +1169,7 @@ html[data-theme="light"]{
   --card-bg:var(--ink-9);
   --text:var(--ink-3);
   --muted:var(--ink-6);
-  --muted2:var(--ink-7);
+  --muted2:var(--ink-6);   /* D1: ink-7 was 3.3:1 on the Sand card */
   --border-faint:rgba(28,26,23,0.06);
   --border-dim:rgba(28,26,23,0.1);
   --surface-bg:var(--ink-9);
@@ -1180,14 +1180,14 @@ html[data-theme="light"]{
      for the near-black ground (9.42:1) and collapses to 1.88:1 on Sand, so
      every var(--accent) consumer — back links, eyebrows, section heads, active
      tabs, pills — rendered barely-legible gold-on-cream. This is the same hue
-     darkened until it clears WCAG AA (4.72:1); mc-light.css's per-class
+     darkened until it clears WCAG AA on the Sand card as well as the ground (D1: #826919 was 4.72:1 on #f5f2ec but 4.35:1 on #efe9db; #7a6214 is 4.83:1 there); mc-light.css's per-class
      `var(--accent,#8a6d1a)` fallbacks were never reached, because :root always
      defines --accent, so a fallback could not fire.
      Pages that load mc-theme.js get a program-adaptive accent set as an inline
      style on <html>, which outranks this rule — that module does the same
      darkening itself (see adaptToGround()). */
-  --accent:#826919;
-  --accent-rgb:130,105,25;
+  --accent:#7a6214;
+  --accent-rgb:122,98,20;
 }
 
 /* ── PALETTES (UX #5, mc_look_v1) ─────────────────────────────────────
@@ -1222,7 +1222,7 @@ html[data-palette="hc"] :focus-visible{outline:3px solid var(--accent)!important
 
 html[data-theme="light"] .title{color:#1c1a17;}
 html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(var(--accent-rgb),0.14),rgba(245,242,236,0.4));}
-html[data-theme="light"] .wtab{color:#8a8377;}
+html[data-theme="light"] .wtab{color:#6b6459;}
 html[data-theme="light"] .wtab.active{background:rgba(28,26,23,0.05);color:var(--accent);}
 html[data-theme="light"] .prog-bar-wrap{background:rgba(28,26,23,0.06);}
 
@@ -1250,7 +1250,7 @@ html[data-theme="light"] .a-hdr .a-reps{background:rgba(28,26,23,0.04);border-co
 html[data-theme="light"] .a-hdr .a-rep.live{color:#1c1a17;text-shadow:none;}
 html[data-theme="light"] .a-hdr .a-rep.special{color:#6b6459;}
 html[data-theme="light"] .a-sep,
-html[data-theme="light"] .a-legtag{color:#8a8377;}
+html[data-theme="light"] .a-legtag{color:#6b6459;}
 
 html[data-theme="light"] .ss-card.a-ss{background:linear-gradient(180deg,#f8f2fb,#efe2f5);}
 html[data-theme="light"] .ss-card.a-ss .ss-label,
@@ -1281,17 +1281,17 @@ html[data-theme="light"] .tb-plate{background:rgba(120,113,108,0.18);color:#5753
 
 html[data-theme="light"] .rest-timer.idle{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.14);}
 html[data-theme="light"] .rest-timer.idle .rest-timer-label{color:#6b6459;}
-html[data-theme="light"] .rest-timer-hint{color:#8a8377;}
+html[data-theme="light"] .rest-timer-hint{color:#6b6459;}
 
 html[data-theme="light"] .timer-float{background:rgba(245,242,236,0.97);border-top-color:rgba(28,26,23,0.1);box-shadow:0 -4px 24px rgba(28,26,23,0.12);}
-html[data-theme="light"] .timer-float-label{color:#8a8377;}
+html[data-theme="light"] .timer-float-label{color:#6b6459;}
 html[data-theme="light"] .timer-float-ex{color:#6b6459;}
 html[data-theme="light"] .timer-float-bar{background:rgba(28,26,23,0.08);}
-html[data-theme="light"] .timer-preset{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);color:#8a8377;}
+html[data-theme="light"] .timer-preset{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);color:#6b6459;}
 html[data-theme="light"] .timer-preset:active{background:rgba(var(--accent-rgb),0.2);color:var(--accent);border-color:rgba(var(--accent-rgb),0.4);}
 
 html[data-theme="light"] .setlog-wrap{border-top-color:rgba(28,26,23,0.08);}
-html[data-theme="light"] .setlog-toggle{color:#8a8377;}
+html[data-theme="light"] .setlog-toggle{color:#6b6459;}
 html[data-theme="light"] .sl-row{border-bottom-color:rgba(28,26,23,0.06);}
 html[data-theme="light"] .sl-num,
 html[data-theme="light"] .sl-hl{color:var(--muted);}
@@ -1301,14 +1301,14 @@ html[data-theme="light"] .sl-inp::placeholder{color:var(--muted);}
 html[data-theme="light"] .next-workout{background:rgba(28,26,23,0.03);border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .next-workout:active{background:rgba(28,26,23,0.06);}
 html[data-theme="light"] .next-workout-label,
-html[data-theme="light"] .next-workout-arrow{color:#8a8377;}
+html[data-theme="light"] .next-workout-arrow{color:#6b6459;}
 
 html[data-theme="light"] .summary-section .sum-card{background:#efe9db!important;border-color:rgba(28,26,23,0.12)!important;}
 html[data-theme="light"] .summary-section .sum-row{border-bottom-color:rgba(28,26,23,0.08)!important;}
 
 html[data-theme="light"] .fw-bar{background:rgba(245,242,236,0.96);border-top-color:rgba(28,26,23,0.08);}
 html[data-theme="light"] .fw-progress{color:#6b6459;}
-/* QA cycle 2 (check B): black on the light theme's accent (#826919 on every
+/* QA cycle 2 (check B): black on the light theme's accent (#7a6214 on every
    page that loads the finish sheet) is 3.98:1; white is 5.27:1. The two
    #fwModalBtns/#fwRecapBtns variants paint their own background and win
    on specificity, so they keep their colours. */

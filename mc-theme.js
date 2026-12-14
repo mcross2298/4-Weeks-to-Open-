@@ -139,7 +139,9 @@
   // palette (the exact duplication G-01 was about), darken the SAME hue until
   // it clears WCAG AA. Hue is preserved to within a degree, so each program
   // still reads as itself.
-  var LIGHT_GROUND = [245, 242, 236];   // #f5f2ec, base.css's --body-bg on light
+  // D1: measured against the Sand CARD (#efe9db), the darker of the two light
+  // surfaces; the page ground (#f5f2ec) let an accent pass there and fail on a card.
+  var LIGHT_GROUND = [239, 233, 219];
   var AA = 4.5;
 
   function relLum(rgb) {

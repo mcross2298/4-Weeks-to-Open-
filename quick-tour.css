@@ -247,7 +247,7 @@ body{background:var(--bg);min-height:100vh;color:var(--text);padding-bottom:var(
 html[data-theme="light"]{
   --bg:#f5f2ec;--surface:#faf7f0;--surface2:#f0ece3;
   --border:rgba(28,26,23,0.08);--border2:rgba(28,26,23,0.12);
-  --gold:#826919;--gold-dim:rgba(130,105,25,0.12);--gold-glow:rgba(130,105,25,0.22);
+  --gold:#7a6214;--gold-dim:rgba(122,98,20,0.12);--gold-glow:rgba(122,98,20,0.22);
   --text:#1c1a17;--muted:#6b6459;--muted2:#8a8377;
 }
 html[data-theme="light"] .topbar-title,

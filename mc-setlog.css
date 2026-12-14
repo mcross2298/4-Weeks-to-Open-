@@ -473,3 +473,4 @@ body :is(.ex-card.mcl-host,.ex-item.mcl-host,.ss-card:has(.mcl-strip)) .a-rep.li
 .mcf-cur .mcl-collapse{display:none;}
 html[data-motion="off"] .mcl-collapse:active{transform:none;}
 @media (prefers-reduced-motion:reduce){.mcl-collapse:active{transform:none;}}
+html[data-theme="light"] .mcl-strip-chev{color:var(--ink-6,#6b6459);}
