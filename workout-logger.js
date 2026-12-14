@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4015
-     mc-classify.js @ line 4675
-     mc-suggest.js @ line 4811
-     mc-chart.js @ line 5440
-     mc-exercise-trends.js @ line 5727
-     mc-cues-data.js @ line 6069
-     mc-cues.js @ line 6219
-     mc-rep-progress.js @ line 6309
-     mc-superset-hop.js @ line 6456
+     mc-session.js @ line 4078
+     mc-classify.js @ line 4738
+     mc-suggest.js @ line 4874
+     mc-chart.js @ line 5503
+     mc-exercise-trends.js @ line 5790
+     mc-cues-data.js @ line 6132
+     mc-cues.js @ line 6282
+     mc-rep-progress.js @ line 6372
+     mc-superset-hop.js @ line 6519
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -971,6 +971,23 @@ try {
   // a baseline, not a record, so there must be an EARLIER session to beat.
   // And the bar is the best of the earlier sessions AND today's other sets,
   // so a second set at the same new weight is not a second PR.
+  function bestBefore(exId) {
+    // The lift, not the page: the same exercise logged on another program
+    // counts, so a real jump on a lift trained elsewhere is not an outlier.
+    var d = dayStamp(), all = st(), tail = '|' + exId, best = 0;
+    Object.keys(all).forEach(function (key) {
+      if (key.slice(-tail.length) !== tail) return;
+      var hist = all[key];
+      (Array.isArray(hist) ? hist : []).forEach(function (sess) {
+        if (!sess || sess.d === d || !sess.sets || typeof sess.sets !== 'object') return;
+        Object.keys(sess.sets).forEach(function (k) {
+          var v = parseFloat(sess.sets[k] && sess.sets[k].w);
+          if (v > best && v <= MAX_SET_LB) best = v;
+        });
+      });
+    });
+    return best;
+  }
   function prCheck(exId, sn, wVal) {
     var w = parseFloat(wVal);
     if (!(w > 0)) return null;
@@ -2106,6 +2123,32 @@ try {
     if (n > MAX_SET_LB) return { ok: false, why: n + ' lb is more than a set can log (' + MAX_SET_LB + ' lb). Check the weight.' };
     return { ok: true, value: String(Math.round(n * 100) / 100) };
   }
+  // Reps (Beyond the fixes D4): a whole number up to MAX_SET_REPS, or empty.
+  // A cluster row's "5+5+6" is checked part by part.
+  var MAX_SET_REPS = 200;
+  function checkReps(raw) {
+    var v = String(raw == null ? '' : raw).trim();
+    if (v === '') return { ok: true, value: '' };
+    var parts = v.split('+');
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!/^\d+$/.test(p)) return { ok: false, why: /^-/.test(p) ? 'Reps can\'t be negative.' : 'Reps are a whole number, like 8.' };
+      if (+p > MAX_SET_REPS) return { ok: false, why: p + ' reps is more than a set can log (' + MAX_SET_REPS + '). Check the reps.' };
+    }
+    return { ok: true, value: parts.map(function (p) { return String(+p.trim()); }).join('+') };
+  }
+  // A weight far from this lift's best (D4): a slipped digit is the usual
+  // cause, so the question offers the likely number. Returns null when the
+  // weight is plausible, else { suggest } (suggest may be null).
+  function weightOutlier(w, best) {
+    if (!(w > 0)) return null;
+    if (!(best > 0)) return w > 1000 ? { suggest: null } : null;
+    var near = function (x) { return x >= best * 0.5 && x <= best * 1.5; };
+    var tidy = function (x) { return Math.round(x * 100) / 100; };
+    if (w > best * 2.5) return { suggest: near(w / 10) ? tidy(w / 10) : (near(w / 100) ? tidy(w / 100) : best) };
+    if (best >= 20 && w < best * 0.25) return { suggest: near(w * 10) ? tidy(w * 10) : null };
+    return null;
+  }
   function refuseWeight(w, why) {
     try { w.setAttribute('aria-invalid', 'true'); } catch (e) {}
     var clear = function () { w.removeAttribute('aria-invalid'); w.removeEventListener('input', clear); };
@@ -2172,9 +2215,29 @@ try {
       return;
     }
     var wVal = w ? w.value.trim() : '';
-    var wChk = checkWeight(wVal);
+    // A number box holding text reports '' -- that is not a bodyweight set.
+    var wChk = (w && w.validity && w.validity.badInput) ? { ok: false, why: 'That weight isn\'t a number.' } : checkWeight(wVal);
     if (!wChk.ok) { refuseWeight(w, wChk.why); return; }
     if (wChk.value !== wVal) { wVal = wChk.value; w.value = wVal; }
+    var rBad = Array.prototype.some.call(row.querySelectorAll('.mcl-r'), function (x) { return x.validity && x.validity.badInput; });
+    var rChk = rBad ? { ok: false, why: 'Reps are a whole number, like 8.' } : checkReps(clusterRVal(row));
+    if (!rChk.ok) { refuseWeight(rEl || row.querySelector('.mcl-r') || w, rChk.why); return; }
+    if (w && wVal && row.dataset.mclOutlierOk !== wVal && window.MC_SHEET && MC_SHEET.confirm &&
+        !row.classList.contains('mcl-row-amrap')) {
+      var best = bestBefore(exId), odd = weightOutlier(parseFloat(wVal), best);
+      if (odd) {
+        var ask = wVal + ' lb is ' + (parseFloat(wVal) > best ? 'far above' : 'far below') +
+          (best > 0 ? ' your best on this lift (' + best + ' lb).' : ' what a set usually logs.') +
+          (odd.suggest ? ' Did you mean ' + odd.suggest + '?' : ' Log it anyway?');
+        var typed = wVal;
+        MC_SHEET.confirm(ask, { ok: 'Log ' + typed + ' lb', cancel: odd.suggest ? 'Use ' + odd.suggest + ' lb' : 'Fix it' }).then(function (yes) {
+          if (yes) { row.dataset.mclOutlierOk = typed; onCheck(card, exId, sn, rs); return; }
+          if (odd.suggest) { w.value = String(odd.suggest); try { w.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+          try { w.focus(); w.select(); } catch (e) {}
+        });
+        return;
+      }
+    }
     var rVal = clusterRVal(row);
     // EN-7: effort is no longer a per-row control, so it is CARRIED FORWARD
     // from what this set already recorded rather than read off the row. Reading

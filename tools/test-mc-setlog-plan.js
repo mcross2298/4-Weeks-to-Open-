@@ -318,10 +318,11 @@ ok('"15, 12, 10 / 3× AMRAP" still targets 15 on row 1',
   const fs = require('fs'), path = require('path');
   const src = fs.readFileSync(path.resolve(__dirname, '../mc-setlog.js'), 'utf8');
   const start = src.indexOf('  var MAX_SET_LB');
-  const fnAt = src.indexOf('function checkWeight(', start);
+  const fnAt = src.indexOf('function weightOutlier(', start);
   let i = src.indexOf('{', fnAt), depth = 0;
   for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
-  const checkWeight = new Function(src.slice(start, i + 1) + '; return checkWeight;')();
+  const lib = new Function(src.slice(start, i + 1) + '; return { checkWeight: checkWeight, checkReps: checkReps, weightOutlier: weightOutlier };')();
+  const checkWeight = lib.checkWeight, checkReps = lib.checkReps, weightOutlier = lib.weightOutlier;
   const r = (v) => JSON.stringify(checkWeight(v));
   ok('B-TAP-500 an empty weight is a bodyweight set', r('') === '{"ok":true,"value":""}', r(''));
   ok('B-TAP-500 a negative weight is refused', checkWeight('-5').ok === false, r('-5'));
@@ -330,8 +331,26 @@ ok('"15, 12, 10 / 3× AMRAP" still targets 15 on row 1',
   ok('B-TAP-500 exponent form is stored as it reads', checkWeight('1e3').value === '1000', r('1e3'));
   ok('B-TAP-500 a real weight passes, trailing zeros dropped', checkWeight('12.50').value === '12.5' && checkWeight('225').value === '225', r('12.50'));
   ok('B-TAP-500 the tick path checks the weight before saving',
-     /var wChk = checkWeight\(wVal\);\s*if \(!wChk\.ok\)[^\n]*return;/.test(src) &&
-     src.indexOf('var wChk = checkWeight(wVal)') < src.indexOf('save(exId, sn, wVal, rVal'));
+     /var wChk = [^\n]*checkWeight\(wVal\);\s*if \(!wChk\.ok\)[^\n]*return;/.test(src) &&
+     src.indexOf(': checkWeight(wVal);') < src.indexOf('save(exId, sn, wVal, rVal'));
+  // Beyond the fixes D4: reps, a text-holding box, and the outlier question.
+  const rr = (v) => JSON.stringify(checkReps(v));
+  ok('D4 empty reps pass', checkReps('').ok && checkReps('').value === '', rr(''));
+  ok('D4 whole reps pass, leading zeros dropped', checkReps('08').value === '8', rr('08'));
+  for (const bad of ['-4', '2.5', 'abc', '201', '1e2', '5+-1', '5++5'])
+    ok('D4 reps "' + bad + '" are refused', checkReps(bad).ok === false, rr(bad));
+  ok('D4 a cluster "5+5+6" passes part by part', checkReps('5 + 5 + 6').value === '5+5+6', rr('5 + 5 + 6'));
+  ok('D4 a text-holding weight box is refused before checkWeight',
+     /w\.validity && w\.validity\.badInput\) \? \{ ok: false/.test(src));
+  const wo = (w, b) => JSON.stringify(weightOutlier(w, b));
+  ok('D4 a slipped digit up asks with the likely number', weightOutlier(1350, 135).suggest === 135, wo(1350, 135));
+  ok('D4 a slipped digit down asks with the likely number', weightOutlier(13.5, 135).suggest === 135, wo(13.5, 135));
+  ok('D4 a big jump with no digit slip suggests the best', weightOutlier(500, 135).suggest === 135, wo(500, 135));
+  ok('D4 a normal progression is not questioned', weightOutlier(145, 135) === null && weightOutlier(300, 135) === null, wo(300, 135));
+  ok('D4 light lifts are not questioned for going lighter', weightOutlier(2.5, 15) === null, wo(2.5, 15));
+  ok('D4 no history: only over 1000 lb asks', weightOutlier(900, 0) === null && weightOutlier(1200, 0).suggest === null, wo(1200, 0));
+  ok('D4 the outlier question runs before the save',
+     src.indexOf('weightOutlier(parseFloat(wVal)') > 0 && src.indexOf('weightOutlier(parseFloat(wVal)') < src.indexOf('save(exId, sn, wVal, rVal'));
 })();
 
 console.log(`test-mc-setlog-plan: ${pass} passed, ${fail} failed`);
