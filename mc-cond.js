@@ -49,7 +49,10 @@
       var a = JSON.parse(localStorage.getItem('mc_activity') || '{}') || {};
       a.days = a.days || {};
       a.days[key] = true;
-      localStorage.setItem('mc_activity', JSON.stringify(a));
+      var _v = JSON.stringify(a);
+      // B-WIRE-005: the streak's day mark warns on a full device, like write().
+      if (window.MC_LOG && typeof window.MC_LOG.writeStore === 'function') window.MC_LOG.writeStore('mc_activity', _v);
+      else localStorage.setItem('mc_activity', _v);
     } catch (e) {}
   }
 

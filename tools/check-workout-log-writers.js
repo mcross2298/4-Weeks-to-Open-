@@ -79,4 +79,31 @@ if (offenders.length) {
   console.error('MC_LOG.clearWorkouts() or MC_LOG.writeWorkoutLog(arr). See flagship-readiness-roadmap.md R1.');
   process.exit(1);
 }
+// ---- the Finish path's other athlete-data writes (fleet audit B-WIRE-005) --
+// A full device used to lose the session summary, the set-log cleanup and the
+// streak's activity mark with no message: each was a bare setItem inside an
+// empty catch. In these files every localStorage.setItem must either be the
+// fallback inside a writeStore-first helper (a writeStore within the 4 lines
+// above it) or write one of the device-only UI flags named here.
+const FINISH_PATH = ['mc-finish.js', 'mc-cond.js'];
+const UI_FLAGS = ['PUSH_ASKED_KEY', "'mc_storage_persist_asked'"];
+const silent = [];
+for (const f of FINISH_PATH) {
+  const lines = decomment(fs.readFileSync(path.join(ROOT, f), 'utf8')).split('\n');
+  lines.forEach((ln, i) => {
+    const m = /localStorage\.setItem\s*\(\s*([^,]+),/.exec(ln);
+    if (!m) return;
+    if (UI_FLAGS.includes(m[1].trim())) return;
+    if (lines.slice(Math.max(0, i - 4), i + 1).some(l => /writeStore/.test(l))) return;
+    silent.push(`${f}:${i + 1} setItem(${m[1].trim()}, …)`);
+  });
+}
+if (silent.length) {
+  console.error('check-workout-log-writers: FAIL — ' + silent.length + ' Finish-path write(s) bypass MC_LOG.writeStore:');
+  silent.forEach(o => console.error('  ' + o));
+  console.error('\nWrite through putStore() (mc-finish.js) or MC_LOG.writeStore(), so a full device shows the');
+  console.error('storage-full banner and records it in Diagnostics. A device-only UI flag goes in UI_FLAGS.');
+  process.exit(1);
+}
+
 console.log('check-workout-log-writers: OK — ' + scanned + ' files reference ' + KEY + ', none writes it outside ' + OWNER);

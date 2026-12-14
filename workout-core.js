@@ -6,14 +6,14 @@
      mc-log-read.js @ line 208
      mc-strain.js @ line 1033
      mc-finish.js @ line 1348
-     mc-supabase.js @ line 2371
-     mc-sync.js @ line 3483
-     mc-biometric.js @ line 4794
-     program-overrides.js @ line 4898
-     mc-hints.js @ line 5944
-     mc-card-actions.js @ line 6072
-     program-manager.js @ line 7315
-     mc-live-tracker.js @ line 9209
+     mc-supabase.js @ line 2382
+     mc-sync.js @ line 3494
+     mc-biometric.js @ line 4805
+     program-overrides.js @ line 4909
+     mc-hints.js @ line 5955
+     mc-card-actions.js @ line 6083
+     program-manager.js @ line 7326
+     mc-live-tracker.js @ line 9220
 */
 
 /* ---- mc-replace.js ---- */
@@ -1361,6 +1361,17 @@ try {
     try { return require('./mc-log-read.js'); } catch (e) { return null; }
   }
   function repsTotal(v) { var L = _mcLog(); return L ? L.repsTotal(v) : 0; }
+  // Fleet audit B-WIRE-005: athlete-data writes on the Finish path used to sit
+  // in empty catches, so a full device lost the session summary, the set-log
+  // cleanup or the activity mark with no message. MC_LOG.writeStore shows the
+  // storage-full banner and records the failure in Diagnostics; without it
+  // the plain write (and its caller's catch) stand, as before.
+  function putStore(key, value) {
+    var L = _mcLog();
+    if (L && typeof L.writeStore === 'function') return L.writeStore(key, value);
+    localStorage.setItem(key, value); return true;
+  }
+
   function repsTop(v)   { var L = _mcLog(); return L ? L.repsTop(v) : 0; }
   // FIX-06 (roadmap Phase 5.1): mc_setlog_v1's session key carries a year now.
   // This file reads that store in three places through its OWN copy of the
@@ -1550,7 +1561,7 @@ try {
     try{
       var store=JSON.parse(localStorage.getItem(DAILY_KEY)||'{}');
       var k=todayKey()+'|'+pageId;
-      if(k in store){ delete store[k]; localStorage.setItem(DAILY_KEY,JSON.stringify(store)); }
+      if(k in store){ delete store[k]; putStore(DAILY_KEY,JSON.stringify(store)); }
     }catch(e){}
   }
 
@@ -1652,7 +1663,7 @@ try {
       };
       var store=JSON.parse(localStorage.getItem(SS_KEY)||'{}');
       store[entry.id]=summary;
-      localStorage.setItem(SS_KEY,JSON.stringify(store));
+      putStore(SS_KEY,JSON.stringify(store));
     }catch(e){}
   }
 
@@ -2220,7 +2231,7 @@ try {
           sets:removedSets
         };
         if(checked>0||snapshot.session){
-          localStorage.setItem('mc_discard_snapshot_v1',JSON.stringify(snapshot));
+          putStore('mc_discard_snapshot_v1',JSON.stringify(snapshot));
         }
       }catch(e){}
       var _slWritten=Promise.resolve();
@@ -2228,7 +2239,7 @@ try {
       document.querySelectorAll('.set-check.done').forEach(function(c){c.classList.remove('done');});
       try{
         var sess=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
-        if(sess[pageId]){delete sess[pageId];localStorage.setItem('mc_session_v1',JSON.stringify(sess));}
+        if(sess[pageId]){delete sess[pageId];putStore('mc_session_v1',JSON.stringify(sess));}
       }catch(e){}
       try{
         // FIX-01 (audit L-01): discard is a read-modify-write on the same
@@ -2261,7 +2272,7 @@ try {
           // upgrade quietly removes nothing and reports success.
           Object.keys(sl).forEach(function(k){ sl[k]=datedSessions(sl[k]); });
           mutate(sl);
-          localStorage.setItem(SL_KEY,JSON.stringify(sl));
+          putStore(SL_KEY,JSON.stringify(sl));
         }
       }catch(e){}
       try{
@@ -2271,7 +2282,7 @@ try {
         // by a normal tab-switch triggering its visibilitychange listener)
         // still gets cleared here.
         var act=JSON.parse(localStorage.getItem('mc_activity')||'{}');
-        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){delete act.last;localStorage.setItem('mc_activity',JSON.stringify(act));}
+        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){delete act.last;putStore('mc_activity',JSON.stringify(act));}
       }catch(e){}
       clearTodaysDailyEntry();
       // Local and cloud used to diverge here: every checked set had already
