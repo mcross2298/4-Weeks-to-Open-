@@ -1949,6 +1949,8 @@
       }
     } catch (e) {}
     ck.classList.add('done'); ck.textContent = '✓'; ck.setAttribute('aria-checked', 'true');
+    // D5: the moment of the tick pops once; a repaint on load does not.
+    ck.classList.remove('mcl-pop'); void ck.offsetWidth; ck.classList.add('mcl-pop');
     row.classList.add('done-row');
     // Light confirming tap on check -- or the PR pattern, on a new best.
     if (pr) { markPR(row, pr, displayNameOf(card)); MC_HAPTICS.pr(); }

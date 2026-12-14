@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4078
-     mc-classify.js @ line 4738
-     mc-suggest.js @ line 4874
-     mc-chart.js @ line 5503
-     mc-exercise-trends.js @ line 5790
-     mc-cues-data.js @ line 6132
-     mc-cues.js @ line 6282
-     mc-rep-progress.js @ line 6372
-     mc-superset-hop.js @ line 6519
+     mc-session.js @ line 4080
+     mc-classify.js @ line 4740
+     mc-suggest.js @ line 4876
+     mc-chart.js @ line 5505
+     mc-exercise-trends.js @ line 5792
+     mc-cues-data.js @ line 6134
+     mc-cues.js @ line 6284
+     mc-rep-progress.js @ line 6374
+     mc-superset-hop.js @ line 6521
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2325,6 +2325,8 @@ try {
       }
     } catch (e) {}
     ck.classList.add('done'); ck.textContent = '✓'; ck.setAttribute('aria-checked', 'true');
+    // D5: the moment of the tick pops once; a repaint on load does not.
+    ck.classList.remove('mcl-pop'); void ck.offsetWidth; ck.classList.add('mcl-pop');
     row.classList.add('done-row');
     // Light confirming tap on check -- or the PR pattern, on a new best.
     if (pr) { markPR(row, pr, displayNameOf(card)); MC_HAPTICS.pr(); }
