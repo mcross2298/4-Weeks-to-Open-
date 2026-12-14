@@ -50,7 +50,7 @@
         'padding:10px 18px calc(22px + env(safe-area-inset-bottom));}' +
       '.mcq-handle{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,0.18);margin:2px auto 12px;}' +
       '.mcq-title{font-size:15px;font-weight:900;color:#ede7d9;margin-bottom:12px;}' +
-      '.mcq-lbl{font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;' +
+      '.mcq-lbl{font-size:13px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;' +
         'color:#a8a196;margin:14px 0 8px;}' +
       '.mcq-cue{display:flex;gap:9px;padding:7px 0;font-size:13px;font-weight:600;color:#ede7d9;line-height:1.45;}' +
       '.mcq-cue .b{color:#34d399;flex-shrink:0;}' +

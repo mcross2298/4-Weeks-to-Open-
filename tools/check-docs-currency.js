@@ -186,6 +186,7 @@ const KNOWN_MODULES = [
   'mc-body.js',
   'mc-bonus-routing.js',
   'mc-bridge.js',
+  'mc-dock.js',
   'mc-drawer.js',
   'mc-calendar.js',
   'mc-card-actions.js',

@@ -102,6 +102,21 @@
     return '#1c1a17';
   }
 
+  // The warm graphite night look lifts the card to #2d2a25 at its lightest, and
+  // a program colour that clears AA on true black can fall under it there
+  // (cat-strength's rose, 3.88:1). Step toward white until it clears 4.5:1.
+  var NIGHT_CARD = { r: 45, g: 42, b: 37 };
+  function nightFor(hex) {
+    var parts = hexToRgb(hex).split(',');
+    var c = { r: +parts[0], g: +parts[1], b: +parts[2] };
+    for (var i = 0; i <= 20; i++) {
+      var k = i * 0.05;
+      var t = { r: Math.round(c.r + (255 - c.r) * k), g: Math.round(c.g + (255 - c.g) * k), b: Math.round(c.b + (255 - c.b) * k) };
+      if (ratio(t, NIGHT_CARD) >= 4.5) return 'rgb(' + t.r + ',' + t.g + ',' + t.b + ')';
+    }
+    return '#f5f2ec';
+  }
+
   // ---- the list model ------------------------------------------------------
   // Split out from rendering so tools/test-mc-program-tabs.js can assert the
   // adaptive decisions (how many levels, which day numbers, what is ticked)
@@ -330,7 +345,8 @@
     return '<div class="mpt' + (cfg.list === false ? ' mpt-solo' : '') +
       '" style="--mpt-accent:' + escapeHtml(cfg.accent || '#c9505a') +
       ';--mpt-accent-rgb:' + hexToRgb(cfg.accent) +
-      ';--mpt-accent-ink:' + inkFor(cfg.accent) + ';">' +
+      ';--mpt-accent-ink:' + inkFor(cfg.accent) +
+      ';--mpt-accent-night:' + nightFor(cfg.accent || '#c9505a') + ';">' +
       head +
       '<div class="mpt-panel" id="mpt-p-overview" role="tabpanel"' +
         (cfg.list === false ? '' : ' aria-labelledby="mpt-t-overview"') + '></div>' +

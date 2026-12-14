@@ -72,7 +72,7 @@
   --card-bg:      var(--ink-2);
   --text:         var(--ink-11);
   --muted:        var(--ink-7);
-  --muted2:       var(--ink-6);
+  --muted2:       var(--ink-7);   /* D1: ink-6 was 3.59:1 on black; AA needs ink-7 */
   --border-faint: rgba(255,255,255,0.07);
   --border-dim:   rgba(255,255,255,0.1);
   --surface-bg:   var(--ink-1);
@@ -449,6 +449,12 @@ body .picker-workout{min-height:48px;display:flex;align-items:center;box-sizing:
 /* The back-link floats absolutely; hero headers need top room so it
    doesn't overlap the eyebrow/title (the .header class reserves 76px). */
 .back-link + .hero{padding-top:64px;}
+/* D1: the back link grew to 48px (W-I2) but the room under it did not.
+   34 pages drew it over their eyebrow: a .header reserving 60px under a
+   link that ends at 66px, and a .hero right after a link that ends at 86px.
+   `body` + :has outranks each page's own single-class padding. */
+body .header:has(> .back-link){padding-top:max(76px,calc(66px + var(--sp-2,8px)));}
+body .back-link + .hero{padding-top:96px;}
 
 /* .back — the OTHER back control: a circular topbar icon button, distinct
    from .back-link above (an absolutely-positioned pill). VOC/VOA Kaizen
@@ -481,11 +487,11 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 /* ── HEADER ─────────────────────────────────────────────────────── */
 .header{padding:76px 20px 22px;position:relative;}
 .header-inner{max-width:680px;margin:0 auto;}
-.eyebrow{font-family:var(--font-display);font-size:var(--fs-2xs);font-weight:var(--fw-bold);letter-spacing:0.25em;text-transform:uppercase;margin-bottom:var(--sp-2);color:var(--accent);}
+.eyebrow{font-family:var(--font-display);font-size:var(--fs-sm);font-weight:var(--fw-bold);letter-spacing:0.16em;text-transform:uppercase;margin-bottom:var(--sp-2);color:var(--accent);}
 .title{font-family:var(--font-display);font-size:var(--fs-title);font-weight:var(--fw-black);color:#fff;margin-bottom:var(--sp-2);letter-spacing:-0.02em;}
 .week-badge{
   display:inline-block;border-radius:6px;padding:5px 14px;
-  font-size:var(--fs-xs);font-weight:700;
+  font-size:var(--fs-sm);font-weight:700;
   background:rgba(var(--accent-rgb),0.15);
   border:1px solid rgba(var(--accent-rgb),0.35);
   color:var(--accent);
@@ -496,9 +502,9 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 .wtabs{max-width:680px;margin:0 auto;display:flex;}
 .wtab{
   flex:1;padding:13px 8px;border:none;cursor:pointer;
-  font-weight:900;font-size:var(--fs-2xs);background:transparent;
+  font-weight:900;font-size:var(--fs-sm);background:transparent;
   border-bottom:3px solid transparent;text-align:center;
-  letter-spacing:0.05em;min-height:48px;
+  letter-spacing:0.02em;min-height:48px;
   color:var(--ink-8,#cfc9bf);
 }
 .wtab.active{
@@ -511,14 +517,14 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 /* ── CONTENT AREA ───────────────────────────────────────────────── */
 .content{max-width:680px;margin:20px auto 0;padding:0 16px;}
 .tap-hint{
-  font-size:var(--fs-2xs);font-weight:700;letter-spacing:0.1em;
+  font-size:var(--fs-sm);font-weight:700;letter-spacing:0.06em;
   text-transform:uppercase;margin-bottom:16px;
-  text-align:center;opacity:0.6;color:var(--accent);
+  text-align:center;color:var(--muted);
 }
 .sec-head{
-  font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.2em;
+  font-size:var(--fs-sm);font-weight:900;letter-spacing:0.12em;
   text-transform:uppercase;margin:18px 0 10px;
-  display:flex;align-items:center;gap:8px;opacity:0.8;
+  display:flex;align-items:center;gap:8px;
   color:var(--accent);
 }
 .sec-head::after{
@@ -796,7 +802,7 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 .fw-stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
 .fw-stat-cell{background:#111;border-radius:12px;padding:14px 8px;text-align:center;}
 .fw-stat-val{font-size:var(--fs-3xl);font-weight:900;color:#fff;letter-spacing:-0.01em;}
-.fw-stat-lbl{font-size:var(--fs-2xs);font-weight:700;color:var(--muted);margin-top:4px;}
+.fw-stat-lbl{font-size:var(--fs-sm);font-weight:700;color:var(--muted);margin-top:4px;}
 .fw-modal-btns{display:flex;gap:10px;}
 .fw-cancel{flex:1;padding:12px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:var(--muted);font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;}
 .fw-confirm{flex:2;padding:12px;background:var(--accent);border:none;border-radius:12px;color:#000;font-size:var(--fs-md);font-weight:900;cursor:pointer;font-family:inherit;letter-spacing:0.02em;}
@@ -808,9 +814,9 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
    CSS (the-500.html, hell-week.html, driveway-demolition.html, etc.) —
    recoloring the shared class globally would have silently reskinned all
    of those too. */
-#fwModalBtns .fw-cancel,#fwRecapBtns .fw-cancel{padding:14px;background:var(--ink-4);border:none;color:#fff;font-size:var(--fs-md);font-weight:800;-webkit-tap-highlight-color:transparent;}
+#fwModalBtns .fw-cancel,#fwRecapBtns .fw-cancel{min-height:48px;padding:14px;background:var(--ink-4);border:none;color:#fff;font-size:var(--fs-md);font-weight:800;-webkit-tap-highlight-color:transparent;}
 #fwModalBtns .fw-cancel:active,#fwRecapBtns .fw-cancel:active{opacity:0.85;transform:scale(0.98);}
-#fwModalBtns .fw-confirm,#fwRecapBtns .fw-confirm{padding:14px;background:#FFFFFF;color:#000000;-webkit-tap-highlight-color:transparent;}
+#fwModalBtns .fw-confirm,#fwRecapBtns .fw-confirm{min-height:48px;padding:14px;background:#FFFFFF;color:#000000;-webkit-tap-highlight-color:transparent;}
 #fwModalBtns .fw-confirm:active,#fwRecapBtns .fw-confirm:active{opacity:0.85;transform:scale(0.98);}
 /* Zero-set / <30s accidental-open guard: swap visual weight so Exit &
    discard reads as the default action instead of Log workout. */
@@ -1169,7 +1175,7 @@ html[data-theme="light"]{
   --card-bg:var(--ink-9);
   --text:var(--ink-3);
   --muted:var(--ink-6);
-  --muted2:var(--ink-7);
+  --muted2:var(--ink-6);   /* D1: ink-7 was 3.3:1 on the Sand card */
   --border-faint:rgba(28,26,23,0.06);
   --border-dim:rgba(28,26,23,0.1);
   --surface-bg:var(--ink-9);
@@ -1180,14 +1186,14 @@ html[data-theme="light"]{
      for the near-black ground (9.42:1) and collapses to 1.88:1 on Sand, so
      every var(--accent) consumer — back links, eyebrows, section heads, active
      tabs, pills — rendered barely-legible gold-on-cream. This is the same hue
-     darkened until it clears WCAG AA (4.72:1); mc-light.css's per-class
+     darkened until it clears WCAG AA on the Sand card as well as the ground (D1: #826919 was 4.72:1 on #f5f2ec but 4.35:1 on #efe9db; #7a6214 is 4.83:1 there); mc-light.css's per-class
      `var(--accent,#8a6d1a)` fallbacks were never reached, because :root always
      defines --accent, so a fallback could not fire.
      Pages that load mc-theme.js get a program-adaptive accent set as an inline
      style on <html>, which outranks this rule — that module does the same
      darkening itself (see adaptToGround()). */
-  --accent:#826919;
-  --accent-rgb:130,105,25;
+  --accent:#7a6214;
+  --accent-rgb:122,98,20;
 }
 
 /* ── PALETTES (UX #5, mc_look_v1) ─────────────────────────────────────
@@ -1197,6 +1203,9 @@ html[data-theme="light"]{
    rules. Neither touches --accent or any program colour. */
 html[data-palette="graphite"]:not([data-theme="light"]){
   --ink-0:#171512;--ink-1:#1d1b17;--ink-2:#24221e;--ink-3:#2d2a25;--ink-4:#3a3631;
+  /* The lifted ground costs the greys contrast: --muted (#8a8377) is 4.23:1 on
+     --ink-2 here, under AA's 4.5. Lifted so muted clears AA on ink-0..ink-3. */
+  --ink-6:#7a7367;--ink-7:#9c9488;
   --border-faint:rgba(255,255,255,0.08);--border-dim:rgba(255,255,255,0.12);--hairline:rgba(255,255,255,0.1);
 }
 html[data-palette="hc"]:not([data-theme="light"]){
@@ -1219,7 +1228,7 @@ html[data-palette="hc"] :focus-visible{outline:3px solid var(--accent)!important
 
 html[data-theme="light"] .title{color:#1c1a17;}
 html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(var(--accent-rgb),0.14),rgba(245,242,236,0.4));}
-html[data-theme="light"] .wtab{color:#8a8377;}
+html[data-theme="light"] .wtab{color:#6b6459;}
 html[data-theme="light"] .wtab.active{background:rgba(28,26,23,0.05);color:var(--accent);}
 html[data-theme="light"] .prog-bar-wrap{background:rgba(28,26,23,0.06);}
 
@@ -1247,7 +1256,7 @@ html[data-theme="light"] .a-hdr .a-reps{background:rgba(28,26,23,0.04);border-co
 html[data-theme="light"] .a-hdr .a-rep.live{color:#1c1a17;text-shadow:none;}
 html[data-theme="light"] .a-hdr .a-rep.special{color:#6b6459;}
 html[data-theme="light"] .a-sep,
-html[data-theme="light"] .a-legtag{color:#8a8377;}
+html[data-theme="light"] .a-legtag{color:#6b6459;}
 
 html[data-theme="light"] .ss-card.a-ss{background:linear-gradient(180deg,#f8f2fb,#efe2f5);}
 html[data-theme="light"] .ss-card.a-ss .ss-label,
@@ -1278,17 +1287,17 @@ html[data-theme="light"] .tb-plate{background:rgba(120,113,108,0.18);color:#5753
 
 html[data-theme="light"] .rest-timer.idle{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.14);}
 html[data-theme="light"] .rest-timer.idle .rest-timer-label{color:#6b6459;}
-html[data-theme="light"] .rest-timer-hint{color:#8a8377;}
+html[data-theme="light"] .rest-timer-hint{color:#6b6459;}
 
 html[data-theme="light"] .timer-float{background:rgba(245,242,236,0.97);border-top-color:rgba(28,26,23,0.1);box-shadow:0 -4px 24px rgba(28,26,23,0.12);}
-html[data-theme="light"] .timer-float-label{color:#8a8377;}
+html[data-theme="light"] .timer-float-label{color:#6b6459;}
 html[data-theme="light"] .timer-float-ex{color:#6b6459;}
 html[data-theme="light"] .timer-float-bar{background:rgba(28,26,23,0.08);}
-html[data-theme="light"] .timer-preset{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);color:#8a8377;}
+html[data-theme="light"] .timer-preset{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);color:#6b6459;}
 html[data-theme="light"] .timer-preset:active{background:rgba(var(--accent-rgb),0.2);color:var(--accent);border-color:rgba(var(--accent-rgb),0.4);}
 
 html[data-theme="light"] .setlog-wrap{border-top-color:rgba(28,26,23,0.08);}
-html[data-theme="light"] .setlog-toggle{color:#8a8377;}
+html[data-theme="light"] .setlog-toggle{color:#6b6459;}
 html[data-theme="light"] .sl-row{border-bottom-color:rgba(28,26,23,0.06);}
 html[data-theme="light"] .sl-num,
 html[data-theme="light"] .sl-hl{color:var(--muted);}
@@ -1298,14 +1307,14 @@ html[data-theme="light"] .sl-inp::placeholder{color:var(--muted);}
 html[data-theme="light"] .next-workout{background:rgba(28,26,23,0.03);border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .next-workout:active{background:rgba(28,26,23,0.06);}
 html[data-theme="light"] .next-workout-label,
-html[data-theme="light"] .next-workout-arrow{color:#8a8377;}
+html[data-theme="light"] .next-workout-arrow{color:#6b6459;}
 
 html[data-theme="light"] .summary-section .sum-card{background:#efe9db!important;border-color:rgba(28,26,23,0.12)!important;}
 html[data-theme="light"] .summary-section .sum-row{border-bottom-color:rgba(28,26,23,0.08)!important;}
 
 html[data-theme="light"] .fw-bar{background:rgba(245,242,236,0.96);border-top-color:rgba(28,26,23,0.08);}
 html[data-theme="light"] .fw-progress{color:#6b6459;}
-/* QA cycle 2 (check B): black on the light theme's accent (#826919 on every
+/* QA cycle 2 (check B): black on the light theme's accent (#7a6214 on every
    page that loads the finish sheet) is 3.98:1; white is 5.27:1. The two
    #fwModalBtns/#fwRecapBtns variants paint their own background and win
    on specificity, so they keep their colours. */

@@ -298,7 +298,7 @@ body.mcs-resting .mcs-rest{display:inline-flex;}
    the session toolbar (every logging page), so landings keep their look
    until their own pass. Colours are unchanged; only case and tracking. */
 .mcs-timer-label,.mcs-rest-label{text-transform:none;letter-spacing:0;}
-body.mcs-stat-active .header .eyebrow{text-transform:none;letter-spacing:0;font-size:var(--fs-xs);}
+body.mcs-stat-active .header .eyebrow{text-transform:none;letter-spacing:0;font-size:var(--fs-sm);}
 body.mcs-stat-active .hint{text-transform:none;letter-spacing:0;color:var(--muted,#a8a196);opacity:1;}
 body.mcs-stat-active .wtab .wt-label,body.mcs-stat-active .tab .tab-sub{text-transform:none;letter-spacing:0;}
 body.mcs-stat-active .header .schedule{background:none;border:0;padding:0;color:var(--muted,#a8a196);font-weight:600;}
@@ -312,7 +312,7 @@ body.mcs-stat-active .mcl-toggle{text-transform:none;letter-spacing:0;}
   background:conic-gradient(#e0a82e calc(var(--mcs-pct,0) * 1%),rgba(255,255,255,0.16) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));
   mask:radial-gradient(farthest-side,transparent calc(100% - 3.5px),#000 calc(100% - 3px));}
-html[data-theme="light"] .mcs-setbtn::before{background:conic-gradient(#826919 calc(var(--mcs-pct,0) * 1%),rgba(28,26,23,0.14) 0);}
+html[data-theme="light"] .mcs-setbtn::before{background:conic-gradient(#7a6214 calc(var(--mcs-pct,0) * 1%),rgba(28,26,23,0.14) 0);}
 
 /* the one terminal action */
 .mcs-endbtn{flex:0 0 auto;min-height:48px;margin-block:-4px;padding:7px 14px;border-radius:999px;

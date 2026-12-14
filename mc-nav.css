@@ -109,7 +109,7 @@ html[data-theme="light"] .mc-nav{
 }
 html[data-theme="light"] .mc-nav-tab{color:#6b6459;}
 html[data-theme="light"] .mc-nav-tab:active{color:#1c1a17;}
-html[data-theme="light"] .mc-nav-tab.is-current{color:var(--accent,#826919);}
+html[data-theme="light"] .mc-nav-tab.is-current{color:var(--accent,#7a6214);}
 html[data-theme="light"] .mc-theme-toggle-float{
   background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.12);
 }

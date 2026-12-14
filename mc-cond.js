@@ -206,8 +206,13 @@
     // lift cleared only a one-row Finish bar, and the ones with a progress
     // line ("0 / 7 steps") are up to ~145px tall, so they covered both
     // buttons. Sit on the top edge of the Finish bar's outermost fixed box.
+    // D2 (dock-roadmap.md): the dock stacks this bar over every other bottom
+    // bar and reserves the room for both; the measured lift below remains
+    // only for a page where mc-dock.js has not loaded.
+    if (window.MC_DOCK) { window.MC_DOCK.stack(bar); }
     var watched = null;
     function liftAboveFw() {
+      if (window.MC_DOCK) { window.MC_DOCK.stack(bar); return; }
       var fw = document.querySelector('.fw-bar');
       if (!fw) return;
       var box = fw, n = fw.parentElement;

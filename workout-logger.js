@@ -5893,7 +5893,7 @@ try {
       // History redesign H5: the lift's own page, offered off a workout page only
       '.mct-full{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:10px;' +
         'border:1px solid rgba(212,175,55,0.35);color:#d4af37;font-size:var(--fs-sm,13px);font-weight:800;text-decoration:none;}' +
-      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(130,105,25,0.4);}' +
+      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(122,98,20,0.4);}' +
       '.mct-h{font-size:var(--fs-sm,13px);font-weight:800;color:#a8a196;margin:12px 0 0;text-transform:uppercase;letter-spacing:0.04em;}';
     document.head.appendChild(st);
   }
@@ -6268,7 +6268,7 @@ try {
         'padding:10px 18px calc(22px + env(safe-area-inset-bottom));}' +
       '.mcq-handle{width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,0.18);margin:2px auto 12px;}' +
       '.mcq-title{font-size:15px;font-weight:900;color:#ede7d9;margin-bottom:12px;}' +
-      '.mcq-lbl{font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;' +
+      '.mcq-lbl{font-size:13px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;' +
         'color:#a8a196;margin:14px 0 8px;}' +
       '.mcq-cue{display:flex;gap:9px;padding:7px 0;font-size:13px;font-weight:600;color:#ede7d9;line-height:1.45;}' +
       '.mcq-cue .b{color:#34d399;flex-shrink:0;}' +

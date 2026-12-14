@@ -30,14 +30,14 @@
    These rules are unique to this page and are NOT part of base.css.
    They were inadvertently dropped during the Phase 2 CSS extraction. */
 .app{min-height:100vh;}
-.schedule{display:inline-block;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--accent);font-weight:700;}
+.schedule{display:inline-block;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:var(--accent);font-weight:700;}
 /* ── WEEK TABS (weeks-to-open only) ── */
 .tabs-bar{background:#0a0a0a;border-bottom:1px solid rgba(var(--accent-rgb),0.1);padding:0 12px;position:sticky;top:0;z-index:8;}
 .tabs{max-width:680px;margin:0 auto;display:flex;overflow-x:auto;}
 .tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:12px;background:transparent;color:#a8a196;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 /* App audit B-09 (owner decision 2026-12-01): this tab bar stays #0a0a0a in light
-   theme, but --accent flips to light theme's darker gold (#826919), 3.76:1 on the
+   theme, but --accent flips to light theme's darker gold (#7a6214), 3.76:1 on the
    dark bar. The dark-theme gold keeps the hue and reads 9.42:1. */
 html[data-theme="light"] .tab.active{color:#d4af37;border-bottom-color:#d4af37;}
 /* #497: base.css's High-contrast rule gives inactive tabs --muted, which is near-black
@@ -51,7 +51,7 @@ html[data-palette="hc"][data-theme="light"] .tabs-bar .tab:not(.active){color:#d
 .day-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;color:#fff;}
 .day-info{flex:1;}
 .day-session{font-weight:800;font-size:14px;color:#ede7d9;letter-spacing:-0.01em;}
-.day-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.day-meta{font-size:13px;color:var(--muted);margin-top:2px;}
 .day-toggle{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.05);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;border:1px solid rgba(255,255,255,0.08);transition:all 0.2s;}
 .day-card.open .day-toggle{color:#fff;}
 /* ── EXERCISES ── */

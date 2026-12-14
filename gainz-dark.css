@@ -45,7 +45,7 @@ body{ background:var(--surf-0); }
 }
 .eyebrow{ color:var(--gz-bright); }
 .title{ color:#fff; }
-.hint{ color:#797267; }                 /* was lime — now a quiet caption     */
+.hint{ color:#8f877c; }                 /* quiet caption; #797267 was 4.16:1, under AA */
 .schedule{                              /* subtle lime outline, not a block   */
   background:rgba(132,204,22,0.10);
   border:1px solid rgba(132,204,22,0.28);
@@ -87,6 +87,7 @@ body{ background:var(--surf-0); }
 }
 .day-session{ color:#f0fdf4; font-size:var(--fs-lg); letter-spacing:-0.01em; }
 .day-meta{ color:#8f877c; }
+html[data-palette="graphite"] .day-meta{ color:var(--muted); }
 .day-toggle{ background:rgba(255,255,255,0.06); color:#a8a196; }
 .day-card.open .day-toggle{ background:var(--gz); color:#08130a; }
 .exercises{ border-top:1px solid var(--hair); }

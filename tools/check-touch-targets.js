@@ -29,6 +29,10 @@
         composited up the ancestor chain; a gradient or image anywhere in
         that chain makes the result unknowable, so it is skipped, not passed.
 
+     3. TEXT — visible text under 13px (Dec 2026, design-first D0; the
+        fleet audit counted 3,925 such elements on 148 of 150 pages while the
+        13px floor was enforced on the session surface only).
+
    A RATCHET, not a floor: tools/touch-budgets.json holds today's count per
    page and variant. A count above its budget fails; one below it is
    reported so the budget can be lowered. --update rewrites the file. Counts
@@ -52,6 +56,7 @@ const VERBOSE = args.includes('--verbose');
 const onlyArg = args[args.indexOf('--only') + 1];
 const ONLY = args.includes('--only') && onlyArg ? onlyArg.split(',') : null;
 const FLOOR = 48;
+const TEXT_FLOOR = 13;
 const EPS = 0.5;
 const ICON_RATIO = 3;
 const CONCURRENCY = 4;
@@ -128,7 +133,9 @@ function PROBE(o) {
   const seen = new Set();
   const targets = [], icons = [];
   let skippedIcons = 0;
-  for (const e of document.querySelectorAll(o.sel)) {
+  const scope = o.scope ? document.querySelector(o.scope) : document.body;
+  if (!scope) return { targets: [], icons: [], smallText: [], skippedIcons: 0 };
+  for (const e of scope.querySelectorAll(o.sel)) {
     if (seen.has(e)) continue;
     // A control inside another counted control is the same tap.
     let inner = false;
@@ -154,7 +161,20 @@ function PROBE(o) {
       if (rr < o.icon) icons.push(label(e) + ' ' + rr.toFixed(2) + ':1');
     }
   }
-  return { targets, icons, skippedIcons };
+  // 3. TEXT — visible text set under the 13px floor (the owner's standard;
+  // check-journey.js enforces it on the session surface only). Counted per
+  // element that holds its own text, so a 10px label is one finding however
+  // long it is. Computed font-size is exact and the same on every runner.
+  const smallText = [];
+  for (const e of scope.querySelectorAll('*')) {
+    if (e.closest('svg')) continue;
+    const own = [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/[\s\u200b]/g, '');
+    if (!own) continue;
+    const px = parseFloat(getComputedStyle(e).fontSize) || 0;
+    if (px >= o.text - 0.01 || !visible(e)) continue;
+    smallText.push(label(e) + ' ' + px + 'px');
+  }
+  return { targets, icons, smallText, skippedIcons };
 }
 
 async function measure(browser, fonts, v, pg) {
@@ -169,7 +189,7 @@ async function measure(browser, fonts, v, pg) {
     await p.goto(base + '/' + pg, { waitUntil: 'domcontentloaded', timeout: 20000 });
     try { await p.waitForLoadState('networkidle', { timeout: 3000 }); } catch (e) { /* measure anyway */ }
     await p.waitForTimeout(PAINT_MS);
-    return await p.evaluate(PROBE, { sel: SEL, floor: FLOOR, eps: EPS, icon: ICON_RATIO });
+    return await p.evaluate(PROBE, { sel: SEL, floor: FLOOR, eps: EPS, icon: ICON_RATIO, text: TEXT_FLOOR });
   } catch (e) {
     return null;
   } finally {
@@ -177,7 +197,8 @@ async function measure(browser, fonts, v, pg) {
   }
 }
 
-(async () => {
+module.exports = { PROBE, SEL, FLOOR, EPS, ICON_RATIO, TEXT_FLOOR };
+if (require.main === module) (async () => {
   const budgets = fs.existsSync(BUDGETS) ? JSON.parse(fs.readFileSync(BUDGETS, 'utf8')) : {};
   const browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});
   const fonts = await fontCache.prepare();
@@ -194,27 +215,30 @@ async function measure(browser, fonts, v, pg) {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   await browser.close();
 
-  let over = 0, under = 0, failedLoads = 0, totalT = 0, totalI = 0;
+  let over = 0, under = 0, failedLoads = 0, totalT = 0, totalI = 0, totalX = 0;
   const out = {};
   for (const key of Object.keys(results).sort()) {
     const r = results[key];
     if (!r) { failedLoads++; console.error(`::warning::${key} did not load — not measured`); continue; }
-    const counts = { targets: r.targets.length, icons: r.icons.length };
-    totalT += counts.targets; totalI += counts.icons;
+    const counts = { targets: r.targets.length, icons: r.icons.length, text: r.smallText.length };
+    totalT += counts.targets; totalI += counts.icons; totalX += counts.text;
     out[key] = counts;
-    if (VERBOSE && (counts.targets || counts.icons)) {
-      console.log(`${key}: ${counts.targets} target(s), ${counts.icons} icon(s)`);
+    if (VERBOSE && (counts.targets || counts.icons || counts.text)) {
+      console.log(`${key}: ${counts.targets} target(s), ${counts.icons} icon(s), ${counts.text} small text`);
       r.targets.forEach(t => console.log('   target  ' + t));
       r.icons.forEach(t => console.log('   icon    ' + t));
+      r.smallText.forEach(t => console.log('   text    ' + t));
     }
     if (UPDATE) continue;
-    const b = budgets[key] || { targets: 0, icons: 0 };
-    for (const k of ['targets', 'icons']) {
+    const b = Object.assign({ targets: 0, icons: 0, text: 0 }, budgets[key]);
+    const NAMES = { targets: 'control(s) under 48px', icons: 'icon(s) under 3:1', text: 'text element(s) under 13px' };
+    const LISTS = { targets: r.targets, icons: r.icons, text: r.smallText };
+    for (const k of ['targets', 'icons', 'text']) {
       if (counts[k] > b[k]) {
         over++;
         const [variant, pg] = key.split('|');
-        console.error(`::error file=${pg}::${variant}: ${counts[k]} ${k === 'targets' ? 'control(s) under 48px' : 'icon(s) under 3:1'}, budget is ${b[k]}`);
-        (k === 'targets' ? r.targets : r.icons).forEach(t => console.error('         ' + t));
+        console.error(`::error file=${pg}::${variant}: ${counts[k]} ${NAMES[k]}, budget is ${b[k]}`);
+        LISTS[k].slice(0, 12).forEach(t => console.error('         ' + t));
       } else if (counts[k] < b[k]) {
         under++;
         console.log(`  ${key}: ${k} improved to ${counts[k]} (budget ${b[k]}) — lower it in tools/touch-budgets.json`);
@@ -226,7 +250,7 @@ async function measure(browser, fonts, v, pg) {
     const sorted = {};
     Object.keys(merged).sort().forEach(k => { sorted[k] = merged[k]; });
     fs.writeFileSync(BUDGETS, JSON.stringify(sorted, null, 1) + '\n');
-    console.log(`check-touch-targets: wrote ${Object.keys(out).length} budgets (${totalT} under-48 controls, ${totalI} faint icons).`);
+    console.log(`check-touch-targets: wrote ${Object.keys(out).length} budgets (${totalT} under-48 controls, ${totalI} faint icons, ${totalX} small text).`);
     return;
   }
   const n = Object.keys(out).length;
@@ -238,6 +262,6 @@ async function measure(browser, fonts, v, pg) {
     console.error(`check-touch-targets: FAILED — ${failedLoads} renders did not load; the gate measured too little to vouch for anything.`);
     process.exit(1);
   }
-  console.log(`check-touch-targets: OK — ${n} page/variant renders, ${totalT} under-48 controls and ${totalI} faint icons, none over budget` +
+  console.log(`check-touch-targets: OK — ${n} page/variant renders, ${totalT} under-48 controls, ${totalI} faint icons and ${totalX} small-text elements, none over budget` +
     (under ? `; ${under} budget(s) can be lowered.` : '.'));
 })();

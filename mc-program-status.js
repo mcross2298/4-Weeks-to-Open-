@@ -64,13 +64,28 @@
     return r + ',' + g + ',' + b;
   }
 
+  // Graphite's lifted card can drop a program colour under AA; see
+  // mc-program-tabs.js's nightFor(), which this mirrors.
+  function nightFor(hex) {
+    var p = hexToRgb(hex).split(',').map(Number);
+    var lin = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var L = function (c) { return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]); };
+    var card = L([45, 42, 37]);
+    for (var i = 0; i <= 20; i++) {
+      var k = i * 0.05;
+      var t = p.map(function (v) { return Math.round(v + (255 - v) * k); });
+      if ((L(t) + 0.05) / (card + 0.05) >= 4.5) return 'rgb(' + t.join(',') + ')';
+    }
+    return '#f5f2ec';
+  }
+
   function render(cfg) {
     var a = readAct(), L = a.last;
     var owner = L ? ownsPage(L.pageId, cfg.splits || []) : null;
     var resuming = isResumable(L) && !!owner;
     var accent = cfg.accent || '#d4af37';
 
-    var html = '<div class="mps-strip" style="--mps-accent:' + escapeHtml(accent) + ';--mps-accent-rgb:' + hexToRgb(accent) + ';">';
+    var html = '<div class="mps-strip" style="--mps-accent:' + escapeHtml(accent) + ';--mps-accent-rgb:' + hexToRgb(accent) + ';--mps-accent-night:' + nightFor(accent) + ';">';
 
     if (resuming) {
       html += '<a class="mps-main mps-resume" href="' + escapeHtml(L.pageId) + '">' +
