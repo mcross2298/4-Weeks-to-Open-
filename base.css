@@ -1447,3 +1447,23 @@ body.mc-has-nav .timer-float{height:64px;padding-bottom:0;}
 }
 .day-card.mc-day-row{ transition:transform .12s ease, border-color .2s, box-shadow .2s; touch-action:manipulation; }   /* U3 */
 .day-card.mc-day-row:active{ transform:scale(0.985); }
+
+/* ==========================================================================
+   Wide screens: one phone-width column (fleet audit B-PLAT-010).
+   The app is laid out for a phone. On a desktop or tablet every screen used
+   to stretch to the window (1440px day cards and buttons). From 760px the
+   page is a centred column, and the bars that are fixed to the bottom or top
+   of the screen are pinned to the same column, because a fixed element is
+   placed against the window, not the body. Scrims (inset:0) stay full width.
+   A new full-width fixed bar joins this list. Phones never match the query.
+   ========================================================================== */
+@media (min-width:760px){
+  :root{ --mc-col:560px; --mc-col-gutter:max(0px, calc(50% - var(--mc-col) / 2)); }
+  body{ max-width:var(--mc-col); margin-left:auto; margin-right:auto; }
+  .mc-nav, .timer-float, .prog-bar-wrap, .fw-bar, .fw-auto-banner, .mc-quota,
+  .sum-drawer, .save-bar, .ws-bar, .tab-bar, .mc-reorder-bar, .mcc-bar,
+  .mc-rest-end, .sshop-buffer, #mcfBar, #mcfActs, .mcf-cur, #mcfRest{
+    left:var(--mc-col-gutter) !important; right:var(--mc-col-gutter) !important;
+    width:auto !important; max-width:none !important;
+  }
+}

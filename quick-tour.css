@@ -269,3 +269,9 @@ html[data-theme="light"] .finish-cta{color:#1c1a17;}
    own colours — dark ink on gold works on either ground. */
 html[data-theme="light"] .nav-btn{color:#1c1a17;}
 html[data-theme="light"] .nav-btn.primary{color:#f5f2ec;}
+
+/* Wide screens: base.css centres the page in a 560px column (fleet audit
+   B-PLAT-010); the tour's fixed step controls follow it. */
+@media (min-width:760px){
+  .controls{ left:max(0px, calc(50% - 280px)) !important; right:max(0px, calc(50% - 280px)) !important; width:auto !important; }
+}

@@ -50,7 +50,10 @@
     pending = 0;
     var body = document.body;
     if (!body) return;
-    var vh = window.innerHeight, vw = window.innerWidth;
+    // The page's own width, not the window's: on a wide screen base.css
+    // centres the app in a phone-width column (fleet audit B-PLAT-010), and
+    // its bottom bars are that column's width, not 60% of the window's.
+    var vh = window.innerHeight, vw = Math.min(window.innerWidth, (document.body && document.body.clientWidth) || window.innerWidth);
     var top = vh;
     candidates().forEach(function (el) {
       if (isBar(el, vh, vw)) { watch(el); top = Math.min(top, el.getBoundingClientRect().top); }
