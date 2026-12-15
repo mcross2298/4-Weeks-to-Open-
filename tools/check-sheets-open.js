@@ -76,7 +76,8 @@ const MARK = sel => {
 };
 
 async function measure(browser, fonts, v, sc) {
-  const ctx = await fixtureContext(browser, { width: v.width, height: v.height });
+  // Pinned like check-touch-targets.js: a count ratchet must not move with the calendar.
+  const ctx = await fixtureContext(browser, { width: v.width, height: v.height, today: '2026-12-14T12:00:00' });
   await ctx.addInitScript(t => { try { localStorage.setItem('mc_theme_mode', t); } catch (e) {} }, v.theme);
   await fonts.install(ctx);   // last: Playwright matches the last-registered route first
   const p = await ctx.newPage();

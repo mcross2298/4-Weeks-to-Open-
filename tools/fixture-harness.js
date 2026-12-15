@@ -18,6 +18,12 @@ async function fixtureContext(browser, opts) {
   const o = opts || {};
   const data = athlete(o.today);
   const ctx = await browser.newContext({ viewport: { width: o.width || 390, height: o.height || 844 }, serviceWorkers: 'block' });
+  // With o.today the PAGE's clock is pinned too, not only the fixture's dates.
+  // History and Stats group by week and month from Date.now(), so a ratchet
+  // that counts rendered elements moves with the calendar: check-touch-targets
+  // went red on 2026-12-15 with no code change (stats 19 -> 25, History 94 -> 120,
+  // History 163 by 12-20). Timers still run; only the wall clock is fixed.
+  if (o.today) await ctx.clock.setFixedTime(new Date(o.today));
   await ctx.route(OUTSIDE, r => r.abort());
   await ctx.addInitScript(d => {
     try { Object.keys(d).forEach(k => localStorage.setItem(k, d[k])); sessionStorage.setItem('mc_launched', '1'); } catch (e) {}

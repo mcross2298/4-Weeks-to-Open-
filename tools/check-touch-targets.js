@@ -57,6 +57,10 @@ const onlyArg = args[args.indexOf('--only') + 1];
 const ONLY = args.includes('--only') && onlyArg ? onlyArg.split(',') : null;
 const FLOOR = 48;
 const TEXT_FLOOR = 13;
+// The day the budgets were last measured on. The fixture athlete and the
+// page clock are both pinned to it (tools/fixture-harness.js), so a count is
+// the same on every day CI runs; move it only together with an --update.
+const FIXTURE_TODAY = '2026-12-14T12:00:00';
 const EPS = 0.5;
 const ICON_RATIO = 3;
 const CONCURRENCY = 4;
@@ -178,7 +182,7 @@ function PROBE(o) {
 }
 
 async function measure(browser, fonts, v, pg) {
-  const ctx = await fixtureContext(browser, { width: v.width, height: v.height });
+  const ctx = await fixtureContext(browser, { width: v.width, height: v.height, today: FIXTURE_TODAY });
   await ctx.addInitScript(t => { try { localStorage.setItem('mc_theme_mode', t); } catch (e) {} }, v.theme);
   // INSTALL LAST: fixtureContext aborts the font hosts, and Playwright matches
   // the last-registered route first (tools/font-cache.js's own header).
