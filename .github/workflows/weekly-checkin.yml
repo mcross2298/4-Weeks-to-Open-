@@ -12,8 +12,15 @@ name: Weekly check-in push
 
 on:
   schedule:
-    # Sunday 14:00 UTC (~morning/mid-day across US time zones).
-    - cron: '0 14 * * 0'
+    # Sunday 13:23 UTC (~morning across US time zones). Fleet audit B-CI-004:
+    # GitHub starts a schedule when it can; the old '0 14 * * 0' (the busiest
+    # minute there is) ran 7.5 h late on 29 Nov and 6 Dec and 14.7 h late on
+    # 13 Dec. Off the hour is the one lever the cron string has. It is still
+    # best-effort; live-qa.yml's schedule check opens an issue if a Sunday is
+    # missed outright. An exact time needs pg_cron (an owner decision, the
+    # way phase20-ops-nightly-cron.sql schedules ops-nightly). Never add a
+    # second entry here: the function sends on every call.
+    - cron: '23 13 * * 0'
   workflow_dispatch:
 
 permissions:

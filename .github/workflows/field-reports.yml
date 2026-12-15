@@ -12,7 +12,13 @@ name: Field reports → issues
 
 on:
   schedule:
+    # Fleet audit B-CI-004: GitHub runs a schedule when it can, not on the
+    # minute. One hourly entry ran 38 times in 16 days, with gaps of 15 h.
+    # A second entry half an hour later gives the scheduler two chances an
+    # hour. A doubled run is harmless: the server records what was filed, and
+    # the concurrency group below queues rather than overlaps.
     - cron: '17 * * * *'
+    - cron: '47 * * * *'
   workflow_dispatch:
   issues:
     types: [closed, reopened, labeled, unlabeled]

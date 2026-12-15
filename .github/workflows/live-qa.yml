@@ -12,8 +12,15 @@ name: Live QA (nightly)
 # athlete data: the gates run in fresh, signed-out browser contexts.
 
 on:
+  # Fleet audit B-CI-004: the nightly schedule alone started hours late and
+  # missed 1 Dec outright. Each successful deploy of main now runs it against
+  # the site it just published; the schedule stays as the daily backstop.
+  # The concurrency group below keeps at most one run waiting.
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
   schedule:
-    - cron: '17 7 * * *'     # 03:17 New York (EDT); 02:17 in winter
+    - cron: '17 7 * * *'     # 03:17 New York (EDT); 02:17 in winter; GitHub may start it hours late
   workflow_dispatch:
     inputs:
       base:
@@ -31,6 +38,7 @@ concurrency:
 jobs:
   live:
     name: Browser gates against the live site
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -134,4 +142,50 @@ jobs:
             printf 'Nightly live QA failed before it could run its gates, in a step other than setup or the site check (look at the run).\n\nRun: %s' \
               "$RUN_URL" \
               | bash tools/qa-issue.sh setup "Live QA: could not run"
+          fi
+
+  # Fleet audit B-CI-004: nothing noticed when GitHub skipped a scheduled run.
+  # This reports how late the two clocks that matter ran, and opens one
+  # `schedule` issue only for a real miss: no scheduled field-report sync in
+  # 24 h, or no check-in push a day after Sunday's slot. Late is GitHub's
+  # normal; missed is worth telling the owner.
+  schedules:
+    name: Scheduled workflows ran
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the last scheduled runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          now=$(date -u +%s)
+          last() { gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?event=schedule&per_page=1" --jq '.workflow_runs[0].created_at // empty'; }
+          MISSED=""
+          fr=$(last field-reports.yml)
+          fr_age=$(( (now - $(date -u -d "${fr:-1970-01-01T00:00:00Z}" +%s)) / 3600 ))
+          echo "Field-report sync: last scheduled run ${fr:-never} (${fr_age} h ago)" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$fr_age" -ge 24 ] && MISSED="$MISSED
+          - field-reports.yml: no scheduled run for ${fr_age} h (last: ${fr:-never})"
+          # the most recent Sunday 13:23 UTC slot at or before now
+          slot=$(date -u -d "$(date -u -d @$(( now - $(date -u -d @$now +%w) * 86400 )) +%F) 13:23" +%s)
+          [ "$slot" -gt "$now" ] && slot=$(( slot - 7*86400 ))
+          wc=$(last weekly-checkin.yml)
+          wc_t=$(date -u -d "${wc:-1970-01-01T00:00:00Z}" +%s)
+          if [ "$wc_t" -ge "$slot" ]; then
+            echo "Weekly check-in: ran ${wc}, $(( (wc_t - slot) / 60 )) min after its slot" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ $(( now - slot )) -ge 86400 ]; then
+            echo "Weekly check-in: MISSED the slot of $(date -u -d @$slot +%FT%RZ) (last run ${wc:-never})" | tee -a "$GITHUB_STEP_SUMMARY"
+            MISSED="$MISSED
+          - weekly-checkin.yml: no run since the $(date -u -d @$slot +%FT%RZ) slot (last: ${wc:-never}); trainees got no check-in push this week"
+          else
+            echo "Weekly check-in: slot $(date -u -d @$slot +%FT%RZ) not run yet (under a day ago)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "$MISSED" ]; then
+            printf 'GitHub skipped a scheduled workflow (fleet audit B-CI-004). Late is normal for GitHub schedules; these did not run at all:\n%s\n\nA missed check-in can be sent by hand: Actions > Weekly check-in push > Run workflow. Run: %s\n\nClose this once the schedules run again.' "$MISSED" "$RUN_URL" \
+              | bash tools/qa-issue.sh schedule "Live QA: a scheduled workflow did not run"
           fi

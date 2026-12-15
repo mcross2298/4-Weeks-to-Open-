@@ -584,7 +584,7 @@ async function runJourney(ctx, entry, vpName) {
    unconditionally rather than depending on that flag. */
 const CHROME_SELECTORS = [
   { sel: '.mc-nav-tab',  name: 'bottom nav tab' },
-  { sel: '.back-link',   name: 'back link' },
+  { sel: '.back-link',   name: 'back link', textWidth: true },
   { sel: '.topbar-icon', name: 'topbar icon' },
   { sel: '.dot-nav',     name: 'tour step dot' },
   { sel: '.back',        name: 'back icon button' },
@@ -604,13 +604,20 @@ const CHROME_SELECTORS = [
   // .inst-header-link measured 31px and has exactly ONE markup consumer left
   // (cat-pmc.html) now that cat-strength.html's three dead copies are gone --
   // which is why one page is enough to prove both.
-  { sel: '.mc-surprise-btn',  name: 'surprise me button' },
-  { sel: '.inst-header-link', name: 'program guide link' },
+  { sel: '.mc-surprise-btn',  name: 'surprise me button', textWidth: true },
+  { sel: '.inst-header-link', name: 'program guide link', textWidth: true },
   // Flagship readiness N1: every program page's week/phase tab (a per-page
   // `.tab` in a `.tabs-bar`, lifted to 48 by one base.css rule). Height only:
   // its width is text, which differs between Chromium builds (see W-I2).
-  { sel: '.tabs-bar .tab',    name: 'week tab' },
+  { sel: '.tabs-bar .tab',    name: 'week tab', textWidth: true },
 ];
+// A control whose width is its label text is ratcheted on HEIGHT only: text
+// shaping differs between Chromium builds by fractions of a pixel, so a width
+// recorded by one build is a false regression on another (fleet audit
+// B-PLAT-001: 'back link' was pinned at 80.5 and measured 77.2 elsewhere).
+// --update never writes `w` for these, and the comparison never reads it.
+const TEXT_WIDTH = new Set(CHROME_SELECTORS.filter(c => c.textWidth).map(c => c.name));
+const isTextWidth = key => TEXT_WIDTH.has(key.replace(/ @ \d+$/, ''));
 // One page per selector-owning stylesheet; 2on-1off.html carries both
 // .mc-nav-tab and .back-link so three pages, not four, are enough.
 const CHROME_PAGES = ['2on-1off.html', 'dashboard.html', 'quick-tour.html',
@@ -1168,7 +1175,10 @@ async function pool(jobs, n) {
   if (UPDATE) {
     fs.writeFileSync(BUDGET_FILE, JSON.stringify(nextBudgets, null, 2) + '\n');
     console.log('\nBudgets written — ' + Object.keys(nextBudgets).length + ' entr(ies) to ' + path.basename(BUDGET_FILE));
-    fs.writeFileSync(CHROME_BUDGET_FILE, JSON.stringify(chromeMeasured, null, 2) + '\n');
+    const chromeOut = {};
+    for (const [k, v] of Object.entries(chromeMeasured))
+      chromeOut[k] = isTextWidth(k) ? { h: v.h } : v;
+    fs.writeFileSync(CHROME_BUDGET_FILE, JSON.stringify(chromeOut, null, 2) + '\n');
     console.log('Chrome-control sizes written — ' + Object.keys(chromeMeasured).length +
       ' entr(ies) to ' + path.basename(CHROME_BUDGET_FILE));
     process.exit(0);
@@ -1192,7 +1202,7 @@ async function pool(jobs, n) {
   for (const [key, size] of Object.entries(chromeMeasured)) {
     const prior = chromeBudgets[key];
     if (!prior) continue;
-    const shrankW = size.w < prior.w - CHROME_EPSILON;
+    const shrankW = !isTextWidth(key) && size.w < prior.w - CHROME_EPSILON;
     const shrankH = size.h < prior.h - CHROME_EPSILON;
     if (shrankW || shrankH) {
       chromeFailed++;

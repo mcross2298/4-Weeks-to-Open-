@@ -55,7 +55,8 @@ Deliberately no framework and no build step:
   (`mc-pm-inline.js`, `mc-program-pub.js`), backup status
   (`mc-backup-status.js`), food-macro lookups (`mc-foodapi.js`), and a
   scheduled Edge Function (`weekly-checkin`, fired by
-  `.github/workflows/weekly-checkin.yml` every Sunday 14:00 UTC) that pushes
+  `.github/workflows/weekly-checkin.yml` on Sundays: scheduled for 13:23 UTC,
+  but GitHub starts it when it can, 7–15 h late in fleet audit B-CI-004) that pushes
   a check-in to trainees who haven't opened the app that day.
 - **PWA/offline:** `manifest.json` + a single versioned service worker
   (`sw.js`, stale-while-revalidate) — precaches the app shell, caches every
@@ -287,8 +288,11 @@ workflow below, so a green CI run does not exercise them.
   content-free tree (`tools/build-market.py`, driven by
   `content-manifest.json`) and force-pushes it to `MC-Training-Rolodex` as a
   single fresh commit.
-- **`weekly-checkin.yml`** — Sunday 14:00 UTC cron that calls the
-  `weekly-checkin` Supabase Edge Function.
+- **`weekly-checkin.yml`** — Sunday cron (13:23 UTC, best-effort: GitHub
+  ran it 7–15 h late, fleet audit B-CI-004) that calls the `weekly-checkin`
+  Supabase Edge Function. Never give it a second cron entry: the function
+  sends on every call. `live-qa.yml`'s `schedules` job opens a `live-qa`
+  issue when a Sunday, or a day of field-report syncs, is skipped outright.
 - **`deploy-retry.yml`** (fleet audit B-CI-005) — a red "Deploy to GitHub
   Pages" run on `main` used to stay red until the next merge, so the live site
   lagged. It re-runs the failed jobs once right after the failure, and every
@@ -609,7 +613,9 @@ check, for the same reason `check-topbar-inset.js` is.
 **Continuous QA.**
 
 **Continuous QA (2026-10-28).** Two layers keep running it against the
-DEPLOYED app: `.github/workflows/live-qa.yml` (nightly 03:17 ET + on demand)
+DEPLOYED app: `.github/workflows/live-qa.yml` (after every successful deploy
+of `main`, a nightly 03:17 ET backstop that GitHub may start hours late, and
+on demand)
 runs the browser gates against the live site and opens or updates one
 `live-qa` issue on a failure; the **"Weekly live QA"** scheduled task
 (Wednesdays 20:23 ET, fresh session, draft PRs only, never merges) reads open
