@@ -99,7 +99,7 @@
     catch (e) { return []; }
   }
   function writeCustom(a) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(a)); } catch (e) {}
+    try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(STORE_KEY,JSON.stringify(a)):localStorage.setItem(STORE_KEY,JSON.stringify(a))); } catch (e) {}
     try { if (window.MC_SYNC && MC_SYNC.push) MC_SYNC.push(); } catch (e) {}
   }
 

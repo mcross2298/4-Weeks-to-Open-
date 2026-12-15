@@ -350,7 +350,7 @@
     if (_passMemo) _passMemo.personal = v;
     return v;
   }
-  function writePersonal(o) { invalidatePassMemo(); try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(o || {})); } catch (e) {} }
+  function writePersonal(o) { invalidatePassMemo(); try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(PERSONAL_KEY,JSON.stringify(o || {})):localStorage.setItem(PERSONAL_KEY,JSON.stringify(o || {}))); } catch (e) {} }
   function personalCard(baseKey) { var pg = pageBucket(readPersonal()); return (pg && pg[baseKey]) || null; }
 
   function intensifierFor(baseKey, kind) {

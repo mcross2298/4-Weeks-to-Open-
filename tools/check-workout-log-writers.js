@@ -106,4 +106,48 @@ if (silent.length) {
   process.exit(1);
 }
 
+// ---- every synced store, app-wide (fleet audit B-WIRE-005, rest) ---------
+// A synced store is athlete data that follows the account (store-registry.json
+// `sync`). Written with a bare setItem in an empty catch, a full device drops
+// it with no banner and no Diagnostics line. So a write of one must go through
+// MC_LOG.writeStore (a writeStore within the 4 lines above it, which covers
+// the `window.MC_LOG && MC_LOG.writeStore ? … : localStorage.setItem(…)` shape
+// used where mc-log-read.js may not be loaded), or be one of the sites below
+// that already tell the athlete themselves. Keys are resolved from a string
+// literal or a `var/const/let NAME = 'mc_…'` in the same file; a key built at
+// runtime is not seen.
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'store-registry.json'), 'utf8')).stores;
+const SYNCED = new Set(Object.keys(REG).filter(k => REG[k].sync && REG[k].storage !== 'session'));
+const HANDLED = {
+  'build-workout.html mc_custom_workouts_v1': 'setSaved() returns false and records MC_ERRLOG; the caller keeps the draft',
+  'import.html mc_custom_workouts_v1': 'a failed save shows "out of storage space" and stays on the page',
+  'mc-habits.js mc_habits_v1': 'the catch records MC_ERRLOG storage',
+  'workout-settings.html mc_notify_v1': 'Save changes shows "Could not save — this device is out of storage."',
+};
+const appFiles = execSync("git ls-files '*.js' '*.html'", { cwd: ROOT }).toString().trim().split('\n')
+  .filter(f => !/^(tools|GO_LIVE|docs|supabase|tests)\//.test(f) && !require('./bundle-outputs').isBundle(f));
+const rawSynced = [];
+for (const f of appFiles) {
+  const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  const vars = {};
+  for (const m of src.matchAll(/(?:var|const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*['"](mc_[\w|]+)['"]/g)) vars[m[1]] = m[2];
+  const lines = src.split('\n');
+  lines.forEach((ln, i) => {
+    for (const m of ln.matchAll(/localStorage\.setItem\(\s*([^,]+?)\s*,/g)) {
+      const a = m[1].trim(), lit = /^['"](mc_[\w|]+)['"]$/.exec(a);
+      const key = lit ? lit[1] : vars[a];
+      if (!key || !SYNCED.has(key) || HANDLED[f + ' ' + key]) continue;
+      if (lines.slice(Math.max(0, i - 4), i + 1).some(l => /writeStore/.test(l))) continue;
+      rawSynced.push(`${f}:${i + 1} setItem(${key}, …)`);
+    }
+  });
+}
+if (rawSynced.length) {
+  console.error('check-workout-log-writers: FAIL — ' + rawSynced.length + ' write(s) of a synced store bypass MC_LOG.writeStore:');
+  rawSynced.forEach(o => console.error('  ' + o));
+  console.error('\nWrite it as (window.MC_LOG && MC_LOG.writeStore) ? MC_LOG.writeStore(k, v) : localStorage.setItem(k, v),');
+  console.error('so a full device shows the storage-full banner. A site that already tells the athlete goes in HANDLED, with how.');
+  process.exit(1);
+}
+
 console.log('check-workout-log-writers: OK — ' + scanned + ' files reference ' + KEY + ', none writes it outside ' + OWNER);

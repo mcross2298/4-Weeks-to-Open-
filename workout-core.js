@@ -36,7 +36,7 @@ try {
       var _old = JSON.parse(localStorage.getItem('mc_replacements')||'{}');
       if(_old && typeof _old === 'object' && !Array.isArray(_old) && Object.keys(_old).length){
         var _g = JSON.parse(localStorage.getItem('mc_replacements_global')||'{}');
-        localStorage.setItem('mc_replacements_global', JSON.stringify(Object.assign({}, _old, _g)));
+        ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore('mc_replacements_global',JSON.stringify(Object.assign({}, _old, _g))):localStorage.setItem('mc_replacements_global',JSON.stringify(Object.assign({}, _old, _g))));
       }
       localStorage.removeItem('mc_replacements');
     }catch(e){}
@@ -5258,7 +5258,7 @@ try {
     if (_passMemo) _passMemo.personal = v;
     return v;
   }
-  function writePersonal(o) { invalidatePassMemo(); try { localStorage.setItem(PERSONAL_KEY, JSON.stringify(o || {})); } catch (e) {} }
+  function writePersonal(o) { invalidatePassMemo(); try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(PERSONAL_KEY,JSON.stringify(o || {})):localStorage.setItem(PERSONAL_KEY,JSON.stringify(o || {}))); } catch (e) {} }
   function personalCard(baseKey) { var pg = pageBucket(readPersonal()); return (pg && pg[baseKey]) || null; }
 
   function intensifierFor(baseKey, kind) {
@@ -9261,7 +9261,7 @@ try {
     try { return JSON.parse(localStorage.getItem(ACT_KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
-  function writeAct(a) { try { localStorage.setItem(ACT_KEY, JSON.stringify(a)); } catch (e) {} }
+  function writeAct(a) { try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(ACT_KEY,JSON.stringify(a)):localStorage.setItem(ACT_KEY,JSON.stringify(a))); } catch (e) {} }
   function dayKey(d) {
     d = d || new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

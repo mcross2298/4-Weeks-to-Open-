@@ -237,7 +237,7 @@ html[data-theme="light"] .sched-banner{color:var(--muted);}
   $('pinBtn').addEventListener('click', function () {
     try {
       var card = isPub ? MCPub.asProgCard(p) : MCPrograms.asProgCard(p);
-      localStorage.setItem('mc_active_prog', JSON.stringify(card));
+      ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore('mc_active_prog',JSON.stringify(card)):localStorage.setItem('mc_active_prog',JSON.stringify(card)));
       document.dispatchEvent(new CustomEvent('mc:program-changed'));
     } catch (e) {}
     $('pinBtn').textContent = '✓ Active Program';

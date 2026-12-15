@@ -65,7 +65,7 @@
     try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
   }
   function writeAll(o) {
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(KEY,JSON.stringify(o)):localStorage.setItem(KEY,JSON.stringify(o))); } catch (e) {}
     try { if (window.MC_SYNC && MC_SYNC.push) MC_SYNC.push(); } catch (e) {}
   }
   function getOverrides(progId) {
