@@ -16,7 +16,7 @@
       var _old = JSON.parse(localStorage.getItem('mc_replacements')||'{}');
       if(_old && typeof _old === 'object' && !Array.isArray(_old) && Object.keys(_old).length){
         var _g = JSON.parse(localStorage.getItem('mc_replacements_global')||'{}');
-        localStorage.setItem('mc_replacements_global', JSON.stringify(Object.assign({}, _old, _g)));
+        ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore('mc_replacements_global',JSON.stringify(Object.assign({}, _old, _g))):localStorage.setItem('mc_replacements_global',JSON.stringify(Object.assign({}, _old, _g))));
       }
       localStorage.removeItem('mc_replacements');
     }catch(e){}

@@ -36,7 +36,7 @@
     try { return JSON.parse(localStorage.getItem(ACT_KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
-  function writeAct(a) { try { localStorage.setItem(ACT_KEY, JSON.stringify(a)); } catch (e) {} }
+  function writeAct(a) { try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(ACT_KEY,JSON.stringify(a)):localStorage.setItem(ACT_KEY,JSON.stringify(a))); } catch (e) {} }
 
   function isResumable(L) {
     return !!(L && L.done > 0 && L.done < L.total && !L.dismissed &&
@@ -331,7 +331,7 @@
         else {
           var sl = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {};
           putBack(sl);
-          localStorage.setItem('mc_setlog_v1', JSON.stringify(sl));
+          ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore('mc_setlog_v1',JSON.stringify(sl)):localStorage.setItem('mc_setlog_v1',JSON.stringify(sl)));
         }
       } catch (e) {}
       clearDiscard();

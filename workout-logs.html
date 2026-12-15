@@ -705,7 +705,7 @@ function commitPending(){
   else {
     const store = getDaily();
     delete store[p.key];
-    try{ localStorage.setItem(DAILY_KEY, JSON.stringify(store)); }catch(e){}
+    try{ ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(DAILY_KEY,JSON.stringify(store)):localStorage.setItem(DAILY_KEY,JSON.stringify(store))); }catch(e){}
   }
   showUndo(false);
 }

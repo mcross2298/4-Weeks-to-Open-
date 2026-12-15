@@ -186,7 +186,7 @@ function isFav(name){ return getFavs().indexOf(name)!==-1; }
 function toggleFav(name){
   var f=getFavs(), i=f.indexOf(name);
   if(i>=0) f.splice(i,1); else f.push(name);
-  try{ localStorage.setItem(FAV_KEY,JSON.stringify(f)); }catch(e){}
+  try{ ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(FAV_KEY,JSON.stringify(f)):localStorage.setItem(FAV_KEY,JSON.stringify(f))); }catch(e){}
   filterExercises();
 }
 function favClick(ev,btn){ ev.stopPropagation(); toggleFav(btn.dataset.name); }

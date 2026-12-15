@@ -26,7 +26,7 @@
     try { return JSON.parse(localStorage.getItem(ACT_KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
-  function writeAct(a) { try { localStorage.setItem(ACT_KEY, JSON.stringify(a)); } catch (e) {} }
+  function writeAct(a) { try { ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(ACT_KEY,JSON.stringify(a)):localStorage.setItem(ACT_KEY,JSON.stringify(a))); } catch (e) {} }
 
   function isResumable(L) {
     return !!(L && L.done > 0 && L.done < L.total && !L.dismissed &&

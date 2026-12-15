@@ -474,7 +474,7 @@ try {
       var cut = usageMonday(now - USAGE_KEEP_MS);
       Object.keys(weeks).forEach(function (k) { if (k < cut) delete weeks[k]; });
       all[dev] = { ts: now, weeks: weeks };
-      localStorage.setItem(USAGE_KEY, JSON.stringify(all));
+      ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(USAGE_KEY,JSON.stringify(all)):localStorage.setItem(USAGE_KEY,JSON.stringify(all)));
     } catch (e) {}
   }
 
@@ -4938,7 +4938,7 @@ try {
       all[k] = { w: s.w, status: s.status, why: s.why, ts: Date.now() };
       if (n) all[k].n = n;
       if (r) all[k].r = r;
-      localStorage.setItem(PK, JSON.stringify(all));
+      ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(PK,JSON.stringify(all)):localStorage.setItem(PK,JSON.stringify(all)));
     } catch (e) {}
   }
 
