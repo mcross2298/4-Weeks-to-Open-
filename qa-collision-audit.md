@@ -319,3 +319,18 @@ describe button, 40% for the % lines (fat, the weakest, measures 5.08:1 on its
 tile). Dark theme is unchanged. **Check:** a new LIGHT pass in
 `tools/check-tap-intent.js` loads the made-up athlete, opens the hour "+" sheet
 and a logged food, and needs 4.5:1 on both; on `main` it fails twice.
+
+## Cycle 9 (2026-W51): History's date jump sat off screen at 320
+
+Found by the weekly live QA run, on the live site; the fix was measured against
+a local `main`. **Objective:** History fits a 320px phone with every control on
+screen. **Scope:** `workout-logs.html`, `tools/check-fixture.js`. **Phases:** one.
+
+| Defect | Reach | Root cause | PR |
+|---|---|---|---|
+| At 320px History scrolls sideways by 51px (12px at 360), and the calendar "Jump to a date" button sits past the right edge, so it can't be seen without dragging the page sideways. 375 and wider are clean. | Every athlete on a 320–374px phone (iPhone SE, small Android) who opens History | `.wl-search` is a flex item with `flex:1` and the default `min-width:auto`, so it will not shrink below the search field's own min-content width. The `<input>` inside has `min-width:0`, but its label did not. That pushed the fixed 48px `.wl-date` out of the row. It shipped with H7 (search and date jump, 2026-12-05). | `claude/live-qa-history-date-320` |
+
+**Fix.** `.wl-search` gets `min-width:0`. At 320 the search box is 232px wide and
+the date button ends at 304px. **Check:** `tools/check-fixture.js` now renders
+its four fixture pages at 320×568 as well as 390 and needs no sideways overflow.
+On `main` it fails on `workout-logs.html` (51px).
