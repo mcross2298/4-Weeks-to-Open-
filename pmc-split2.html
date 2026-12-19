@@ -117,8 +117,8 @@ html[data-theme="light"] .workout-card.violet{background:linear-gradient(135deg,
   </div>
 </div>
 <div class="content" id="content"></div>
+<script src="pmc-split-hub.js"></script>
 <script>
-let week = 1;
 const WORKOUTS = [
   {cls:'rose', tag:'Chest · Biceps', name:'Chest & Biceps', focus:'Push + Pull', href:'pmc-workout.html#split2_chest',
    criteria:['Superset','Pyramid+Drop','Low Rep','Tempo','12–15 Reps','20–30 Reps'],
@@ -141,33 +141,7 @@ const WORKOUTS = [
    meta:['Extension × lying curl superset, goblet squat 5×5, leg press wide pyramid/drop, good mornings tempo, seated curl + leg press pump + lunge finisher',
          'Seated curl × extension superset, barbell squat 5×5, leg press wide pyramid/drop, good mornings tempo, lying curl + leg press pump + lunge finisher']},
 ];
-
-function render() {
-  document.getElementById('content').innerHTML =
-    '<div class="section-head">Week ' + week + ' Workouts</div>' +
-    WORKOUTS.map(function(w) {
-      var meta = week === 1 ? w.meta[0] : w.meta[1];
-      return '<a href="' + w.href + '?w=' + week + '" class="workout-card ' + w.cls + '">' +
-        '<div class="wc-tag">' + w.tag + '</div>' +
-        '<div class="wc-name">' + w.name + '</div>' +
-        '<div class="wc-focus">' + w.focus + (week === 2 ? ' — Week 2' : '') + '</div>' +
-        '<div class="wc-criteria">' +
-        w.criteria.map(function(c) { return '<span class="crit">' + c + '</span>'; }).join('') +
-        '</div>' +
-        '<div class="wc-arrow">→</div>' +
-        '</a>';
-    }).join('');
-}
-
-document.querySelectorAll('.wtab').forEach(function(b) {
-  b.addEventListener('click', function() {
-    week = parseInt(b.dataset.w);
-    document.querySelectorAll('.wtab').forEach(function(t) { t.classList.remove('active'); });
-    b.classList.add('active');
-    render();
-  });
-});
-render();
+MC_PMC_SPLIT_HUB.mount(WORKOUTS);
 </script>
 <script src="mc-supabase.js"></script>
 <script src="program-overrides.js"></script>

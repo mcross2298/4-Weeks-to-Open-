@@ -89,10 +89,11 @@ FAMILIES = {
     "freq-split":    r"^(2on-1off|3on-1off-high-freq|5on-2off|every-(arms|chest)-day"
                      r"|lets-get-shredded|mens-(lean-bulk|shred))\.html$",
     # The five MC split hubs load split-hub.js (their shared week tabs, fleet
-    # audit B-RED-001); the seven PMC hubs are separate designs and do not, so
-    # the two are separate clone groups, each held to its own manifest.
+    # audit B-RED-001); PMC hubs 1-6 load pmc-split-hub.js (their shared
+    # workout list and week tabs, same finding). pmc-split7 is a different
+    # design with no script of its own, so it is not in either group.
     "mc-split-index":  r"^mc-split\d+\.html$",
-    "pmc-split-index": r"^pmc-split\d+\.html$",
+    "pmc-split-index": r"^pmc-split[1-6]\.html$",
     "instructions":  r"^[a-z0-9]+-instructions\.html$",
     "kitchen-sink":  r"^kitchen-sink(-s\d+)?\.html$",
 }
