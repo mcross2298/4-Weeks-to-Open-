@@ -34,6 +34,11 @@ const DIR = path.resolve(__dirname, '../supabase');
 // phases 4-7 (a fresh project runs it INSTEAD of those); it is replayed on its
 // own below, so both paths are held to the same rules.
 const SKIP = new Set(['phase20-ops-nightly-cron.sql', 'apply-pm-backend.sql']);
+// Written but NOT yet applied to the live project. Replayed after the live-
+// policy comparison (live-policies.json describes live, not the plan), then
+// held to its own checks below. Once the owner applies one: take it out of
+// this list and update live-policies.json in the same change.
+const PENDING = ['advisor-tidy.sql'];
 // Base schema first, then the numbered phases in numeric order, then the
 // unnumbered add-ons, then the hardening passes: policies, then grants.
 function order(files) {
@@ -73,7 +78,7 @@ function ok(name, cond, detail) {
 (async () => {
   const db = fresh();
   await db.exec(STANDIN);
-  const files = order(fs.readdirSync(DIR).filter(f => f.endsWith('.sql') && !SKIP.has(f)));
+  const files = order(fs.readdirSync(DIR).filter(f => f.endsWith('.sql') && !SKIP.has(f) && !PENDING.includes(f)));
   for (const f of files) {
     try { await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8')); }
     catch (e) { ok(f + ' replays cleanly', false, e.message); try { await db.exec('rollback'); } catch (_) {} }
@@ -117,6 +122,63 @@ function ok(name, cond, detail) {
   ok('a signed-in user cannot make themselves an admin', !ins.ok, 'the insert succeeded');
   const read = await as('anon', null, `select count(*)::int as n from public.admins`);
   ok('anon cannot read the admin list', !read.ok || read.r.rows[0].n === 0, read.ok ? 'rows visible' : '');
+
+  // Fleet audit B-SB-009: advisor-tidy.sql merges pm_clients' and testers'
+  // two permissive SELECT policies into one each. The same questions are
+  // asked before and after it, and every answer must match.
+  const PM = '11111111-1111-4111-8111-111111111111', PM2 = '22222222-2222-4222-8222-222222222222';
+  const CLIENT = '33333333-3333-4333-8333-333333333333', OTHER = '55555555-5555-4555-8555-555555555555';
+  await db.exec(`insert into auth.users values ('${PM}', 'pm@example.invalid'), ('${PM2}', 'pm2@example.invalid'),
+    ('${CLIENT}', 'client@example.invalid'), ('${OTHER}', 'other@example.invalid');
+    insert into public.admins (user_id) values ('${PM}'), ('${PM2}');
+    insert into public.pm_clients (pm_user_id, client_user_id, client_email) values ('${PM}', '${CLIENT}', 'client@example.invalid');
+    insert into public.testers (user_id) values ('${CLIENT}');`);
+  const n = r => (r.ok ? 'rows:' + r.r.rows[0].n : 'refused');
+  const w = r => (r.ok ? 'done:' + (r.r.affectedRows ?? 0) : 'refused');
+  const ACCESS = [
+    ['the PM reads their roster', () => as('authenticated', PM, `select count(*)::int n from public.pm_clients`), n],
+    ['another PM reads none of it', () => as('authenticated', PM2, `select count(*)::int n from public.pm_clients`), n],
+    ['the client reads their own row', () => as('authenticated', CLIENT, `select count(*)::int n from public.pm_clients`), n],
+    ['anyone else reads no roster row', () => as('authenticated', OTHER, `select count(*)::int n from public.pm_clients`), n],
+    ['anon reads no roster row', () => as('anon', null, `select count(*)::int n from public.pm_clients`), n],
+    ['the PM adds a client', () => as('authenticated', PM, `insert into public.pm_clients (pm_user_id, client_user_id, client_email) values ('${PM}', '${OTHER}', 'o@example.invalid')`), w],
+    ['a PM cannot add to another PM\'s roster', () => as('authenticated', PM2, `insert into public.pm_clients (pm_user_id, client_user_id, client_email) values ('${PM}', '${OTHER}', 'o@example.invalid')`), w],
+    ['the client cannot add a roster row', () => as('authenticated', CLIENT, `insert into public.pm_clients (pm_user_id, client_user_id, client_email) values ('${CLIENT}', '${OTHER}', 'o@example.invalid')`), w],
+    ['the client cannot edit their row', () => as('authenticated', CLIENT, `update public.pm_clients set notes = 'x'`), w],
+    ['the PM edits their roster', () => as('authenticated', PM, `update public.pm_clients set notes = 'x'`), w],
+    ['another PM edits nothing', () => as('authenticated', PM2, `update public.pm_clients set notes = 'x'`), w],
+    ['the client cannot delete their row', () => as('authenticated', CLIENT, `delete from public.pm_clients`), w],
+    ['the PM deletes from their roster', () => as('authenticated', PM, `delete from public.pm_clients`), w],
+    ['a tester reads their own tester row', () => as('authenticated', CLIENT, `select count(*)::int n from public.testers`), n],
+    ['a non-tester reads no tester row', () => as('authenticated', OTHER, `select count(*)::int n from public.testers`), n],
+    ['an admin reads the tester list', () => as('authenticated', PM, `select count(*)::int n from public.testers`), n],
+    ['anon reads no tester row', () => as('anon', null, `select count(*)::int n from public.testers`), n],
+    ['a user cannot make themselves a tester', () => as('authenticated', OTHER, `insert into public.testers (user_id) values ('${OTHER}')`), w],
+    ['an admin adds a tester', () => as('authenticated', PM, `insert into public.testers (user_id) values ('${OTHER}')`), w],
+    ['a tester cannot remove themselves', () => as('authenticated', CLIENT, `delete from public.testers`), w],
+    ['an admin removes testers', () => as('authenticated', PM, `delete from public.testers`), w],
+  ];
+  const ask = async () => { const out = []; for (const [, q, f] of ACCESS) out.push(f(await q())); return out; };
+  const before = await ask();
+  for (const f of PENDING) {
+    try { await db.exec(fs.readFileSync(path.join(DIR, f), 'utf8')); }
+    catch (e) { ok(f + ' (pending) replays cleanly', false, e.message); try { await db.exec('rollback'); } catch (_) {} }
+  }
+  const after = await ask();
+  ACCESS.forEach(([name], i) => ok(`advisor-tidy.sql keeps access the same: ${name}`, before[i] === after[i], before[i] + ' before, ' + after[i] + ' after'));
+  const dupes = (await db.query(`select tablename, cmd, count(*)::int n from pg_policies
+     where schemaname = 'public' and tablename in ('pm_clients', 'testers') and permissive = 'PERMISSIVE'
+     group by 1, 2 having count(*) > 1`)).rows;
+  const allPol = (await db.query(`select tablename, cmd from pg_policies where schemaname = 'public' and tablename in ('pm_clients', 'testers')`)).rows;
+  const perCmd = {};
+  for (const r of allPol) for (const c of (r.cmd === 'ALL' ? ['SELECT', 'INSERT', 'UPDATE', 'DELETE'] : [r.cmd])) {
+    const k = r.tablename + ':' + c; perCmd[k] = (perCmd[k] || 0) + 1; }
+  const multi = Object.entries(perCmd).filter(([, v]) => v > 1).map(([k]) => k);
+  ok('pm_clients and testers have one permissive policy per command (B-SB-009)', !dupes.length && !multi.length, multi.join(', '));
+  const dupIdx = (await db.query(`select 1 from pg_indexes where schemaname = 'public' and indexname = 'foods_barcode_idx'`)).rows.length;
+  ok('foods has no second index on barcode beside its unique key', dupIdx === 0);
+  await db.exec(`delete from public.pm_clients; delete from public.testers; delete from public.admins;
+    delete from auth.users where id in ('${PM}', '${PM2}', '${CLIENT}', '${OTHER}')`);
 
   // Fleet audit A-DB-010 / FLEET-SB-007: grants match the policies.
   const CATALOG = ['foods', 'naming_overrides', 'program_overrides', 'published_exercises', 'published_programs'];
