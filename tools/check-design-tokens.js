@@ -85,6 +85,8 @@ const COOL_SEMANTIC = new Map([
   ['#04222a', 'foreground ON the cyan cluster hue #22d3ee'],
   ['#0a0810', 'superset-card ground (violet)'],
   ['#100c16', 'superset-card ground (violet)'],
+  ['#0d0618', 'Project Muscle Confusion violet: the far end of every PMC ' +
+              'hero and card gradient (pmc-split-hub.css)'],
   ['#334155', 'rest-day accent: the slate CLAUDE.md\'s 7-day standard ' +
               'governs and check-day-colors.js holds as RECOVERY.rest'],
 ]);
