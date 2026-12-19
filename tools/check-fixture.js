@@ -87,6 +87,19 @@ async function render(base) {
     check(page + ' does not overflow sideways', (await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
     await p.close();
   }
+  // 320 is a real phone width (iPhone SE, older Android). At 390 History was
+  // clean while at 320 its search box kept its min-content width and pushed
+  // the "Jump to a date" button off screen, so the whole page scrolled
+  // sideways by 51px (live QA 2026-W51). Same pages, same check, narrow.
+  const narrow = await fixtureContext(browser, { width: 320, height: 568 });
+  for (const page of ['dashboard.html', 'workout-logs.html', 'stats.html', 'workout-settings.html']) {
+    let p;
+    try { p = await openRoute(narrow, base, page); }
+    catch (e) { check(page + ' opens with the fixture at 320', false, e.message); continue; }
+    const sx = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(page + ' does not overflow sideways at 320', sx <= 0, sx + 'px');
+    await p.close();
+  }
   // The guard itself: a page with other saved data must be refused.
   const other = await browser.newContext({ serviceWorkers: 'block' });
   other.__fixture = fx;
