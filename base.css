@@ -1235,7 +1235,7 @@ html[data-palette="hc"][data-theme="light"]{
    the tokens above. High contrast is the athlete asking for stronger text,
    so here, and only here, those greys yield to --muted. Accent and program
    colours are not in this list. */
-html[data-palette="hc"] :is(.topbar-sub,.hero-sub,.stat-lbl,.wk-lbl,.wk-normal,.sec-title,.mwb-day-lbl,.mdh-tag-sep,.mc-nav-tab span,.tabs-bar .tab:not(.active),.mdh-stat-l,.mdh-stats span){color:var(--muted)!important;}
+html[data-palette="hc"] :is(.topbar-sub,.hero-sub,.stat-lbl,.wk-tile-l,.wk-tile-s,.wk-moved-s,.sec-title,.mwb-day-lbl,.mdh-tag-sep,.mc-nav-tab span,.tabs-bar .tab:not(.active),.mdh-stat-l,.mdh-stats span){color:var(--muted)!important;}
 html[data-palette="hc"] .screen > .hero-eyebrow{color:var(--muted)!important;}
 html[data-palette="hc"] :focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px;}
 

@@ -54,6 +54,10 @@ const SCENARIOS = [
   { id: 'confirm', page: 'dashboard.html', open: () => { window.MC_SHEET.confirm('Discard this workout?', { ok: 'Discard', cancel: 'Keep' }); } },
   { id: 'finish', page: 'cat-strength.html', open: () => { window._FW.open(); } },
   { id: 'input-prompt', page: 'battle-ropes.html', open: () => { window.MCInputSheet.prompt({ title: 'Rounds', label: 'How many rounds?', value: '3', inputMode: 'numeric' }).catch(() => {}); } },
+  { id: 'week-workouts', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="workouts"]').click(); } },
+  { id: 'week-sets', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="sets"]').click(); } },
+  { id: 'week-tonnage', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="tonnage"]').click(); } },
+  { id: 'week-prs', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="prs"]').click(); } },
   { id: 'cues', page: 'bro-split.html', open: () => { window.MCCues.open('Barbell Bench Press'); } }
 ];
 const VARIANTS = [

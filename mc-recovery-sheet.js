@@ -9,7 +9,7 @@
    a measurement, so the sheet explains the model and never claims more.
    A lift row opens that lift's history (MCTrends), the second and last level.
 
-   window.MC_RECOVERY_SHEET: { muscle(id), vitals() }
+   window.MC_RECOVERY_SHEET: { muscle(id), vitals(), open(title, html, onRow), goRow(row) }
    ========================================================================== */
 (function () {
   'use strict';
@@ -102,11 +102,13 @@
           ', recovery climbs on a curve over the hours since. More sets stretch the curve, and a set taken to failure stretches it a quarter more. ' +
           'It’s a model of recovery, not a measurement, and it doesn’t read sleep or soreness.</p>';
     }
-    open(label + ' recovery', body, function (row) {
-      var lift = row.getAttribute('data-lift'), log = row.getAttribute('data-log');
-      if (lift && window.MCTrends) MCTrends.open(lift);
-      else if (log) location.href = 'workout-detail.html?id=' + encodeURIComponent(log);
-    });
+    open(label + ' recovery', body, goRow);
+  }
+  // A lift row opens that lift's history, a workout row that workout.
+  function goRow(row) {
+    var lift = row.getAttribute('data-lift'), log = row.getAttribute('data-log');
+    if (lift && window.MCTrends) MCTrends.open(lift);
+    else if (log) location.href = 'workout-detail.html?id=' + encodeURIComponent(log);
   }
 
   function vitals() {
@@ -123,5 +125,5 @@
     open('Recovery score', body);
   }
 
-  window.MC_RECOVERY_SHEET = { muscle: muscle, vitals: vitals };
+  window.MC_RECOVERY_SHEET = { muscle: muscle, vitals: vitals, open: open, goRow: goRow };
 })();

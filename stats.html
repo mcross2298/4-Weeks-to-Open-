@@ -62,14 +62,29 @@ button.pr-row{width:100%;min-height:48px;background:transparent;border-width:0 0
   font-size:18px;font-weight:900;width:48px;height:48px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .week-nav button:disabled{opacity:0.3;cursor:default;}
 .week-label{font-size:13px;font-weight:800;color:#ede7d9;}
-.wk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
-.wk-cell{text-align:center;}
-.wk-val{font-size:17px;font-weight:900;color:#ede7d9;}
-.wk-lbl{font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#797267;margin-top:3px;}
+.wk-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.wk-tile{display:block;text-align:left;font:inherit;color:var(--text);background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);border-radius:var(--r-lg);padding:12px 14px;min-height:92px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.wk-tile:active{transform:scale(0.98);}
+.wk-tile span{display:block;}
+.wk-tile .wk-tile-l{display:flex;justify-content:space-between;font-size:var(--fs-sm);font-weight:700;color:#a8a196;}
+.wk-tile-v{font-size:26px;font-weight:900;letter-spacing:-0.02em;line-height:1.2;margin-top:4px;}
+.wk-tile-s{font-size:var(--fs-sm);font-weight:600;color:#a8a196;}
+.wk-moved:empty{display:none;}
+.wk-moved{margin-bottom:12px;}
+.wk-moved-h{font-size:var(--fs-md);font-weight:800;color:var(--text);margin-top:16px;}
+.wk-moved-s{font-size:var(--fs-sm);color:#a8a196;line-height:1.4;margin:2px 0 8px;}
+.wk-mv{display:flex;align-items:center;gap:10px;min-height:36px;font-size:var(--fs-md);color:var(--text);}
+.wk-mv-n{width:112px;flex:none;font-weight:700;line-height:1.2;}
+.wk-mv-t{flex:1;height:12px;position:relative;}
+.wk-mv-t::before{content:'';position:absolute;top:-4px;bottom:-4px;left:var(--zero);width:1px;background:rgba(168,161,150,0.5);}
+.wk-mv-t i{position:absolute;top:0;height:12px;border-radius:3px;}
+.wk-mv-t .more{left:var(--zero);background:var(--accent);}
+.wk-mv-t .less{right:calc(100% - var(--zero));background:#8a8378;}
+.wk-mv-v{width:56px;flex:none;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;}
+.wk-rows small{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted);}
+.wk-rows b{text-align:right;}
 .wk-spark{margin:4px 2px 0;}
-.wk-normal{font-size:var(--fs-sm);font-weight:600;color:#a8a196;line-height:1.5;margin:-4px 0 12px;}
-.wk-normal:empty{display:none;}
-.wk-normal b{color:#ede7d9;font-weight:800;}
 .ready-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
 .ready-chip{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:10px 6px 0;
   text-align:center;overflow:hidden;}
@@ -119,13 +134,15 @@ html[data-theme="light"] .empty,
 html[data-theme="light"] .mg-val,
 html[data-theme="light"] .pr-date,
 html[data-theme="light"] .sec-title,
-html[data-theme="light"] .stat-lbl,
-html[data-theme="light"] .wk-lbl{color:#6b6459;}
+html[data-theme="light"] .stat-lbl{color:#6b6459;}
+html[data-theme="light"] .wk-tile .wk-tile-l,
+html[data-theme="light"] .wk-tile-s,
+html[data-theme="light"] .wk-moved-s{color:#5f584d;}
+html[data-theme="light"] .wk-tile{background:rgba(28,26,23,.04);border-color:rgba(28,26,23,.12);}
 html[data-theme="light"] .hero-title,
 html[data-theme="light"] .mg-name,
 html[data-theme="light"] .pr-name,
 html[data-theme="light"] .week-label,
-html[data-theme="light"] .wk-val,
 html[data-theme="light"] .ready-lbl{color:#1c1a17;}
 html[data-theme="light"] .card,
 html[data-theme="light"] .stat-cell,
@@ -137,8 +154,6 @@ html[data-theme="light"] .mg-toggle button.active{background:rgba(var(--accent-r
 html[data-theme="light"] .mg-fig-cap,
 html[data-theme="light"] .mg-note,
 html[data-theme="light"] .mg-chip-val{color:#6b6459;}
-html[data-theme="light"] .wk-normal{color:#6b6459;}
-html[data-theme="light"] .wk-normal b{color:var(--text);}
 html[data-theme="light"] .mg-bar-wrap{background:rgba(28,26,23,.08);}
 html[data-theme="light"] .pr-row{border-bottom-color:rgba(28,26,23,.08);}
 html[data-theme="light"] .topbar-icon{background:rgba(28,26,23,.05);border-color:rgba(28,26,23,.12);}
@@ -213,8 +228,8 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
         <div class="week-label" id="weekLabel">This Week</div>
         <button id="weekNext" aria-label="Next week" disabled>›</button>
       </div>
-      <div class="wk-grid" id="weekStatsGrid"></div>
-      <div class="wk-normal" id="weekNormal"></div>
+      <div class="wk-tiles" id="weekStatsGrid"></div>
+      <div class="wk-moved" id="weekMoved"></div>
       <div class="wk-spark" id="weekSpark"></div>
     </div>
   </div>

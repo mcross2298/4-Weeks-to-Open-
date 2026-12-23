@@ -431,15 +431,106 @@
     }).join('');
   }
 
+  // stats-tiles-roadmap.md: the four weekly figures open what they are made
+  // of. No good or bad color anywhere: this app shows figures, not verdicts.
+  function weekTile(id, label, value, sub) {
+    return '<button type="button" class="wk-tile" data-week-stat="' + id + '"><span class="wk-tile-l">' + label + '<span aria-hidden="true">›</span></span>' +
+      '<span class="wk-tile-v">' + value + '</span><span class="wk-tile-s">' + (sub || '&nbsp;') + '</span></button>';
+  }
+  function signed(n) { return (n < 0 ? '−' : '+') + fmtTons(Math.abs(n)); }
+  function weekTonnage(e) {
+    return setsOf(e).reduce(function (t, s) { return t + (parseFloat(s.weight) || 0) * repsTotal(s.reps); }, 0);
+  }
+  function normalNote(nm) {
+    return nm ? '<p class="mcrs-note">Your normal is the average of the ' + nm.weeks + ' weeks with training before this one.</p>' : '';
+  }
+  var MOVED_ROWS = 6;
+  function movedHtml(offset, wk, nm) {
+    if (!nm) return '';
+    var rows = MC_RECAP.weekByMuscle(offset).map(function (r) { return { label: r.label, d: r.tonnage - r.normalTonnage }; })
+      .filter(function (r) { return Math.round(r.d); })
+      .sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    if (!rows.length) return '';
+    if (rows.length > MOVED_ROWS) {
+      var rest = rows.splice(MOVED_ROWS - 1).reduce(function (t, r) { return t + r.d; }, 0);
+      rows.push({ label: 'Everything else', d: rest });
+    }
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.d); })) || 1;
+    var zero = rows.some(function (r) { return r.d < 0; }) ? 50 : 0;
+    return '<div class="wk-moved-h">What moved it</div>' +
+      '<p class="wk-moved-s">' + signed(wk.tonnage - nm.tonnage) + ' lb against your normal ' + fmtTons(nm.tonnage) + ' lb</p>' +
+      rows.map(function (r) {
+        return '<div class="wk-mv"><span class="wk-mv-n">' + r.label + '</span>' +
+          '<span class="wk-mv-t" aria-hidden="true" style="--zero:' + zero + '%"><i class="' + (r.d < 0 ? 'less' : 'more') + '" style="width:' +
+            (Math.abs(r.d) / max * (100 - zero)).toFixed(1) + '%"></i></span>' +
+          '<span class="wk-mv-v">' + signed(r.d) + '</span></div>';
+      }).join('');
+  }
+  // One row per lift with a record that week: its heaviest one, and the
+  // heaviest set of that lift in any workout before it.
+  function weekPRs(all, wk) {
+    var by = {};
+    wk.entries.forEach(function (e) {
+      setsOf(e).forEach(function (s) {
+        var w = parseFloat(s.weight) || 0;
+        if (s.pr && (!by[s.name] || w > by[s.name].w)) by[s.name] = { name: s.name, w: w, reps: s.reps, e: e };
+      });
+    });
+    return Object.keys(by).map(function (k) {
+      var p = by[k], at = new Date(p.e.date || 0).getTime();
+      p.best = 0;
+      all.forEach(function (e) {
+        if (new Date(e.date || 0).getTime() >= at) return;
+        setsOf(e).forEach(function (s) { if (s.name === k) p.best = Math.max(p.best, parseFloat(s.weight) || 0); });
+      });
+      return p;
+    });
+  }
+  function openWeekStat(id, all, offset) {
+    var sheet = window.MC_RECOVERY_SHEET;
+    if (!sheet || !sheet.open) return;
+    var wk = MC_RECAP.statsForWeek(offset), nm = MC_RECAP.weekNormal(offset);
+    var titles = { workouts: 'Workouts', sets: 'Sets', tonnage: 'Tonnage', prs: 'PRs' };
+    function top(big, tag) { return '<p class="mcrs-big">' + big + '</p><p class="mcrs-tag">' + tag + '</p>'; }
+    function row(attr, name, sub, val, valSub) {
+      return '<' + (attr ? 'button type="button"' + attr : 'div') + ' class="mcrs-row"><span>' + name + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val +
+        (attr ? ' ›' : '') + (valSub ? '<small>' + valSub + '</small>' : '') + '</b></' + (attr ? 'button' : 'div') + '>';
+    }
+    function rows(list) { return list.length ? '<div class="mcrs-rows wk-rows">' + list.join('') + '</div>' : ''; }
+    function dayOf(e) { return new Date(e.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+    function name(e) { return escAttr(e.split || e.workoutName || 'Workout'); }
+    var week = weekLabel(offset, wk.start, wk.end), body;
+    if (id === 'workouts') {
+      body = top(wk.sessions, week + (nm ? ' · normal ' + nm.sessions : '')) + rows(wk.entries.map(function (e) {
+        return row(' data-log="' + escAttr(MC_LOG.workoutKey(e)) + '"', name(e), dayOf(e) + (e.duration ? ' · ' + escAttr(e.duration) : ''),
+          setsOf(e).length + ' sets · ' + fmtTons(weekTonnage(e)) + ' lb');
+      }));
+    } else if (id === 'prs') {
+      body = top(wk.prs || 0, week + ' · heavier than any session before') + rows(weekPRs(all, wk).map(function (p) {
+        return row(' data-lift="' + escAttr(p.name) + '"', escAttr(p.name), dayOf(p.e) + ' · ' + name(p.e),
+          p.w + ' lb × ' + escAttr(p.reps || '?'), p.best ? 'best was ' + p.best + ' lb' : '');
+      }));
+    } else {
+      var ton = id === 'tonnage';
+      body = top(ton ? fmtTons(wk.tonnage) + ' lb' : wk.sets, week + (nm ? ' · normal ' + (ton ? fmtTons(nm.tonnage) + ' lb' : nm.sets) : '')) +
+        rows(MC_RECAP.weekByMuscle(offset).sort(function (a, b) { return ton ? b.tonnage - a.tonnage : b.sets - a.sets; }).map(function (r) {
+          return row('', r.label, '', ton ? fmtTons(r.tonnage) + ' lb' : Math.round(r.sets),
+            nm ? 'normal ' + (ton ? fmtTons(r.normalTonnage) + ' lb' : Math.round(r.normalSets * 10) / 10) : '');
+        })) + (ton ? '<p class="mcrs-note">Tonnage is weight × reps, added up over every set.</p>' : '');
+    }
+    sheet.open(titles[id], body + (id === 'prs' ? '' : normalNote(nm)), sheet.goRow);
+  }
+
   function renderWeekReview(all) {
     if (!window.MC_RECAP) return;
     var prevBtn = document.getElementById('weekPrev'), nextBtn = document.getElementById('weekNext');
     var labelEl = document.getElementById('weekLabel');
     var gridEl = document.getElementById('weekStatsGrid');
     var sparkEl = document.getElementById('weekSpark');
+    var movedEl = document.getElementById('weekMoved');
     var muscleTitleEl = document.getElementById('weekMuscleTitle');
     var muscleCardEl = document.getElementById('weekMuscleCard');
-    if (!prevBtn || !nextBtn || !labelEl || !gridEl) return;
+    if (!prevBtn || !nextBtn || !labelEl || !gridEl || !movedEl) return;
 
     var earliest = all.reduce(function (min, e) {
       var t = new Date(e.date || 0).getTime();
@@ -451,20 +542,15 @@
     function paint() {
       var wk = MC_RECAP.statsForWeek(weekOffset);
       labelEl.textContent = weekLabel(weekOffset, wk.start, wk.end);
+      var nm = MC_RECAP.weekNormal(weekOffset);
+      var prLifts = weekPRs(all, wk).length;
       gridEl.innerHTML =
-        '<div class="wk-cell"><div class="wk-val">' + wk.sessions + '</div><div class="wk-lbl">Workouts</div></div>' +
-        '<div class="wk-cell"><div class="wk-val">' + wk.sets + '</div><div class="wk-lbl">Sets</div></div>' +
-        '<div class="wk-cell"><div class="wk-val">' + fmtTons(wk.tonnage) + '</div><div class="wk-lbl">Tonnage (lb)</div></div>' +
-        '<div class="wk-cell"><div class="wk-val">' + (wk.prs ? '🏆 ' + wk.prs : '—') + '</div><div class="wk-lbl">PRs</div></div>';
-      // command-center-roadmap.md PR 3: the week beside a normal one.
-      var normEl = document.getElementById('weekNormal');
-      if (normEl) {
-        var nm = MC_RECAP.weekNormal ? MC_RECAP.weekNormal(weekOffset) : null;
-        normEl.innerHTML = nm
-          ? 'A normal week: <b>' + nm.sessions + '</b> workouts · <b>' + nm.sets + '</b> sets · <b>' + fmtTons(nm.tonnage) +
-            '</b> lb (average of the ' + nm.weeks + ' weeks with training before this one).'
-          : '';
-      }
+        weekTile('workouts', 'Workouts', wk.sessions, nm && 'normal ' + nm.sessions) +
+        weekTile('sets', 'Sets', wk.sets, nm && 'normal ' + nm.sets) +
+        weekTile('tonnage', 'Tonnage', fmtTons(wk.tonnage) + ' lb', nm && 'normal ' + fmtTons(nm.tonnage) + ' lb') +
+        weekTile('prs', 'PRs', wk.prs || '—', prLifts ? 'in ' + prLifts + (prLifts === 1 ? ' lift' : ' lifts') : wk.prs ? '' : weekOffset ? 'none' : 'none yet');
+      // The week in progress has no bars: part of a week always reads low.
+      movedEl.innerHTML = weekOffset > 0 && wk.sessions ? movedHtml(weekOffset, wk, nm) : '';
       sparkEl.innerHTML = (window.MC_CHART && wk.perDay.some(function (p) { return p.value > 0; }))
         ? MC_CHART.bars(wk.perDay, { labels: true, height: 64 })
         : '';
@@ -481,6 +567,10 @@
 
     prevBtn.onclick = function () { weekOffset++; paint(); };
     nextBtn.onclick = function () { if (weekOffset > 0) { weekOffset--; paint(); } };
+    gridEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-week-stat]');
+      if (b) openWeekStat(b.getAttribute('data-week-stat'), all, weekOffset);
+    });
     paint();
   }
 
