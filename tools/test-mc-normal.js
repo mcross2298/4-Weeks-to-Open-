@@ -42,6 +42,7 @@ function load(log) {
   };
   vm.createContext(sb);
   vm.runInContext(SRC('mc-log-read.js'), sb);
+  sb.window.MC_MUSCLES = { classify: n => (/squat/i.test(n) ? { id: 'legs', label: 'Legs' } : { id: 'chest', label: 'Chest' }) };
   vm.runInContext(SRC('mc-recap.js'), sb);
   return sb.window.MC_RECAP;
 }
@@ -71,6 +72,20 @@ function load(log) {
 {
   const R = load([]);
   eq('no history: no normal', R.weekNormal(0), null);
+}
+
+// stats-tiles-roadmap.md: the week by muscle. The differences must add up to
+// the week's own difference, a muscle trained only in the normal weeks included.
+{
+  const squat = (wk, n, sets) => { const w = session(wk, n, sets); w.sets.forEach(s => { s.name = 'Back Squat'; s.weight = 200; }); return w; };
+  const R = load([session(1, 1, 12), session(2, 1, 9), squat(3, 1, 6), session(4, 1, 9)]);
+  const rows = R.weekByMuscle(1), n = R.weekNormal(1), w = R.statsForWeek(1);
+  const sum = f => rows.reduce((t, r) => t + f(r), 0);
+  const legs = rows.find(r => r.id === 'legs');
+  eq('a muscle missed that week is still a row', [legs.sets, legs.tonnage, legs.normalSets, legs.normalTonnage], [0, 0, 2, 4000]);
+  eq('tonnage differences add up to the week’s', Math.round(sum(r => r.tonnage - r.normalTonnage)), w.tonnage - n.tonnage);
+  eq('sets add up to the week’s', sum(r => r.sets), w.sets);
+  eq('no normal yet: sets only, normals null', load([session(0, 1, 3)]).weekByMuscle(0).map(r => [r.sets, r.normalSets]), [[3, null]]);
 }
 
 console.log('test-mc-normal: ' + pass + ' passed, ' + fail + ' failed');

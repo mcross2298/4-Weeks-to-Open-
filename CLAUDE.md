@@ -551,6 +551,7 @@ copied below word for word, not summarized.
 | History plan | [`history-redesign-roadmap.md`](history-redesign-roadmap.md) |
 | Programs tab plan | [`programs-tab-roadmap.md`](programs-tab-roadmap.md) |
 | Seven-area plan | [`app-areas-roadmap.md`](app-areas-roadmap.md) |
+| Stats tiles plan | [`stats-tiles-roadmap.md`](stats-tiles-roadmap.md) |
 | Rest-timer push | [`rest-push-roadmap.md`](rest-push-roadmap.md) |
 | Dock plan | [`dock-roadmap.md`](dock-roadmap.md) |
 | Home/finish plan | [`home-finish-roadmap.md`](home-finish-roadmap.md) |

@@ -102,10 +102,10 @@
   // Discrete calendar week (Mon-Sun), `offset` weeks back from the current
   // week (0 = this week, 1 = last week, ...) — see file header for why this
   // is a separate window definition from weeklyStats() above.
-  function statsForWeek(offset) {
+  function statsForWeek(offset, all) {
     var start = startOfWeek(new Date()).getTime() - (offset || 0) * 7 * DAY;
     var end = start + 7 * DAY;
-    var entries = logs().filter(function (e) {
+    var entries = (all || logs()).filter(function (e) {
       var t = new Date(e.date || 0).getTime();
       return t >= start && t < end;
     });
@@ -123,6 +123,7 @@
     s.perDay = perDay;
     s.start = start;
     s.end = end;
+    s.entries = entries;
     return s;
   }
 
@@ -133,13 +134,17 @@
   // normal week), and with fewer than three weeks to go on there is no normal
   // yet: null, never an average of one or two.
   var NORMAL_WEEKS = 6, NORMAL_MIN = 3;
-  function weekNormal(offset) {
-    var base = offset || 0, got = [];
+  function normalWeeks(offset) {
+    var base = offset || 0, got = [], all = logs();
     for (var i = 1; i <= NORMAL_WEEKS; i++) {
-      var w = statsForWeek(base + i);
+      var w = statsForWeek(base + i, all);
       if (w.sessions > 0) got.push(w);
     }
-    if (got.length < NORMAL_MIN) return null;
+    return got.length < NORMAL_MIN ? null : got;
+  }
+  function weekNormal(offset) {
+    var got = normalWeeks(offset);
+    if (!got) return null;
     function avg(k) { return got.reduce(function (t, w) { return t + w[k]; }, 0) / got.length; }
     return {
       weeks: got.length,
@@ -149,7 +154,30 @@
     };
   }
 
-  window.MC_RECAP = { weeklyStats: weeklyStats, statsForWeek: statsForWeek, weekNormal: weekNormal };
+  // stats-tiles-roadmap.md: the week by muscle beside the same normal weeks as
+  // weekNormal(), so the differences add up to the week's own difference.
+  // `normalSets` / `normalTonnage` are null when there is no normal yet.
+  function weekByMuscle(offset) {
+    var norm = normalWeeks(offset), by = {};
+    function add(week, sets, tonnage) {
+      week.entries.forEach(function (e) {
+        setsOf(e).forEach(function (s) {
+          var g = window.MC_MUSCLES.classify(s.name);
+          var r = by[g.id] || (by[g.id] = { id: g.id, label: g.label, sets: 0, tonnage: 0, normalSets: norm ? 0 : null, normalTonnage: norm ? 0 : null });
+          r[sets]++;
+          r[tonnage] += (parseFloat(s.weight) || 0) * repsTotal(s.reps);
+        });
+      });
+    }
+    add(statsForWeek(offset), 'sets', 'tonnage');
+    (norm || []).forEach(function (w) { add(w, 'normalSets', 'normalTonnage'); });
+    return Object.keys(by).map(function (k) {
+      if (norm) { by[k].normalSets /= norm.length; by[k].normalTonnage /= norm.length; }
+      return by[k];
+    });
+  }
+
+  window.MC_RECAP = { weeklyStats: weeklyStats, statsForWeek: statsForWeek, weekNormal: weekNormal, weekByMuscle: weekByMuscle };
 
   // ---- dashboard pulse strip (#weeklyPulseStrip) ---------------------------
   // Same "empty host, hidden until earned" convention as #todayStrip/
