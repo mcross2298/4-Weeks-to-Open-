@@ -65,15 +65,20 @@
     // used to be silent: the banner below was shown only for a worker THIS tab
     // found, never for a swap another tab applied. Say so, so the athlete can
     // reload at a moment of their choosing instead of running mixed builds.
-    if (workoutInProgress()) { pendingReload = true; showBanner(); return; }
+    if (!applyNow && workoutInProgress()) { pendingReload = true; showBanner(); return; }
     window.__mcSwReloaded = true;
     window.location.reload();
   });
 
   // Manual fallback used by the Dashboard's #swUpdate banner (onclick).
+  // The reload waits for the new worker to take control, as an automatic update
+  // does: reloading while it was still taking over left the page hanging on CI.
+  var applyNow = false;
   function updateNow() {
-    try { if (swWaiting) swWaiting.postMessage('skipWaiting'); } catch (e) {}
-    window.location.reload();
+    if (!swWaiting || swWaiting.state === 'activated' || swWaiting.state === 'redundant') { window.location.reload(); return; }
+    applyNow = true;
+    try { swWaiting.postMessage('skipWaiting'); } catch (e) {}
+    setTimeout(function () { if (!window.__mcSwReloaded) window.location.reload(); }, 4000);
   }
   // Asks first when the reload would cost a conditioning workout. MC_SESSION_KEEPS
   // is what a page brings back by itself: 'all' (nothing to warn about), 'steps'

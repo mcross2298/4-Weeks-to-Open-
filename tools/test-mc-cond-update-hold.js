@@ -118,7 +118,7 @@ async function run(browser, c) {
     await dialog.locator('[data-mcsh-ok]').click();
     report(await reloaded(), name + ' reloads on Reload', 'nothing happened');
   } catch (e) {
-    report(false, name, String(e.message).split('\n')[0]);
+    report(false, name, e.message);
   } finally {
     // A worker still filling its cache can stall close(); the result is already in.
     await Promise.race([ctx.close().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
