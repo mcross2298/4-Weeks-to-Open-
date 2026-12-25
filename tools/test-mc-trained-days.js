@@ -83,6 +83,13 @@ async function reads(browser) {
   await p.waitForTimeout(900);
   const heat = await p.evaluate(() => document.getElementById('heatmapCard').textContent);
   check(/3-day streak/.test(heat), 'Stats agrees', heat.slice(0, 120));
+  // This line had never rendered in a gate: it was 12px, and lime on cream (1.25:1).
+  const line = await p.evaluate(() => {
+    document.documentElement.setAttribute('data-theme', 'light');
+    const s = getComputedStyle(document.querySelector('.streak-line'));
+    return { size: parseFloat(s.fontSize), light: Math.max(...s.color.match(/\d+/g).slice(0, 3).map(Number)) };
+  });
+  check(line.size >= 13 && line.light < 100, 'its streak line is 13px, and dark on the light theme', JSON.stringify(line));
   await ctx.close();
 }
 
