@@ -528,10 +528,15 @@ html[data-theme="light"] .rb-deload{color:#0e7490;}
 @keyframes gzSheen{0%{left:-60%;}55%,100%{left:140%;}}
 .gz-live{margin-top:12px;padding-top:12px;border-top:1px solid rgba(217,249,157,0.18);
   display:flex;flex-direction:column;gap:9px;}
-.gz-streak{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-xs);font-weight:800;
+.gz-streak{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-sm);font-weight:800;
   color:#d9f99d;letter-spacing:0.02em;}
 .gz-streak .gz-flame{font-size:var(--fs-lg);filter:drop-shadow(0 0 6px rgba(132,204,22,0.55));}
 .gz-streak .gz-streak-sub{color:#a8a196;font-weight:700;}
+html[data-theme="light"] .gz-streak{color:#3f6212;}
+html[data-theme="light"] .gz-streak .gz-streak-sub{color:#6b6459;}
+html[data-theme="light"] .ts-arr{color:#454dc4;}
+html[data-theme="light"] #tourBadge{color:#fff !important;}
+html[data-theme="light"] #condBody .cond-tag{color:#9a3412 !important;}
 .gz-resume{display:flex;align-items:center;gap:10px;background:rgba(132,204,22,0.12);
   border:1px solid rgba(132,204,22,0.32);border-radius:12px;padding:9px 12px;
   -webkit-tap-highlight-color:transparent;transition:background 0.15s,transform 0.1s;}
@@ -816,7 +821,7 @@ html[data-motion="off"] #scr-programs .yp-card.is-current,html[data-motion="off"
   --o-text:#f4f3f1;
   --o-muted:#aca69b;
   --o-muted-2:#928b7f;
-  --o-faint:#847d71;
+  --o-faint:#8a8377;
   --o-surface:rgba(255,255,255,0.035);
   --o-surface-border:rgba(255,255,255,0.07);
   --font-display:'Archivo',system-ui,sans-serif;
@@ -980,7 +985,7 @@ html[data-theme="light"] #scr-dashboard .tool-sub{color:#6b6459;}
   --o-muted:#cfc9bf;
   --o-muted-2:#aca69b;
   --o-muted-3:#928b7f;
-  --o-faint:#847d71;
+  --o-faint:#8a8377;
   --font-display:'Archivo',system-ui,sans-serif;
   --font-ui:'Manrope',system-ui,sans-serif;
   background:radial-gradient(120% 60% at 50% -10%, #171612 0%, var(--ink-0) 46%);
@@ -1162,7 +1167,7 @@ html[data-theme="light"] #scr-programs .prog-tool svg{stroke:#8a6a1f;}
   --o-muted:#cfc9bf;
   --o-muted-2:#aca69b;
   --o-muted-3:#928b7f;
-  --o-faint:#847d71;
+  --o-faint:#8a8377;
   --font-display:'Archivo',system-ui,sans-serif;
   --font-ui:'Manrope',system-ui,sans-serif;
 }
@@ -1231,7 +1236,7 @@ html[data-theme="light"] #scr-programs .prog-tool svg{stroke:#8a6a1f;}
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-top:1px solid rgba(255,255,255,.07);
 }
-.tab{color:#726b60;}
+.tab{color:#8a8377;}
 .tab>div:last-child{font-size:var(--fs-nav,11px);font-weight:700;}
 .tab.active{color:#e6c579;}
 
@@ -1362,12 +1367,12 @@ html[data-theme="light"] .topbar-icon svg *{stroke:#6b6459;}
    translucent color tints read fine over either canvas.
    ══════════════════════════════════════════════════════════════ */
 html[data-theme="light"] #scr-programs{
-  --o-gold:#a9762f;
+  --o-gold:#85591a;
   --o-text:#1c1a17;
   --o-text-2:#1c1a17;
   --o-muted:#6b6459;
-  --o-muted-2:#8a8377;
-  --o-muted-3:#8a8377;
+  --o-muted-2:#6b6459;
+  --o-muted-3:#6b6459;
   --o-faint:#a39c8f;
   background:#f5f2ec;
 }
@@ -1399,12 +1404,12 @@ html[data-theme="light"] #scr-conditioning .topbar-sub,
 html[data-theme="light"] #scr-conditioning .prog-eyebrow,
 html[data-theme="light"] #scr-conditioning .prog-sub{color:#6b6459;}
 html[data-theme="light"] #condBody{
-  --o-gold:#a9762f;
+  --o-gold:#85591a;
   --o-text:#1c1a17;
   --o-text-2:#1c1a17;
   --o-muted:#6b6459;
-  --o-muted-2:#8a8377;
-  --o-muted-3:#8a8377;
+  --o-muted-2:#6b6459;
+  --o-muted-3:#6b6459;
   --o-faint:#a39c8f;
 }
 /* .cond-card/.cond-ex-item already retheme via the global --surface/
@@ -2341,7 +2346,7 @@ function openDayPreview(cfg,d){
   else actions=info.rest?[{key:'today',label:'Make this today',primary:true}]:[{key:'today',label:'Make this today',primary:true},{key:'view',label:'View workout'}];
   MC_SHEET.choose({title:title,lines:lines,actions:actions,name:'day',params:'day='+d}).then(function(k){
     if(k==='today'){ P.setCursor(cfg.prog.id,d,cfg.def); dmWeek=wk; renderDayModule(cfg); }
-    else if(k==='view'&&info.workoutId&&cfg.prog.href){ location.href=cfg.prog.href+'?day='+encodeURIComponent(info.workoutId)+'&week='+wk; }
+    else if(k==='view'&&info.workoutId&&cfg.prog.href){ location.href=MC_PM_DATA.dayHref(cfg.prog,info.workoutId,wk); }
     else if(k==='log'){ location.href=info.logId?('workout-detail.html?id='+encodeURIComponent(info.logId)):'workout-logs.html'; }
     else if(k==='start'){ const b=document.querySelector('#dmHero .mdh-btn[data-act="start"]'); if(b) b.click(); }
   });
@@ -2366,8 +2371,7 @@ function renderDayModule(cfg){
   // Deep link into the program page's own day view (cat-strength.html?day=…).
   const open=function(dayNo,workoutId){
     if(!workoutId||!cfg.prog.href) return;
-    location.href=cfg.prog.href+'?day='+encodeURIComponent(workoutId)+
-                  '&week='+P.weekOf(rec,dayNo);
+    location.href=MC_PM_DATA.dayHref(cfg.prog,workoutId,P.weekOf(rec,dayNo));
   };
 
   MC_WEEK_BAR.mount(document.getElementById('dmBar'),{
@@ -2463,7 +2467,7 @@ function renderYourProgram(){
       // Continue opens the same day Home's day module opens (its onView link).
       if(!info.rest&&info.workoutId&&dm.prog.href){
         go='Continue · Day '+day+(m&&m.title?' '+m.title:'');
-        goHref=dm.prog.href+'?day='+encodeURIComponent(info.workoutId)+'&week='+wk;
+        goHref=MC_PM_DATA.dayHref(dm.prog,info.workoutId,wk);
       }
       const n=Math.min(rec.weeks,20);
       segs='<div class="yp-bar" aria-hidden="true">'+Array.from({length:n},function(_,i){return '<i'+(i<Math.round(wk*n/rec.weeks)?' class="on"':'')+'></i>';}).join('')+'</div>';

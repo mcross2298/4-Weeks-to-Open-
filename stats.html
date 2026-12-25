@@ -23,18 +23,18 @@ body{background:var(--body-bg,#0a0a0a);}
 .topbar{display:flex;align-items:center;gap:12px;padding:14px 18px;}
 .back{font-size:20px;color:var(--accent);text-decoration:none;-webkit-tap-highlight-color:transparent;}
 .topbar-title{font-size:15px;font-weight:900;color:#ede7d9;}
-.topbar-sub{font-size:11px;color:#797267;font-weight:600;}
+.topbar-sub{font-size:11px;color:#8a8377;font-weight:600;}
 .topbar-icon{margin-left:auto;width:48px;height:48px;flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;} /* W-I2: 44px touch floor */
 .hero{padding:10px 18px 18px;}
 .hero-eyebrow{font-size:11px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
 .hero-title{font-size:26px;font-weight:900;color:#fff;letter-spacing:-0.02em;margin:0 0 6px;}
-.hero-sub{font-size:13px;color:#797267;line-height:1.5;margin:0;}
+.hero-sub{font-size:13px;color:#8a8377;line-height:1.5;margin:0;}
 .content{max-width:680px;margin:0 auto;padding:0 18px 90px;}
 .sec{margin-bottom:26px;}
 .sec-title{font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#a8a196;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .sec-title:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(212,175,55,0.3),transparent);}
 .card{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:16px;}
-.muted{color:#797267;font-size:12px;font-weight:600;}
+.muted{color:#8a8377;font-size:12px;font-weight:600;}
 .empty{padding:22px 0;text-align:center;color:var(--muted);font-size:var(--fs-sm);font-weight:var(--fw-semi);}
 .mg-row{display:flex;align-items:center;gap:10px;padding:7px 0;}
 .mg-ico{width:22px;text-align:center;font-size:15px;flex-shrink:0;}
@@ -48,13 +48,13 @@ button.pr-row{width:100%;min-height:48px;background:transparent;border-width:0 0
 .pr-ico{font-size:15px;}
 .pr-name{flex:1;font-size:13px;font-weight:600;color:#ede7d9;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pr-wt{font-size:13px;font-weight:700;color:var(--text);flex-shrink:0;}
-.pr-date{font-size:11px;font-weight:700;color:#797267;flex-shrink:0;width:56px;text-align:right;}
+.pr-date{font-size:11px;font-weight:700;color:#8a8377;flex-shrink:0;width:56px;text-align:right;}
 .streak-line{margin-top:10px;text-align:center;font-size:var(--fs-sm);font-weight:800;color:#a3e635;}
 .stats-top{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px;}
 .stat-cell{background:#0f0f0f;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:14px 8px;text-align:center;width:100%;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .stat-cell:active{transform:scale(0.98);}
 .stat-num{font-size:20px;font-weight:700;color:var(--text);}
-.stat-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#797267;margin-top:4px;}
+.stat-lbl{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#8a8377;margin-top:4px;}
 
 /* Weekly Review (readiness-stats-roadmap.md, 2026-08-03) */
 .week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
@@ -114,8 +114,8 @@ button.ready-chip{font:inherit;color:inherit;width:100%;min-height:64px;cursor:p
   color:var(--accent);font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .mg-figures{display:flex;justify-content:center;gap:16px;margin-bottom:4px;}
 .mg-fig{text-align:center;}
-.mg-fig-cap{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#797267;margin-top:4px;}
-.mg-note{font-size:10px;font-weight:700;color:#797267;text-align:center;margin:8px 0 14px;}
+.mg-fig-cap{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8377;margin-top:4px;}
+.mg-note{font-size:10px;font-weight:700;color:#8a8377;text-align:center;margin:8px 0 14px;}
 .mg-chip{cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:64px;}
 .mg-chip:active{transform:scale(0.96);}
 .mg-chip.static{cursor:default;}
@@ -196,7 +196,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
     <span style="font-size:20px;color:var(--accent);"><i data-mc-icon="gift"></i></span>
     <span style="flex:1;">
       <span style="display:block;font-size:14px;font-weight:900;color:var(--accent);">MC Wrapped</span>
-      <span style="display:block;font-size:11px;font-weight:700;color:#a8a196;margin-top:2px;">Your month and year, summed up — save the card, send it</span>
+      <span style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px;">Your month and year, summed up — save the card, send it</span>
     </span>
     <span style="color:var(--accent);font-weight:900;">→</span>
   </a>
@@ -207,7 +207,7 @@ html[data-theme="light"] .theme-icon-light{display:block!important;}
     <span style="font-size:20px;color:var(--accent);"><i data-mc-icon="history"></i></span>
     <span style="flex:1;">
       <span style="display:block;font-size:14px;font-weight:900;color:var(--accent);">Workout History</span>
-      <span style="display:block;font-size:11px;font-weight:700;color:#a8a196;margin-top:2px;">Every logged session, set by set</span>
+      <span style="display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px;">Every logged session, set by set</span>
     </span>
     <span style="color:var(--accent);font-weight:900;">→</span>
   </a>

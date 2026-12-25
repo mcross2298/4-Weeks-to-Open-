@@ -175,7 +175,7 @@
       sc.days.forEach(function (d) { if (d.id === info.workoutId) m = d; });
       return {
         label: 'Continue \u00B7 Day ' + day + (m && m.title ? ' ' + m.title : ''),
-        href: p.href + '?day=' + encodeURIComponent(info.workoutId) + '&week=' + wk
+        href: MC_PM_DATA.dayHref(p, info.workoutId, wk)
       };
     } catch (e) { return null; }
   }

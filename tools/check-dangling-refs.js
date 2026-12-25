@@ -67,6 +67,7 @@ const ROOT = path.resolve(__dirname, '..');
    is how you feature-detect one without a ReferenceError. Each is a real
    platform symbol, not a thing this repo was supposed to build. */
 const HOST_GLOBALS = new Set([
+  'dispatchEvent',                            // test-mc-rehearsal.js plays the 'online' event
   // feature detection of optional platform APIs
   'AudioContext', 'webkitAudioContext',       // the conditioning timers' beeps
   'SpeechRecognition', 'webkitSpeechRecognition', // mc-voice.js

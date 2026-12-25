@@ -229,7 +229,11 @@
     if (p.done <= 0) return;                  // only record sessions with real progress
     var a = readAct();
     a.last = { pageId: PAGE_ID, title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
-    a.days = a.days || {}; a.days[dayKey()] = true;
+    // Finished is not something to resume. Kept, not removed, so an older
+    // pointer cannot come back from the other phone.
+    if (window._FW && window._FW.finished) a.last.dismissed = true;
+    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, dayKey(), true);
+    else { a.days = a.days || {}; a.days[dayKey()] = true; }
     writeAct(a);
   }
 

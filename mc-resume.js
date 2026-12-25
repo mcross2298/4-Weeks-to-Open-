@@ -66,19 +66,22 @@
       '.mcr-banner:active{background:rgba(132,204,22,0.22);transform:scale(0.99);}' +
       '.mcr-ico{font-size:18px;}' +
       '.mcr-body{min-width:0;flex:1;}' +
-      '.mcr-lbl{font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#84cc16;}' +
+      '.mcr-lbl{font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#84cc16;}' +
       '.mcr-name{font-size:13px;font-weight:800;color:#f0fdf4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-      '.mcr-ago{font-size:11px;font-weight:700;color:#a8a196;margin-top:2px;}' +
-      '.mcr-prog{font-size:11px;font-weight:700;color:#a3e635;margin-left:auto;flex-shrink:0;}' +
+      '.mcr-ago{font-size:13px;font-weight:700;color:#a8a196;margin-top:2px;}' +
+      '.mcr-prog{font-size:13px;font-weight:700;color:#a3e635;margin-left:auto;flex-shrink:0;}' +
       // P2-07: the unit, muted so the numbers still read first. The restore
       // banner further down this file has always named its unit ("3 sets");
       // this makes the resume banner consistent with its own sibling.
-      '.mcr-prog-unit{font-weight:600;opacity:0.7;}' +
+      '.mcr-prog-unit{font-weight:600;}' +
       '.mcr-arrow{color:#d9f99d;font-size:15px;flex-shrink:0;}' +
       '.mcr-dismiss{background:none;border:0;color:#a8a196;font-size:15px;line-height:1;' +
         'padding:4px 6px;margin-left:2px;flex-shrink:0;cursor:pointer;' +
         '-webkit-tap-highlight-color:transparent;}' +
-      '.mcr-dismiss:active{color:#ede7d9;}';
+      '.mcr-dismiss:active{color:#ede7d9;}' +
+      'html[data-theme="light"] :is(.mcr-name,.mcr-dismiss:active){color:#1c1a17;}' +
+      'html[data-theme="light"] :is(.mcr-lbl,.mcr-prog,.mcr-arrow){color:#3f6212;}' +
+      'html[data-theme="light"] :is(.mcr-ago,.mcr-dismiss){color:#6b6459;}';
     document.head.appendChild(s);
   }
 
@@ -262,7 +265,8 @@
       '.mcr-banner.mcr-restore{background:rgba(234,179,8,0.12);border-color:rgba(234,179,8,0.32);}' +
       '.mcr-banner.mcr-restore:active{background:rgba(234,179,8,0.22);}' +
       '.mcr-restore .mcr-lbl{color:#eab308;}' +
-      '.mcr-restore .mcr-arrow{color:#fde68a;}';
+      '.mcr-restore .mcr-arrow{color:#fde68a;}' +
+      'html[data-theme="light"] .mcr-restore :is(.mcr-lbl,.mcr-prog,.mcr-arrow){color:#7a6214;}';
     document.head.appendChild(s);
   }
 
@@ -321,12 +325,26 @@
         // same lock the logger takes so a concurrent tab cannot lose either
         // side of it. The dashboard rarely has a session page open beside it,
         // but "rarely" is what made the logger's own race survive this long.
+        // Stamped after the discard's own untick records, or the next sync
+        // would take the restored sets away again.
+        var gone = {};
+        try { gone = JSON.parse(localStorage.getItem('mc_setlog_deleted_v1') || '{}') || {}; } catch (e) {}
         var putBack = function (sl) {
           Object.keys(snap.sets || {}).forEach(function (k) {
+            var x = snap.sets[k], sets = (x && x.sets) || {};
+            Object.keys(sets).forEach(function (sn) {
+              var u = gone[k + '|' + x.d + '|' + sn];
+              if (u && sets[sn]) sets[sn].t = Math.max(Date.now(), (u.ts || 0) + 1);
+            });
             if (!sl[k]) sl[k] = [];
             sl[k].unshift(snap.sets[k]);
           });
         };
+        if (window.MC_LOG && MC_LOG.markDay) {
+          var a = readAct();
+          Object.keys(snap.sets || {}).forEach(function (k) { if (snap.sets[k] && snap.sets[k].d) MC_LOG.markDay(a, snap.sets[k].d, true); });
+          writeAct(a);
+        }
         if (window.MCSetlogUtil && MCSetlogUtil.withStore) { written = MCSetlogUtil.withStore(putBack); }
         else {
           var sl = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {};

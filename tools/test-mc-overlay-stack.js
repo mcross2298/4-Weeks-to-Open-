@@ -194,6 +194,33 @@ async function reachable(page, sel) {
     await page.close();
   }
 
+  // ── 7. the update and offline banners stay off the bars pinned at the top (issue #557) ──
+  for (const pg of ['hv-block.html?day=1', 'mm-p1.html?day=1', 'pmc-back.html']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34 } }).catch(() => {});
+    await page.route(/fonts\.(googleapis|gstatic)\.com|supabase\.co/, (r) => r.abort());
+    await page.goto(BASE + '/' + pg);
+    await page.waitForSelector('.mcl-strip', { state: 'attached', timeout: 15000 });
+    await page.waitForTimeout(800);
+    await ctx.setOffline(true);
+    await page.waitForSelector('#mcOfflineBar.show', { timeout: 5000 });
+    for (const y of [0, 900]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.waitForTimeout(400);
+      const under = await page.evaluate(() => {
+        const b = document.getElementById('mcOfflineBar').getBoundingClientRect();
+        return [...document.querySelectorAll('.prog-bar-wrap, .topbar, .tabs-bar, .week-tabs, .week-selector, .phase-tabs')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.height > 3 && getComputedStyle(e).visibility !== 'hidden' && r.top < b.bottom && r.bottom > b.top;
+        }).map((e) => e.className);
+      });
+      check(under.length === 0, `${pg} scrolled ${y}: the banner covers no top bar — ${JSON.stringify(under)}`);
+    }
+    await ctx.close();
+  }
+
   await browser.close();
   console.log(`\n${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);

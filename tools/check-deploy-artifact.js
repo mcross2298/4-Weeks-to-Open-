@@ -168,7 +168,17 @@ async function main() {
   await page.goto(dashboardUrl, { waitUntil: 'networkidle', timeout: 30000 });
   await page.waitForTimeout(1500);
 
-  const booted = await page.evaluate(() => !!document.querySelector('.topbar, #scr-dashboard'));
+  // The page may reload itself once here (a new service worker taking over), which
+  // destroys the context mid-question: ask again. Any other error still throws.
+  let booted;
+  for (let i = 0; booted === undefined; i++) {
+    try { booted = await page.evaluate(() => !!document.querySelector('.topbar, #scr-dashboard')); }
+    catch (e) {
+      if (i >= 3 || !/Execution context was destroyed|navigation/i.test(String(e))) throw e;
+      await page.waitForLoadState('load').catch(() => {});
+      await page.waitForTimeout(1500);
+    }
+  }
   if (!booted) failures.push('dashboard.html loaded but the shell never rendered (.topbar/#scr-dashboard missing)');
   if (errors.length) failures.push('console/page errors on load:\n    ' + errors.join('\n    '));
 

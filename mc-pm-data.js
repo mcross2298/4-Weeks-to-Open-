@@ -1152,7 +1152,29 @@
   var byId = {};
   for (var i = 0; i < programs.length; i++) byId[programs[i].id] = programs[i];
 
+  // Where a program day opens. A day with its own page (`href`) opens there: The
+  // Modality Matrix and the Hypertrophy Block keep their days on phase pages, and
+  // `<landing>?day=<id>` only showed the landing again, so Start never reached the
+  // workout. A phase page counts its own weeks from 1; a page that holds several
+  // phases counts the program's.
+  function dayHref(p, id, week) {
+    if (!p || !p.href || !id) return '';
+    var sc = p.schedule || {}, days = sc.days || [], d = null, i;
+    for (i = 0; i < days.length; i++) if (days[i].id === id) d = days[i];
+    if (!d || !d.href) return p.href + '?day=' + encodeURIComponent(id) + '&week=' + week;
+    if (!week || /[?&]week=/.test(d.href)) return d.href;
+    var page = d.href.split('?')[0], before = 0, phases = sc.phases || [];
+    var here = function (x) { return days.some(function (y) { return y.id === x && y.href && y.href.split('?')[0] === page; }); };
+    for (i = 0; i < phases.length; i++) {
+      if ((phases[i].days || []).some(here)) break;
+      before += phases[i].weeks;
+    }
+    if (i < phases.length) week -= before;
+    return d.href + (d.href.indexOf('?') < 0 ? '?' : '&') + 'week=' + week;
+  }
+
   window.MC_PM_DATA = {
+    dayHref: dayHref,
     programs: programs,                                  // array, in display order
     program: function (id) { return byId[id] || null; }, // id → full object | null
     programOrder: programs.map(function (p) { return p.id; }),

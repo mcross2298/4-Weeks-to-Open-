@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4103
-     mc-classify.js @ line 4763
-     mc-suggest.js @ line 4899
-     mc-chart.js @ line 5568
-     mc-exercise-trends.js @ line 5855
-     mc-cues-data.js @ line 6198
-     mc-cues.js @ line 6348
-     mc-rep-progress.js @ line 6438
-     mc-superset-hop.js @ line 6585
+     mc-session.js @ line 4148
+     mc-classify.js @ line 4810
+     mc-suggest.js @ line 4946
+     mc-chart.js @ line 5615
+     mc-exercise-trends.js @ line 5902
+     mc-cues-data.js @ line 6245
+     mc-cues.js @ line 6395
+     mc-rep-progress.js @ line 6485
+     mc-superset-hop.js @ line 6632
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -429,8 +429,11 @@ try {
   // through run-workout.html and set window.MC_PID_OVERRIDE so each saved workout
   // keeps its own logging history instead of colliding on the shared filename.
   var PID = (window.MC_PID_OVERRIDE || location.pathname.split('/').pop().replace('.html', ''));
-  // Unique id for this page-load session; groups all sets into one session row.
-  var SESSION_ID = 'sess-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  // Which workout a cloud row belongs to: this page, this day. That is the set
+  // log's own identity, so a reload or a second phone writes to the SAME row.
+  // It used to be random per page load, and then unticking or discarding after
+  // a reload deleted nothing, and the row put the set back.
+  function sessionId() { return PID + '|' + dayStamp(); }
 
   // ---- friction in the gym (autonomy-exec-roadmap.md Part 2) ---------------
   // The 12-month measure the owner chose: seconds from opening a workout to
@@ -927,13 +930,14 @@ try {
       return r && typeof r.ts === 'number' ? r.ts : 0;
     } catch (e) { return 0; }
   }
-  function recordUntick(rec) {
+  function recordUntick(rec) { recordUnticks([rec]); }
+  function recordUnticks(recs) {
     try {
       var m = JSON.parse(localStorage.getItem(UNTICK_KEY) || '{}');
       if (!m || typeof m !== 'object' || Array.isArray(m)) m = {};
       var cut = Date.now() - UNTICK_KEEP_MS;
       Object.keys(m).forEach(function (k) { if (!m[k] || !(m[k].ts > cut)) delete m[k]; });
-      m[rec.k + '|' + rec.d + '|' + rec.sn] = { ts: rec.ts };
+      recs.forEach(function (rec) { m[rec.k + '|' + rec.d + '|' + rec.sn] = { ts: rec.ts }; });
       writeStore(UNTICK_KEY, JSON.stringify(m));
     } catch (e) {}
   }
@@ -2229,7 +2233,7 @@ try {
         if (window.MC_SB && MC_SB.configured && MC_SB.unlogSet) {
           var unNm = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
           MC_SB.unlogSet({
-            session_id: SESSION_ID,
+            session_id: sessionId(),
             exercise: origNameOf(unNm),
             set_number: sn
           }).catch(function () {});
@@ -2295,7 +2299,8 @@ try {
           ? rVal.split('+').reduce(function (sum, p) { return sum + (parseInt(p, 10) || 0); }, 0) || null
           : null;
         var logEntry = {
-          session_id:   SESSION_ID,
+          session_id:   sessionId(),
+          logged_at:    new Date().toISOString(),   // the tick, not when the write got through
           exercise:     exName,
           muscle:       muscle,
           set_number:   sn,
@@ -2317,8 +2322,13 @@ try {
           body: pr.w + ' lb, up from ' + pr.prev + ' lb. That is +' +
                 Math.round(pr.w - pr.prev) + ' on your best.'
         } : null;
+        // Queued before that lookup, which on a bad signal retries for seconds:
+        // an app closed meanwhile lost the write, and an untick made meanwhile
+        // was overtaken by it.
+        if (MC_SB.queueSet) MC_SB.queueSet(logEntry, offlinePush);
         prevMaxP.then(function (prevMax) {
-          MC_SB.logSet(logEntry, offlinePush).then(function () {
+          MC_SB.logSet(logEntry, offlinePush).then(function (res) {
+            if (res === false) return;             // unticked, re-ticked or already sent
             // PR detected: new weight beats a REAL historical max (audit G-03).
             // prevMax === null does not mean "no record to beat" — getMaxWeight()
             // returns null for three different situations: no Supabase client,
@@ -3805,7 +3815,7 @@ try {
                                      // path and the cloud rehydrate path cannot
                                      // show the athlete two different sessions
 
-    sessionId: SESSION_ID,   // A-5: lets mc-finish.js purge exactly this
+    get sessionId() { return sessionId(); },   // A-5: lets mc-finish.js purge exactly this
                               // page-load's Supabase workout_logs rows on discard
     activateCard: setActiveCard,
     closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
@@ -3828,6 +3838,16 @@ try {
                                      // reports a full device instead of
                                      // swallowing it (manual scenario M7)
     withStore: withStore,            // FIX-01: the ONE guarded read-modify-write
+    // A discard takes back every set at once. Without a record of each, the
+    // synced copy put them all back on the next pull.
+    recordDiscard: function (sessions) {
+      var recs = [];
+      Object.keys(sessions || {}).forEach(function (k) {
+        var x = sessions[k], sets = (x && x.sets) || {};
+        Object.keys(sets).forEach(function (sn) { recs.push({ k: k, d: x.d, sn: sn, ts: causalStamp(sets[sn] && sets[sn].t) }); });
+      });
+      if (recs.length) recordUnticks(recs);
+    },
     forgetRecent: forgetRecent,      // ...and the way a discard tells it to stop
                                     // replaying the sets it just removed
                                     // on mc_setlog_v1. mc-finish.js (discard)
@@ -3922,6 +3942,14 @@ try {
   // and overwriting a local entry here would silently undo a correction the
   // athlete made on this device.
   //
+  // Only this page's rows, each on the day it was ticked: last night's workout
+  // is not this morning's, and the same lift on another page is not this one.
+  // A set unticked or discarded since stays gone.
+  //
+  // A set the store already has is still painted, because the ticks live in
+  // mc_session_v1 on the phone that made them: a second phone picking up the
+  // workout showed every row open. Not once the workout is finished.
+  //
   // Rows are matched to cards by exercise NAME, which is the identity the
   // cloud table actually carries. That is the weakest link and it is the
   // roadmap's Phase 2 step 1 to fix properly; until a stable catalog id
@@ -3942,6 +3970,12 @@ try {
     return map;
   }
 
+  function finishedToday(d) {
+    var L = _mcLog();
+    if (!L || !L.readWorkoutLog || !L.dayKey) return false;
+    return L.readWorkoutLog().some(function (e) { return e && e.pageId === PID && L.dayKey(e.date) === d; });
+  }
+
   function rehydrateFromCloud() {
     if (_rehydrated) return;
     if (!window.MC_SB || !MC_SB.configured || !MC_SB.getSessionSets) return;
@@ -3951,29 +3985,40 @@ try {
     var since = new Date(Date.now() - REHYDRATE_WINDOW_MS).toISOString();
     MC_SB.getSessionSets(since).then(function (rows) {
       if (!rows || !rows.length) return;
-      var d = dayStamp(), added = [];
+      var d = dayStamp(), added = [], over = finishedToday(d), wk = weekTag();
       withStore(function (s) {
         rows.forEach(function (row) {
           var exId = byName[String(row.exercise || '').trim().toLowerCase()];
           if (!exId) return;
           var sn = row.set_number;
           if (sn == null) return;
-          var k = ek(exId);
-          if (!s[k]) s[k] = [];
-          var sess = s[k][0];
-          if (!sess || sess.d !== d) {
-            sess = { d: d, sets: {}, ts: Date.now() };   // EN-10, see above
-            s[k].unshift(sess);
-            s[k] = keepSessions(s[k]);
+          var k = ek(exId), day = d, at = Date.parse(row.logged_at) || 0;
+          if (row.session_id) {
+            if (String(row.session_id).indexOf(PID + '|') !== 0) return;
+            day = String(row.session_id).slice(PID.length + 1);
           }
-          if (sess.sets[sn] != null) return;   // local always wins
+          if (untickTs(k, day, sn) >= (at || 1)) return;
+          var list = s[k] || [];
+          var sess = list.filter(function (x) { return x && x.d === day; })[0];
+          var have = sess && sess.sets && sess.sets[sn];
+          if (have) {                            // local always wins
+            if (day === d && !over && (!have.wk || have.wk === wk)) added.push({ exId: exId, sn: sn, w: have.w, r: have.r });
+            return;
+          }
+          if (!sess) {
+            sess = { d: day, sets: {}, ts: at || Date.now() };   // EN-10, see above
+            list.push(sess);
+            list.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+            s[k] = keepSessions(list);
+          }
           sess.sets[sn] = {
             w: row.weight_lbs != null ? String(row.weight_lbs) : '',
             r: row.reps != null ? String(row.reps) : '',
             rpe: row.rpe || undefined,
             n: String(row.exercise || '').trim() || undefined
           };
-          added.push({ exId: exId, sn: sn, w: sess.sets[sn].w, r: sess.sets[sn].r });
+          if (at) sess.sets[sn].t = at;
+          if (day === d && !over) added.push({ exId: exId, sn: sn, w: sess.sets[sn].w, r: sess.sets[sn].r });
         });
       }).then(function () {
         if (!added.length) return;
@@ -4159,7 +4204,7 @@ try {
     var all = document.querySelectorAll(CARD_SEL);
     var cards = [];
     Array.prototype.forEach.call(all, function (c) {
-      if (c.classList.contains('checked')) cards.push(cardKey(c, all));
+      if (c.classList.contains('checked') && !endedCards[cardKey(c, all)]) cards.push(cardKey(c, all));
     });
     // A-14: each entry now carries the owning card's key alongside the row
     // id, not just the id — a lazily-built card's rows don't exist in the
@@ -4237,6 +4282,7 @@ try {
   // Everything else is a union of what was stored and what is ticked now.
   // Records still expire through prune()'s MAX_AGE.
   var endedRows = null;        // { rowId: 1 } ticked when the session ended
+  var endedCards = {};         // { cardKey: 1 } done when it ended: a finished lift came back struck off the next morning
 
   function mergedSets(snapSets) {
     var out = [], seen = {};
@@ -4307,6 +4353,7 @@ try {
   function endSession() {
     clearTimeout(saveT);
     endedRows = {};
+    capture().cards.forEach(function (k) { endedCards[k] = 1; });
     Array.prototype.forEach.call(document.querySelectorAll('.mcl-ck.done'), function (ck) {
       var row = ck.closest('.mcl-row');
       if (row && row.id) endedRows[row.id] = 1;

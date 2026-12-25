@@ -690,6 +690,21 @@
     readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
     return out;
   }
+  // The day mark itself, for the pages that write mc_activity. Taking one back
+  // (a discarded workout) is dated in `off`, because the sync merge is a union
+  // and the other phone's copy would put it straight back; training again the
+  // same day flips the date negative. mc-sync.js's mergeActivity() reads both.
+  function markDay(act, day, on) {
+    act.days = act.days || {};
+    if (on) {
+      act.days[day] = true;
+      if (act.off && act.off[day] > 0) act.off[day] = -Date.now();
+    } else {
+      delete act.days[day];
+      (act.off = act.off || {})[day] = Date.now();
+    }
+    return act;
+  }
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
@@ -869,6 +884,7 @@
     window.MC_LOG.sessionOn = sessionOn;
     window.MC_LOG.setDays = setDays;
     window.MC_LOG.trainedDays = trainedDays;
+    window.MC_LOG.markDay = markDay;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }

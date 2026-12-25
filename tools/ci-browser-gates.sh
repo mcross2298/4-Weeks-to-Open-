@@ -82,6 +82,11 @@ shard_journeys() {
   gate test-mc-swap-vs-override tools/test-mc-swap-vs-override.js "$URL"
   # SP4: Home, History, Stats and Settings with the made-up athlete loaded.
   gate check-fixture tools/check-fixture.js "$URL"
+  # A made-up athlete's week against a stand-in cloud, one and two phones: the
+  # screen, the phone, the cloud rows and the synced copy must agree.
+  gate test-mc-rehearsal tools/test-mc-rehearsal.js "$URL"
+  # The same screens with training data on them, dark and light, at AA.
+  gate check-readable tools/check-readable.js "$URL"
 }
 
 shard_layout() {
