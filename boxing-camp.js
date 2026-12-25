@@ -227,6 +227,7 @@
   }
   // #554: an app update or a sync reload waits while this is true.
   window.MC_SESSION_LIVE = started;
+  window.MC_SESSION_KEEPS = 'all';   // saveSession() brings it back, so the banner need not ask
 
   function stopAll() {
     S.steps.forEach(function (s) { if (s.itimer) s.itimer.pause(); if (s.up) s.up.stop(); });

@@ -275,6 +275,7 @@
 
   // #554: an app update or a sync reload waits while this is true.
   window.MC_SESSION_LIVE = function () { return idx >= 0; };
+  window.MC_SESSION_KEEPS = 'all';   // snap() brings it back, so the banner need not ask
 
   if (restore()) resumeFromSnap();
 })();

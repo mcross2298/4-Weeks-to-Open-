@@ -281,6 +281,7 @@ function persist(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e
 // clock, or progress made on this visit.
 function savedProgress(s){ return JSON.stringify(s); }
 var PROGRESS_AT_LOAD=savedProgress(S);
+window.MC_SESSION_KEEPS='steps';
 window.MC_SESSION_LIVE=function(){
   var now=savedProgress(S);
   return ladderResting || S.rope.some(function(r,i){ return !r.done && ROPE.base[i]>0; }) || (now!==PROGRESS_AT_LOAD && now!==savedProgress(DEFAULT_STATE));

@@ -134,7 +134,7 @@ node tools/check-home-hero.js http://localhost:8080         # Home at 375x667 + 
 node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
-node tools/test-mc-cond-update-hold.js        # an app update never reloads a running conditioning workout, on all 11 pages; an idle page still updates (#554); starts its own server
+node tools/test-mc-cond-update-hold.js        # an app update never reloads a running conditioning workout, on all 11 pages; an idle page still updates, and the update banner asks before a reload that would cost the workout (#554); starts its own server
 node GO_LIVE/flagship-audit/scenarios/fa-engines.js                       # progression/max math + deletion-record merge (R1/R4)
 node GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js          # the REAL service worker, served as the production origin: offline screens, deploys (R3); starts its own HTTPS server
 # needs a direct Postgres URL; SKIPS without one rather than failing

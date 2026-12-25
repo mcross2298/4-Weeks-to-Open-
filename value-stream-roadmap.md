@@ -54,7 +54,9 @@ real training figure belongs in this file, a commit or a PR.
   slot into a day number by arithmetic: ask `dayFor()` or `dayOfAuthored()`.
 - A page that runs its own clock defines `window.MC_SESSION_LIVE()`, true from
   the first start until it is reset. Where progress is saved between visits,
-  old progress alone must not count, or the page would never update.
+  old progress alone must not count, or the page would never update. It also sets
+  `MC_SESSION_KEEPS` (`'all'` or `'steps'`) if a reload brings anything back:
+  the update banner uses it to ask before a reload, and to say what it costs.
 - `currentDayFrom()` may be past the stored `cursor`, because rest passes on
   read. Code that asks "did finishing day N move the place" compares `cursor`.
 
@@ -70,8 +72,6 @@ real training figure belongs in this file, a commit or a PR.
   day. Moving a rest day cannot.
 - `ops_state`'s program day (`phase22`) reads the stored cursor, so it can say
   a rest day after Home has moved on.
-- Tapping the update banner during a conditioning workout still reloads it, on
-  purpose. Only the guided timer and Boxing Camp come back where they were.
 
 ## Not tested
 

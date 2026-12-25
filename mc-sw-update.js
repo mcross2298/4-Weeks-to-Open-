@@ -71,9 +71,22 @@
   });
 
   // Manual fallback used by the Dashboard's #swUpdate banner (onclick).
-  window.doSwUpdate = function () {
+  function updateNow() {
     try { if (swWaiting) swWaiting.postMessage('skipWaiting'); } catch (e) {}
     window.location.reload();
+  }
+  // Asks first when the reload would cost a conditioning workout. MC_SESSION_KEEPS
+  // is what a page brings back by itself: 'all' (nothing to warn about), 'steps'
+  // (finished steps, not the clock), or unset (nothing).
+  window.doSwUpdate = function () {
+    var live = false, keeps = window.MC_SESSION_KEEPS;
+    try { live = !!(window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()); } catch (e) {}
+    if (!live || keeps === 'all') { updateNow(); return; }
+    var q = keeps === 'steps'
+      ? 'Reload now? Your finished steps are kept, but a running timer will be lost. The update can wait until you leave this page.'
+      : 'Reload and lose this workout? Its timers and finished steps will clear. The update can wait until you leave this page.';
+    (window.MC_SHEET ? window.MC_SHEET.confirm(q, { ok: 'Reload', cancel: 'Keep going', danger: true }) : Promise.resolve(window.confirm(q)))
+      .then(function (ok) { if (ok) updateNow(); });
   };
 
   // The Dashboard ships its own in-flow #swUpdate banner. Every OTHER page had
