@@ -57,6 +57,8 @@ const CASES = {
     await a.open('psu-strength.html', 1200);
     const cards = await a.page.evaluate(() => document.querySelectorAll('.lift-card').length);
     ok('all lifts of a strength day have sets to log', [cards, (await names(a)).length], [8, 8]);
+    ok('no lift carries a preset weight, on any day or week', await a.page.evaluate(() =>
+      Object.values(PROGRAM).flatMap((p) => Object.values(p.days)).flatMap((d) => d.lifts).flatMap((l) => l.sets.flat()).filter((c) => !/^(|—|\(\d+X\)|\d+X\d+)$/.test(c))), []);
     ok('a 4X8 lift has four rows', await run(a, () => { const c = [...document.querySelectorAll('.lift-card')].find((x) => /^Pull-ups/.test(x.querySelector('.lift-name').textContent)); c.querySelector('.mcl-strip').click(); }).then(() => a.page.evaluate(() => [...document.querySelectorAll('.lift-card')].find((x) => /^Pull-ups/.test(x.querySelector('.lift-name').textContent)).querySelectorAll('.mcl-row').length)), 4);
     await a.open('bis-tris-pump.html', 1200);
     ok('12, 12, 10, 10, 8, 8 is six rows', await a.page.evaluate(async () => {

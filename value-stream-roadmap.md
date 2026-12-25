@@ -117,6 +117,8 @@ real pages, on one and two phones, with a stand-in cloud under the app's own syn
   program after `workout-core.js` calls `MC_REPLACE.applyEdits()` itself.
 - What is next is stamped on the finished workout (`entry.next`) by the page that
   knows its order (`window.MC_NEXT_WORKOUT`), and read by `MC_LOG.nextAfter()`.
+- PSU's chart prescribes sets and reps, never pounds (owner, 2026-12-25). Its 133
+  preset weights were past lifts; a weight comes from the athlete's own sets.
 - A program day's size is `MC_PM_DATA.daySize(day, week)`, never `day.sets`.
 - `tools/fake-cloud.js` serves the app's scripts with a `.localhost` name in place
   of the live project's, so no test can reach the real database.
@@ -125,8 +127,6 @@ real pages, on one and two phones, with a stand-in cloud under the app's own syn
 
 - Deleting a workout from History makes its program day not done, but its sets stay
   in the set log, so that date still counts in the streak.
-- Two PSU targets the owner is checking against the source: bench 365 in Phase 2
-  week 14, and squat 10 x 375 in Phase 1 week 11.
 - Bro Split's "Leg Press (high and wide)" reads "10, 10 / 10, 10", which could mean
   two sets or four. It gets two.
 - Week-tab captions ("Tempo", "Superset") are 11px: at 13 they do not fit five tabs.
