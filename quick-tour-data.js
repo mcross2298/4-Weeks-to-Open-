@@ -122,7 +122,7 @@
         {tx:"Under <b>Learn the program</b>, tap the program's guide for how the split works, its set styles and its rules, or <b>All program guides</b> for every program's."},
         {tx:"Tap <span class='tap'>Program list</span> for the workouts — each row shows <b>Day N</b> and its rough duration."},
         {tx:"Tap a row to train it. Tap a <b>checked</b> row instead and you get that day's log."},
-        {tx:"Tap <span class='tap'>Reorder days</span> to drag this week's workouts into a different order — other weeks are left alone."},
+        {tx:"Tap <span class='tap'>Reorder days</span> to drag this week's workouts into a different order. Other weeks are left alone, and days you've finished stay put."},
         {tx:"Now open a <b>library</b> program like Everything Under the Kitchen Sink: same two tabs, but Program list shows its <b>splits</b> first and drills into each one's workouts."}
       ],
       cta:{ico:'📘',label:'Try it now',name:'Open Strength & Supersets',href:'cat-strength.html'}

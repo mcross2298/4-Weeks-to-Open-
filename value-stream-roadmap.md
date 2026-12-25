@@ -43,6 +43,7 @@ real training figure belongs in this file, a commit or a PR.
 | 18 | The Sunday check-in counted UTC days over 7 x 24 hours. | New York days, Monday to Sunday (`week.mjs`). **Needs a `weekly-checkin` redeploy.** | `test-mc-push-route.js` |
 | 19 | An app update reloaded a running conditioning workout on all 11 pages (#554). | A page answers `MC_SESSION_LIVE()`; `mc-sw-update.js` and `mc-sync.js` wait for it. | `test-mc-cond-update-hold.js` |
 | 20 | Sets logged on Strength & Supersets or a PMC split never marked the day trained: both pages open a workout in place, and the tracker quit when it saw no exercise and no day list. | The tracker waits on every page with the logger, and the streak, Stats and calendar also count days with saved sets. | `test-mc-trained-days.js` |
+| 21 | Reordering a half-finished week relabelled the finished days, so Home and the program list showed a workout you had not done. | `reorderWeek()` keeps every finished day's workout, on a reset too, and the sheet locks those rows. | `test-mc-program-progress.js`, `test-mc-reorder-done.js` |
 
 ## Rules to know before touching this
 
@@ -73,8 +74,6 @@ real training figure belongs in this file, a commit or a PR.
 - Readiness reads each muscle's latest session only.
 - `weeklyStats()` stays a trailing 7 days: only the macro calculator's activity
   level reads it.
-- Reordering a week after finishing part of it can still relabel a finished
-  day. Moving a rest day cannot.
 - `ops_state`'s program day (`phase22`) reads the stored cursor, so it can say
   a rest day after Home has moved on.
 

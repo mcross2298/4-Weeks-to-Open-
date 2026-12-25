@@ -163,6 +163,25 @@ const SS = {
   P.reorderWeek('ss', 2, null, SS);
   eq('5f clearing an override restores the program order', P.workoutFor(P.get('ss', SS), 8), 'legs');
 }
+{
+  // A finished day keeps its workout; the open days move around it.
+  const { P } = load({});
+  P.ensure('ss', SS);
+  const wk = () => P.orderForWeek(P.get('ss', SS), 1).join();
+  const done = (d) => P.dayInfo('ss', d, SS).workoutId;
+  P.complete('ss', 1, {}, SS);
+  P.complete('ss', 3, {}, SS);
+  const was1 = done(1), was3 = done(3), flat = SS.order;
+  eq('5g the finished slots are named', P.finishedSlots(P.get('ss', SS), 1).join(), '0,2');
+  P.reorderWeek('ss', 1, [flat[1], flat[0], flat[2], flat[3], flat[4]], SS);
+  eq('5h moving a finished day changes nothing', wk(), flat.join());
+  P.reorderWeek('ss', 1, [flat[4], flat[3], flat[2], flat[1], flat[0]], SS);
+  eq('5i open days take the asked order around the finished ones', wk(), [flat[0], flat[4], flat[2], flat[3], flat[1]].join());
+  ok('5j both finished days keep their workout', done(1) === was1 && done(3) === was3);
+  P.complete('ss', 2, {}, SS);
+  P.reorderWeek('ss', 1, null, SS);
+  eq('5k a reset keeps a day finished under the new order', wk(), [flat[0], flat[4], flat[2], flat[1], flat[3]].join());
+}
 
 // ── 6. rest-pattern edits (Workout schedule) ────────────────────────────────
 {
