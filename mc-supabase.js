@@ -538,6 +538,9 @@
   // session's rows even in principle. Best-effort — callers should .catch().
   function deleteSessionLog(sessionId) {
     if (!sessionId) return Promise.resolve(null);
+    // Nothing of it still waiting to be sent may arrive afterwards.
+    var q = readOutbox(), kept = q.filter(function (o) { return o.op !== 'up' || o.entry.session_id !== sessionId; });
+    if (kept.length !== q.length) writeOutbox(kept);
     return ready.then(function (c) {
       if (!c) return null;
       return currentUser().then(function (u) {
@@ -610,9 +613,10 @@
     list.push(item);
     writeOutbox(list);
   }
+  // The same tick, not merely the same set: a re-tick at another weight has its own.
+  function sameTick(a, b) { return opKey(a) === opKey(b) && (!b.logged_at || a.logged_at === b.logged_at); }
   function dequeue(entry) {
-    var k = opKey(entry);
-    var list = readOutbox(), kept = list.filter(function (o) { return opKey(o.entry) !== k; });
+    var list = readOutbox(), kept = list.filter(function (o) { return !(o.op === 'up' && sameTick(o.entry, entry)); });
     if (kept.length !== list.length) writeOutbox(kept);
   }
   // A write the server REFUSES (a bad value, a constraint) fails the same way
@@ -691,14 +695,29 @@
     setTimeout(function () { flushOutbox(); }, 4000);   // after sign-in has settled
   } catch (e) {}
 
+  // Put a tick in the outbox at once; logSet() sends it later, and resolves
+  // false if it is no longer there to send.
+  function queueSet(entry, offlinePush) {
+    entry.queued = 1;
+    enqueue('up', entry, offlinePush);
+  }
+  function waiting(entry) {
+    return readOutbox().some(function (o) { return o.op === 'up' && sameTick(o.entry, entry); });
+  }
+  var _sending = {};                                    // opKey -> the write in flight
   function logSet(entry, offlinePush) {
-    return upsertRow(entry).then(function (r) {
+    if (entry.queued && !waiting(entry)) return Promise.resolve(false);
+    var k = opKey(entry);
+    var p = _sending[k] = upsertRow(entry).then(function (r) {
       dequeue(entry);                                   // a direct success supersedes a queued copy
+      if (r) flushOutbox();                             // the signal is back, whatever 'online' says
       return r;
     }, function (err) {
-      if (isRefused(err)) noteRefused('up', err); else enqueue('up', entry, offlinePush);
+      if (isRefused(err)) { noteRefused('up', err); dequeue(entry); }
+      else if (!entry.queued || waiting(entry)) enqueue('up', entry, offlinePush);
       throw err;
     });
+    return p;
   }
   function upsertRow(entry) {
     return ready.then(function (c) {
@@ -715,7 +734,8 @@
           reps:         entry.reps         != null ? entry.reps : null,
           rpe:          entry.rpe          || null,
           workout_name: entry.workout_name || null,
-          program_id:   entry.program_id   || null
+          program_id:   entry.program_id   || null,
+          logged_at:    entry.logged_at    || new Date().toISOString()
         }, { onConflict: 'user_id,session_id,exercise,set_number' })
           .then(rowResult);
       });
@@ -732,9 +752,17 @@
       return Promise.resolve(null);
     }
     // R3: a queued upsert for this set must not outlive the untick.
-    dequeue(entry);
-    return deleteRow(entry).then(null, function (err) {
-      if (isRefused(err)) noteRefused('del', err); else enqueue('del', entry);
+    enqueue('del', entry);
+    var gone = function () {
+      var list = readOutbox(), kept = list.filter(function (o) { return !(o.op === 'del' && opKey(o.entry) === opKey(entry)); });
+      if (kept.length !== list.length) writeOutbox(kept);
+    };
+    // After a tick still on its way, or that would land last and win.
+    var first = _sending[opKey(entry)] || Promise.resolve();
+    return first.then(null, function () {}).then(function () { return deleteRow(entry); }).then(function (r) {
+      gone(); return r;
+    }, function (err) {
+      if (isRefused(err)) { noteRefused('del', err); gone(); }
       throw err;
     });
   }
@@ -772,7 +800,7 @@
       return currentUser().then(function (u) {
         if (!u) return null;
         return c.from('workout_logs')
-          .select('exercise,set_number,weight_lbs,reps,rpe,logged_at')
+          .select('session_id,exercise,set_number,weight_lbs,reps,rpe,logged_at')
           .eq('user_id', u.id)
           .gte('logged_at', sinceIso)
           .order('logged_at', { ascending: true })
@@ -1089,6 +1117,7 @@
     onCanaryChange: onCanaryChange,
     saveActiveProgram: saveActiveProgram,
     getActiveProgram: getActiveProgram,
+    queueSet: queueSet,
     logSet: logSet,
     unlogSet: unlogSet,               // FIX-05: the correction path
     flushOutbox: flushOutbox,         // R3 / D-19: replay sets written with no signal

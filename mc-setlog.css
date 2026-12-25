@@ -319,7 +319,7 @@ html[data-theme="light"] .mcl-fold-dots i{background:#047857;}
 html[data-theme="light"] .mcl-rest-adj{
   background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.16);color:#1c1a17;
 }
-html[data-theme="light"] .mcl-rest-val{color:#a87708;}
+html[data-theme="light"] .mcl-rest-val{color:#7a6214;}
 /* The way to video view and the cue toggles, on the row that replaced the
    float that used to carry them. Second grid line, so the countdown and its
    +/-15s stay where they were. */

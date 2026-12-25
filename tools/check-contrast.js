@@ -267,7 +267,7 @@ const PROBE = (minRatio) => {
     }
     if (ratio < (isLarge(cs) ? minRatio.large : minRatio.normal)) {
       bad++;
-      if (worst.length < 3) {
+      if (worst.length < (minRatio.keep || 3)) {
         const cls = (typeof el.className === 'string' ? el.className : '').split(/\s+/)[0] || el.tagName.toLowerCase();
         worst.push(`.${cls} ${cs.color} on rgb(${bg.r}, ${bg.g}, ${bg.b}) = ${ratio.toFixed(2)}:1`);
       }

@@ -46,7 +46,7 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding-bottom:40px;}
 .hero{background:linear-gradient(135deg,#0a1628,#020b18);border-bottom:1px solid rgba(212,175,55,0.15);padding:20px 18px 22px;margin-bottom:0;}
 .hero-eyebrow{font-size:var(--fs-2xs);font-weight:900;letter-spacing:0.25em;color:#34d399;text-transform:uppercase;margin-bottom:8px;}
 .hero-title{font-size:var(--fs-title);font-weight:900;letter-spacing:-0.02em;margin-bottom:6px;word-break:break-word;}
-.hero-sub{font-size:var(--fs-sm);color:#787165;line-height:1.5;}
+.hero-sub{font-size:var(--fs-sm);color:#8a8377;line-height:1.5;}
 .hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
 .hero-tag{font-size:var(--fs-2xs);font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,0.06);color:#a8a196;border:1px solid rgba(255,255,255,0.08);letter-spacing:0.05em;}
 .hero-tag.gold{background:rgba(212,175,55,0.12);color:#d4af37;border-color:rgba(212,175,55,0.28);}
@@ -81,6 +81,17 @@ html[data-theme="light"] .ex-card-name{color:var(--text);}
 .ex-set-data{font-size:var(--fs-sm);color:#ede7d9;font-weight:700;flex:1;}
 .ex-set-pr{font-size:var(--fs-2xs);font-weight:900;background:rgba(212,175,55,0.15);color:#d4af37;border-radius:4px;padding:1px 5px;letter-spacing:0.06em;border:1px solid rgba(212,175,55,0.25);}
 
+/* Light: the bar, hero, stats and set rows kept dark grounds under darkened ink. */
+html[data-theme="light"] .topbar{background:#f5f2ec;}
+html[data-theme="light"] .topbar::after{background:linear-gradient(to bottom,#f5f2ec,transparent);}
+html[data-theme="light"] .hero{background:linear-gradient(135deg,rgba(212,175,55,0.12),rgba(245,242,236,0.6));border-bottom-color:rgba(28,26,23,0.08);}
+html[data-theme="light"] .hero-eyebrow{color:#3f6212;}
+html[data-theme="light"] :is(.topbar-title,.hero-title,.ex-set-data){color:#1c1a17;}
+html[data-theme="light"] :is(.hero-sub,.topbar-sub,.hero-tag){color:#6b6459;}
+html[data-theme="light"] :is(.stat-num,.hero-tag.gold,.ex-set-pr){color:#7a6214;}
+html[data-theme="light"] .stats-grid{background:rgba(28,26,23,0.08);border-bottom-color:rgba(28,26,23,0.08);}
+html[data-theme="light"] .stat{background:#f5f2ec;}
+html[data-theme="light"] :is(.readonly-note,.ex-set-row){background:#efe9db;border-color:rgba(28,26,23,0.08);}
 .empty{text-align:center;padding:48px 24px;}
 .empty-icon{font-size:40px;margin-bottom:14px;}
 .empty-title{font-size:var(--fs-2xl);font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:-0.01em;}

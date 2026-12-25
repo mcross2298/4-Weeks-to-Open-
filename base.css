@@ -485,6 +485,8 @@ body .back-link + .hero{padding-top:96px;}
   color:var(--gold,var(--accent));font-size:var(--fs-xl);text-decoration:none;
 }
 
+html[data-theme="light"] .back{background:var(--surface,#efe9db);}
+
 /* The side menu's button (mc-drawer.js), on hub screens only. Its own
    rule rather than .topbar-icon, because History and Stats size their top-bar
    icons differently and Stats' pushes itself right. */
@@ -1099,6 +1101,7 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 .ss-card.a-ss .ss-x{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.16em;color:#a855f7;text-transform:uppercase;}
 .ss-card.a-ss .ss-btw{font-size:var(--fs-sm);font-weight:800;color:#8b7bb0;
   background:rgba(168,85,247,0.12);border:1px solid rgba(168,85,247,0.25);border-radius:20px;padding:2px 8px;}
+html[data-theme="light"] .ss-card.a-ss :is(.ss-rests,.ss-btw){color:#6d28d9;}
 .ss-card.a-ss .ss-ex.checked .ss-num{background:#16a34a;color:#fff;border-color:transparent;}
 .ss-card.a-ss .ss-ex.checked .ss-name{text-decoration:line-through;color:var(--success);}
 .ss-card.a-ss .ss-ex.checked{opacity:0.72;}
@@ -1207,6 +1210,7 @@ html[data-theme="light"]{
      darkening itself (see adaptToGround()). */
   --accent:#7a6214;
   --accent-rgb:122,98,20;
+  --macro-kcal:#1e40af;--macro-protein:#6d28d9;--macro-fat:#7a6214;--macro-carb:#9a3412;
 }
 
 /* ── PALETTES (UX #5, mc_look_v1) ─────────────────────────────────────

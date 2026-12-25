@@ -213,6 +213,15 @@ ok('module.exports captured all 7 merge fns', !!(M && M.mergeArrayById && M.merg
   eq('activity: local last kept when it is newer', out.last.title, 'Local Newer');
 }
 
+{
+  const D = '2026-01-01', on = { days: { [D]: true } };
+  const off = { days: {}, off: { [D]: 100 } }, again = { days: { [D]: true }, off: { [D]: -200 } };
+  eq('activity: a discarded day does not come back from the other phone', M.mergeActivity(on, off).days, {});
+  eq('activity: nor the other way round', M.mergeActivity(off, on).days, {});
+  eq('activity: trained again after the discard counts', M.mergeActivity(again, off).days, { [D]: true });
+  eq('activity: an ordinary merge gains no new field', Object.keys(M.mergeActivity(on, on)), ['days']);
+}
+
 // ---- mergeDictByTs: union keys, greater ts wins on conflict ---------------
 {
   const local = { 'k1': { v: 'local', ts: 10 }, 'k2': { v: 'local-only', ts: 5 } };
@@ -460,13 +469,28 @@ function loadSyncEngine(localData, remoteRows, opts) {
         select: function () {
           return { eq: function () { return Promise.resolve({ data: rows.slice(), error: null }); } };
         },
+        // Every row here has no updated_at, so mc-sync.js always upserts.
         upsert: function (row) {
-          opLog.push(row);
-          if (failKeys.has(row.store_key)) return Promise.resolve({ error: { message: 'simulated failure' } });
-          const idx = rows.findIndex(function (r) { return r.store_key === row.store_key; });
-          const stored = { store_key: row.store_key, data: row.data };
-          if (idx >= 0) rows[idx] = stored; else rows.push(stored);
-          return Promise.resolve({ error: null });
+          return { select: function () {
+            opLog.push(row);
+            if (failKeys.has(row.store_key)) return Promise.resolve({ error: { message: 'simulated failure' } });
+            const idx = rows.findIndex(function (r) { return r.store_key === row.store_key; });
+            const stored = { store_key: row.store_key, data: row.data };
+            if (idx >= 0) rows[idx] = stored; else rows.push(stored);
+            return Promise.resolve({ data: [{ store_key: row.store_key }], error: null });
+          } };
+        },
+        update: function (patch) {
+          const f = {};
+          const q = { eq: function (k, v) { f[k] = v; return q; }, select: function () {
+            const row = { store_key: f.store_key, data: patch.data };
+            opLog.push(row);
+            if (failKeys.has(row.store_key)) return Promise.resolve({ error: { message: 'simulated failure' } });
+            const idx = rows.findIndex(function (r) { return r.store_key === row.store_key; });
+            if (idx >= 0) rows[idx] = row;
+            return Promise.resolve({ data: idx >= 0 ? [{ store_key: row.store_key }] : [], error: null });
+          } };
+          return q;
         }
       };
     }

@@ -185,8 +185,13 @@
   }
 
   /* ── daily session persistence ───────────────────────────────────── */
+  // After Finish the banked cards still read as done on screen. Only something
+  // done since is a session in progress; the rest left a ghost on the calendar.
+  var banked=null;
+  document.addEventListener('mc:workout-finished',function(){banked=totals().exDone;});
   function saveDaily(t,pct){
     if(!t.doneSets&&!t.exDone)return;
+    if(banked!==null&&t.exDone<=banked)return;
     var store;
     try{store=JSON.parse(localStorage.getItem(DAILY_KEY)||'{}');}catch(e){store={};}
     var k=todayKey()+'|'+PID;

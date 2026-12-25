@@ -57,7 +57,7 @@
     var all = document.querySelectorAll(CARD_SEL);
     var cards = [];
     Array.prototype.forEach.call(all, function (c) {
-      if (c.classList.contains('checked')) cards.push(cardKey(c, all));
+      if (c.classList.contains('checked') && !endedCards[cardKey(c, all)]) cards.push(cardKey(c, all));
     });
     // A-14: each entry now carries the owning card's key alongside the row
     // id, not just the id — a lazily-built card's rows don't exist in the
@@ -135,6 +135,7 @@
   // Everything else is a union of what was stored and what is ticked now.
   // Records still expire through prune()'s MAX_AGE.
   var endedRows = null;        // { rowId: 1 } ticked when the session ended
+  var endedCards = {};         // { cardKey: 1 } done when it ended: a finished lift came back struck off the next morning
 
   function mergedSets(snapSets) {
     var out = [], seen = {};
@@ -205,6 +206,7 @@
   function endSession() {
     clearTimeout(saveT);
     endedRows = {};
+    capture().cards.forEach(function (k) { endedCards[k] = 1; });
     Array.prototype.forEach.call(document.querySelectorAll('.mcl-ck.done'), function (ck) {
       var row = ck.closest('.mcl-row');
       if (row && row.id) endedRows[row.id] = 1;

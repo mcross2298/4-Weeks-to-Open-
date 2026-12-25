@@ -866,11 +866,11 @@
       _FW._discardNow();
     },
     _discardNow:function(){
+      var removedSets={};
       try{
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
         var slAll=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
         var today=dayToday();
-        var removedSets={};
         Object.keys(slAll).forEach(function(k){
           if(k.indexOf(pageId+'|')!==0)return;
           var top=datedSessions(slAll[k])[0];
@@ -883,7 +883,7 @@
           session:sessAll[pageId]||null,
           sets:removedSets
         };
-        if(checked>0||snapshot.session){
+        if(Object.keys(removedSets).length||snapshot.session){
           putStore('mc_discard_snapshot_v1',JSON.stringify(snapshot));
         }
       }catch(e){}
@@ -916,6 +916,7 @@
           // recently committed sets to repair a stale cross-tab read, and
           // those are exactly the sets a discard is removing.
           if(MCSetlogUtil.forgetRecent)MCSetlogUtil.forgetRecent(pageId);
+          if(MCSetlogUtil.recordDiscard)MCSetlogUtil.recordDiscard(removedSets);
           _slWritten=MCSetlogUtil.withStore(mutate,{replay:false});
         }
         else{
@@ -935,14 +936,25 @@
         // by a normal tab-switch triggering its visibilitychange listener)
         // still gets cleared here.
         var act=JSON.parse(localStorage.getItem('mc_activity')||'{}');
-        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){delete act.last;putStore('mc_activity',JSON.stringify(act));}
+        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){act.last.dismissed=true;act.last.ts=Date.now();}   // kept: the other phone's older copy would come back as something to resume
+        // The day mark goes too, unless something else was trained today.
+        var L=window.MC_LOG, day=dayToday();
+        if(L&&L.markDay&&act.days&&act.days[day]){
+          var rest=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
+          var other=Object.keys(rest).some(function(k){
+            return k.indexOf(pageId+'|')!==0&&datedSessions(rest[k]).some(function(s){return s&&s.d===day&&Object.keys(s.sets||{}).length;});
+          })||L.readAllWorkouts().some(function(e){return e&&e.date&&L.dayKey(new Date(e.date))===day;})
+            ||(JSON.parse(localStorage.getItem('mc_cond_log_v1')||'[]')||[]).some(function(e){return e&&e.date&&L.dayKey(new Date(e.date))===day;});
+          if(!other)L.markDay(act,day,false);
+        }
+        putStore('mc_activity',JSON.stringify(act));
       }catch(e){}
       clearTodaysDailyEntry();
       // Local and cloud used to diverge here: every checked set had already
       // written a row to Supabase's workout_logs via mc-setlog.js's onCheck()
       // (independent of Finish/discard), but discard() never called
       // saveWorkout()/MC_SYNC.push() so nothing ever removed them again.
-      // Best-effort, scoped to exactly this page load's session id.
+      // Best-effort, scoped to this page's sets of today.
       try{
         if(window.MC_SB&&MC_SB.deleteSessionLog&&window.MCSetlogUtil&&MCSetlogUtil.sessionId){
           MC_SB.deleteSessionLog(MCSetlogUtil.sessionId).catch(function(){});

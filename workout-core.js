@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 208
-     mc-strain.js @ line 1103
-     mc-finish.js @ line 1418
-     mc-supabase.js @ line 2452
-     mc-sync.js @ line 3564
-     mc-biometric.js @ line 4905
-     program-overrides.js @ line 5009
-     mc-hints.js @ line 6055
-     mc-card-actions.js @ line 6183
-     program-manager.js @ line 7426
-     mc-live-tracker.js @ line 9320
+     mc-strain.js @ line 1119
+     mc-finish.js @ line 1434
+     mc-supabase.js @ line 2480
+     mc-sync.js @ line 3621
+     mc-biometric.js @ line 5041
+     program-overrides.js @ line 5145
+     mc-hints.js @ line 6191
+     mc-card-actions.js @ line 6319
+     program-manager.js @ line 7562
+     mc-live-tracker.js @ line 9456
 */
 
 /* ---- mc-replace.js ---- */
@@ -897,6 +897,21 @@ try {
     readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
     return out;
   }
+  // The day mark itself, for the pages that write mc_activity. Taking one back
+  // (a discarded workout) is dated in `off`, because the sync merge is a union
+  // and the other phone's copy would put it straight back; training again the
+  // same day flips the date negative. mc-sync.js's mergeActivity() reads both.
+  function markDay(act, day, on) {
+    act.days = act.days || {};
+    if (on) {
+      act.days[day] = true;
+      if (act.off && act.off[day] > 0) act.off[day] = -Date.now();
+    } else {
+      delete act.days[day];
+      (act.off = act.off || {})[day] = Date.now();
+    }
+    return act;
+  }
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
@@ -1076,6 +1091,7 @@ try {
     window.MC_LOG.sessionOn = sessionOn;
     window.MC_LOG.setDays = setDays;
     window.MC_LOG.trainedDays = trainedDays;
+    window.MC_LOG.markDay = markDay;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }
@@ -2283,11 +2299,11 @@ try {
       _FW._discardNow();
     },
     _discardNow:function(){
+      var removedSets={};
       try{
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
         var slAll=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
         var today=dayToday();
-        var removedSets={};
         Object.keys(slAll).forEach(function(k){
           if(k.indexOf(pageId+'|')!==0)return;
           var top=datedSessions(slAll[k])[0];
@@ -2300,7 +2316,7 @@ try {
           session:sessAll[pageId]||null,
           sets:removedSets
         };
-        if(checked>0||snapshot.session){
+        if(Object.keys(removedSets).length||snapshot.session){
           putStore('mc_discard_snapshot_v1',JSON.stringify(snapshot));
         }
       }catch(e){}
@@ -2333,6 +2349,7 @@ try {
           // recently committed sets to repair a stale cross-tab read, and
           // those are exactly the sets a discard is removing.
           if(MCSetlogUtil.forgetRecent)MCSetlogUtil.forgetRecent(pageId);
+          if(MCSetlogUtil.recordDiscard)MCSetlogUtil.recordDiscard(removedSets);
           _slWritten=MCSetlogUtil.withStore(mutate,{replay:false});
         }
         else{
@@ -2352,14 +2369,25 @@ try {
         // by a normal tab-switch triggering its visibilitychange listener)
         // still gets cleared here.
         var act=JSON.parse(localStorage.getItem('mc_activity')||'{}');
-        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){delete act.last;putStore('mc_activity',JSON.stringify(act));}
+        if(act.last&&(act.last.pageId===pageId||act.last.pageId===pageId+'.html')){act.last.dismissed=true;act.last.ts=Date.now();}   // kept: the other phone's older copy would come back as something to resume
+        // The day mark goes too, unless something else was trained today.
+        var L=window.MC_LOG, day=dayToday();
+        if(L&&L.markDay&&act.days&&act.days[day]){
+          var rest=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
+          var other=Object.keys(rest).some(function(k){
+            return k.indexOf(pageId+'|')!==0&&datedSessions(rest[k]).some(function(s){return s&&s.d===day&&Object.keys(s.sets||{}).length;});
+          })||L.readAllWorkouts().some(function(e){return e&&e.date&&L.dayKey(new Date(e.date))===day;})
+            ||(JSON.parse(localStorage.getItem('mc_cond_log_v1')||'[]')||[]).some(function(e){return e&&e.date&&L.dayKey(new Date(e.date))===day;});
+          if(!other)L.markDay(act,day,false);
+        }
+        putStore('mc_activity',JSON.stringify(act));
       }catch(e){}
       clearTodaysDailyEntry();
       // Local and cloud used to diverge here: every checked set had already
       // written a row to Supabase's workout_logs via mc-setlog.js's onCheck()
       // (independent of Finish/discard), but discard() never called
       // saveWorkout()/MC_SYNC.push() so nothing ever removed them again.
-      // Best-effort, scoped to exactly this page load's session id.
+      // Best-effort, scoped to this page's sets of today.
       try{
         if(window.MC_SB&&MC_SB.deleteSessionLog&&window.MCSetlogUtil&&MCSetlogUtil.sessionId){
           MC_SB.deleteSessionLog(MCSetlogUtil.sessionId).catch(function(){});
@@ -2989,6 +3017,9 @@ try {
   // session's rows even in principle. Best-effort — callers should .catch().
   function deleteSessionLog(sessionId) {
     if (!sessionId) return Promise.resolve(null);
+    // Nothing of it still waiting to be sent may arrive afterwards.
+    var q = readOutbox(), kept = q.filter(function (o) { return o.op !== 'up' || o.entry.session_id !== sessionId; });
+    if (kept.length !== q.length) writeOutbox(kept);
     return ready.then(function (c) {
       if (!c) return null;
       return currentUser().then(function (u) {
@@ -3061,9 +3092,10 @@ try {
     list.push(item);
     writeOutbox(list);
   }
+  // The same tick, not merely the same set: a re-tick at another weight has its own.
+  function sameTick(a, b) { return opKey(a) === opKey(b) && (!b.logged_at || a.logged_at === b.logged_at); }
   function dequeue(entry) {
-    var k = opKey(entry);
-    var list = readOutbox(), kept = list.filter(function (o) { return opKey(o.entry) !== k; });
+    var list = readOutbox(), kept = list.filter(function (o) { return !(o.op === 'up' && sameTick(o.entry, entry)); });
     if (kept.length !== list.length) writeOutbox(kept);
   }
   // A write the server REFUSES (a bad value, a constraint) fails the same way
@@ -3142,14 +3174,29 @@ try {
     setTimeout(function () { flushOutbox(); }, 4000);   // after sign-in has settled
   } catch (e) {}
 
+  // Put a tick in the outbox at once; logSet() sends it later, and resolves
+  // false if it is no longer there to send.
+  function queueSet(entry, offlinePush) {
+    entry.queued = 1;
+    enqueue('up', entry, offlinePush);
+  }
+  function waiting(entry) {
+    return readOutbox().some(function (o) { return o.op === 'up' && sameTick(o.entry, entry); });
+  }
+  var _sending = {};                                    // opKey -> the write in flight
   function logSet(entry, offlinePush) {
-    return upsertRow(entry).then(function (r) {
+    if (entry.queued && !waiting(entry)) return Promise.resolve(false);
+    var k = opKey(entry);
+    var p = _sending[k] = upsertRow(entry).then(function (r) {
       dequeue(entry);                                   // a direct success supersedes a queued copy
+      if (r) flushOutbox();                             // the signal is back, whatever 'online' says
       return r;
     }, function (err) {
-      if (isRefused(err)) noteRefused('up', err); else enqueue('up', entry, offlinePush);
+      if (isRefused(err)) { noteRefused('up', err); dequeue(entry); }
+      else if (!entry.queued || waiting(entry)) enqueue('up', entry, offlinePush);
       throw err;
     });
+    return p;
   }
   function upsertRow(entry) {
     return ready.then(function (c) {
@@ -3166,7 +3213,8 @@ try {
           reps:         entry.reps         != null ? entry.reps : null,
           rpe:          entry.rpe          || null,
           workout_name: entry.workout_name || null,
-          program_id:   entry.program_id   || null
+          program_id:   entry.program_id   || null,
+          logged_at:    entry.logged_at    || new Date().toISOString()
         }, { onConflict: 'user_id,session_id,exercise,set_number' })
           .then(rowResult);
       });
@@ -3183,9 +3231,17 @@ try {
       return Promise.resolve(null);
     }
     // R3: a queued upsert for this set must not outlive the untick.
-    dequeue(entry);
-    return deleteRow(entry).then(null, function (err) {
-      if (isRefused(err)) noteRefused('del', err); else enqueue('del', entry);
+    enqueue('del', entry);
+    var gone = function () {
+      var list = readOutbox(), kept = list.filter(function (o) { return !(o.op === 'del' && opKey(o.entry) === opKey(entry)); });
+      if (kept.length !== list.length) writeOutbox(kept);
+    };
+    // After a tick still on its way, or that would land last and win.
+    var first = _sending[opKey(entry)] || Promise.resolve();
+    return first.then(null, function () {}).then(function () { return deleteRow(entry); }).then(function (r) {
+      gone(); return r;
+    }, function (err) {
+      if (isRefused(err)) { noteRefused('del', err); gone(); }
       throw err;
     });
   }
@@ -3223,7 +3279,7 @@ try {
       return currentUser().then(function (u) {
         if (!u) return null;
         return c.from('workout_logs')
-          .select('exercise,set_number,weight_lbs,reps,rpe,logged_at')
+          .select('session_id,exercise,set_number,weight_lbs,reps,rpe,logged_at')
           .eq('user_id', u.id)
           .gte('logged_at', sinceIso)
           .order('logged_at', { ascending: true })
@@ -3540,6 +3596,7 @@ try {
     onCanaryChange: onCanaryChange,
     saveActiveProgram: saveActiveProgram,
     getActiveProgram: getActiveProgram,
+    queueSet: queueSet,
     logSet: logSet,
     unlogSet: unlogSet,               // FIX-05: the correction path
     flushOutbox: flushOutbox,         // R3 / D-19: replay sets written with no signal
@@ -3817,6 +3874,9 @@ try {
 
   var client = null, user = null;
   var snapshot = {};            // store_key -> JSON string last in sync with server
+  // store_key -> the updated_at of the row that snapshot came from. An upload
+  // names it, and the server writes only if the row still carries it.
+  var stamps = {};
   var pulledChange = false;
   var status = { lastPush: 0, lastPull: 0, signedIn: false };
   // S1: store keys whose last local write failed (almost always
@@ -4182,7 +4242,13 @@ try {
     for (i = 0; i < src.length; i++) for (d in src[i]) if (src[i][d]) days[d] = true;
     var ll = local.last, rl = remote.last, last = ll;
     if (rl && (!ll || (rl.ts || 0) > (ll.ts || 0))) last = rl;
+    var off = {}, any = false, so = [local.off || {}, remote.off || {}];
+    for (i = 0; i < so.length; i++) for (d in so[i]) {
+      if (!off[d] || Math.abs(so[i][d]) > Math.abs(off[d])) { off[d] = so[i][d]; any = true; }
+    }
+    for (d in off) if (off[d] > 0) delete days[d];      // MC_LOG.markDay()
     var out = { days: days };
+    if (any) out.off = off;
     if (last) out.last = last;
     return out;
   }
@@ -4284,7 +4350,7 @@ try {
     Object.keys(groups).forEach(function (page) {
       var groupKey = wholeKey + '|' + page;
       var groupJson = JSON.stringify(groups[page]);
-      if (groupJson !== snapshotByKey[groupKey]) {
+      if (!sameData(groupJson, snapshotByKey[groupKey])) {
         ops.push({ storeKey: groupKey, data: groups[page], json: groupJson });
       } else {
         newSnapshot[groupKey] = groupJson;   // unchanged — carry forward as-is
@@ -4359,6 +4425,20 @@ try {
   //
   // Tie-break on a true conflict (both sides changed) is LOCAL, deliberately:
   // the device in your hand keeps the choice you just made, and pushes it.
+  // The server stores jsonb, which gives keys back in its own order, so the
+  // same data rarely comes back as the same string.
+  function ordered(v) {
+    if (Array.isArray(v)) return v.map(ordered);
+    if (!v || typeof v !== 'object') return v;
+    var out = {};
+    Object.keys(v).sort().forEach(function (k) { out[k] = ordered(v[k]); });
+    return out;
+  }
+  function sameData(a, b) {
+    if (a === b) return true;
+    if (a == null || b == null) return false;
+    try { return JSON.stringify(ordered(JSON.parse(a))) === JSON.stringify(ordered(JSON.parse(b))); } catch (e) { return false; }
+  }
   function sameJson(v, baseRaw) {
     if (baseRaw == null) return false;
     try { return JSON.stringify(v) === JSON.stringify(JSON.parse(baseRaw)); } catch (e) { return false; }
@@ -4463,11 +4543,12 @@ try {
     // `.catch()` on the caller, since the throw happens before this function
     // returns a promise at all.
     if (!client || !user) return Promise.resolve();
-    return client.from(TABLE).select('store_key, data').eq('user_id', user.id)
+    return client.from(TABLE).select('store_key, data, updated_at').eq('user_id', user.id)
       .then(function (r) {
         if (r.error) { lastError = netErr({ op: 'pull', message: r.error.message || String(r.error), at: Date.now() }); throw r.error; }
         var remoteByKey = {};
-        (r.data || []).forEach(function (row) { remoteByKey[row.store_key] = row.data; });
+        stamps = {};
+        (r.data || []).forEach(function (row) { remoteByKey[row.store_key] = row.data; stamps[row.store_key] = row.updated_at || null; });
         // Owned stores (STORES) are pulled+merged and later pushed; consumed
         // stores (CONSUME) are pulled read-only and never pushed (push() below
         // only ever iterates STORES). Both kinds now have real rendered
@@ -4503,7 +4584,7 @@ try {
             try { window.MC_LOG.rollover(); }
             catch (e) { try { if (window.MC_ERRLOG) window.MC_ERRLOG.rec('storage', 'workout archive rollover failed: ' + ((e && e.message) || e)); } catch (_) {} }
           }
-          if (readRaw(key) !== before) pulledChange = true;
+          if (!sameData(readRaw(key), before)) pulledChange = true;
           if (wrote) snapshot[key] = remote != null ? JSON.stringify(remote) : null;
         }
         // FLEET-F2-002: a store this app only consumes. See CONSUME_MARKS_KEY.
@@ -4516,7 +4597,7 @@ try {
           if (!writeVal(key, remote)) return;
           marks[key] = hashStr(readRaw(key));
           try { localStorage.setItem(CONSUME_MARKS_KEY, JSON.stringify(marks)); } catch (e) {}
-          if (readRaw(key) !== before) pulledChange = true;
+          if (!sameData(readRaw(key), before)) pulledChange = true;
           snapshot[key] = JSON.stringify(remote);
         }
         // K-3.2/A-16: mc_setlog_v1 syncs as per-page rows ('mc_setlog_v1|<page>')
@@ -4538,7 +4619,8 @@ try {
           // localStorage. On failure quotaBlocked[key] (set inside
           // writeVal()) keeps pushSetlogKey() from uploading a stale group.
           var wrote = writeVal(key, result.whole);
-          if (readRaw(key) !== before) pulledChange = true;
+          // A phone with no sets gains an empty store here, which is not news.
+          if (!sameData(readRaw(key), before || '{}')) pulledChange = true;
           // Only PER-GROUP snapshots are meaningful for this store — see
           // computeSetlogPushOps()'s comment on push() below for why there is
           // deliberately no snapshot[key] (whole-store) entry at all: it
@@ -4558,7 +4640,49 @@ try {
       });
   }
 
+  // Write one row only if nobody else has since this device last read it. An
+  // unconditional upsert let a phone left open upload its old copy over sets
+  // the other phone had just synced: they stayed in workout_logs and were
+  // missing from the synced copy until that phone next opened the app.
+  // Resolves { error } or { lost: true } when another device got there first.
+  function putRow(key, data) {
+    var row = { user_id: user.id, store_key: key, data: data, updated_at: new Date().toISOString(), device_id: DEVICE };
+    var from = client.from(TABLE), q;
+    if (stamps[key]) {
+      q = from.update({ data: data, updated_at: row.updated_at, device_id: DEVICE })
+        .eq('user_id', user.id).eq('store_key', key).eq('updated_at', stamps[key]).select('store_key');
+    } else if (key in stamps) {                       // a row with no stamp to compare
+      q = from.upsert(row, { onConflict: 'user_id,store_key' }).select('store_key');
+    } else {
+      q = from.upsert(row, { onConflict: 'user_id,store_key', ignoreDuplicates: true }).select('store_key');
+    }
+    return q.then(function (r) {
+      if (r.error) return r;
+      if (!(r.data || []).length) return { lost: true };
+      stamps[key] = row.updated_at;
+      return r;
+    });
+  }
+
+  // One at a time: two overlapping pushes would each look like another device
+  // to the other. A push that lost a row reads the newer copy, merges, and
+  // tries again.
+  var pushing = null;
   function push() {
+    if (pushing) return pushing.then(push, push);
+    var p = pushOnce().then(function (r) {
+      if (!pushOnce.lost || pageHidden()) return r;
+      return pull().then(pushOnce).then(function (r2) {
+        return pushOnce.lost ? pull().then(pushOnce) : r2;
+      });
+    });
+    pushing = p;
+    var clear = function () { if (pushing === p) pushing = null; };
+    p.then(clear, clear);
+    return p;
+  }
+  function pushOnce() {
+    pushOnce.lost = false;
     if (!client || !user) return Promise.resolve();   // S4: user can go null (SIGNED_OUT) mid-session
     var ops = [], failed = [], startedHidden = pageHidden();
     // K-3.2/A-16: mc_setlog_v1 uploads only the page-group(s) that actually
@@ -4578,10 +4702,8 @@ try {
       var plan = computeSetlogPushOps(key, localWhole, snapshot);
       Object.keys(plan.carrySnapshot).forEach(function (gk) { snapshot[gk] = plan.carrySnapshot[gk]; });
       plan.ops.forEach(function (op) {
-        ops.push(client.from(TABLE).upsert({
-          user_id: user.id, store_key: op.storeKey, data: op.data,
-          updated_at: new Date().toISOString(), device_id: DEVICE
-        }, { onConflict: 'user_id,store_key' }).then(function (r) {
+        ops.push(putRow(op.storeKey, op.data).then(function (r) {
+          if (r.lost) { pushOnce.lost = true; return; }
           // S4: previously no else — a 401 (expired token) or any other
           // upload error was discarded with no retry and no trace. The
           // group is naturally retried next push() (see the comment above
@@ -4606,12 +4728,11 @@ try {
       // own per-group diff inside pushSetlogKey() IS the cheap no-op check.
       if (ALL[key] === 'setlog') { pushSetlogKey(key, cur); return; }
       if (cur === snapshot[key]) return;        // unchanged since last sync
+      if (sameData(cur, snapshot[key])) { snapshot[key] = cur; return; }
       var data = parse(cur);
       if (data == null) return;
-      ops.push(client.from(TABLE).upsert({
-        user_id: user.id, store_key: key, data: data,
-        updated_at: new Date().toISOString(), device_id: DEVICE
-      }, { onConflict: 'user_id,store_key' }).then(function (r) {
+      ops.push(putRow(key, data).then(function (r) {
+        if (r.lost) { pushOnce.lost = true; return; }
         // S4: same reasoning as pushSetlogKey() above — record the failure
         // (retried automatically next push() since snapshot[key] is
         // untouched) instead of discarding it silently.
@@ -4662,8 +4783,10 @@ try {
     if (!pulledChange) return;
     if (workoutInProgress()) return;
     try {
-      if (sessionStorage.getItem('mc_sync_reloaded') === '1') return;
-      sessionStorage.setItem('mc_sync_reloaded', '1');
+      // Once a minute, not once a visit: a phone left open all day would show
+      // the first pull's news and never the evening's.
+      if (Date.now() - (parseInt(sessionStorage.getItem('mc_sync_reloaded'), 10) || 0) < 60000) return;
+      sessionStorage.setItem('mc_sync_reloaded', String(Date.now()));
       location.reload();
     } catch (e) {}
   }
@@ -4722,18 +4845,31 @@ try {
       if (!client || !user || !accessToken) return;
       var rows = pendingRows();
       if (!rows.length) return;
-      var url = client.supabaseUrl + '/rest/v1/' + TABLE + '?on_conflict=user_id,store_key';
-      fetch(url, {
-        method: 'POST',
-        keepalive: true,
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: client.supabaseKey,
-          Authorization: 'Bearer ' + accessToken,
-          Prefer: 'resolution=merge-duplicates,return=minimal'
-        },
-        body: JSON.stringify(rows)
-      }).catch(function () {});
+      var url = client.supabaseUrl + '/rest/v1/' + TABLE;
+      // The same condition putRow() sets: a goodbye upload cannot merge, so it
+      // must not replace a row another device has written since.
+      var send = function (method, query, prefer, body) {
+        fetch(url + query, {
+          method: method,
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: client.supabaseKey,
+            Authorization: 'Bearer ' + accessToken,
+            Prefer: prefer
+          },
+          body: JSON.stringify(body)
+        }).catch(function () {});
+      };
+      var fresh = rows.filter(function (row) { return !stamps[row.store_key]; });
+      if (fresh.length) send('POST', '?on_conflict=user_id,store_key', 'resolution=ignore-duplicates,return=minimal', fresh);
+      rows.forEach(function (row) {
+        var at = stamps[row.store_key];
+        if (!at) return;
+        send('PATCH', '?user_id=eq.' + encodeURIComponent(row.user_id) + '&store_key=eq.' + encodeURIComponent(row.store_key) +
+          '&updated_at=eq.' + encodeURIComponent(at), 'return=minimal',
+          { data: row.data, updated_at: row.updated_at, device_id: row.device_id });
+      });
     } catch (e) {}
   }
 
@@ -9548,7 +9684,11 @@ try {
     if (p.done <= 0) return;                  // only record sessions with real progress
     var a = readAct();
     a.last = { pageId: PAGE_ID, title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
-    a.days = a.days || {}; a.days[dayKey()] = true;
+    // Finished is not something to resume. Kept, not removed, so an older
+    // pointer cannot come back from the other phone.
+    if (window._FW && window._FW.finished) a.last.dismissed = true;
+    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, dayKey(), true);
+    else { a.days = a.days || {}; a.days[dayKey()] = true; }
     writeAct(a);
   }
 

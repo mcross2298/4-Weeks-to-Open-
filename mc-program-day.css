@@ -69,7 +69,7 @@
 .mwb-day-lbl{
   font-family:'Archivo',system-ui,sans-serif;
   font-size:var(--fs-3xs,10px);font-weight:800;letter-spacing:0.08em;
-  color:#797267;text-transform:uppercase;
+  color:#8a8377;text-transform:uppercase;
 }
 .mwb-day-mark{
   width:26px;height:26px;border-radius:50%;

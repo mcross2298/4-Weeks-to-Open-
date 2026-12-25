@@ -61,7 +61,10 @@
         'text-transform:uppercase;color:#fbbf24;}' +
       '.mc-cond-suggest-name{display:block;font-size:14px;font-weight:800;color:#fff;margin-top:2px;' +
         'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-      '.mc-cond-suggest-ico{font-size:18px;color:#fbbf24;flex-shrink:0;}';
+      '.mc-cond-suggest-ico{font-size:18px;color:#fbbf24;flex-shrink:0;}' +
+      // Here and not only in mc-light.css, which the program landings do not load.
+      'html[data-theme="light"] :is(.mc-cond-suggest-lbl,.mc-cond-suggest-ico){color:#92400e;}' +
+      'html[data-theme="light"] .mc-cond-suggest-name{color:#1c1a17;}';
     document.head.appendChild(st);
   }
 

@@ -51,7 +51,7 @@
 
 /* ── Exercises ── */
 .exercises{padding:4px 12px 14px;border-top:1px solid rgba(var(--day-rgb),0.08);display:none;}
-.day-card.open .exercises{display:block;}
+.day-card.open .exercises,.cond-day-card.open .exercises{display:block;}
 
 /* ── Rest & Conditioning day cards ── */
 .rest-card{background:rgba(255,255,255,0.015);border:1px dashed rgba(255,255,255,0.08);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;margin-bottom:10px;}
@@ -68,7 +68,8 @@
 .cond-activity:last-child{border-bottom:none;}
 .cond-act-icon{font-size:16px;margin-top:1px;flex-shrink:0;}
 .cond-act-name{font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:2px;}
-.cond-act-desc{font-size:11px;color:#92400e;}
+.cond-act-desc{font-size:11px;color:#d97706;}
+html[data-theme="light"] .cond-act-desc{color:#92400e;}
 
 /* ── Tag banners ── */
 .ex-tag{font-size:11px;font-weight:900;letter-spacing:0.14em;padding:5px 14px;text-transform:uppercase;position:relative;}

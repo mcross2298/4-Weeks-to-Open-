@@ -66,15 +66,27 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         auth: { onAuthStateChange: cb => { authChangeCb = cb; } },
         from: () => ({
             select: () => ({ eq: () => Promise.resolve({ data: pullRows || [], error: null }) }),
-            upsert: (row) => {
+            // PATCH ... where updated_at is still what this device read (putRow()).
+            update: (patch) => {
+                const f = {};
+                const q = { eq: (k, v) => { f[k] = v; return q; }, select: () => {
+                    log.push('update:' + f.store_key + '@' + f.updated_at);
+                    if (opts.upsertShouldFail && opts.upsertShouldFail(f.store_key)) return Promise.resolve({ error: { message: opts.failMessage ? opts.failMessage(f.store_key) : 'simulated network failure' } });
+                    const lost = opts.moved && opts.moved(f, patch);
+                    if (!lost) upserted.push(f.store_key);
+                    return Promise.resolve({ data: lost ? [] : [{ store_key: f.store_key }], error: null });
+                } };
+                return q;
+            },
+            upsert: (row, how) => ({ select: () => {
                 upserted.push(row.store_key);
                 if (opts.upsertShouldFail && opts.upsertShouldFail(row.store_key)) {
                     log.push('upsert-fail:' + row.store_key);
                     return Promise.resolve({ error: { message: opts.failMessage ? opts.failMessage(row.store_key) : 'simulated failure' } });
                 }
                 log.push('upsert:' + row.store_key);
-                return Promise.resolve({ error: null });
-            },
+                return Promise.resolve({ data: [{ store_key: row.store_key }], error: null });
+            } }),
         }),
     };
     const MC_SB = {
@@ -490,6 +502,40 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
            /Storage full/.test(show({ signedIn: true, pending: 0, lastPush: now, lastPull: now, lastError: null, blocked: ['mc_setlog_v1'] }).text));
         ok('B-TRUTH-004: an app without Diagnostics shows the state without a tap target',
            show({ signedIn: true, pending: 1, lastPush: 0, lastPull: 0, lastError: { op: 'push', at: now }, blocked: [] }, true, false).tap === false);
+    }
+
+    // ---- the rehearsal: an upload never replaces a row another device wrote ----
+    {
+        const log = [], rows = [{ store_key: 'mc_workout_log_v1', data: [{ id: 'a', ts: 1 }], updated_at: 'T1' }];
+        const sent = [];
+        const { M, store } = loadModule(new Set(), {}, log, rows, { moved: (f, patch) => {
+            sent.push({ at: f.updated_at, ids: patch.data.map(x => x.id).sort().join() });
+            return f.updated_at !== rows[0].updated_at;
+        } });
+        await flush();
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'a', ts: 1 }, { id: 'mine', ts: 2 }]);
+        rows[0] = { store_key: 'mc_workout_log_v1', data: [{ id: 'a', ts: 1 }, { id: 'theirs', ts: 3 }], updated_at: 'T2' };
+        await M.push(); await flush();
+        ok('CAS: the upload names the copy it was made from', sent[0] && sent[0].at === 'T1');
+        ok('CAS: refused, it reads the newer copy and sends both devices\' workouts', !!sent[1] && sent[1].at === 'T2' && sent[1].ids === 'a,mine,theirs');
+        ok('CAS: and stops there', sent.length === 2);
+    }
+    {
+        const rows = [{ store_key: 'mc_workout_log_v1', data: [{ id: 'a', ts: 1 }], updated_at: '2026-11-02T18:00:00+00:00' }];
+        const { M, fetchCalls, store } = loadModule(new Set(), {}, [], rows);
+        await flush();
+        store['mc_workout_log_v1'] = JSON.stringify([{ id: 'a', ts: 1 }, { id: 'b', ts: 2 }]);
+        M.setAccessToken('t'); fetchCalls.length = 0; M.keepaliveFlush();
+        const c = fetchCalls.find(x => /store_key=eq.mc_workout_log_v1/.test(x.url));
+        ok('CAS: the goodbye upload is conditional too', !!c && c.init.method === 'PATCH' && c.init.keepalive === true && c.url.indexOf('updated_at=eq.2026-11-02T18%3A00%3A00%2B00%3A00') > 0);
+    }
+    {   // jsonb hands keys back in its own order: the same data is not news.
+        const log = [];
+        const { M, upserted } = loadModule(new Set(), {}, log,
+            [{ store_key: 'mc_body_v1', data: [{ id: 'a', ts: 1, w: 180 }], updated_at: 'T1' }],
+            { preStore: { mc_sync_owner_v1: 'u1', mc_body_v1: '[{"w":180,"ts":1,"id":"a"}]' } });
+        await flush();
+        ok('ORDER: a reordered copy is neither uploaded nor reloaded for', log.indexOf('reload') < 0 && upserted.indexOf('mc_body_v1') < 0);
     }
 
     console.log(fail ? `\ntest-mc-sync-runtime: ${fail} FAILED of ${pass + fail}` : `test-mc-sync-runtime: all ${pass} assertions passed`);

@@ -90,7 +90,7 @@
   font-variant-numeric:tabular-nums;letter-spacing:0.02em;
 }
 .mcs-timer-label{
-  font-size:var(--fs-sm);font-weight:700;color:var(--ink-6,#6b6459);
+  font-size:var(--fs-sm);font-weight:700;color:var(--muted,#8a8377);
   letter-spacing:0.1em;text-transform:uppercase;
 }
 /* Thin progress fill sits at the very bottom of the stat bar */

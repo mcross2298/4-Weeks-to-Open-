@@ -1589,6 +1589,7 @@
       '.ntx-hr-rail{display:flex;flex-direction:column;align-items:center;padding-top:5px;' +
         'border-right:1px dashed rgba(255,255,255,0.12);}' +
       '.ntx-hr-lbl{font-size:10px;font-weight:800;color:var(--muted2);white-space:nowrap;}' +
+      'html:not([data-theme="light"]) .ntx-hr-add{color:#a3a8f2 !important;}' +
       '.ntx-hr-add{margin-top:6px;width:26px;height:26px;border-radius:50%;border:1px solid var(--border2);' +
         'background:var(--surface2);color:var(--gold);font-size:17px;line-height:1;cursor:pointer;font-family:inherit;}' +
       '.ntx-hr-body{padding:4px 0 12px;display:flex;flex-direction:column;gap:6px;min-width:0;}' +

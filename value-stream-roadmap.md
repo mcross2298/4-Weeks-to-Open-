@@ -44,6 +44,21 @@ real training figure belongs in this file, a commit or a PR.
 | 19 | An app update reloaded a running conditioning workout on all 11 pages (#554). | A page answers `MC_SESSION_LIVE()`; `mc-sw-update.js` and `mc-sync.js` wait for it. | `test-mc-cond-update-hold.js` |
 | 20 | Sets logged on Strength & Supersets or a PMC split never marked the day trained: both pages open a workout in place, and the tracker quit when it saw no exercise and no day list. | The tracker waits on every page with the logger, and the streak, Stats and calendar also count days with saved sets. | `test-mc-trained-days.js` |
 | 21 | Reordering a half-finished week relabelled the finished days, so Home and the program list showed a workout you had not done. | `reorderWeek()` keeps every finished day's workout, on a reset too, and the sheet locks those rows. | `test-mc-program-progress.js`, `test-mc-reorder-done.js` |
+| 22 | A set you took back after a reload, or after the app was killed, came back: every page load used a new session id, so the untick never found the cloud's row. | One id per page per day, on every phone. | `test-mc-rehearsal.js`: `undo` |
+| 23 | A phone left open uploaded its old copy over sets the other phone had just synced. | `mc-sync.js` writes a row only if it still carries the `updated_at` it last read; if not, it reads, merges and tries again. The goodbye upload is conditional too. | `test-mc-rehearsal.js`: `phones`, `test-mc-sync-runtime.js` |
+| 24 | A tick taken back on bad signal still reached the cloud. | The set is queued first, and an untick removes the queued write. | `test-mc-rehearsal.js`: `offline` |
+| 25 | Opening last night's page the next morning ticked last night's sets for today. | Sets from the cloud are filed under the day they were done, and finished cards do not come back. | `test-mc-rehearsal.js`: `undo` |
+| 26 | Home offered "Resume last workout" for a workout just finished or discarded. | Finish and Discard mark the pointer dismissed, so the other phone's older copy cannot bring it back. | `test-mc-rehearsal.js`: `undo`, `discard` |
+| 27 | A discarded workout came back from the synced copy, kept its day in the streak, and never offered the restore its dialog promised. | Discard records an untick per set, takes the day mark back (`MC_LOG.markDay()`), and saves its restore copy. | `test-mc-rehearsal.js`: `discard`, `test-mc-sync-merge.js` |
+| 28 | A workout picked up on a second phone showed nothing ticked, and Finish there saved only that phone's sets. | Synced sets of today paint their rows. | `test-mc-rehearsal.js`: `pickup` |
+| 29 | Start and Continue on The Modality Matrix and the Hypertrophy Block opened the landing page, which has no workout. | `MC_PM_DATA.dayHref()`: a day with its own page opens there. | `test-mc-rehearsal.js`: `start` |
+| 30 | The Modality Matrix's conditioning day opened an empty card with no way on. | The card's contents show. | `test-mc-rehearsal.js`: `conditioning` |
+| 31 | A phone still showed the morning's news in the evening (one sync reload per visit), and reloaded for nothing when the same data came back in another key order. | At most one reload a minute, and only for data that differs. | `test-mc-sync-runtime.js` |
+| 32 | After Finish, the finished cards left an "in progress" entry on the calendar. | Only work done since Finish counts as in progress. | `test-mc-rehearsal.js`: `undo` |
+| 33 | In light, a finished workout's title, the calendar's days and the resume banner were close to invisible; about 40 more lines, dark and light, were under 4.5:1. | Fixed on 12 screens, and held at zero with training data loaded. | `check-readable.js` |
+
+Rows 22-33 came from the full rehearsal (2026-12-25): a made-up athlete's week on
+real pages, on one and two phones, with a stand-in cloud under the app's own sync.
 
 ## Rules to know before touching this
 
@@ -65,8 +80,19 @@ real training figure belongs in this file, a commit or a PR.
   Start stays above the nav (`check-home-hero.js`; the fixture has a streak now).
 - `currentDayFrom()` may be past the stored `cursor`, because rest passes on
   read. Code that asks "did finishing day N move the place" compares `cursor`.
+- `workout_logs.session_id` is `<page>|<day>` and the same on every phone. Never
+  make it per load: undo and discard find their rows by it.
+- Never upsert to `user_sync` without the row's `updated_at` as a condition
+  (`putRow()`). Nothing on the server may rewrite that column.
+- Link to a program day through `MC_PM_DATA.dayHref()`, never `href + '?day='`.
+- `tools/fake-cloud.js` serves the app's scripts with a `.localhost` name in place
+  of the live project's, so no test can reach the real database.
 
 ## Known and left
+
+- Deleting a workout from History removes it there and in Stats, but its sets stay
+  in the set log, so the day still counts in the streak and stays finished in the
+  program. Whether a delete should undo the day is the owner's call.
 
 - In a themed block the feature lifts change scheme every week, so most show no
   suggested load until a scheme comes round again. That is the decision above.
