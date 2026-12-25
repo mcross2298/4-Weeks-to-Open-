@@ -293,10 +293,11 @@
   window.MCActivity = {
     get: function () {
       var a = readAct();
-      var n = computeStreak(a.days);
+      var days = (window.MC_LOG && MC_LOG.trainedDays) ? MC_LOG.trainedDays(a.days) : (a.days || {});
+      var n = computeStreak(days);
       return { last: isResumable(a.last) ? a.last : null,
                streak: n, streakMode: lastMode, streakUnit: lastMode === 'calendar' ? 'day' : 'workout',
-               trainedToday: !!(a.days && a.days[dayKey()]) };
+               trainedToday: !!days[dayKey()] };
     },
     enableSessionLock:  function () { sessionActive = true;  syncLock(); },
     releaseSessionLock: function () { sessionActive = false; syncLock(); }
@@ -315,7 +316,9 @@
     // resume banner reads it). Deferred instead, off the shared "cards just
     // rendered" signal, exactly as mc-session.js has done since F3-1.
     if (!isWorkoutPage()) {
-      if (document.querySelector('.day-card') && window.MC_SCAN && MC_SCAN.subscribe) {
+      // cat-strength and cat-pmc open a workout in place with no day list
+      // either, so a page that carries the set logger waits as well.
+      if ((window.MCSetlogUtil || document.querySelector('.day-card')) && window.MC_SCAN && MC_SCAN.subscribe) {
         MC_SCAN.subscribe(function () { if (!inited && isWorkoutPage()) init(); });
         if (MC_SCAN.start) MC_SCAN.start();
       }

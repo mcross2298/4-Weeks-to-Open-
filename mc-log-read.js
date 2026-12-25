@@ -667,6 +667,29 @@
     });
     return best;
   }
+  // Every day with a saved set, from the set log: { "YYYY-MM-DD": set count }.
+  // The day mark (mc_activity.days) is written by the page you train on, and a
+  // page that misses it loses the day; the sets themselves are the evidence.
+  function setDays() {
+    var out = {}, store = {};
+    try { store = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}; } catch (e) {}
+    Object.keys(store).forEach(function (k) {
+      normalizeSessions(store[k]).forEach(function (s) {
+        var n = s.sets && typeof s.sets === 'object' ? Object.keys(s.sets).filter(function (sn) { return s.sets[sn]; }).length : 0;
+        if (n && ISO_DAY_RE.test(s.d)) out[s.d] = (out[s.d] || 0) + n;
+      });
+    });
+    return out;
+  }
+  // The days that count as trained: the marks, plus every day with a saved set
+  // or a finished workout. Read-only; nothing is written back.
+  function trainedDays(marks) {
+    var out = setDays();
+    Object.keys(out).forEach(function (d) { out[d] = true; });
+    Object.keys(marks || {}).forEach(function (d) { if (marks[d]) out[d] = true; });
+    readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
+    return out;
+  }
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
@@ -844,6 +867,8 @@
     window.MC_LOG.LOG_CAP = LOG_CAP;
     window.MC_LOG.sessionSets = sessionSets;
     window.MC_LOG.sessionOn = sessionOn;
+    window.MC_LOG.setDays = setDays;
+    window.MC_LOG.trainedDays = trainedDays;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }

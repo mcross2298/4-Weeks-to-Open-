@@ -229,6 +229,7 @@ shard_flagship() {
   # elsewhere. Needs a browser because the defect was in which KEYS the
   # arithmetic was handed, so it has to drive the real completion point.
   gate test-mc-pr-scope tools/test-mc-pr-scope.js "$URL"
+  gate test-mc-trained-days tools/test-mc-trained-days.js "$URL"
   # Restore fidelity (GO LIVE clean-room run, DEF-CR-01). A restored set
   # must show what the athlete PERFORMED, not what the program
   # prescribed. Two restore paths had drifted: mc-setlog.js's cloud

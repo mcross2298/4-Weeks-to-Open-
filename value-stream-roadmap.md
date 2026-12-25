@@ -42,6 +42,7 @@ real training figure belongs in this file, a commit or a PR.
 | 17 | Three sets over the old best counted as three PRs. | `MC_LOG.prLifts()`. | `test-mc-normal.js` |
 | 18 | The Sunday check-in counted UTC days over 7 x 24 hours. | New York days, Monday to Sunday (`week.mjs`). **Needs a `weekly-checkin` redeploy.** | `test-mc-push-route.js` |
 | 19 | An app update reloaded a running conditioning workout on all 11 pages (#554). | A page answers `MC_SESSION_LIVE()`; `mc-sw-update.js` and `mc-sync.js` wait for it. | `test-mc-cond-update-hold.js` |
+| 20 | Sets logged on Strength & Supersets or a PMC split never marked the day trained: both pages open a workout in place, and the tracker quit when it saw no exercise and no day list. | The tracker waits on every page with the logger, and the streak, Stats and calendar also count days with saved sets. | `test-mc-trained-days.js` |
 
 ## Rules to know before touching this
 
@@ -57,6 +58,8 @@ real training figure belongs in this file, a commit or a PR.
   old progress alone must not count, or the page would never update. It also sets
   `MC_SESSION_KEEPS` (`'all'` or `'steps'`) if a reload brings anything back:
   the update banner uses it to ask before a reload, and to say what it costs.
+- Which days count as trained is `MC_LOG.trainedDays(marks)`: the marks, days
+  with saved sets, and finished workouts. Never read `mc_activity.days` alone.
 - `currentDayFrom()` may be past the stored `cursor`, because rest passes on
   read. Code that asks "did finishing day N move the place" compares `cursor`.
 
