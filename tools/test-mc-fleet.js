@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* test-mc-fleet.js — what the 11-program rehearsal found and the owner decided
-   (value stream rows 36-43): every prescribed lift can be logged, a swap in a
+   (value stream rows 36-45): every prescribed lift can be logged, a swap in a
    superset holds, an edit is kept, a rest day is not a workout, a cardio day is
    finished by its own kind, and Home names a workout that exists.
 
@@ -164,6 +164,59 @@ const CASES = {
     await b.open('dashboard.html', 800);
     ok('the deload week shows its own size', await b.page.evaluate(() => { const d = MC_PM_DATA.program('mm').schedule.days.find((x) => x.id === 'p3-1'); return [MC_PM_DATA.daySize(d, 15).sets < d.sets / 1.5, MC_PM_DATA.daySize(d, 11).sets === d.sets]; }), [true, true]);
     ok('no page errors', a.errors.concat(b.errors), []);
+  },
+  // The four small ones left after the fleet run (value stream row 45).
+  async small() {
+    const a = await phone();
+    // an added set stays through a swap and its undo
+    await a.open('kitchen-sink.html?day=1', 1500);
+    const card0 = () => a.page.evaluate((u) => { const c = [...document.querySelectorAll(u)].filter((x) => x.querySelector('.mcl-strip'))[0]; return c.querySelectorAll('.mcl-row:not(.mcl-carried)').length; }, UNITS);
+    await tick(a, 0); const planned = await card0();
+    await run(a, (u) => { [...document.querySelectorAll(u)].filter((x) => x.querySelector('.mcl-strip'))[0].querySelector('[data-mcl-act="add"]').click(); }, UNITS);
+    ok('+ Set adds a row', await card0(), planned + 1);
+    const total = () => a.page.evaluate((u) => MCSetlogUtil.plannedSetCount([...document.querySelectorAll(u)].filter((x) => x.querySelector('.mcl-strip'))[0]), UNITS);
+    const before = await total();
+    await run(a, (u) => { const c = [...document.querySelectorAll(u)].filter((x) => x.querySelector('.mcl-strip'))[0]; c.setAttribute('data-mc-swap-name', 'Hack Squat'); MCSetlogUtil.rekeyCard(c); }, UNITS);
+    ok('and it is still there after a swap', await total(), before);
+    await run(a, (u) => { const c = [...document.querySelectorAll(u)].filter((x) => x.querySelector('.mcl-strip'))[0]; c.removeAttribute('data-mc-swap-name'); MCSetlogUtil.rekeyCard(c); }, UNITS);
+    ok('and after undoing it', await total(), before);
+
+    // a drop to another exercise gets its row
+    await a.open('s4-push.html', 1500);
+    await run(a, () => [...document.querySelectorAll('.tab')].find((t) => /W3/.test(t.textContent)).click());
+    ok('a drop to another exercise gets its own row', await a.page.evaluate(() => MCSetlogUtil.plannedSetCount([...document.querySelectorAll('.ex-card')].find((c) => /^Decline Push-Up/.test(c.querySelector('.ex-name').textContent)))), 4);
+
+    // one lift, two spellings
+    const set = (w) => ({ w: String(w), r: '8', t: 1 });
+    const b = await phone(ET('02'), {
+      mc_setlog_v1: JSON.stringify({ 'cat-strength|x-leg-press-calf-raises': [{ d: '2026-10-26', sets: { 1: set(200), 2: set(200) } }], 'cat-strength|x-leg-press': [{ d: '2026-10-26', sets: { 1: set(500) } }] }),
+      mc_workout_log_v1: JSON.stringify([{ id: 'cat-strength|a', pageId: 'cat-strength', name: 'Legs', date: '2026-10-26T18:00:00-05:00', sets: [{ name: 'Leg Press Calf Raises', key: 'x-leg-press-calf-raises', setNum: 1, weight: '200', reps: '8' }] }]),
+    });
+    await b.open('cat-strength.html', 1200);
+    ok('last time is found under the other spelling, and only for that lift', await b.page.evaluate(() => {
+      const h = MC_LOG.liftHistory(JSON.parse(localStorage.mc_setlog_v1), 'cat-strength|x-leg-press-calf-raise'); return [h.length, h[0].sets['1'].w];
+    }), [1, '200']);
+    ok('a heavier set under the other spelling is a PR, a lighter one is not', await b.page.evaluate(() => {
+      const pr = (w) => { const s = JSON.parse(localStorage.mc_setlog_v1); s['hv-block|x-leg-press-calf-raise'] = [{ d: '2026-11-02', sets: { 1: { w: String(w), r: '8', t: 2 } } }]; return MC_LOG.sessionSets(s, 'hv-block', '2026-11-02').map((x) => x.pr); };
+      return [pr(210), pr(190)];
+    }), [[true], [false]]);
+    ok('names that are different lifts stay apart', await b.page.evaluate(() => ['Leg Press', 'Triceps Dips', 'DB RDLs'].map(MC_LOG.liftKey)), ['leg press', 'tricep dip', 'db rdl']);
+
+    // a deleted workout stops counting as a trained day
+    const c = await phone(ET('02')); await c.open('5on-2off.html?day=1', 1500); await tick(c, 0); await finish(c);
+    const day = () => c.page.evaluate(() => !!MC_LOG.trainedDays((JSON.parse(localStorage.mc_activity || '{}')).days)['2026-11-02']);
+    const del = () => c.page.evaluate(() => { deleteFinished(MC_LOG.readAllWorkouts()[0].id); commitPending(); });
+    await c.open('workout-logs.html', 900); ok('a finished day counts', await day(), true);
+    await del(); ok('deleted, it does not', await day(), false);
+    ok('its sets still feed last time', await c.page.evaluate(() => Object.keys(JSON.parse(localStorage.mc_setlog_v1)).length > 0), true);
+    await c.open('kitchen-sink.html?day=1', 1500); await tick(c, 0); await c.open('workout-logs.html', 900);
+    ok('training again that day counts', await day(), true);
+    const e = await phone(ET('02')); await e.open('5on-2off.html?day=1', 1500); await tick(e, 0); await finish(e);
+    await e.open('kitchen-sink.html?day=1', 1500); await tick(e, 0); await finish(e);
+    await e.open('workout-logs.html', 900);
+    await e.page.evaluate(() => { deleteFinished(MC_LOG.readAllWorkouts()[0].id); commitPending(); });
+    ok('one of two deleted: the day still counts', await e.page.evaluate(() => !!MC_LOG.trainedDays((JSON.parse(localStorage.mc_activity || '{}')).days)['2026-11-02']), true);
+    ok('no page errors', a.errors.concat(b.errors, c.errors, e.errors), []);
   },
   // Home and the landing name the workout after the one last finished.
   async next() {

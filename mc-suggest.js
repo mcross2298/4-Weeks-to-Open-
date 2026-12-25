@@ -289,7 +289,7 @@
   // there is one implementation, not a second copy that can drift from it.
   function completedSessions(exId) {
     var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
-    var hist = store()[historyKey(exId)] || [];
+    var all = store(), hist = (L && L.liftHistory) ? L.liftHistory(all, historyKey(exId)) : (all[historyKey(exId)] || []);
     if (L && L.normalizeSessions) hist = L.normalizeSessions(hist);
     var today = (L && L.dayKey) ? L.dayKey()
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });

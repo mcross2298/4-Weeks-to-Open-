@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4325
-     mc-classify.js @ line 5015
-     mc-suggest.js @ line 5151
-     mc-chart.js @ line 5820
-     mc-exercise-trends.js @ line 6107
-     mc-cues-data.js @ line 6450
-     mc-cues.js @ line 6600
-     mc-rep-progress.js @ line 6690
-     mc-superset-hop.js @ line 6837
+     mc-session.js @ line 4341
+     mc-classify.js @ line 5031
+     mc-suggest.js @ line 5167
+     mc-chart.js @ line 5836
+     mc-exercise-trends.js @ line 6123
+     mc-cues-data.js @ line 6469
+     mc-cues.js @ line 6619
+     mc-rep-progress.js @ line 6709
+     mc-superset-hop.js @ line 6856
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -963,9 +963,18 @@ try {
     } catch (e) {}
   }
 
+  // This lift's sessions on this page, whichever way its name is spelled.
+  function histOf(exId) {
+    var L = _mcLog(), all = st();
+    return (L && L.liftHistory) ? L.liftHistory(all, ek(exId)) : (all[ek(exId)] || []);
+  }
+  function liftKey(n) {
+    var L = _mcLog();
+    return (L && L.liftKey) ? L.liftKey(n) : String(n || '').trim().toLowerCase();
+  }
   function lsess(exId) {
     var k = ek(exId);
-    var sess = (st()[k] || [])[0] || null;
+    var sess = histOf(exId)[0] || null;
     var mine = _recent.filter(function (r) { return r.k === k; });
     if (!mine.length) return sess;
     var d = mine[mine.length - 1].d;
@@ -995,7 +1004,7 @@ try {
   function lastLike(exId, sn, scheme) {
     var L = _mcLog(), sess = lsess(exId);
     if (!sess || sess.d === dayStamp() || !scheme || !L || !L.schemeKey) return lset(exId, sn);
-    var want = L.schemeKey(scheme), hist = st()[ek(exId)] || [];
+    var want = L.schemeKey(scheme), hist = histOf(exId);
     for (var i = 0; i < hist.length; i++) {
       var got = L.sessionScheme(hist[i]);
       if (!got || got === want) return (hist[i].sets && hist[i].sets[String(sn)]) || null;
@@ -1022,9 +1031,9 @@ try {
   function bestBefore(exId) {
     // The lift, not the page: the same exercise logged on another program
     // counts, so a real jump on a lift trained elsewhere is not an outlier.
-    var d = dayStamp(), all = st(), tail = '|' + exId, best = 0;
+    var d = dayStamp(), all = st(), want = liftKey(exId), best = 0;
     Object.keys(all).forEach(function (key) {
-      if (key.slice(-tail.length) !== tail) return;
+      if (liftKey(key.slice(key.indexOf('|') + 1)) !== want) return;
       var hist = all[key];
       (Array.isArray(hist) ? hist : []).forEach(function (sess) {
         if (!sess || sess.d === d || !sess.sets || typeof sess.sets !== 'object') return;
@@ -1039,7 +1048,7 @@ try {
   function prCheck(exId, sn, wVal) {
     var w = parseFloat(wVal);
     if (!(w > 0)) return null;
-    var d = dayStamp(), hist = st()[ek(exId)], prev = null, today = 0;
+    var d = dayStamp(), hist = histOf(exId), prev = null, today = 0;
     (Array.isArray(hist) ? hist : []).forEach(function (sess) {
       if (!sess || sess.d === d || !sess.sets || typeof sess.sets !== 'object') return;
       Object.keys(sess.sets).forEach(function (k) {
@@ -1171,7 +1180,7 @@ try {
       all.forEach(function (e) {
         var sets = (L && L.readSets) ? L.readSets(e) : [];
         sets.forEach(function (x) {
-          var w = parseFloat(x.w), n = String(x.name || '').trim().toLowerCase();
+          var w = parseFloat(x.weight), n = liftKey(x.name);
           if (!n || !isFinite(w) || w <= 0 || w > 5000) return;
           if (!_maxByName[n] || w > _maxByName[n]) _maxByName[n] = w;
         });
@@ -1180,8 +1189,8 @@ try {
     return _maxByName;
   }
   function allTimeMax(exId, name) {
-    var best = maxByName()[String(name || '').trim().toLowerCase()] || 0;
-    var hist = st()[ek(exId)] || [];
+    var best = maxByName()[liftKey(name)] || 0;
+    var hist = histOf(exId);
     (Array.isArray(hist) ? hist : []).forEach(function (sess) {
       if (!sess || !sess.sets) return;
       Object.keys(sess.sets).forEach(function (k) {
@@ -1888,6 +1897,9 @@ try {
     // row, and a "(15 sec break)" became a 15-rep target.
     m = hay.match(/(\d+)\s*[x×]\s*drops?\b/i);
     if (m) return finish('AMRAP', parseInt(m[1], 10));
+    // "3 sets to failure drop regular push-up failure": the drop is another
+    // exercise, to failure. One row.
+    if (/\bdrop\s+[a-z][a-z -]*\bfailure\s*$/i.test(sets || '')) return finish('AMRAP', 0);
     return { is: false, drops: [] };
   }
   // Strip the trailing drop clause (whichever of the four notations matched)
@@ -2137,6 +2149,10 @@ try {
     return 0;
   }
 
+  // An added set belongs to the exercise's place in the workout, so it is kept
+  // under the original lift: a swap, and its undo, both still show it.
+  function addIdOf(card, exId) { return preSwapIdOf(card) || exId; }
+
   function planFor(card, setsStr) {
     if (setsStr == null) setsStr = setsOf(card);
     var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
@@ -2159,7 +2175,7 @@ try {
     // Both flow through `total`, so the row list, the counter and Finish's
     // denominator (plannedSetCount) all agree from this one place.
     var adj = {}, exId = '';
-    try { exId = exIdOf(card); adj = adjFor(exId); } catch (e) { adj = {}; }
+    try { exId = exIdOf(card); adj = { skip: adjFor(exId).skip, add: adjFor(addIdOf(card, exId)).add }; } catch (e) { adj = {}; }
     var added = 0, skipped = false;
     if (adj.skip) {
       skipped = true;
@@ -3219,18 +3235,18 @@ try {
       var b = e.target.closest('[data-mcl-act]');
       if (!b) return;
       e.stopPropagation(); e.preventDefault();
-      var a = adjFor(exId), act = b.dataset.mclAct;
+      var addId = addIdOf(card, exId), a = adjFor(addId), act = b.dataset.mclAct;
       if (act === 'replace' || act === 'reorder') {
         var ca = window.MC_CARD_ACTIONS;
         if (ca && ca[act]) ca[act](card);
         return;
       }
-      if (act === 'add') setAdj(exId, { add: (a.add || 0) + 1 });
+      if (act === 'add') setAdj(addId, { add: (a.add || 0) + 1 });
       else if (act === 'remove') {
         // never remove a row that has a set logged on it
         var lastRow = card.querySelector('#mclr-' + cid + '-' + n);
         if (lastRow && lastRow.querySelector('.mcl-ck.done')) return;
-        setAdj(exId, { add: Math.max(0, (a.add || 0) - 1) });
+        setAdj(addId, { add: Math.max(0, (a.add || 0) - 1) });
       }
       else if (act === 'skip') setAdj(exId, { skip: true });
       else if (act === 'unskip') setAdj(exId, { skip: false });
@@ -5439,7 +5455,7 @@ try {
   // there is one implementation, not a second copy that can drift from it.
   function completedSessions(exId) {
     var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
-    var hist = store()[historyKey(exId)] || [];
+    var all = store(), hist = (L && L.liftHistory) ? L.liftHistory(all, historyKey(exId)) : (all[historyKey(exId)] || []);
     if (L && L.normalizeSessions) hist = L.normalizeSessions(hist);
     var today = (L && L.dayKey) ? L.dayKey()
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -6167,7 +6183,10 @@ try {
     return (L && L.readWorkoutLog) ? L.readWorkoutLog() : [];
   }
 
-  function norm(s) { return String(s || '').trim().toLowerCase(); }
+  function norm(s) {
+    var L = typeof window !== 'undefined' ? window.MC_LOG : null;
+    return L && L.liftKey ? L.liftKey(s) : String(s || '').trim().toLowerCase();
+  }
 
   // one point per finished session that contains this exercise
   function seriesFor(name) {

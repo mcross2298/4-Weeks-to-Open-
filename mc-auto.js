@@ -178,7 +178,7 @@
   function undo(actId, tap) {
     var st = store(), r = st[actId], now = Date.now(), M = L();
     if (!r || r.undoneAt) return null;
-    if (M && M.deleteWorkouts) M.deleteWorkouts([r.ref]);
+    if (M && M.deleteWorkouts) M.deleteWorkouts([r.ref], true);
     unbankDay(r);
     var daily = read(DAILY, {});
     if (r.dailyKey && r.daily && !daily[r.dailyKey]) {

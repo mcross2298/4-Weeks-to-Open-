@@ -305,6 +305,7 @@
     }), { labels: true, height: 120, highlight: 5 });
   }
 
+  function lk(n) { return (window.MC_LOG && MC_LOG.liftKey) ? MC_LOG.liftKey(n) : String(n || ''); }
   function renderPRs(all) {
     var host = document.getElementById('prCard');
     if (!host) return;
@@ -313,8 +314,8 @@
       var by = {};
       setsOf(e).forEach(function (s) {
         if (!s.pr) return;
-        var p = by[s.name];
-        if (!p) prs.push(p = by[s.name] = { name: s.name, weight: s.weight, reps: s.reps, date: e.date });
+        var k = lk(s.name), p = by[k];
+        if (!p) prs.push(p = by[k] = { name: s.name, weight: s.weight, reps: s.reps, date: e.date });
         else if (parseFloat(s.weight) > parseFloat(p.weight)) { p.weight = s.weight; p.reps = s.reps; }
       });
     });
@@ -375,7 +376,8 @@
     var best = {};
     try {
       (JSON.parse(localStorage.getItem('mc_max_v1') || '[]') || []).forEach(function (m) {
-        if (!best[m.exercise] || m.weight > best[m.exercise].weight) best[m.exercise] = m;
+        var k = lk(m.exercise);
+        if (!best[k] || m.weight > best[k].weight) best[k] = m;
       });
     } catch (e) {}
     var rows = Object.keys(best).map(function (k) { return best[k]; })
@@ -476,7 +478,8 @@
     wk.entries.forEach(function (e) {
       setsOf(e).forEach(function (s) {
         var w = parseFloat(s.weight) || 0;
-        if (s.pr && (!by[s.name] || w > by[s.name].w)) by[s.name] = { name: s.name, w: w, reps: s.reps, e: e };
+        var k = lk(s.name);
+        if (s.pr && (!by[k] || w > by[k].w)) by[k] = { name: s.name, w: w, reps: s.reps, e: e };
       });
     });
     return Object.keys(by).map(function (k) {
@@ -484,7 +487,7 @@
       p.best = 0;
       all.forEach(function (e) {
         if (new Date(e.date || 0).getTime() >= at) return;
-        setsOf(e).forEach(function (s) { if (s.name === k) p.best = Math.max(p.best, parseFloat(s.weight) || 0); });
+        setsOf(e).forEach(function (s) { if (lk(s.name) === k) p.best = Math.max(p.best, parseFloat(s.weight) || 0); });
       });
       return p;
     });

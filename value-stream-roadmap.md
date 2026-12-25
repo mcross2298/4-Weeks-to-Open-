@@ -77,6 +77,7 @@ real training figure belongs in this file, a commit or a PR.
 | 42 | Home showed week 1's sets and minutes in a lighter week, and 0 / 0 / — on a conditioning day. | This week's own size, a deload's as built. A conditioning day shows no size. | `test-mc-gen-schedules.js`, `test-mc-fleet.js`: `days` |
 | 43 | Program pages in light had pale text on cream (as low as 1.1:1), grey on tinted headers in dark, and hints and notes at 10-12px. Program lists, week labels and hints said things the page did not do. | Fixed on the opened workouts and landings of every program; the labels match what is offered. | `check-contrast.js`, `check-touch-targets.js` |
 | 44 | A workout finished and then done again the same day took over the first one's set numbers, so discarding the second also deleted the first's cloud rows. The repeat is now its own run (`~r2` on the set's tag, `runTag()` in `mc-setlog.js`). Held by the `again` case in `test-mc-one-workout.js`. Found in the 11-program rerun, with text dimmed by `opacity`, which the contrast gate does not measure. | Shipped | Shipped |
+| 45 | Small ones left after the fleet run: a "+ Set" vanished when that lift was swapped; Push week 3's drop to a regular push-up had no row; about 100 lifts are written both "Raise" and "Raises", so last time, PRs, all-time max and History split; a deleted workout's day still counted in the streak. | An added set belongs to the lift's place, so a swap and its undo keep it (`addIdOf()`). A drop to another lift gets one row. Readers compare `MC_LOG.liftKey()` and `liftHistory()`; no stored name or key is changed. `deleteWorkouts()` takes the day back unless something else was done that day; the sets still feed last time. "Show max weight" read a field finished workouts do not have, and now counts them. | `test-mc-fleet.js`: `small` |
 
 Rows 35-43 came from the fleet rehearsal (2026-12-25): three workouts per split in
 all 11 programs, one made-up athlete each.
@@ -119,14 +120,13 @@ real pages, on one and two phones, with a stand-in cloud under the app's own syn
   knows its order (`window.MC_NEXT_WORKOUT`), and read by `MC_LOG.nextAfter()`.
 - PSU's chart prescribes sets and reps, never pounds (owner, 2026-12-25). Its 133
   preset weights were past lifts; a weight comes from the athlete's own sets.
+- Never compare lift names or history keys with `===`: use `MC_LOG.liftKey()`.
 - A program day's size is `MC_PM_DATA.daySize(day, week)`, never `day.sets`.
 - `tools/fake-cloud.js` serves the app's scripts with a `.localhost` name in place
   of the live project's, so no test can reach the real database.
 
 ## Known and left
 
-- Deleting a workout from History makes its program day not done, but its sets stay
-  in the set log, so that date still counts in the streak.
 - Bro Split's "Leg Press (high and wide)" reads "10, 10 / 10, 10", which could mean
   two sets or four. It gets two.
 - Week-tab captions ("Tempo", "Superset") are 11px: at 13 they do not fit five tabs.

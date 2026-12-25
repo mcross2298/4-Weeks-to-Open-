@@ -61,7 +61,10 @@
     return (L && L.readWorkoutLog) ? L.readWorkoutLog() : [];
   }
 
-  function norm(s) { return String(s || '').trim().toLowerCase(); }
+  function norm(s) {
+    var L = typeof window !== 'undefined' ? window.MC_LOG : null;
+    return L && L.liftKey ? L.liftKey(s) : String(s || '').trim().toLowerCase();
+  }
 
   // one point per finished session that contains this exercise
   function seriesFor(name) {
