@@ -119,6 +119,8 @@ node tools/test-mc-day-key.js          # dated set-log day key + the legacy-labe
 # CI runs them through tools/ci-browser-gates.sh <shard> <url> (6 parallel shards + 3 for the minified tree; `all` runs every full-tree one)
 node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys name the exercise, not its position (Phase 2.1, EN-1/EN-8); whole-name keys, readable History, planned-load prefill (R4)
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
+node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
+node tools/test-mc-reorder-done.js http://localhost:8080       # reordering a half-finished week keeps every finished day's workout: arrows, drag, Reset (value stream row 21)
 node tools/test-mc-overlay-stack.js http://localhost:8080      # two surfaces at once: hop buffer vs Finish sheet, nav vs Session Complete, row tap vs hop (collision review)
 node tools/test-mc-setlog-concurrency.js http://localhost:8080  # two-tab set-log durability (FIX-01, L-01)
 node tools/test-mc-store-resilience.js http://localhost:8080    # corrupt-store shapes, 5 pages (FIX-04, L-03)

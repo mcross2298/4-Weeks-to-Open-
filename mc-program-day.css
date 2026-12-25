@@ -247,6 +247,7 @@ html[data-theme="light"] .mdh-art-glyph.is-line{color:var(--mdh-accent);}
   background:rgba(255,255,255,0.03);
 }
 .mpm-row.is-dragging{opacity:0.45;}
+.mpm-row-done{font-size:var(--fs-sm,13px);font-weight:700;color:#a8a196;flex-shrink:0;}
 .mpm-row-grip{color:#59534b;font-size:var(--fs-lg,15px);cursor:grab;flex-shrink:0;}
 .mpm-row-ico{font-size:17px;flex-shrink:0;}
 .mpm-row-name{
@@ -327,6 +328,7 @@ html[data-theme="light"] .mpm-row{
 }
 html[data-theme="light"] .mpm-row-name{color:#1c1a17;}
 html[data-theme="light"] .mpm-row-grip{color:#a09789;}
+html[data-theme="light"] .mpm-row-done{color:#1c1a17;}
 html[data-theme="light"] .mpm-move{
   background:rgba(28,26,23,0.04);border-color:rgba(28,26,23,0.12);color:#3f3a33;
 }

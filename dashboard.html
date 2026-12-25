@@ -2051,6 +2051,9 @@ document.getElementById('flagCount').textContent=document.querySelectorAll('#fla
       sub.textContent="Don't break the chain"; sub.className='ms-sub';
       badge.textContent='KEEP ALIVE'; badge.className='ms-badge';
     }
+    // On a short phone the strip above the day card pushed Start off the screen.
+    const hero=document.querySelector('#scr-dashboard .hero-wrap');
+    if(innerHeight<740&&hero) hero.after(strip);
     strip.classList.add('show');
   } else {
     strip.classList.remove('show');

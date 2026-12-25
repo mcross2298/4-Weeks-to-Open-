@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 208
-     mc-strain.js @ line 1078
-     mc-finish.js @ line 1393
-     mc-supabase.js @ line 2427
-     mc-sync.js @ line 3539
-     mc-biometric.js @ line 4880
-     program-overrides.js @ line 4984
-     mc-hints.js @ line 6030
-     mc-card-actions.js @ line 6158
-     program-manager.js @ line 7401
-     mc-live-tracker.js @ line 9295
+     mc-strain.js @ line 1103
+     mc-finish.js @ line 1418
+     mc-supabase.js @ line 2452
+     mc-sync.js @ line 3564
+     mc-biometric.js @ line 4905
+     program-overrides.js @ line 5009
+     mc-hints.js @ line 6055
+     mc-card-actions.js @ line 6183
+     program-manager.js @ line 7426
+     mc-live-tracker.js @ line 9320
 */
 
 /* ---- mc-replace.js ---- */
@@ -874,6 +874,29 @@ try {
     });
     return best;
   }
+  // Every day with a saved set, from the set log: { "YYYY-MM-DD": set count }.
+  // The day mark (mc_activity.days) is written by the page you train on, and a
+  // page that misses it loses the day; the sets themselves are the evidence.
+  function setDays() {
+    var out = {}, store = {};
+    try { store = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}; } catch (e) {}
+    Object.keys(store).forEach(function (k) {
+      normalizeSessions(store[k]).forEach(function (s) {
+        var n = s.sets && typeof s.sets === 'object' ? Object.keys(s.sets).filter(function (sn) { return s.sets[sn]; }).length : 0;
+        if (n && ISO_DAY_RE.test(s.d)) out[s.d] = (out[s.d] || 0) + n;
+      });
+    });
+    return out;
+  }
+  // The days that count as trained: the marks, plus every day with a saved set
+  // or a finished workout. Read-only; nothing is written back.
+  function trainedDays(marks) {
+    var out = setDays();
+    Object.keys(out).forEach(function (d) { out[d] = true; });
+    Object.keys(marks || {}).forEach(function (d) { if (marks[d]) out[d] = true; });
+    readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
+    return out;
+  }
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
@@ -1051,6 +1074,8 @@ try {
     window.MC_LOG.LOG_CAP = LOG_CAP;
     window.MC_LOG.sessionSets = sessionSets;
     window.MC_LOG.sessionOn = sessionOn;
+    window.MC_LOG.setDays = setDays;
+    window.MC_LOG.trainedDays = trainedDays;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }
@@ -9587,10 +9612,11 @@ try {
   window.MCActivity = {
     get: function () {
       var a = readAct();
-      var n = computeStreak(a.days);
+      var days = (window.MC_LOG && MC_LOG.trainedDays) ? MC_LOG.trainedDays(a.days) : (a.days || {});
+      var n = computeStreak(days);
       return { last: isResumable(a.last) ? a.last : null,
                streak: n, streakMode: lastMode, streakUnit: lastMode === 'calendar' ? 'day' : 'workout',
-               trainedToday: !!(a.days && a.days[dayKey()]) };
+               trainedToday: !!days[dayKey()] };
     },
     enableSessionLock:  function () { sessionActive = true;  syncLock(); },
     releaseSessionLock: function () { sessionActive = false; syncLock(); }
@@ -9609,7 +9635,9 @@ try {
     // resume banner reads it). Deferred instead, off the shared "cards just
     // rendered" signal, exactly as mc-session.js has done since F3-1.
     if (!isWorkoutPage()) {
-      if (document.querySelector('.day-card') && window.MC_SCAN && MC_SCAN.subscribe) {
+      // cat-strength and cat-pmc open a workout in place with no day list
+      // either, so a page that carries the set logger waits as well.
+      if ((window.MCSetlogUtil || document.querySelector('.day-card')) && window.MC_SCAN && MC_SCAN.subscribe) {
         MC_SCAN.subscribe(function () { if (!inited && isWorkoutPage()) init(); });
         if (MC_SCAN.start) MC_SCAN.start();
       }

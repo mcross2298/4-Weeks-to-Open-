@@ -192,7 +192,9 @@
   // Anything else would make a reorder invisible or a phase unreachable.
   function orderForWeek(rec, week) {
     var o = rec.weekOrder && rec.weekOrder[String(week)];
-    if (o && o.length) return o;
+    return o && o.length ? o : authoredOrder(rec, week);
+  }
+  function authoredOrder(rec, week) {
     var ph = phaseForWeek(rec, week);
     if (ph && ph.order.length) return ph.order;
     return rec.order;
@@ -404,16 +406,35 @@
   // their new order; stored per-week so other weeks keep the program order.
   // Passing an order equal to the program order clears the override rather
   // than storing a redundant copy that would drift if the program changes.
+  // A finished day keeps the workout it was finished as, for a reset too: the
+  // open days take the asked order around it.
   function reorderWeek(progId, weekNum, order, def) {
     var rec = get(progId, def);
-    if (!order || !order.length) {
-      delete rec.weekOrder[String(weekNum)];
-    } else if (order.join('\u0000') === rec.order.join('\u0000')) {
+    var authored = authoredOrder(rec, weekNum), was = orderForWeek(rec, weekNum);
+    var kept = finishedSlots(rec, weekNum);
+    order = (order && order.length ? order : authored).slice();
+    kept.forEach(function (i) {
+      var at = order.indexOf(was[i]);
+      if (at >= 0) order.splice(at, 1);
+    });
+    kept.forEach(function (i) { order.splice(i, 0, was[i]); });   // lowest slot first
+    if (order.join('\u0000') === authored.join('\u0000')) {
       delete rec.weekOrder[String(weekNum)];
     } else {
       rec.weekOrder[String(weekNum)] = order.slice();
     }
     return save(progId, rec);
+  }
+
+  // Which slots of a week's order are already finished (0-based, ascending).
+  function finishedSlots(rec, weekNum) {
+    var first = (weekNum - 1) * rec.perWeek + 1, slot = 0, out = [];
+    for (var d = first; d < first + rec.perWeek; d++) {
+      if (isRest(rec, d)) continue;
+      if (isComplete(rec, d) && workoutFor(rec, d) != null) out.push(slot);
+      slot++;
+    }
+    return out;
   }
 
   function restVaries(rec) {
@@ -717,6 +738,7 @@
     uncomplete: uncomplete,
     setCursor: setCursor,
     reorderWeek: reorderWeek,
+    finishedSlots: finishedSlots,
     setRest: setRest,
     restart: restart,
     stats: stats

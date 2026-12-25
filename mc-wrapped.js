@@ -116,7 +116,7 @@
     // on neither counts nor breaks a run — so a Mon-Fri athlete's best is not
     // capped at 5 here while Home shows 20. With no established pattern it
     // falls back to consecutive calendar days, and says so in its unit.
-    var days = act.days || {};
+    var days = (window.MC_LOG && MC_LOG.trainedDays) ? MC_LOG.trainedDays(act.days) : (act.days || {});
     var pattern = null;
     try { if (window.MCBridge && MCBridge.likelyTrainingDays) pattern = MCBridge.likelyTrainingDays(); } catch (e) {}
     var CODES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

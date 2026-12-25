@@ -6,6 +6,7 @@
 
      • mc_workout_log_v1 — finished sessions (date, name, sets, prs, duration)
      • mc_daily_v1       — live per-day sessions (logged before "Finish")
+     • mc_setlog_v1      — days with saved sets and neither of the above
 
    A day with a *finished* workout is a "completed day" and is painted with
    green diagonal slashes. Days that only have a live/in-progress session get a
@@ -83,6 +84,11 @@
     liveSessions().forEach(function (e) {
       if (!e || !e.date) return;
       bucket(e.date).live.push(e);   // mc_daily_v1 already stores local YYYY-MM-DD
+    });
+    var sets = (window.MC_LOG && MC_LOG.setDays) ? MC_LOG.setDays() : {};
+    Object.keys(sets).forEach(function (d) {
+      var b = bucket(d);
+      if (!b.finished.length && !b.live.length) b.live.push({ program: 'Sets logged', doneSets: sets[d] });
     });
     return byDay;
   }
@@ -185,7 +191,7 @@
         '<div class="cal-legend">' +
           '<span class="cal-lg">Fewer sets <i class="cal-lg-heat cal-h1"></i><i class="cal-lg-heat cal-h2"></i>' +
             '<i class="cal-lg-heat cal-h3"></i><i class="cal-lg-heat cal-h4"></i> More</span>' +
-          '<span class="cal-lg"><i class="cal-lg-dot"></i>In progress</span>' +
+          '<span class="cal-lg"><i class="cal-lg-dot"></i>Not finished</span>' +
         '</div>' +
         '<div class="cal-detail" id="calDetail"></div>' +
       '</div>';
@@ -280,11 +286,11 @@
           '<div class="cal-log cal-log-live">' +
             '<div class="cal-log-head">' +
               '<span class="cal-log-name">' + esc(e.program || e.pid || 'Session') + '</span>' +
-              '<span class="cal-log-time cal-live-badge">In progress</span>' +
+              '<span class="cal-log-time cal-live-badge">' + (selKey === todayKey ? 'In progress' : 'Not finished') + '</span>' +
             '</div>' +
             '<div class="cal-log-tags">' +
-              '<span class="cal-tag">' + (e.doneSets || 0) + ' sets</span>' +
-              '<span class="cal-tag gold">' + (e.pct || 0) + '% complete</span>' +
+              '<span class="cal-tag">' + (e.doneSets || 0) + ' set' + (e.doneSets === 1 ? '' : 's') + '</span>' +
+              (e.pct == null ? '' : '<span class="cal-tag gold">' + e.pct + '% complete</span>') +
             '</div>' +
           '</div>';
       });

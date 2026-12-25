@@ -161,27 +161,42 @@
 
   // ---- reorder days --------------------------------------------------------
 
+  // The next slot in a direction that holds an unfinished day, or -1.
+  function openSlot(done, n, i, dir) {
+    for (var j = i + dir; j >= 0 && j < n; j += dir) if (done.indexOf(j) < 0) return j;
+    return -1;
+  }
+
   function reorderHtml(cfg) {
     var P = window.MC_PROGRAM_PROGRESS;
     var rec = cfg.rec;
     var week = cfg.week || 1;
     var order = P.orderForWeek(rec, week);
+    var done = P.finishedSlots(rec, week);
     var rows = order.map(function (id, i) {
       var meta = (typeof cfg.dayMeta === 'function' ? cfg.dayMeta(id) : null) || {};
+      if (done.indexOf(i) >= 0) {
+        return '<li class="mpm-row is-done" data-id="' + escapeHtml(id) + '">' +
+          '<span class="mpm-row-ico" aria-hidden="true">' + escapeHtml(meta.icon || '🏋️') + '</span>' +
+          '<span class="mpm-row-name">' + escapeHtml(meta.title || id) + '</span>' +
+          '<span class="mpm-row-done">✓ Done</span></li>';
+      }
       return '<li class="mpm-row" draggable="true" data-id="' + escapeHtml(id) + '" data-i="' + i + '">' +
         '<span class="mpm-row-grip" aria-hidden="true">⠿</span>' +
         '<span class="mpm-row-ico" aria-hidden="true">' + escapeHtml(meta.icon || '🏋️') + '</span>' +
         '<span class="mpm-row-name">' + escapeHtml(meta.title || id) + '</span>' +
         '<span class="mpm-row-btns">' +
         '<button type="button" class="mpm-move" data-dir="-1" data-i="' + i + '"' +
-        (i === 0 ? ' disabled' : '') + ' aria-label="Move ' + escapeHtml(meta.title || id) + ' up">▲</button>' +
+        (openSlot(done, order.length, i, -1) < 0 ? ' disabled' : '') + ' aria-label="Move ' + escapeHtml(meta.title || id) + ' up">▲</button>' +
         '<button type="button" class="mpm-move" data-dir="1" data-i="' + i + '"' +
-        (i === order.length - 1 ? ' disabled' : '') + ' aria-label="Move ' + escapeHtml(meta.title || id) + ' down">▼</button>' +
+        (openSlot(done, order.length, i, 1) < 0 ? ' disabled' : '') + ' aria-label="Move ' + escapeHtml(meta.title || id) + ' down">▼</button>' +
         '</span></li>';
     }).join('');
 
     return '<div class="mc-sheet-title">Reorder days &middot; Week ' + week + '</div>' +
-      '<p class="mpm-note">Drag a day, or use the arrows. Only this week changes.</p>' +
+      '<p class="mpm-note">' + (done.length >= order.length
+        ? 'Every day this week is done, so there is nothing left to move.'
+        : 'Drag a day, or use the arrows. Only this week changes.' + (done.length ? ' Finished days stay put.' : '')) + '</p>' +
       '<ul class="mpm-list">' + rows + '</ul>' +
       '<div class="mpm-row-actions">' +
       '<button type="button" class="mc-item mpm-item mpm-reset" data-mpm-act="reorder-reset">Reset to program order</button>' +
@@ -254,8 +269,8 @@
       var i = parseInt(mv.getAttribute('data-i'), 10);
       var dir = parseInt(mv.getAttribute('data-dir'), 10);
       var order = P.orderForWeek(cfg.rec, cfg.week).slice();
-      var j = i + dir;
-      if (j < 0 || j >= order.length) return;
+      var j = openSlot(P.finishedSlots(cfg.rec, cfg.week), order.length, i, dir);
+      if (j < 0) return;
       var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
       applyOrder(cfg, order);
     };

@@ -98,9 +98,8 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function trainingDays(all) {
-    var days = {};
     var a = activity();
-    Object.keys(a.days || {}).forEach(function (k) { if (a.days[k]) days[k] = true; });
+    var days = (window.MC_LOG && MC_LOG.trainedDays) ? MC_LOG.trainedDays(a.days) : Object.assign({}, a.days);
     (all || []).forEach(function (e) {
       var d = new Date(e && e.date || NaN);
       if (!isNaN(d)) days[dayKeyOf(d)] = true;
