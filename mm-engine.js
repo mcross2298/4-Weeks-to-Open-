@@ -73,14 +73,20 @@
   function renderExercise(ex, dIdx, eIdx){
     var wd = ex.w[currentWeek];
     var tag = wd.tag;
-    var note = wd.note;
+    var note = wd.note, restText = wd.rest, wk5 = "";
     // ── Superset-week contingency ──────────────────────────────────────
     // The final theme week (W5) is superset-dominant, so a tri-set defeats the
     // logic. Collapse the Pos 3–5 tri-set: Ex 3 (eIdx 2) runs STANDALONE while
     // Ex 4–5 pair as the superset. Render-only — blueprint data is unchanged.
     if(currentWeek === WEEK_THEMES.length - 1 && wd.tag === "TRI-SET"){
       if(eIdx === 2){ tag = null; note = "SUPERSET WEEK — run STANDALONE (tri-set collapses; Ex 4–5 pair as the superset) · " + note; }
-      else { tag = "SUPERSET"; }
+      else {
+        tag = "SUPERSET";
+        // Ex 6-7 are the next cards and a superset of their own; without a name
+        // for this pair mc-group-split.js joined all four into one.
+        wk5 = ' data-mc-group="wk5"';
+        restText = String(wd.rest||"").replace(/tri-set/i, "superset");
+      }
     }
     var isSS = tag === "SUPERSET";
     var isTS = tag === "TRI-SET";
@@ -124,7 +130,7 @@
 
     var infoHtml = note ? '<button type="button" class="a-info" aria-expanded="false" aria-label="Show coaching note">ⓘ</button>' : "";
 
-    return '<div class="ex-card a-card a-hdr-card'+ssCls+'" data-d="'+dIdx+'" data-e="'+eIdx+'">' +
+    return '<div class="ex-card a-card a-hdr-card'+ssCls+'"'+wk5+' data-d="'+dIdx+'" data-e="'+eIdx+'">' +
       '<div class="ex-body">' +
       '<div class="a-hdr">' +
         '<div class="a-idx">'+(eIdx+1)+'</div>' +
@@ -136,7 +142,7 @@
       '</div>' +
       '<div class="a-strip">' +
         '<div class="a-cell"><span class="k">Sets</span><span class="v"><span class="editable" data-field="sets" data-d="'+dIdx+'" data-e="'+eIdx+'">'+esc(wd.sets)+'</span></span></div>' +
-        '<div class="a-cell"><span class="k">Rest</span><span class="v"><span class="editable" data-field="rest" data-d="'+dIdx+'" data-e="'+eIdx+'">'+esc(wd.rest)+'</span></span></div>' +
+        '<div class="a-cell"><span class="k">Rest</span><span class="v"><span class="editable" data-field="rest" data-d="'+dIdx+'" data-e="'+eIdx+'">'+esc(restText)+'</span></span></div>' +
       '</div>' +
       '<div class="a-timerbar">'+makeRestTimer(wd.rest||'60 sec', ex.name)+'</div>' +
       noteHtml +
@@ -347,7 +353,8 @@
         el.replaceWith(input);
         input.focus();
         var save = function(){
-          if(field==="name") ex.name = input.value;
+          if(window.MC_REPLACE && MC_REPLACE.edit) MC_REPLACE.edit(field==="name" ? ex : wd, field, input.value, ex);
+          else if(field==="name") ex.name = input.value;
           else wd[field] = input.value;
           render();
         };
@@ -432,6 +439,7 @@
     activeProgram = MM_DATA.PROGRAMS[programId];
     DAYS = activeProgram.days;
     WEEK_THEMES = MM_DATA.WEEK_THEMES;
+    if (window.MC_REPLACE && MC_REPLACE.applyEdits) MC_REPLACE.applyEdits();   // saved edits: the program was not there when they loaded
     currentWeek = 0;
     openDayIdx = null;
     applyDeepLink();          // ?day= / ?week=, clamped -- see applyDeepLink()
@@ -474,6 +482,13 @@
     switchWeek: switchWeek,
     toggleDay: toggleDay,
     toggleCond: toggleCond,
+    data: function(){ return DAYS; }, redraw: render,         // mc-replace.js saved edits
+    view: function(){ return { k: currentWeek, d: openDayIdx }; },   // mc-setlog.js viewNow()
+    setView: function(v){
+      if(!(v.k >= 0 && v.k < WEEK_THEMES.length)) return false;
+      currentWeek = v.k; openDayIdx = DAYS[v.d] && DAYS[v.d].type !== 'rest' ? v.d : null;
+      render(); return true;
+    },
     showDayList: showDayList,   // F3: the day list's Back control
     renderSummary: renderSummary
   };

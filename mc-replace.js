@@ -57,6 +57,94 @@
       else localStorage.removeItem(TODAY_KEY);
     } catch (e) {}
   }
+  // ---- edits typed straight into a program page ("Tap any field to edit") ----
+  // They changed the page's own copy of the program and nothing else, so a
+  // reload put the old text back while History kept the new name (value stream
+  // row 38). { 'page|name|Authored Name': 'New Name',
+  //            'page|sets|Authored Name|authored value': 'new value' }.
+  // Keyed by the authored text, so an edit stops applying by itself when the
+  // program's own text changes.
+  const EDITS_KEY = 'mc_ex_edits_v1';
+  const FIELDS = ['sets', 'rest'];
+  // Read once: origOf() runs for every card on every pass.
+  let _edits = null;
+  const edits = () => _edits || (_edits = readJSONObj(EDITS_KEY));
+  window.addEventListener('storage', e => { if (!e.key || e.key === EDITS_KEY) _edits = null; });
+  function programData() {
+    try { if (typeof DATA !== 'undefined' && DATA) return DATA; } catch (e) {}
+    try { if (typeof WEEKS !== 'undefined' && WEEKS) return WEEKS; } catch (e) {}
+    return (window.MM && MM.data) ? MM.data() : null;
+  }
+  // What the program itself says, kept beside the edited value.
+  function authored(o, f) {
+    return (o.__mcAuthored && f in o.__mcAuthored) ? o.__mcAuthored[f] : (o[f] == null ? '' : String(o[f]));
+  }
+  function setField(o, f, v) {
+    const was = authored(o, f);
+    if (v === undefined) v = was;
+    if (String(o[f] == null ? '' : o[f]) === v) return false;
+    if (!o.__mcAuthored) Object.defineProperty(o, '__mcAuthored', { value: {}, enumerable: false });
+    if (!(f in o.__mcAuthored)) o.__mcAuthored[f] = was;
+    o[f] = v;
+    return true;
+  }
+  function eachLift(node, fn, name) {
+    if (!node || typeof node !== 'object') return;
+    if (!Array.isArray(node)) {
+      const lift = typeof node.name === 'string' && ('sets' in node || 'w' in node);
+      if (lift) name = authored(node, 'name');
+      if (name) fn(node, name, lift);
+    }
+    Object.keys(node).forEach(k => eachLift(node[k], fn, name));
+  }
+  function applyEdits() {
+    const all = edits(), mine = _PAGE_ID + '|';
+    let changed = false;
+    if (!Object.keys(all).some(k => k.indexOf(mine) === 0) && !applyEdits.used) return false;
+    applyEdits.used = true;
+    eachLift(programData(), (o, name, lift) => {
+      if (lift && setField(o, 'name', all[mine + 'name|' + name])) changed = true;
+      FIELDS.forEach(f => {
+        if (typeof o[f] === 'string' && setField(o, f, all[mine + f + '|' + name + '|' + authored(o, f)])) changed = true;
+      });
+    });
+    return changed;
+  }
+  // The authored name behind a renamed lift: its sets stay filed under it.
+  function origOf(shown) {
+    const mine = _PAGE_ID + '|name|', all = edits(), low = String(shown).trim().toLowerCase();
+    for (const k in all) {
+      if (k.indexOf(mine) === 0 && String(all[k]).trim().toLowerCase() === low) return k.slice(mine.length);
+    }
+    return shown;
+  }
+  // `owner` is the lift when `o` is one week of it (mm-engine.js).
+  function edit(o, field, value, owner) {
+    const name = authored(owner || o, 'name'), was = authored(o, field), all = readJSONObj(EDITS_KEY);
+    const key = _PAGE_ID + '|' + field + '|' + name + (field === 'name' ? '' : '|' + was);
+    value = String(value == null ? '' : value).trim();
+    if (field === 'name' && value.toLowerCase() !== name.toLowerCase()) {
+      let taken = false;
+      eachLift(programData(), (x, n, lift) => {
+        if (lift && n !== name && [n, x.name].some(t => String(t).trim().toLowerCase() === value.toLowerCase())) taken = true;
+      });
+      if (taken) {
+        const msg = value + ' is already another lift in this program. To do it here instead, use Replace.';
+        if (window.MC_SHEET && MC_SHEET.alert) MC_SHEET.alert(msg);
+        return;
+      }
+    }
+    if (!value || value === was) delete all[key]; else all[key] = value;
+    const text = JSON.stringify(all);
+    _edits = all;
+    if (window.MC_LOG && MC_LOG.writeStore) MC_LOG.writeStore(EDITS_KEY, text); else localStorage.setItem(EDITS_KEY, text);
+    applyEdits.used = true;
+    applyEdits();
+  }
+  if (applyEdits()) {
+    if (window.MM && MM.redraw) MM.redraw(); else if (typeof render === 'function') render();
+  }
+
   // Every swap that applies on this page right now: kept-global (legacy),
   // kept-for-this-page, then today's, each later one winning.
   function effectiveMap() {
@@ -85,20 +173,24 @@
   // B-04: the name text each card had after the last pass, so the MC_SCAN hook
   // below re-reads the swap stores only when a card's name actually changed.
   const _seen = new WeakMap();
+  // .ss-ex is one lift of a superset or tri-set; without it a swap there went
+  // back to the old name on the next draw (value stream row 36).
+  const CARDS = '.ex-card, .ex-item, .lift-card, .ss-ex';
+  const nameIn = card => card.querySelector(card.classList.contains('ss-ex') ? '.ss-name, .ex-name' : '.ex-name, .lift-name');
   function remember() {
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
-      const n = card.querySelector('.ex-name, .lift-name');
+    document.querySelectorAll(CARDS).forEach(card => {
+      const n = nameIn(card);
       if (n) _seen.set(card, n.textContent);
     });
   }
   function applyReplacements() {
     const replacements = effectiveMap();
     if (!Object.keys(replacements).length) { remember(); return; }
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
-      const nameEl = card.querySelector('.ex-name, .lift-name');
+    document.querySelectorAll(CARDS).forEach(card => {
+      const nameEl = nameIn(card);
       if (!nameEl) return;
       const origName = nameEl.textContent.trim();
-      const replacement = replacements[origName.toLowerCase()];
+      const replacement = replacements[origName.toLowerCase()] || replacements[origOf(origName).toLowerCase()];
       if (replacement) {
         markSwapped(card, replacement, origName);
         nameEl.textContent = replacement;
@@ -127,9 +219,9 @@
   // never schedules itself.
   function scanPass() {
     let dirty = false;
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+    document.querySelectorAll(CARDS).forEach(card => {
       if (dirty) return;
-      const n = card.querySelector('.ex-name, .lift-name');
+      const n = nameIn(card);
       if (n && _seen.get(card) !== n.textContent) dirty = true;
     });
     if (!dirty) return;
@@ -178,6 +270,7 @@
     // mc-card-actions.js's substitute sheet (one owner of each).
     todayMap: todayMap, writeTodayMap: writeTodayMap, effectiveMap: effectiveMap,
     markSwapped: markSwapped, clearSwapped: clearSwapped,
+    edit: edit, origOf: origOf, applyEdits: applyEdits,
     TODAY_KEY: TODAY_KEY
   };
 })();

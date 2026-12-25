@@ -163,6 +163,11 @@
    pre-filled with the target (or last time's actual reps), so a short mini-
    set (e.g. 5+5+6) logs exactly what happened instead of one combined number. */
 .mcl-rcell{min-height:1px;}
+/* Timed work: the box holds seconds or minutes, and says which. */
+.mcl-unit{position:relative;}
+.mcl-unit .mcl-inp{padding-right:34px;}
+.mcl-unit::after{content:attr(data-unit);position:absolute;right:8px;top:0;bottom:0;display:flex;align-items:center;
+  font-size:var(--fs-sm);font-weight:700;color:var(--muted);pointer-events:none;}
 .mcl-cluster-row{
   grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   margin-top:4px;padding-top:6px;border-top:1px dashed rgba(255,255,255,0.08);

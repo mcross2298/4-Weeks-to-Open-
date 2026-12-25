@@ -23,7 +23,7 @@
     --surface: #111;
     --border: #1e1e1e;
     --text: #e5e5e5;
-    --muted: #787165;
+    --muted: #a8a196;
     --accent: #d4af37;
     --accent-dim: rgba(212,175,55,0.12);
     --accent-glow: rgba(212,175,55,0.25);
@@ -109,7 +109,7 @@
     background: var(--accent-dim);
     border: 1px solid var(--accent-glow);
     color: var(--accent);
-    font-size: 12px;
+    font-size:var(--fs-sm);
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 20px;
@@ -117,7 +117,7 @@
   }
 
   .designer-credit {
-    font-size: 12px;
+    font-size:var(--fs-sm);
     color: var(--muted);
   }
 
@@ -296,8 +296,8 @@
     
     <div class="program-meta">
       <span class="meta-badge">5 Splits</span>
-      <span class="meta-badge">18 Workouts</span>
-      <span class="meta-badge">Week 1 + Week 2</span>
+      <span class="meta-badge">23 Workouts</span>
+      <span class="meta-badge">4 Weeks</span>
       <span class="meta-badge">Full Program</span>
     </div>
     <div class="designer-credit">✍️ Designed by Mike Cross</div>
@@ -340,6 +340,7 @@
 <!-- Volume II Phase 5 / Initiative 07 -- mc-resume.js's own header says it
      belongs on every cat-*.html page; was only on 3 of 13. -->
 <script src="mc-resume.js"></script>
+<script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
 <script>
 MCProgramStatus.mount(document.getElementById('programStatus'), {

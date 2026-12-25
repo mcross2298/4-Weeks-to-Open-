@@ -28,14 +28,14 @@
 <style>
 .app{min-height:100vh;}
 .schedule{display:inline-block;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:var(--accent);font-weight:700;}
-.hint{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
+.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.85;}
 
 /* ── Week selector ── */
 .week-selector{display:flex;gap:6px;padding:14px 16px;background:#0a0a0a;border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:0;z-index:20;}
 .wtab{flex:1;padding:8px 4px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--muted);font-size:13px;font-weight:800;letter-spacing:0.08em;text-align:center;cursor:pointer;transition:all 0.15s;line-height:1.3;}
 .wtab:active{transform:scale(0.97);}
 .wtab.active{background:rgba(var(--accent-rgb),0.15);border-color:rgba(var(--accent-rgb),0.4);color:var(--accent);}
-.wtab .wt-label{display:block;font-size:9px;font-weight:700;color:var(--muted2);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px;}
+.wtab .wt-label{display:block;font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:0;text-transform:uppercase;margin-top:2px;}
 .wtab.active .wt-label{color:var(--accent);opacity:0.8;}
 
 /* ── Day accordion ── */
@@ -56,7 +56,7 @@
 /* ── Rest & Conditioning day cards ── */
 .rest-card{background:rgba(255,255,255,0.015);border:1px dashed rgba(255,255,255,0.08);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:12px;margin-bottom:10px;}
 .rest-label{font-weight:800;font-size:13px;color:var(--muted2);letter-spacing:0.06em;}
-.rest-sub{font-size:11px;color:var(--muted, #a8a196);margin-top:2px;}
+.rest-sub{font-size:var(--fs-sm);color:var(--muted, #a8a196);margin-top:2px;}
 .cond-day-card{background:rgba(217,119,6,0.05);border:1px solid rgba(217,119,6,0.2);border-radius:14px;padding:0;margin-bottom:10px;overflow:hidden;transition:border-color 0.15s;}
 .cond-day-card .day-header{cursor:pointer;}
 .cond-day-card.open{border-color:rgba(217,119,6,0.4);}
@@ -117,9 +117,10 @@ html[data-theme="light"] .cond-act-desc{color:#92400e;}
 /* ── Week theme badge ── */
 .week-theme-bar{border-left:2px solid rgba(var(--accent-rgb),0.5);padding:2px 0 2px 12px;margin-bottom:14px;}
 .wtb-text{font-size:var(--fs-sm);color:var(--text-2,#d9d3c8);font-weight:500;line-height:1.5;}
-.wtb-label{font-size:var(--fs-xs);font-weight:700;color:var(--accent);margin-bottom:2px;}
+.wtb-label{font-size:var(--fs-sm);font-weight:700;color:var(--accent);margin-bottom:2px;}
 /* UX hybrid A, PR 2: plain byline, rest-card icon */
-.mm-byline{font-size:var(--fs-xs);font-weight:600;color:var(--muted,#a8a196);margin-top:8px;}
+.mm-byline{font-size:var(--fs-sm);font-weight:600;color:var(--muted,#a8a196);margin-top:8px;}
+html:not([data-theme="light"]) .mm-byline{color:#a8a196;}
 .rest-ico{display:flex;color:var(--muted2);}
 .day-icon svg,.cond-act-icon svg{display:block;}
 

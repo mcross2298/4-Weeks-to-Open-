@@ -256,7 +256,8 @@ function render(){
     return;
   }
 
-  const prog = resolveProgram(log.pageId||'');
+  const from = log.type==='conditioning' && log.programId && window.MC_PM_DATA && MC_PM_DATA.program && MC_PM_DATA.program(log.programId);
+  const prog = resolveProgram(from ? String(from.href||'') : (log.pageId||''));
   // L-03, one level down: getLogs() guards the ARRAY and its members, but a
   // member's own `sets` field is whatever was written. mc_workout_log_v1 is
   // cloud-synced, so one bad write on any device reaches every other, and an
@@ -295,7 +296,7 @@ function render(){
             ${ex.sets.map((s,i)=>`
               <div class="ex-set-row">
                 <span class="ex-set-num">SET ${i+1}</span>
-                <span class="ex-set-data">${s.weight?s.weight+' lb':'—'} × ${s.reps||'—'}</span>
+                <span class="ex-set-data">${s.weight?s.weight+' lb':'—'} × ${esc(s.time||s.reps||'—')}</span>
                 ${s.pr?'<span class="ex-set-pr">PR</span>':''}
               </div>`).join('')}
           </div>

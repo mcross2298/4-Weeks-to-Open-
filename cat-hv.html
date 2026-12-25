@@ -30,10 +30,19 @@ html,body{overscroll-behavior-y:contain;}
     --surface: #111;
     --border: #1e1e1e;
     --text: #e5e5e5;
-    --muted: #787165;
+    --muted: #a8a196;
     --accent: #84cc16;
     --accent-dim: rgba(132,204,22,0.12);
     --accent-glow: rgba(132,204,22,0.25);
+  }
+  html[data-theme="light"] {
+    --bg: #f5f2ec;
+    --surface: #efe9db;
+    --border: rgba(28,26,23,0.12);
+    --text: #1c1a17;
+    --muted: #6b6459;
+    --accent-dim: rgba(132,204,22,0.16);
+    --accent-glow: rgba(132,204,22,0.32);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: var(--font-ui); min-height: 100vh; padding-bottom: 60px; }
@@ -71,36 +80,36 @@ html,body{overscroll-behavior-y:contain;}
   .program-header h1 { font-size: clamp(24px, 5vw, 30px); font-weight: 900; line-height: 1.1; color: #fff; margin-bottom: 10px; letter-spacing: -0.02em; }
   .program-tagline { font-size: 14px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
   .program-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-  .meta-badge { background: var(--accent-dim); border: 1px solid var(--accent-glow); color: var(--accent); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.04em; }
-  .designer-credit { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .meta-badge { background: var(--accent-dim); border: 1px solid var(--accent-glow); color: var(--accent); font-size:13px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+  .designer-credit { font-size:13px; color: var(--muted); margin-top: 14px; }
 
   .guide-link {
     display: inline-flex; align-items: center; gap: 6px; min-height: 48px;
     background: var(--accent-dim); border: 1px solid var(--accent-glow);
-    color: var(--accent); font-size: 12px; font-weight: 700;
+    color: var(--accent); font-size:13px; font-weight: 700;
     padding: 9px 16px; border-radius: 8px; text-decoration: none;
     margin-top: 16px; transition: background 0.15s;
   }
   .guide-link:hover { background: rgba(132,204,22,0.2); }
 
-  .section-label { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 28px 0 12px; }
+  .section-label { font-size:13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 28px 0 12px; }
   .section-label.toggle { display: flex; align-items: center; min-height: 48px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
   .section-label.toggle:hover { color: var(--accent); }
-  .section-label .chev { margin-left: auto; font-size: 12px; color: var(--muted); transition: transform 0.2s ease; }
+  .section-label .chev { margin-left: auto; font-size:13px; color: var(--muted); transition: transform 0.2s ease; }
   .section-label.toggle:hover .chev { color: var(--accent); }
   .section-label.collapsed .chev { transform: rotate(-90deg); }
   .week-body.collapsed { display: none; }
 
   /* ── Weekly schedule ── */
   .week-overview { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
-  .week-overview-label { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .week-overview-label { font-size:13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   .week-overview-sub { font-size: 12px; color: #a8a196; line-height: 1.5; margin-bottom: 12px; }
   .week-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; }
   .week-row:last-child { border-bottom: none; }
-  .week-day { font-size: 10.5px; font-weight: 700; color: var(--muted); width: 44px; flex-shrink: 0; letter-spacing: 0.06em; }
+  .week-day { font-size:13px; font-weight: 700; color: var(--muted); width: 44px; flex-shrink: 0; letter-spacing: 0.06em; }
   .week-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .week-name { font-weight: 700; color: #ede7d9; }
-  .week-tag { font-size: 10.5px; color: var(--muted); margin-left: auto; letter-spacing: 0.04em; }
+  .week-tag { font-size:13px; color: var(--muted); margin-left: auto; letter-spacing: 0.04em; }
 
   /* ── Rules banner ── */
   .prog-banner {
@@ -133,9 +142,9 @@ html,body{overscroll-behavior-y:contain;}
   .start-card:hover { background: rgba(255,255,255,0.02); border-color: rgba(132,204,22,0.5); }
   .start-icon { width: 52px; height: 52px; border-radius: 14px; background: rgba(132,204,22,0.12); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
   .start-body { flex: 1; min-width: 0; }
-  .start-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .start-eyebrow { font-size:13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
   .start-name { font-size: 16px; font-weight: 900; color: #ede7d9; margin-bottom: 3px; letter-spacing: -0.01em; }
-  .start-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .start-desc { font-size:13px; color: var(--muted); line-height: 1.45; }
   .start-arrow { font-size: 16px; color: var(--muted); flex-shrink: 0; }
 </style>
 <link rel="stylesheet" href="mc-program-landing.css"/>
@@ -299,6 +308,21 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
 <script src="mc-program-progress.js"></script>
 <script src="mc-program-hero.js"></script>
 <script>
+// The Start card opens the week that is owed, not always week 1.
+(function(){
+  var P = window.MC_PROGRAM_PROGRESS, D = window.MC_PM_DATA, p = D && D.program('hv');
+  if (!P || !p) return;
+  try {
+    var def = P.defFromSchedule(p.schedule), rec = P.get('hv', def);
+    if (!Object.keys(rec.completed || {}).length) return;
+    var day = P.currentDay('hv', def), info = P.dayInfoFrom(rec, day), wk = P.weekOf(rec, day);
+    if (info.complete || wk < 1) return;
+    var card = document.querySelector('.start-card'), split = (p.splits || [])[wk - 1] || ('Week ' + wk);
+    card.href = info.workoutId && !info.rest ? D.dayHref(p, info.workoutId, wk) : 'hv-block.html?week=' + wk;
+    card.querySelector('.start-eyebrow').textContent = split.replace(/^Week (\d+)/, 'Week $1 of ' + rec.weeks);
+    card.querySelector('.start-name').textContent = 'Continue the Block';
+  } catch (e) {}
+})();
 MCProgramHero.mount(document.getElementById('programHero'), {
   variant: 'trimmed',
   accent: '#9fbf4a',

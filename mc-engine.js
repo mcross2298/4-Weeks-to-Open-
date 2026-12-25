@@ -14,6 +14,9 @@ buildTimerFloat();
 
 let activeWeek=parseInt(new URLSearchParams(location.search).get('w'))||1;
 
+// Every link stays in the week being trained.
+function withWeek(href,w){ return href+(href.indexOf('?')<0?'?w='+w:''); }
+
 const checkState={};
 function B(arr){
   const L={'tb-pyramid':'📈 Pyramid','tb-lowrep':'🏋️ Low Rep','tb-tempo':'⏱️ Tempo',
@@ -75,12 +78,12 @@ function render(rec){
   }
   const ex=rec.data[activeWeek]||rec.data[1];
   document.getElementById('app').innerHTML=
-    '<div class="header"><a href="'+rec.backHref+'" class="back-link">← Back</a>'+
+    '<div class="header"><a href="'+withWeek(rec.backHref,activeWeek)+'" class="back-link">← Back</a>'+
     '<div class="header-inner"><div class="eyebrow">'+rec.eyebrow+'</div>'+
     '<div class="title">'+rec.pageTitle+'</div>'+
     '<div><span class="week-badge">Week '+activeWeek+'</span></div></div></div>'+
 
-    '<div class="content"><div class="tap-hint">Tap to check off</div>'+wm+
+    '<div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+wm+
     ex.map(e=>rEx(e,activeWeek)).join('')+'</div>';
   attachEv();
 }
@@ -118,7 +121,7 @@ function renderSummary(rec){
     '</div></div>';
   if(rec.nextWorkout){
     const nw=rec.nextWorkout;
-    html+='<a href="'+nw.href+'" class="next-workout"><div class="next-workout-label">'+nw.label+'</div>'+
+    html+='<a href="'+withWeek(nw.href,activeWeek)+'" class="next-workout"><div class="next-workout-label">'+nw.label+'</div>'+
       '<div class="next-workout-row"><div class="next-workout-dot" style="background:'+nw.dotColor+';box-shadow:0 0 6px '+nw.dotColor+'66;"></div>'+
       '<div class="next-workout-name">'+nw.name+'</div><div class="next-workout-arrow">→</div></div></a>';
   }
@@ -133,5 +136,18 @@ function init(pageId){
   if(typeof updateProgress!=="undefined")updateProgress();
   renderSummary(rec);
 }
+
+// The next workout of this split (mc-finish.js nextUp()): the one after this in
+// the week, or the first of the next week. Nothing after the last week.
+window.MC_NEXT_WORKOUT=function(){
+  const id=location.pathname.split('/').pop().replace('.html','').replace(/^mc-/,''), rec=MC_SPLITS[id];
+  if(!rec) return null;
+  const tag='Split '+(/^s(\d)/.exec(id)||[])[1];
+  if(rec.nextWorkout) return {t:tag+' · '+rec.nextWorkout.name, href:withWeek(rec.nextWorkout.href,activeWeek)};
+  const mine=Object.keys(MC_SPLITS).filter(k=>MC_SPLITS[k].backHref===rec.backHref);
+  const first=mine.filter(k=>!mine.some(j=>MC_SPLITS[j].nextWorkout&&MC_SPLITS[j].nextWorkout.href==='mc-'+k+'.html'))[0];
+  if(!first||!MC_SPLITS[first].data[activeWeek+1]) return null;
+  return {t:tag+' · Week '+(activeWeek+1)+' · '+MC_SPLITS[first].pageTitle, href:withWeek('mc-'+first+'.html',activeWeek+1)};
+};
 
 window.MC={ init };

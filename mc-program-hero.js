@@ -170,7 +170,8 @@
       if (!def) return null;
       var rec = P.get(progId, def), day = P.currentDay(progId, def);
       var wk = P.weekOf(rec, day), info = P.dayInfoFrom(rec, day);
-      if (info.rest || !info.workoutId) return null;
+      // Nothing left to continue once the block's last day is done.
+      if (info.rest || !info.workoutId || info.complete) return null;
       var m = null;
       sc.days.forEach(function (d) { if (d.id === info.workoutId) m = d; });
       return {

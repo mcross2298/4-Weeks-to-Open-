@@ -20,6 +20,7 @@
 <style>
 :root{--accent:#34d399;--accent-rgb:52,211,153;}
 .header{background:linear-gradient(135deg,#052e1c,#080807);}
+html[data-theme="light"] .tabs .tab:not(.active){color:#6b6459;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-card-actions.css"/>
@@ -34,14 +35,14 @@
 .schedule{display:inline-block;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:#34d399;font-weight:700;}
 .tabs-bar{background:#0a0a0a;border-bottom:1px solid rgba(52,211,153,0.1);padding:0 12px;position:sticky;top:0;z-index:8;}
 .tabs{max-width:680px;margin:0 auto;display:flex;overflow-x:auto;}
-.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:12px;background:transparent;color:#1a3028;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
+.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:var(--fs-sm);background:transparent;color:#a8a196;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
 .tab.active{color:#34d399;border-bottom-color:#34d399;}
-.hint{font-size:11px;color:#34d399;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;text-align:center;opacity:0.6;}
+.hint{font-size:var(--fs-sm);color:#34d399;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;text-align:center;opacity:0.85;}
 .phase-note{
   background:rgba(52,211,153,0.06);
   border-left:3px solid rgba(52,211,153,0.5);
   padding:12px 14px;border-radius:0 8px 8px 0;
-  margin-bottom:18px;color:#6ee7b7;font-size:12px;line-height:1.6;
+  margin-bottom:18px;color:#6ee7b7;font-size:var(--fs-sm);line-height:1.6;
 }
 .phase-note strong{color:#fff;}
 /* ── DAY ACCORDION ── */
@@ -59,7 +60,7 @@
 /* ── REST DAY ── */
 .rest-day{background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.08);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .rest-label{font-weight:800;font-size:13px;color:var(--muted2);letter-spacing:0.06em;}
-.rest-sub{font-size:11px;color:var(--muted, #a8a196);}
+.rest-sub{font-size:var(--fs-sm);color:var(--muted, #a8a196);}
 /* ── TAG BANNERS ── */
 .ex-tag{font-size:11px;font-weight:900;letter-spacing:0.14em;padding:5px 14px;text-transform:uppercase;position:relative;}
 .ex-tag.superset{background:rgba(52,211,153,0.1);color:#34d399;border-bottom:1px solid rgba(52,211,153,0.15);}
@@ -97,7 +98,7 @@ const DATA = {
       {type:"training",label:"Day 1",session:"Chest",color:"#16a34a",icon:"💚",exercises:[
         {name:"Incline DB Press",sets:"12, 10, 8, 6",rest:"2 min",tag:null,note:null},
         {name:"Flat DB Press",sets:"10, 10, 10",rest:"2 min",tag:null,note:"Drop weight. Last set: 1 full rep + 1 ¼-rep for every rep."},
-        {name:"Pec Deck × (paired with itself)",sets:"10, 10, 10 / 10, 10, 10",rest:"2 min",tag:"SUPERSET",note:"Hold mid-stretch for 10 sec."},
+        {name:"Pec Deck × Pec Deck",sets:"10, 10, 10 / 10, 10, 10",rest:"2 min",tag:"SUPERSET",note:"Hold mid-stretch for 10 sec."},
         {name:"Decline Chest Press",sets:"12, 12, 12, 12",rest:"2 min",tag:null,note:"Hold stretch position on last set as long as possible."},
         {name:"Pushups",sets:"AMRAP in 2 min",rest:"—",tag:null,note:null},
       ]},
@@ -106,7 +107,7 @@ const DATA = {
         {name:"Double Arm DB Bent Over Row",sets:"12, 10, 8, 6",rest:"2 min",tag:null,note:null},
         {name:"Underhand Lat Pulldowns",sets:"10, 10, 10",rest:"2 min",tag:null,note:"Last set: complete another set of 1-¼ reps."},
         {name:"T-Bar Rows",sets:"10, 10, 10",rest:"2 min",tag:null,note:"Last set hold stretch position as long as possible."},
-        {name:"Seated Hammer Strength Row × (paired with itself)",sets:"10, 10, 10 / 10, 10, 10",rest:"—",tag:"SUPERSET",note:"Hold in stretch for 10 sec."},
+        {name:"Seated Hammer Strength Row × Seated Hammer Strength Row",sets:"10, 10, 10 / 10, 10, 10",rest:"—",tag:"SUPERSET",note:"Hold in stretch for 10 sec."},
       ]},
       {type:"rest",label:"Rest Day"},
       {type:"training",label:"Day 4",session:"Legs",color:"#16a34a",icon:"🦵",exercises:[
@@ -118,14 +119,14 @@ const DATA = {
       {type:"training",label:"Day 5",session:"Arms & Calves",color:"#16a34a",icon:"💚",exercises:[
         {name:"Single Arm Hammer Preacher Curl × Standing French Press",sets:"12, 10, 8, 6 / 10, 8, 6, 4",rest:"60 sec",tag:"SUPERSET",note:null},
         {name:"Seated Dip Machine × Standing Double Arm DB Curls",sets:"10, 10, 10 / 10, 10, 10",rest:"60 sec",tag:"SUPERSET",note:"Drop set: add 1-¼ reps to failure on both."},
-        {name:"Seated Double Arm Overhead Tricep Extension × (paired with itself)",sets:"10, 10, 10 / 10, 10, 10",rest:"120 sec",tag:"SUPERSET",note:"Hold in stretch for 10 sec on last rep."},
+        {name:"Seated Double Arm Overhead Tricep Extension × Seated Double Arm Overhead Tricep Extension",sets:"10, 10, 10 / 10, 10, 10",rest:"120 sec",tag:"SUPERSET",note:"Hold in stretch for 10 sec on last rep."},
         {name:"Poliquin Barbell Curl × Poliquin Barbell Curl",sets:"10, 10, 10 / 10, 10, 10",rest:"120 sec",tag:"SUPERSET",note:"Hold in stretch for 10 sec on last rep."},
         {name:"Standing Calf Raise Machine",sets:"8, 8, 8, 8, 8",rest:"75 sec",tag:null,note:null},
       ]},
       {type:"training",label:"Day 6",session:"Shoulders, Calves & Abs",color:"#0891b2",icon:"🌿",exercises:[
         {name:"Machine Shoulder Press",sets:"12, 10, 8, 6",rest:"120 sec",tag:null,note:null},
         {name:"Machine or DB Side Lateral Raises",sets:"10, 10, 10, 1× Drop (1-¼ reps)",rest:"120 sec",tag:null,note:null},
-        {name:"Incline Chest Supported DB Raises × (paired with itself)",sets:"10, 10, 10 / 10, 10, 10",rest:"120 sec after",tag:"SUPERSET",note:"Hold for 10 sec in stretch position after last rep."},
+        {name:"Incline Chest Supported DB Raises × Incline Chest Supported DB Raises",sets:"10, 10, 10 / 10, 10, 10",rest:"120 sec after",tag:"SUPERSET",note:"Hold for 10 sec in stretch position after last rep."},
         {name:"Banded Pull Apart",sets:"AMRAP in 2 min",rest:"—",tag:null,note:null},
         {name:"Seated Calf Raises",sets:"30, 30, 30, 30",rest:"50 sec",tag:null,note:null},
       ]},
@@ -341,7 +342,7 @@ function bindEvents(){
       input.className="edit-input";
       el.replaceWith(input);
       input.focus();
-      const save=()=>{ex[field]=input.value;render();};
+      const save=()=>{if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;render();};
       input.addEventListener("blur",save);
       input.addEventListener("keydown",ev=>{if(ev.key==="Enter")input.blur();});
     });

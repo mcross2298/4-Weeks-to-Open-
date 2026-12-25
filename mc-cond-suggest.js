@@ -57,7 +57,7 @@
         'background:rgba(217,119,6,0.14);border:1px solid rgba(217,119,6,0.4);border-radius:12px;' +
         'padding:12px 16px;margin:6px 0;text-decoration:none;}' +
       '.mc-cond-suggest-txt{min-width:0;}' +
-      '.mc-cond-suggest-lbl{display:block;font-size:10px;font-weight:900;letter-spacing:0.1em;' +
+      '.mc-cond-suggest-lbl{display:block;font-size:13px;font-weight:900;letter-spacing:0.1em;' +
         'text-transform:uppercase;color:#fbbf24;}' +
       '.mc-cond-suggest-name{display:block;font-size:14px;font-weight:800;color:#fff;margin-top:2px;' +
         'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +

@@ -445,12 +445,21 @@
   }
   function closeSub() { if (subOverlay) subOverlay.classList.remove('open'); subCard = null; }
 
+  // Every other lift in the open workout, and what a swapped one stands in for.
+  function namesHere(card) {
+    var out = [];
+    document.querySelectorAll(CARD_SEL).forEach(function (c) {
+      if (c === card || c.contains(card)) return;
+      out.push(cardName(c), c.getAttribute('data-mc-swap-from') || '');
+    });
+    return out;
+  }
   function renderSub() {
     var card = subCard;
     var name = cardName(card);
     var info = MCBiomech.classify(name);
     var lastWeight = lastLoggedWeight(card);
-    var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight }).slice(0, 3);
+    var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight, exclude: namesHere(card) }).slice(0, 3);
     var needMore = 3 - alts.length;
     var rows = alts.length ? alts.map(subRow).join('')
       : (needMore > 0 ? '' : '<div class="mc-sub-empty">No exact matches — try fewer keywords</div>');
@@ -485,7 +494,7 @@
       removeSubLoading(card);
       return;
     }
-    var pool = MCBiomech.fallbackCandidates(name, { muscle: info.muscle });
+    var pool = MCBiomech.fallbackCandidates(name, { muscle: info.muscle, exclude: namesHere(card) });
     if (!pool.length) { removeSubLoading(card); return; }
     MC_SB.callSubstitute({
       name: name, muscle: info.muscle, pattern: info.pattern, equipment: info.equipment,

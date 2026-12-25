@@ -169,12 +169,14 @@
   // nothing to attribute it to -- callers use that to decide whether to
   // refresh a list.
   function bank(entry) {
-    var d = current();
+    // The day the sets were ticked on, when the workout says; the open day if not.
+    var own = entry && entry.prog && entry.day ? { prog: entry.prog, week: entry.week } : null;
+    var d = own || current();
     if (!d) return null;
     var PD = window.MC_PROGRAM_PROGRESS;
     var def = defOf(d.prog);
     if (!PD || !def) return null;
-    var day = dayNumber();
+    var day = own ? entry.day : dayNumber();
     if (!day) return null;
     // Conditioning sessions done since the last lift bank their open days
     // FIRST. Otherwise finishing day 8 here would put day 8 ahead of the
@@ -193,9 +195,11 @@
   // mc-finish.js's _FW.confirm() is the app's ONE completion point and emits
   // this (D0-D3); inert on every page that has not registered a resolver.
   document.addEventListener('mc:workout-finished', function (ev) {
-    var day = bank((ev.detail && ev.detail.entry) || {});
+    var entry = ev.detail && ev.detail.entry;
+    if (ev.detail && 'entry' in ev.detail && !entry) return;   // already in History
+    var day = bank(entry || {});
     if (day == null) return;
-    var d = current();
+    var d = entry && entry.prog && entry.day ? entry : current();
     document.dispatchEvent(new CustomEvent('mc:program-day-banked', {
       detail: { prog: d && d.prog, week: d && d.week, day: day }
     }));

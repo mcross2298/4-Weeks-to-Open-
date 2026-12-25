@@ -600,11 +600,26 @@
     var del = pruneDeleted(readDeletedWorkouts(), now);
     Object.keys(want).forEach(function (k) { del[k] = { ts: now }; });
     writeStore(DEL_KEY, JSON.stringify(del));
+    // The program day it finished is owed again (value stream row 40).
+    var PP = typeof window !== 'undefined' && window.MC_PROGRAM_PROGRESS;
+    if (PP && PP.forget) { try { PP.forget(Object.keys(want)); } catch (e) {} }
     // R7: an archived workout can be deleted too (History's older list).
     var arch = readArchiveRaw(), archKept = arch.filter(function (e) { return !want[workoutKey(e)]; });
     if (archKept.length !== arch.length) writeStore(ARCH_KEY, JSON.stringify(archKept));
     var kept = readWorkoutLog().filter(function (e) { return !want[workoutKey(e)]; });
     return writeStore(WL_KEY, JSON.stringify(kept));
+  }
+
+  // What to train after the newest workout `owns(pageId)` accepts: the next one
+  // its page named at Finish, or null when there is none or no clear order.
+  function nextAfter(owns) {
+    var best = null;
+    readWorkoutLog().forEach(function (e) {
+      if (!e || typeof e !== 'object' || e.type === 'conditioning' || !owns(String(e.pageId || ''))) return;
+      if (!best || (Date.parse(e.date) || 0) > (Date.parse(best.date) || 0)) best = e;
+    });
+    var n = best && best.next;
+    return (n && typeof n.t === 'string' && /^[\w-]+\.html/.test(String(n.href || ''))) ? { t: n.t, href: n.href } : null;
   }
 
   function clearWorkouts() {
@@ -708,7 +723,98 @@
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
-  function sessionSets(store, pageId, day) {
+  // ---- which workout a set belongs to (value stream rows 35-38) ------------
+  // One page can hold several workouts (days, tabs, a landing page's splits), so
+  // a set entry's `wk` ends in the open week and, after '~', the open workout.
+  // Two tags name the same workout when those agree; a set from before the '~'
+  // part, or ticked where nothing says, matches any workout of its week.
+  function weekPart(wk) {
+    wk = String(wk || '');
+    return wk.slice(wk.lastIndexOf('|') + 1);
+  }
+  // The same workout done again the same day ends in '~r2', '~r3': its own sets.
+  function runOf(wk) { var m = /~r(\d+)$/.exec(String(wk || '')); return m ? +m[1] : 1; }
+  function sameWorkout(a, b) {
+    if (runOf(a) !== runOf(b)) return false;
+    if (!a || !b) return true;
+    var p = weekPart(a), q = weekPart(b);
+    if (p === q) return true;
+    var x = p.split('~'), y = q.split('~');
+    return x[0] === y[0] && (!x[1] || !y[1]);
+  }
+  // Where today's set `sn` of a lift lives: its plain number, or a number with
+  // the week, then the workout, behind an '@' when another workout has it.
+  function slotIn(sets, sn, wk) {
+    sn = String(sn);
+    if (!wk || !sets) return sn;
+    var part = weekPart(wk), wkOnly = part.split('~')[0];
+    var tries = [sn, sn + '@' + (wkOnly || part), sn + '@' + part], i, cur;
+    for (i = tries.length - 1; i >= 0; i--) {
+      cur = sets[tries[i]];
+      if (cur && cur.wk && sameWorkout(cur.wk, wk)) return tries[i];
+    }
+    for (i = 0; i < tries.length; i++) {
+      cur = sets[tries[i]];
+      if (!cur || sameWorkout(cur.wk, wk)) return tries[i];
+    }
+    return tries[2];
+  }
+  // The sets of `pageId` on `day` that a finished workout already holds:
+  // function (exKey, slot, set) -> true once banked. A set ticked again after
+  // that finish is new.
+  function bankedTest(pageId, day) {
+    var by = {}, all = 0, any = false;
+    readWorkoutLog().forEach(function (e) {
+      if (!e || String(e.pageId || '').replace(/\.html$/, '') !== pageId || dayKey(e.date) !== day) return;
+      var at = Date.parse(e.date) || 0;
+      var keyed = readSets(e).filter(function (s) { return s.key; });
+      any = true;
+      // An entry that names neither its workout nor its sets holds the page.
+      if (!keyed.length && !e.split && at > all) all = at;
+      keyed.forEach(function (s) {
+        var k = s.key + '|' + (s.slot || s.setNum);
+        if (!(by[k] >= at)) by[k] = at;
+      });
+    });
+    var test = function (exKey, slot, set) {
+      var at = Math.max(by[exKey + '|' + slot] || 0, all);
+      return at > 0 && !(set && set.t > at);
+    };
+    test.any = any;
+    return test;
+  }
+  // Today's sets on a page that no finished workout holds yet, one group per
+  // workout, oldest first: { sets, split, prog, week, day, first, last }.
+  // `here` is the open workout (splitOf()), for sets that name none.
+  function sessionGroups(store, pageId, day, here) {
+    var banked = bankedTest(pageId, day), groups = {}, order = [], loose = [];
+    sessionSets(store, pageId, day, function (e, s) {
+      if (banked(e.key, e.slot || e.setNum, s)) return false;
+      var part = weekPart(s.wk), id = s.dy ? 'd' + s.dy : (part.indexOf('~') >= 0 ? part : '');
+      var g = groups[id];
+      if (!g) {
+        g = groups[id] = { sets: [], first: 0, last: 0 };
+        if (id) order.push(g); else loose.push(g);
+      }
+      if (s.dy) { g.day = s.dy; g.prog = String(s.wk).split('|')[0]; g.week = parseInt(part, 10); }
+      if (s.sl && !g.split) g.split = s.sl;
+      if (s.t) { if (!g.first || s.t < g.first) g.first = s.t; if (s.t > g.last) g.last = s.t; }
+      g.sets.push(e);
+      return true;
+    });
+    loose.forEach(function (g) {
+      var to = order.filter(function (o) { return here && (here.day ? o.day === here.day : o.split === here.split); })[0] || (order.length === 1 ? order[0] : null);
+      if (!to) {
+        if (here) { g.split = here.split; if (here.prog) { g.prog = here.prog; g.week = here.week; g.day = here.day; } }
+        order.push(g); return;
+      }
+      Array.prototype.push.apply(to.sets, g.sets);
+      if (g.first && (!to.first || g.first < to.first)) to.first = g.first;
+      if (g.last > to.last) to.last = g.last;
+    });
+    return order.sort(function (a, b) { return a.last - b.last; });
+  }
+  function sessionSets(store, pageId, day, keep) {
     var sets = [];
     store = store || {};
     Object.keys(store).forEach(function (k) {
@@ -723,9 +829,12 @@
         if (!s) return;
         var name = (typeof s.n === 'string' && s.n.trim()) ? s.n.trim() : setName({ name: exKey });
         var e = { name: name, key: exKey, setNum: parseInt(sn, 10), weight: s.w, reps: s.r, pr: false };
+        // Seconds and minutes are not reps: nothing may multiply them by a weight.
+        if (s.u) { e.time = s.r ? s.r + ' ' + s.u : ''; e.reps = ''; }
         if (s.sw) e.swappedFrom = s.sw;
         if (s.rpe) e.rpe = s.rpe;
-        sets.push(e);
+        if (String(sn).indexOf('@') >= 0) e.slot = sn;
+        if (!keep || keep(e, s)) sets.push(e);
       });
     });
     var prior = prevBestByExercise(store, day);
@@ -779,6 +888,17 @@
         if (t && names.indexOf(t) < 0) names.push(t);
       }
       if (names.length) return { split: names.join(' + ').slice(0, 80) };
+    } catch (e) {}
+    // A page of tabs, or a landing page with a workout open in place: its own
+    // title for what is open.
+    try {
+      var t2 = typeof w.MC_SPLIT_TITLE === 'function' ? w.MC_SPLIT_TITLE() : '';
+      if (!t2 && w.MCSetlogUtil && MCSetlogUtil.viewPart && MCSetlogUtil.viewPart()) {
+        var el = w.document.querySelector('#view-workout.active #workoutTitle, .workout-title');
+        t2 = el ? el.textContent : '';
+      }
+      t2 = String(t2 || '').replace(/\s+/g, ' ').trim();
+      if (t2) return { split: t2.slice(0, 80) };
     } catch (e) {}
     return null;
   }
@@ -849,6 +969,12 @@
       prs: { title: 'Weight PRs', lines: ['Lifts where you went heavier than in any earlier session. A lift counts once per workout, however many sets beat the old best.', 'History also marks rep and volume PRs on each lift. Those are not added in here.'] }
     };
     window.MC_LOG.schemeKey = schemeKey;
+    window.MC_LOG.weekPart = weekPart;
+    window.MC_LOG.sameWorkout = sameWorkout;
+    window.MC_LOG.slotIn = slotIn;
+    window.MC_LOG.runOf = runOf;
+    window.MC_LOG.bankedTest = bankedTest;
+    window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;
     window.MC_LOG.keepSessions = keepSessions;
     window.MC_LOG.prLifts = prLifts;
@@ -870,6 +996,7 @@
     window.MC_LOG.readDeletedWorkouts = readDeletedWorkouts;
     window.MC_LOG.appendWorkout = appendWorkout;
     window.MC_LOG.deleteWorkouts = deleteWorkouts;
+    window.MC_LOG.nextAfter = nextAfter;
     window.MC_LOG.clearWorkouts = clearWorkouts;
     window.MC_LOG.mergeWorkoutLogs = mergeWorkoutLogs;
     window.MC_LOG.writeWorkoutLog = writeWorkoutLog;

@@ -85,6 +85,21 @@ function withWeekSets(rec, weekSets) {
   Object.defineProperty(rec, 'weekSets', { value: weekSets, enumerable: false });
   return rec;
 }
+// A day's own size in every block week it is trained, as the logger builds it
+// (deload included), written as `weeks: { "15": 22 }` for the weeks that differ
+// from the week-1 `sets` figure. Home used to show week 1's all block long.
+// `prescribed(id)` returns { blockWeek: [prescription, ...] }.
+function sizeByWeek(rec, prescribed) {
+  rec.days.forEach(function (d) {
+    const by = prescribed(d.id), out = {};
+    Object.keys(by).forEach(function (w) {
+      const n = weekVolume(by[w], rec.deloadWeeks.indexOf(+w) >= 0 ? 'deload' : undefined);
+      if (n !== d.sets) out[w] = n;
+    });
+    if (Object.keys(out).length) d.weeks = out;
+  });
+  return rec;
+}
 // Two rules, both on what the logger builds. LIGHTER: no other week of the
 // block is as light. DEEP ENOUGH: it removes at least a third of the block's
 // lightest other week, the floor of the "cut a third to half" decision. The
@@ -257,7 +272,7 @@ function buildMM() {
   });
 
   const weeks = weeksPerPhase * ids.length;
-  return withWeekSets({
+  return sizeByWeek(withWeekSets({
     weeks: weeks,
     perWeek: perWeek,
     rest: rest,
@@ -275,7 +290,14 @@ function buildMM() {
     deloadWeeks: lastWeekMayDeload(weekVolumes) ? [weeks] : [],
     phases: phases,
     days: days
-  }, weekSets);
+  }, weekSets), function (id) {
+    const out = {}, at = id.split('-'), p = ids.indexOf(at[0]);
+    for (let w = 0; w < weeksPerPhase; w++) {
+      out[p * weeksPerPhase + w + 1] = (D.PROGRAMS[at[0]].days[at[1] - 1].exercises || [])
+        .map(function (e) { return e.w && e.w[w] && e.w[w].sets; });
+    }
+    return out;
+  });
 }
 
 // ---- hv: four weeks, each its own day set ---------------------------------
@@ -401,7 +423,7 @@ function buildSS() {
     weekSets.push(sets);
   }
 
-  return withWeekSets({
+  return sizeByWeek(withWeekSets({
     weeks: weeks,
     perWeek: cycle.workouts.length + cycle.rest.length,
     rest: cycle.rest.slice(),
@@ -410,7 +432,11 @@ function buildSS() {
     // made light by the real deload at render. deloadProblems() checks that.
     deloadWeeks: (cycle.deloadWeeks || []).slice(),
     days: days
-  }, weekSets);
+  }, weekSets), function (id) {
+    const out = {};
+    for (let k = 1; k <= weeks; k++) out[k] = lifts(SPLITS[id].data[k]).map(function (e) { return e.sets; });
+    return out;
+  });
 }
 
 // ---- splice into mc-pm-data.js -------------------------------------------

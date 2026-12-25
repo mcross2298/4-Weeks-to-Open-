@@ -81,22 +81,6 @@
   }
 
   // ---- finding a stale session -----------------------------------------------
-  function lastTick(setlog, pid, day) {
-    var M = L(), t = 0;
-    Object.keys(setlog || {}).forEach(function (k) {
-      if (k.indexOf(pid + '|') !== 0) return;
-      var sess = M && M.sessionOn ? M.sessionOn(setlog[k], day) : null;
-      if (!sess || !sess.sets) return;
-      Object.keys(sess.sets).forEach(function (sn) { var s = sess.sets[sn]; if (s && s.t > t) t = s.t; });
-    });
-    return t;
-  }
-  function bankedOn(pid, day) {
-    var M = L(), all = M && M.readAllWorkouts ? M.readAllWorkouts() : [];
-    return all.some(function (e) {
-      return e && String(e.pageId || '').replace(/\.html$/, '') === pid && M.dayKey(e.date) === day;
-    });
-  }
   function scan(now) {
     now = now || Date.now();
     var M = L();
@@ -107,15 +91,15 @@
       var d = daily[dk];
       if (!d || !d.pid || !d.date || st['left:' + dk]) return;
       if (now - (d.ts || 0) < STALE_MS) return;
-      if (bankedOn(d.pid, d.date)) return;
-      var sets = M.sessionSets(setlog, d.pid, d.date);
-      if (!sets.length) return;
-      var t = lastTick(setlog, d.pid, d.date);
-      var p = d.date.split('-');
-      var when = t ? new Date(t) : new Date(+p[0], +p[1] - 1, +p[2], 12);
-      var id = d.pid + '|' + when.toISOString();
-      if (deleted && deleted[id]) return;
-      out.push({ dailyKey: dk, daily: d, sets: sets, when: when, id: id });
+      // A page can hold several workouts, and one of them may be finished.
+      M.sessionGroups(setlog, d.pid, d.date, d).forEach(function (g) {
+        var p = d.date.split('-');
+        var when = g.last ? new Date(g.last) : new Date(+p[0], +p[1] - 1, +p[2], 12);
+        var id = d.pid + '|' + when.toISOString();
+        if (deleted && deleted[id]) return;
+        out.push({ dailyKey: dk, daily: g.split ? Object.assign({}, d, { split: g.split, prog: g.prog, week: g.week, day: g.day }) : d,
+          sets: g.sets, when: when, id: id });
+      });
     });
     return out;
   }

@@ -75,6 +75,8 @@
   // session clock and the whole-session wake lock both waited for the end of
   // the first exercise, and the screen could sleep through all of it.
   function sessionStarted(t){
+    // Ticks still on screen from a workout just finished are not a new one.
+    if(banked!==null)return !!(window._FW&&_FW.checkedSets&&_FW.checkedSets()>0);
     return t.exDone>0||!!document.querySelector('.mcl-ck.done, .set-check.done');
   }
 
@@ -188,7 +190,11 @@
   // After Finish the banked cards still read as done on screen. Only something
   // done since is a session in progress; the rest left a ghost on the calendar.
   var banked=null;
-  document.addEventListener('mc:workout-finished',function(){banked=totals().exDone;});
+  document.addEventListener('mc:workout-finished',function(){
+    banked=totals().exDone;
+    // The next workout on this page has its own clock.
+    clearInterval(_timerInterval);_timerInterval=null;_timerStarted=false;_elapsedSecs=0;
+  });
   function saveDaily(t,pct){
     if(!t.doneSets&&!t.exDone)return;
     if(banked!==null&&t.exDone<=banked)return;

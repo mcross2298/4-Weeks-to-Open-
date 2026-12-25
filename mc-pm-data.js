@@ -76,12 +76,19 @@
               "Calves"
             ],
             "ex": 8,
-            "sets": 32,
-            "min": 80,
+            "sets": 30,
+            "min": 75,
             "muscles": [
               "calves",
               "legs"
-            ]
+            ],
+            "weeks": {
+              "2": 32,
+              "3": 32,
+              "4": 32,
+              "5": 31,
+              "6": 18
+            }
           },
           {
             "id": "chest",
@@ -96,7 +103,13 @@
             "min": 80,
             "muscles": [
               "chest"
-            ]
+            ],
+            "weeks": {
+              "3": 30,
+              "4": 33,
+              "5": 30,
+              "6": 20
+            }
           },
           {
             "id": "back_shoulders",
@@ -108,12 +121,16 @@
               "Pull"
             ],
             "ex": 8,
-            "sets": 34,
-            "min": 85,
+            "sets": 32,
+            "min": 80,
             "muscles": [
               "back",
               "shoulders"
-            ]
+            ],
+            "weeks": {
+              "5": 31,
+              "6": 18
+            }
           },
           {
             "id": "arms_forearms",
@@ -132,7 +149,14 @@
               "core",
               "forearms",
               "triceps"
-            ]
+            ],
+            "weeks": {
+              "2": 40,
+              "3": 29,
+              "4": 40,
+              "5": 31,
+              "6": 22
+            }
           },
           {
             "id": "cardio_calves",
@@ -147,7 +171,14 @@
             "min": 30,
             "muscles": [
               "calves"
-            ]
+            ],
+            "weeks": {
+              "2": 11,
+              "3": 13,
+              "4": 13,
+              "5": 11,
+              "6": 7
+            }
           }
         ]
       },
@@ -155,7 +186,7 @@
     },
     { id: 'pmc',  tier: 'flagship', icon: '⚡', name: 'Project Muscle Confusion',   meta: '7 Splits · 2 Weeks Each', facts: ['7 splits', '2 weeks each', 'Variety'], color: '#8b7ff0', tagTint: '#c4bdfa', tagTintLight: '#5b4fc7', desc: 'Constantly varied supersets, pyramids, drop sets, AMRAP and tempo work that never lets your muscles adapt.', forWho: 'Lifters who get bored easily and want constant variety — a new stimulus every split, no two weeks alike.', href: 'cat-pmc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5', 'Split 6', 'Split 7'] },
     { id: 'mc',   tier: 'flagship', icon: '👑', name: "Mike Cross' Favorite Splits", meta: '5 Splits · 23 Workouts', facts: ['5 splits', '23 workouts'], color: '#d8b463', tagTint: 'var(--o-gold)', desc: "Mike's five personal splits spanning every major training style — the way he actually trains.", forWho: "Trainees who want a well-rounded sample of Mike's own go-to training styles across one program.", href: 'cat-mc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5'] },
-    { id: 'ks',   tier: 'flagship', icon: '🔥', name: 'Everything Under the Kitchen Sink', meta: '6 Splits · Station-Anchored', facts: ['6 splits', 'Station-anchored'], color: '#e0a03c', tagTint: '#f0c078', tagTintLight: '#a3701f', desc: 'Six distinct training splits under one roof — the complete MC arsenal, station-anchored for commercial gym efficiency.', forWho: 'Commercial-gym lifters who want maximum split variety without hogging equipment — everything station-anchored.', href: 'cat-ks.html', pages: ['kitchen-sink', 'iron-engine'], splits: ['Everything Under the Kitchen Sink', 'Iron Engine', 'Split 3', 'Split 4', 'Split 5', 'Split 6'] },
+    { id: 'ks',   tier: 'flagship', icon: '🔥', name: 'Everything Under the Kitchen Sink', meta: '6 Splits · Station-Anchored', facts: ['6 splits', 'Station-anchored'], color: '#e0a03c', tagTint: '#f0c078', tagTintLight: '#a3701f', desc: 'Six distinct training splits under one roof — the complete MC arsenal, station-anchored for commercial gym efficiency.', forWho: 'Commercial-gym lifters who want maximum split variety without hogging equipment — everything station-anchored.', href: 'cat-ks.html', pages: ['kitchen-sink', 'iron-engine', 'kitchen-sink-s3', 'kitchen-sink-s4', 'kitchen-sink-s5', 'kitchen-sink-s6'], splits: ['Everything Under the Kitchen Sink', 'Iron Engine', 'Split 3', 'Split 4', 'Split 5', 'Split 6'] },
     { id: 'mm',   tier: 'flagship', icon: '⬡',  name: 'The Modality Matrix',            meta: '15 Weeks · 3 Phases · 4 Lift + 2 Conditioning Days', facts: ['15 weeks', '6 days/wk', '3 phases'],   color: '#6f77e0', tagTint: '#a3a8f2', tagTintLight: '#454dc4', desc: 'Three phases, three modalities — dumbbell isolation, barbell strength, cable conditioning — one complete system.', forWho: 'Lifters committing to a longer block who want to master every major equipment modality in sequence.', href: 'cat-mm.html', splits: ['Phase 1 · Dumbbell', 'Phase 2 · Barbell', 'Phase 3 · Cable'],
       /* GEN:schedule:mm */
       schedule: {
@@ -216,7 +247,10 @@
             "muscles": [
               "chest"
             ],
-            "href": "mm-p1.html?day=1"
+            "href": "mm-p1.html?day=1",
+            "weeks": {
+              "5": 48
+            }
           },
           {
             "id": "p1-2",
@@ -233,7 +267,10 @@
               "chest",
               "triceps"
             ],
-            "href": "mm-p1.html?day=2"
+            "href": "mm-p1.html?day=2",
+            "weeks": {
+              "5": 48
+            }
           },
           {
             "id": "p1-3",
@@ -249,7 +286,10 @@
               "calves",
               "legs"
             ],
-            "href": "mm-p1.html?day=3"
+            "href": "mm-p1.html?day=3",
+            "weeks": {
+              "5": 48
+            }
           },
           {
             "id": "p1-4",
@@ -265,7 +305,10 @@
               "back",
               "shoulders"
             ],
-            "href": "mm-p1.html?day=4"
+            "href": "mm-p1.html?day=4",
+            "weeks": {
+              "5": 48
+            }
           },
           {
             "id": "p1-6",
@@ -306,7 +349,10 @@
             "muscles": [
               "legs"
             ],
-            "href": "mm-p2.html?day=1"
+            "href": "mm-p2.html?day=1",
+            "weeks": {
+              "10": 48
+            }
           },
           {
             "id": "p2-2",
@@ -322,7 +368,10 @@
               "chest",
               "triceps"
             ],
-            "href": "mm-p2.html?day=2"
+            "href": "mm-p2.html?day=2",
+            "weeks": {
+              "10": 48
+            }
           },
           {
             "id": "p2-3",
@@ -339,7 +388,10 @@
               "biceps",
               "shoulders"
             ],
-            "href": "mm-p2.html?day=3"
+            "href": "mm-p2.html?day=3",
+            "weeks": {
+              "10": 48
+            }
           },
           {
             "id": "p2-4",
@@ -356,7 +408,10 @@
               "shoulders",
               "triceps"
             ],
-            "href": "mm-p2.html?day=4"
+            "href": "mm-p2.html?day=4",
+            "weeks": {
+              "10": 48
+            }
           },
           {
             "id": "p2-6",
@@ -399,7 +454,10 @@
               "shoulders",
               "triceps"
             ],
-            "href": "mm-p3.html?day=1"
+            "href": "mm-p3.html?day=1",
+            "weeks": {
+              "15": 22
+            }
           },
           {
             "id": "p3-2",
@@ -416,7 +474,10 @@
               "biceps",
               "shoulders"
             ],
-            "href": "mm-p3.html?day=2"
+            "href": "mm-p3.html?day=2",
+            "weeks": {
+              "15": 22
+            }
           },
           {
             "id": "p3-3",
@@ -431,7 +492,10 @@
             "muscles": [
               "legs"
             ],
-            "href": "mm-p3.html?day=3"
+            "href": "mm-p3.html?day=3",
+            "weeks": {
+              "15": 22
+            }
           },
           {
             "id": "p3-4",
@@ -449,7 +513,10 @@
               "shoulders",
               "triceps"
             ],
-            "href": "mm-p3.html?day=4"
+            "href": "mm-p3.html?day=4",
+            "weeks": {
+              "15": 22
+            }
           },
           {
             "id": "p3-6",
@@ -872,11 +939,11 @@
     }
     /* MARKET:STRIP influencer-progs START */
     ,
-    { id: 'stndr', tier: 'influencer', icon: '🏋️', name: 'STNDR',         meta: '5 Programs', facts: ['5 programs'],      color: '#1D9E75', tagTint: '#6ee7b7', tagTintLight: '#157a56', desc: 'CBUM-style structured lifting built on progressive overload, supersets and smart periodization.', forWho: "Fans of CBUM's methodical, progressive-overload approach to classic bodybuilding.", href: 'cat-stndr.html', pages: ['arnold-legacy', 'bro-split', 'legacy-prep', 'push-pull-legs', 'weeks-to-open'], splits: ['Phase 1', 'Phase 2', 'Phase 3', 'Phase 4'] },
-    { id: 'pump',  tier: 'influencer', icon: '⚡', name: 'Daily Pump',     meta: '10 Workouts', facts: ['10 workouts'],     color: '#D85A30', tagTint: '#f5a683', tagTintLight: '#a8431f', desc: 'Fast, high-rep isolation work that chases maximum pump and muscle fullness.', forWho: 'Lifters short on time who want a fast, pump-focused session rather than a max-effort grind.', href: 'cat-pump-new4.html', pages: ['back-traps-pump', 'bis-tris-pump', 'bonus-pump-cst', 'bonus-pump-lats', 'chest-tri-pump', 'hams-glutes-pump', 'legs-pump', 'legs-s3-pump', 'quads-pump', 's3-back-traps', 's3-chest-biceps', 's3-shoulders-triceps', 's3-upper-body', 's4-legs', 's4-pull', 's4-push', 'shoulders-back-pump', 'shoulders-bis-forearms-pump'], splits: ['Back', 'Chest', 'Shoulders', 'Arms', 'Legs'] },
-    { id: 'gainz', tier: 'influencer', icon: '💪', name: 'Daily Gainz',    meta: '8 Programs', facts: ['8 programs'],      color: '#378ADD', tagTint: '#93c5fd', tagTintLight: '#1f5fa8', desc: 'Bradley Martyn volume training — daily builders engineered for steady, consistent size.', forWho: "Lifters who want Bradley Martyn's high-frequency, high-volume approach to steady size gains.", href: 'cat-gainz.html', pages: ['2on-1off', '3on-1off-high-freq', '5on-2off', 'every-arms-day', 'every-chest-day', 'lets-get-shredded', 'mens-lean-bulk', 'mens-shred'], splits: ['Bro Split', 'Push/Pull', '5 On 2 Off', '3 On 1 Off'], liveBadge: true },
-    { id: 'psu',   tier: 'influencer', icon: '🏈', name: 'PSU Football',   meta: 'Strength Program', facts: ['Strength program'], color: '#639922', tagTint: '#bef264', tagTintLight: '#4d7a1a', desc: "Penn State's strength and conditioning system, built for real athletic performance.", forWho: 'Athletes who want a real collegiate strength & conditioning system, not a bodybuilding split.', href: 'cat-psu.html', splits: ['Phase 1', 'Phase 2', 'Phase 3'] },
-    { id: 'ff',    tier: 'influencer', icon: '🫀', name: 'Foundational Fitness', meta: '10 Weeks · 3 Lift + 3 Cardio Days', facts: ['10 weeks', '6 days/wk', 'Lift + cardio'], color: '#c04fb0', tagTint: '#f0a6e4', tagTintLight: '#93337f', desc: 'A 10-week foundation: three lift days, long Zone 2, moderate cardio and HIIT every week, built on a published fitness protocol.', forWho: 'Anyone who wants strength, endurance and recovery in one balanced weekly plan rather than a pure bodybuilding split.', href: 'cat-ff.html', splits: ['Build', 'Strength', 'Retest'],
+    { id: 'stndr', tier: 'influencer', icon: '🏋️', name: 'STNDR',         meta: '5 Programs', facts: ['5 programs'],      color: '#1D9E75', tagTint: '#6ee7b7', tagTintLight: '#157a56', desc: 'CBUM-style structured lifting built on progressive overload, supersets and smart periodization.', forWho: "Fans of CBUM's methodical, progressive-overload approach to classic bodybuilding.", href: 'cat-stndr.html', pages: ['arnold-legacy', 'bro-split', 'legacy-prep', 'push-pull-legs', 'weeks-to-open'], splits: ['Arnold Legacy', 'The Bro Split', 'Legacy Prep', 'Push / Pull / Legs', 'Weeks to Open'] },
+    { id: 'pump',  tier: 'influencer', icon: '⚡', name: 'Daily Pump',     meta: '18 Workouts', facts: ['18 workouts'],     color: '#D85A30', tagTint: '#f5a683', tagTintLight: '#a8431f', desc: 'Fast, high-rep isolation work that chases maximum pump and muscle fullness.', forWho: 'Lifters short on time who want a fast, pump-focused session rather than a max-effort grind.', href: 'cat-pump-new4.html', pages: ['back-traps-pump', 'bis-tris-pump', 'bonus-pump-cst', 'bonus-pump-lats', 'chest-tri-pump', 'hams-glutes-pump', 'legs-pump', 'legs-s3-pump', 'quads-pump', 's3-back-traps', 's3-chest-biceps', 's3-shoulders-triceps', 's3-upper-body', 's4-legs', 's4-pull', 's4-push', 'shoulders-back-pump', 'shoulders-bis-forearms-pump'], splits: ['Back', 'Chest', 'Shoulders', 'Arms', 'Legs'] },
+    { id: 'gainz', tier: 'influencer', icon: '💪', name: 'Daily Gainz',    meta: '8 Programs', facts: ['8 programs'],      color: '#378ADD', tagTint: '#93c5fd', tagTintLight: '#1f5fa8', desc: 'Bradley Martyn volume training — daily builders engineered for steady, consistent size.', forWho: "Lifters who want Bradley Martyn's high-frequency, high-volume approach to steady size gains.", href: 'cat-gainz.html', pages: ['2on-1off', '3on-1off-high-freq', '5on-2off', 'every-arms-day', 'every-chest-day', 'lets-get-shredded', 'mens-lean-bulk', 'mens-shred'], splits: ['2-On / 1-Off', '3-On / 1-Off High Frequency', '5-On / 2-Off', 'Every Arms Day', 'Every Chest Day', "Let's Get Shredded", "Men's Lean Bulk", "Men's Shred"], liveBadge: true },
+    { id: 'psu',   tier: 'influencer', icon: '🏈', name: 'PSU Football',   meta: 'Strength Program', facts: ['Strength program'], color: '#639922', tagTint: '#bef264', tagTintLight: '#4d7a1a', desc: "Penn State's strength and conditioning system, built for real athletic performance.", forWho: 'Athletes who want a real collegiate strength & conditioning system, not a bodybuilding split.', href: 'cat-psu.html', splits: ['Phase 1', 'Phase 2'] },
+    { id: 'ff',    tier: 'influencer', icon: '🫀', name: 'Foundational Fitness', meta: '10 Weeks · 3 Lift + 3 Cardio Days', facts: ['10 weeks', '6 days/wk', 'Lift + cardio'], color: '#c04fb0', tagTint: '#f0a6e4', tagTintLight: '#93337f', desc: 'A 10-week foundation: three lift days, long Zone 2, moderate cardio and HIIT every week, built on a published fitness protocol.', forWho: 'Anyone who wants strength, endurance and recovery in one balanced weekly plan rather than a pure bodybuilding split.', href: 'cat-ff.html', pages: ['foundational-fitness'], splits: ['Build', 'Strength', 'Retest'],
       // Read by mc-habits.js via dashboard.html and the program page: Home shows
       // the daily habits card while this program is active (a data flag, like
       // liveBadge, so shared code never names the program).
@@ -938,6 +1005,9 @@
             "ex": 0,
             "sets": 0,
             "muscles": [],
+            "routines": [
+              "ff-zone2"
+            ],
             "href": "foundational-fitness.html?day=1"
           },
           {
@@ -985,6 +1055,9 @@
             "ex": 0,
             "sets": 0,
             "muscles": [],
+            "routines": [
+              "ff-moderate"
+            ],
             "href": "foundational-fitness.html?day=5"
           },
           {
@@ -998,6 +1071,9 @@
             "ex": 0,
             "sets": 0,
             "muscles": [],
+            "routines": [
+              "sprint-30-10"
+            ],
             "href": "foundational-fitness.html?day=6"
           },
           {
@@ -1173,8 +1249,17 @@
     return d.href + (d.href.indexOf('?') < 0 ? '?' : '&') + 'week=' + week;
   }
 
+  // How big a day is in a given program week: { sets, min }. The record's own
+  // figures are week 1's; `weeks` holds the ones that differ, a deload's too.
+  function daySize(d, week) {
+    var n = d && d.weeks && d.weeks[week];
+    if (n == null) return { sets: d && d.sets, min: d && d.min };
+    return { sets: n, min: d.min ? Math.round(n * 2.5 / 5) * 5 : d.min };
+  }
+
   window.MC_PM_DATA = {
     dayHref: dayHref,
+    daySize: daySize,
     programs: programs,                                  // array, in display order
     program: function (id) { return byId[id] || null; }, // id → full object | null
     programOrder: programs.map(function (p) { return p.id; }),

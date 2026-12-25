@@ -164,6 +164,7 @@
     'mc_replacements_global':   'dictBase',   // { origLower: newName }
     'mc_ex_order':              'dictBase',   // { pageId: { containerKey: [names] } }
     'mc_ex_notes':              'dictBase',   // { pageId: { name: "text" } }
+    'mc_ex_edits_v1':           'dictBase',   // { 'page|field|authored text': new text }
     'mc_ex_tempo':              'dictBase',   // { pageId: { name: "3:0:1:0" } }
     'mc_personal_intensifiers': 'dictBase',   // { pageId: { baseKey: patch } }
     // Favourites are an ARRAY of names, not a dict, so none of the strategies
@@ -559,9 +560,9 @@
           // each device may hold a DIFFERENT week in the same plain slot. The
           // first stays; the other moves to its week slot rather than being
           // dropped. Same-week collisions keep the old first-wins rule.
-          if (v && have && v.wk && have.wk && v.wk !== have.wk && String(sn).indexOf('@') < 0) {
+          if (v && have && v.wk && have.wk && !(_mcLog() && _mcLog().sameWorkout ? _mcLog().sameWorkout(v.wk, have.wk) : v.wk === have.wk) && String(sn).indexOf('@') < 0) {
             var wi = String(v.wk).lastIndexOf('|');
-            var alt = sn + '@' + (wi < 0 ? v.wk : String(v.wk).slice(wi + 1));
+            var alt = _mcLog() && _mcLog().slotIn ? _mcLog().slotIn(into, sn, v.wk) : sn + '@' + (wi < 0 ? v.wk : String(v.wk).slice(wi + 1));
             if (into[alt] == null) into[alt] = v;
           }
         }

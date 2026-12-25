@@ -148,13 +148,19 @@ function totalRows(scheme) {
   // These name a REP target and no set count at all. Reading the rep number
   // as a set count clamped it to 8 — a hundred-rep finisher rendered eight
   // logging rows.
-  eq('6f rep range is not a set count', SL.setCount('100–200 reps'), 3);
-  eq('6g … ascii hyphen too',           SL.setCount('100-200 reps'), 3);
-  eq('6h single rep target',            SL.setCount('200 reps'), 3);
-  eq('6i prose after the reps',         SL.setCount('100 reps as quick as possible'), 3);
-  eq('6j a duration is not a set count', SL.setCount('30 sec each side'), 3);
+  // Owner, 2026-12-25: a rep total or one stretch of time is ONE row.
+  eq('6f a rep total is one row', SL.setCount('100–200 reps'), 1);
+  eq('6g … ascii hyphen too',           SL.setCount('100-200 reps'), 1);
+  eq('6h single rep target',            SL.setCount('200 reps'), 1);
+  eq('6i prose after the reps',         SL.setCount('100 reps as quick as possible'), 1);
+  eq('6j one stretch of time is one row', SL.setCount('30 sec each side'), 1);
+  eq('6j … in minutes too', SL.setCount('15–20 min'), 1);
+  eq('6j … and against a clock', SL.setCount('AMRAP in 2 min'), 1);
+  eq('6j timed sets keep their count', targets('5×45 sec hold'), ['45', '45', '45', '45', '45']);
+  eq('6j a small rep count is not a total', SL.setCount('10 reps at each angle'), 3);
+  eq('6j units', ['5×45 sec hold', '15–20 min', '90, 90, 90 sec', '12, 10, 2× Drop (15 sec break)', 'AMRAP in 2 min', '4×12'].map(SL.unitOf), ['sec', 'min', 'sec', '', '', '']);
   eq('6k … and neither is "21s"',        SL.setCount('21s'), 3);
-  eq('6l the rep target survives',       targets('100–200 reps'), ['100', '100', '100']);
+  eq('6l the rep target survives',       targets('100–200 reps'), ['100']);
 }
 
 // ── 7. no information at all falls back to three rows ───────────────────────
@@ -279,7 +285,7 @@ ok('"15, 12, 10 / 3× AMRAP" still targets 15 on row 1',
 // refused by mc-suggest.js as a progression input.
 [['4x10', true], ['12,10,8,8', true], ['3 sets', true], ['25/20/20/15/12', true],
  ['AMRAP, AMRAP, AMRAP, AMRAP', true], ['4×AMRAP', true],
- ['100–200 reps', false], ['AMRAP in 2 min', false], ['21s', false],
+ ['100–200 reps', true], ['AMRAP in 2 min', true], ['21s', false],
  ['Pyramid', false], ['—', false], ['', false]].forEach(c => {
   ok('P2-12 statesSetCount("' + c[0] + '") is ' + c[1], SL.statesSetCount(c[0]) === c[1],
      'got ' + SL.statesSetCount(c[0]));

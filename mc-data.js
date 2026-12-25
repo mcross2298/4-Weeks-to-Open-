@@ -36,7 +36,7 @@ const MC_SPLITS = {
       { val: "40–50 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s1-chest-shoulders.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Chest & Shoulders" }
+    nextWorkout: { href: "mc-s1-legs2.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Legs Day 2" }
   },
   "s1-bis-tris": {
     file: "mc-s1-bis-tris.html",
@@ -74,7 +74,7 @@ const MC_SPLITS = {
       { val: "40–55 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s1-legs.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Legs Day 1" }
+    nextWorkout: { href: "mc-s1-back.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Back" }
   },
   "s1-chest-shoulders": {
     file: "mc-s1-chest-shoulders.html",
@@ -152,7 +152,7 @@ const MC_SPLITS = {
       { val: "45–60 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s1-legs2.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Legs Day 2" }
+    nextWorkout: { href: "mc-s1-chest-shoulders.html", label: "Up Next in this Split", dotColor: "#d4af37", name: "Chest & Shoulders" }
   },
   "s1-legs2": {
     file: "mc-s1-legs2.html",
@@ -226,7 +226,7 @@ const MC_SPLITS = {
       { val: "45–55 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s2-legs.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "Legs Day 1" }
+    nextWorkout: { href: "mc-s2-cst.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "CST" }
   },
   "s2-chest-bis": {
     file: "mc-s2-chest-bis.html",
@@ -266,7 +266,7 @@ const MC_SPLITS = {
       { val: "50–65 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s2-back.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "Back" }
+    nextWorkout: { href: "mc-s2-legs.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "Legs Day 1" }
   },
   "s2-cst": {
     file: "mc-s2-cst.html",
@@ -339,7 +339,7 @@ const MC_SPLITS = {
       { val: "45–60 min", label: "Est. Time" }
     ]
     },
-    nextWorkout: { href: "mc-s2-cst.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "CST" }
+    nextWorkout: { href: "mc-s2-back.html", label: "Up Next in this Split", dotColor: "#a78bfa", name: "Back" }
   },
   "s2-legs2": {
     file: "mc-s2-legs2.html",

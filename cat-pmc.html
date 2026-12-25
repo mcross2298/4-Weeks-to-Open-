@@ -27,6 +27,7 @@
 #view-workout{display:none;}
 #view-workout.active{display:block;}
 #view-dashboard.hidden{display:none;}
+body:has(#view-dashboard.hidden) #programHero{display:none;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -39,9 +40,9 @@
    They were inadvertently dropped during the Phase 2 CSS extraction. */
 .dash-title{font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.02em;line-height:1.1;margin-bottom:4px;}
 .dash-title span{color:#a855f7;}
-.subtitle{font-size:12px;color:#787165;line-height:1.5;margin-bottom:12px;}
+.subtitle{font-size:var(--fs-sm);color:var(--muted);line-height:1.5;margin-bottom:12px;}
 .header-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0;}
-.header-pill{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800;color:#c084fc;letter-spacing:0.08em;text-transform:uppercase;}
+.header-pill{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:20px;padding:4px 12px;font-size:var(--fs-sm);font-weight:800;color:#c084fc;letter-spacing:0.08em;text-transform:uppercase;}
 /* W-I2: 44px touch floor. This rendered 31px tall; min-height keeps the pill's
    horizontal proportions and centres the label rather than padding it taller. */
 .inst-header-link{display:inline-flex;align-items:center;gap:8px;margin-top:14px;text-decoration:none;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.3);color:#c084fc;font-size:11px;font-weight:800;padding:8px 16px;border-radius:20px;letter-spacing:0.06em;transition:all 0.15s;min-height:48px;box-sizing:border-box;}
@@ -54,7 +55,7 @@
 .resume-text{flex:1;}
 .resume-label{font-size:11px;font-weight:900;letter-spacing:0.15em;text-transform:uppercase;color:#a855f7;margin-bottom:2px;}
 .resume-name{font-size:14px;font-weight:800;color:#fff;}
-.resume-sub{font-size:11px;color:#787165;margin-top:1px;}
+.resume-sub{font-size:11px;color:var(--muted);margin-top:1px;}
 .resume-arrow{font-size:18px;color:#a855f7;font-weight:900;}
 /* Split selector cards (vertical, MC-style) */
 .split-strip-wrap{padding:18px 0 4px;background:#0d0618;}
@@ -75,7 +76,7 @@
 .split-detail{max-width:680px;margin:0 auto;padding:20px 16px 0;}
 .split-detail-num{font-size:11px;font-weight:900;letter-spacing:0.18em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:8px;display:inline-block;}
 .split-detail-name{font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.01em;margin-bottom:4px;}
-.split-detail-desc{font-size:12px;color:#787165;line-height:1.5;margin-bottom:16px;}
+.split-detail-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:16px;}
 .workouts-label{font-size:11px;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .workouts-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.06);}
 .workout-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1.5px solid;margin-bottom:10px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
@@ -88,14 +89,14 @@
 .workout-arrow{font-size:16px;color:var(--muted);flex-shrink:0;}
 /* Badge key */
 .badge-section{max-width:680px;margin:28px auto 0;padding:0 16px 40px;}
-.badge-section-head{font-size:11px;font-weight:900;letter-spacing:0.22em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.badge-section-head{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.22em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .badge-section-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,85,247,0.3),transparent);}
 .badge-card{background:#0f0f0f;border:1px solid rgba(139,92,246,0.15);border-radius:14px;padding:16px;}
-.badge-card-title{font-size:11px;font-weight:900;letter-spacing:0.16em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;}
+.badge-card-title{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.16em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;}
 .badge-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
 .badge-row:last-child{margin-bottom:0;}
-.badge-demo{font-size:11px;font-weight:800;padding:3px 9px;border-radius:5px;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;min-width:100px;text-align:center;}
-.badge-desc{font-size:11px;color:#787165;line-height:1.4;}
+.badge-demo{font-size:var(--fs-sm);font-weight:800;padding:3px 9px;border-radius:5px;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;min-width:100px;text-align:center;}
+.badge-desc{font-size:var(--fs-sm);color:var(--muted);line-height:1.4;}
 .lb-ss{background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.25);}
 .lb-py{background:rgba(249,115,22,0.15);color:#fb923c;border:1px solid rgba(249,115,22,0.25);}
 .lb-lr{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25);}
@@ -138,7 +139,7 @@
 .picker-split{margin-bottom:24px;}
 .picker-split-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px;}
 .picker-split-name{font-size:15px;font-weight:900;}
-.picker-split-label{font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;opacity:0.6;}
+.picker-split-label{font-size:var(--fs-sm);font-weight:800;letter-spacing:0.15em;text-transform:uppercase;opacity:0.6;}
 .picker-workout{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid;margin-bottom:8px;cursor:pointer;transition:all 0.15s;}
 .picker-workout:active{transform:scale(0.98);}
 .picker-icon{font-size:18px;flex-shrink:0;}
@@ -220,7 +221,7 @@ html[data-theme="light"] .workout-back-btn{color:#7c3aed;}
 
   <div class="header">
     <div class="header-pills">
-      <span class="header-pill">4-week split</span>
+      <span class="header-pill">2 weeks each</span>
       <span class="header-pill">7 splits</span>
       <span class="header-pill">Option 5 — Full Chaos</span>
     </div>
@@ -407,7 +408,7 @@ function openSplit(id){
   hdr.style.background = `linear-gradient(135deg,${split.bg || '#1a0040'},#0d0618)`;
   hdr.style.borderBottom = `1px solid ${c}22`;
   const eb = document.getElementById('splitViewEyebrow');
-  eb.textContent = `⚡ Split #${split.num} · 4-Week Rotation`; eb.style.color = c;
+  eb.textContent = `⚡ Split #${split.num} · ${split.id==='split7' ? '4-Week Rotation' : '2 Weeks'}`; eb.style.color = c;
   document.getElementById('splitViewTitle').textContent = split.name;
   document.getElementById('splitViewDesc').textContent  = split.desc || '';
   const badge = document.getElementById('splitViewBadge');
@@ -428,15 +429,27 @@ function backToSplit(){
   if(split){ openSplit(split.id); } else { showDashboard(); }
 }
 
-function showWorkout(workoutId){
-  currentWorkoutId = workoutId;
-  activeWeek = 1;
-  // Save for resume
+// The workout after this one (mc-finish.js nextUp()), in this page's own order:
+// down the split, then the same list in week 2, then on to nothing.
+window.MC_NEXT_WORKOUT = function(){
+  const s = SPLITS.find(x=>x.workouts.some(w=>w.id===currentWorkoutId));
+  if(!s) return null;
+  const list = s.workouts, i = list.findIndex(w=>w.id===currentWorkoutId);
+  const wk = i+1<list.length ? activeWeek : activeWeek+1, n = list[(i+1)%list.length];
+  if(wk>(activeWeek>2?4:2)) return null;
+  return {t:'Split '+s.num+' · Week '+wk+' · '+n.name, href:'cat-pmc.html?resume='+encodeURIComponent(JSON.stringify({w:wk,x:n.id}))};
+};
+function showWorkout(workoutId, week){
   const w = MC_PMC_DATA.splits[workoutId];
+  // Split 7 has its own page, with a set logger on every lift.
+  if(w && w.s7){ location.href = 'pmc-s7-giant.html'; return; }
+  currentWorkoutId = workoutId;
+  activeWeek = (week && week > 0) ? week : 1;
+  // Save for resume
   if(w){
     const split = SPLITS.find(s => s.workouts.some(wk => wk.id === workoutId));
     localStorage.setItem(LAST_WORKOUT_KEY, JSON.stringify({
-      workoutId, week:1, name: w.title, splitName: split ? split.name : w.split
+      workoutId, week: activeWeek, name: w.title, splitName: split ? split.name : w.split
     }));
   }
   document.getElementById('view-dashboard').classList.add('hidden');
@@ -662,13 +675,15 @@ function render(){
     // Split 7 renders from the shared single source so reps/badges/weeks match
     // pmc-s7-giant.html exactly; other block workouts use their inline data.
     const blocks = (workout.s7 && window.PMC_S7) ? PMC_S7.blocksForWeek(activeWeek) : workout.data;
-    contentHtml = renderBlocks(blocks, wid);
+    // Core and Abs are plain lists of lifts, each with its own sets to log.
+    const flat = Array.isArray(blocks) && !blocks.some(b=>b && Array.isArray(b.exercises));
+    contentHtml = flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid);
     // Split 7 cycles rep ranges across 4 weeks, so it needs the week tabs too.
     const blockWeekTabs = workout.s7 ? `<div class="week-tabs" style="border-bottom:1px solid ${_wcolor}1a;"><div class="wtabs">${tabs}</div></div>` : '';
-    document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek} · complete 5 rounds per lift`;
+    document.getElementById('workoutWeekBadge').textContent = flat ? `Week ${activeWeek}` : `Week ${activeWeek} · complete 5 rounds per lift`;
     document.getElementById('workoutContent').innerHTML = `
       <div class="content">
-        <div class="tap-hint">Tap exercises to check off · tap round buttons when complete</div>
+        <div class="tap-hint">${flat ? 'Tap an exercise to log its sets' : 'Tap exercises to check off · tap round buttons when complete'}</div>
         ${contentHtml}
       </div>`;
   } else {
@@ -687,7 +702,7 @@ function render(){
 
     document.getElementById('workoutContent').innerHTML = `
       <div class="content">
-        <div class="tap-hint">Tap any exercise to check off</div>
+        <div class="tap-hint">Tap an exercise to log its sets</div>
         ${contentHtml}
       </div>`;
   }

@@ -222,13 +222,25 @@
     try { return localStorage.getItem('mc_device_id') || ''; } catch (e) { return ''; }
   }
 
+  // Where Resume goes: this page, on the week, day or tab being trained.
+  function resumeHref() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return PAGE_ID; }
+    var v = window.MCSetlogUtil && MCSetlogUtil.view ? MCSetlogUtil.view() : {};
+    if (Object.keys(v).length) {
+      ['day', 'week', 'phase', 'w', 'view', 'resume'].forEach(function (k) { q.delete(k); });
+      q.set('resume', JSON.stringify(v));
+    }
+    var s = q.toString();
+    return PAGE_ID + (s ? '?' + s : '');
+  }
   function logSession() {
     if (!isWorkoutPage()) return;
     var p = progress();
     if (!p.total) return;
     if (p.done <= 0) return;                  // only record sessions with real progress
     var a = readAct();
-    a.last = { pageId: PAGE_ID, title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
+    a.last = { pageId: PAGE_ID, href: resumeHref(), title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
     // Finished is not something to resume. Kept, not removed, so an older
     // pointer cannot come back from the other phone.
     if (window._FW && window._FW.finished) a.last.dismissed = true;

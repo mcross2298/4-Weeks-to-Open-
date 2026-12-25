@@ -82,14 +82,10 @@
   // No page ever set MC_WEEK, so every in-place week page fell back to one
   // shared bucket (fleet audit B-WIRE-002). The week is now read where those
   // pages keep it, in mc-setlog.js weekTag()'s order: the day-identity
-  // resolver (mm, hv, ss), then ?week=, then the page's top-level
-  // `activeWeek` / `week` (classic scripts share one global scope).
+  // resolver (mm, hv, ss), then the page's top-level `activeWeek` / `week`
+  // (classic scripts share one global scope), then ?week=.
   function curWeek() {
     if (window.MC_WEEK != null && window.MC_WEEK !== '') return String(window.MC_WEEK);
-    var q = null;
-    try { q = new URLSearchParams(location.search); } catch (e) {}
-    var w = q && (q.get('w') || q.get('week'));
-    if (w) return String(w);
     try {
       var PDY = window.MC_PROGRAM_DAY, cur = PDY && (PDY.currentWeek || PDY.current)();
       if (cur && cur.week != null && cur.week !== '') return String(cur.week);
@@ -97,6 +93,10 @@
     var g = null;
     try { if (typeof activeWeek !== 'undefined') g = activeWeek; } catch (e3) {}
     if (g == null) { try { if (typeof week !== 'undefined') g = week; } catch (e4) {} }
+    // The address last: a week tab does not change it.
+    if (g == null || g === '' || typeof g === 'object') {
+      try { var q = new URLSearchParams(location.search); g = q.get('w') || q.get('week'); } catch (e) {}
+    }
     return (g == null || g === '' || typeof g === 'object') ? '' : String(g);
   }
   function pagesKey() {

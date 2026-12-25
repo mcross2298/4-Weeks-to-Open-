@@ -30,7 +30,7 @@ html,body{overscroll-behavior-y:contain;}
     --surface: #111;
     --border: #1e1e1e;
     --text: #e5e5e5;
-    --muted: #787165;
+    --muted: #a8a196;
     --accent: #f97316;
     --accent-dim: rgba(249,115,22,0.12);
     --accent-glow: rgba(249,115,22,0.25);
@@ -80,14 +80,14 @@ html,body{overscroll-behavior-y:contain;}
   .program-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
   .meta-badge {
     background: var(--accent-dim); border: 1px solid var(--accent-glow);
-    color: var(--accent); font-size: 11px; font-weight: 700;
+    color: var(--accent); font-size:13px; font-weight: 700;
     padding: 4px 10px; border-radius: 20px; letter-spacing: 0.04em;
   }
-  .designer-credit { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .designer-credit { font-size:13px; color: var(--muted); margin-top: 14px; }
 
   /* ── Module Cards ── */
   .modules-label {
-    font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+    font-size:13px; font-weight: 800; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--muted);
     margin: 28px 0 12px;
   }
@@ -150,7 +150,7 @@ html,body{overscroll-behavior-y:contain;}
     font-size: 20px; flex-shrink: 0;
   }
   .hub-title { font-size: 16px; font-weight: 800; color: #ede7d9; margin-bottom: 3px; }
-  .hub-sub { font-size: 12px; color: var(--muted); }
+  .hub-sub { font-size:13px; color: var(--muted); }
   .hub-cta {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 20px;
@@ -162,7 +162,7 @@ html,body{overscroll-behavior-y:contain;}
     padding: 0 20px 16px;
   }
   .split-pill {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+    font-size:13px; font-weight: 700; letter-spacing: 0.06em;
     padding: 4px 10px; border-radius: 20px;
     border: 1px solid rgba(249,115,22,0.25);
     color: #fb923c; background: rgba(249,115,22,0.08);
@@ -188,7 +188,7 @@ html,body{overscroll-behavior-y:contain;}
   }
   .cond-body { flex: 1; }
   .cond-title { font-size: 15px; font-weight: 800; color: #fbbf24; margin-bottom: 3px; }
-  .cond-desc { font-size: 12px; color: #92400e; }
+  .cond-desc { font-size:13px; color: #d97706; }
   .cond-arrow { font-size: 16px; color: #d97706; }
 
   /* ── Schedule overview ── */
@@ -197,7 +197,7 @@ html,body{overscroll-behavior-y:contain;}
     border-radius: 12px; padding: 16px 18px; margin-top: 10px; margin-bottom: 10px;
   }
   .week-overview-label {
-    font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+    font-size:13px; font-weight: 800; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
   }
   .week-row {
@@ -206,10 +206,10 @@ html,body{overscroll-behavior-y:contain;}
     font-size: 13px;
   }
   .week-row:last-child { border-bottom: none; }
-  .week-day { font-size: 10.5px; font-weight: 700; color: var(--muted); width: 44px; flex-shrink: 0; letter-spacing: 0.06em; }
+  .week-day { font-size:13px; font-weight: 700; color: var(--muted); width: 44px; flex-shrink: 0; letter-spacing: 0.06em; }
   .week-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .week-name { font-weight: 700; color: #ede7d9; }
-  .week-tag { font-size: 10.5px; color: var(--muted); margin-left: auto; letter-spacing: 0.04em; }
+  .week-tag { font-size:13px; color: var(--muted); margin-left: auto; letter-spacing: 0.04em; }
 
   /* ── SAND LIGHT MODE (Phase 7) ────────────────────────────────────── */
   html[data-theme="light"] {
@@ -226,11 +226,15 @@ html,body{overscroll-behavior-y:contain;}
   html[data-theme="light"] .hub-title,
   html[data-theme="light"] .mod-title,
   html[data-theme="light"] .week-name { color: #1c1a17; }
-  html[data-theme="light"] .mod-badge.cond-badge { color: #92400e; }
+  html[data-theme="light"] .mod-badge.cond-badge { color: #d97706; }
   html[data-theme="light"] .split-pill { color: #9a3412; }
   html[data-theme="light"] .split-pill.pull { color: #0369a1; }
   html[data-theme="light"] .split-pill.legs { color: #15803d; }
-  html[data-theme="light"] .cond-title { color: #92400e; }
+  html[data-theme="light"] .cond-title,
+  html[data-theme="light"] .cond-desc,
+  html[data-theme="light"] .cond-arrow { color: #8a3f0a; }
+  html[data-theme="light"] .split-pill.legs { color: #166534; }
+  html[data-theme="light"] .week-row .week-name { color: #1c1a17 !important; }
   html[data-theme="light"] .week-row { border-bottom-color: rgba(28,26,23,0.06); }
 </style>
 <link rel="stylesheet" href="mc-program-hero.css"/>

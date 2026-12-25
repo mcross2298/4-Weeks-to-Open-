@@ -82,7 +82,7 @@ function render(){
     '<div class="week-tabs"><div class="wtabs">'+
     '<button class="wtab '+w1+'" data-w="1">WEEK 1</button>'+
     '<button class="wtab '+w2+'" data-w="2">WEEK 2</button>'+
-    '</div></div><div class="content"><div class="tap-hint">Tap any exercise to check off</div>'+
+    '</div></div><div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+
     DATA[activeWeek].map(function(e){return renderEx(e,activeWeek);}).join('')+'</div>';
   attachEvents();
 }

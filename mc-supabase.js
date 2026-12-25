@@ -531,26 +531,6 @@
       } catch (e) {}
     });
   }
-  // A-5: deletes every workout_logs row this page-load session wrote, so a
-  // discarded workout does not leave server-side rows for local history that
-  // no longer exists. RLS scopes deletes to auth.uid() regardless, but
-  // filtering by session_id here keeps this from ever touching any other
-  // session's rows even in principle. Best-effort — callers should .catch().
-  function deleteSessionLog(sessionId) {
-    if (!sessionId) return Promise.resolve(null);
-    // Nothing of it still waiting to be sent may arrive afterwards.
-    var q = readOutbox(), kept = q.filter(function (o) { return o.op !== 'up' || o.entry.session_id !== sessionId; });
-    if (kept.length !== q.length) writeOutbox(kept);
-    return ready.then(function (c) {
-      if (!c) return null;
-      return currentUser().then(function (u) {
-        if (!u) return null;
-        return c.from('workout_logs').delete()
-          .eq('user_id', u.id).eq('session_id', sessionId)
-          .then(function (r) { if (r.error) throw r.error; return r; });
-      });
-    });
-  }
   // ---- workout_logs table (per-set history for suggestions + fatigue flag) -
   // logSet() is best-effort — callers should .catch() silently.
   //
@@ -1122,7 +1102,6 @@
     unlogSet: unlogSet,               // FIX-05: the correction path
     flushOutbox: flushOutbox,         // R3 / D-19: replay sets written with no signal
     getSessionSets: getSessionSets,   // FIX-02: the durable copy, read back
-    deleteSessionLog: deleteSessionLog,
     getLastWeight: getLastWeight,
     getWeeklyVolume: getWeeklyVolume,
     getMaxWeight: getMaxWeight,
