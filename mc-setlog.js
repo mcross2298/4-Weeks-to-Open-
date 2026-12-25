@@ -1686,6 +1686,7 @@
     var D = window.MC_PROGRAM_DAY, cur = null;
     try { cur = D && (D.currentWeek || D.current)(); } catch (e) {}
     var v = viewPart(); if (v) v = '~' + v;
+    v = runTag(v, cur && cur.week ? String(cur.week) : pageWeek());
     if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week + v;
     var w = pageWeek();
     return (w || v) ? 'page:' + PID + '|' + w + v : '';
@@ -3733,11 +3734,40 @@
 
   var _bankedFn = null, _bankedOf = '';
   function isBanked(exId, slot, set) {
+    var f = bankedNow();
+    return !!f && f(exId, slot, set);
+  }
+  // A workout finished today and opened again is its next run: '~r2' on the tag,
+  // so its sets sit beside the finished ones, here and in the cloud.
+  var _runOf = null, _run = '';
+  function runTag(v, w) {
+    var f = bankedNow(), L = _mcLog();
+    if (!f || !f.any || !L.runOf) return v;
+    var me = String(w || '') + v, key = me + _bankedOf + localStorage.getItem(SK);
+    if (key === _runOf) return v + _run;
+    var s = st(), day = dayStamp(), open = 0, shut = 0;
+    Object.keys(s).forEach(function (k) {
+      if (k.indexOf(PID + '|') !== 0) return;
+      (s[k] || []).forEach(function (x) {
+        if (!x || x.d !== day || !x.sets) return;
+        Object.keys(x.sets).forEach(function (sl) {
+          var e = x.sets[sl]; if (!e) return;
+          var n = L.runOf(e.wk);
+          if (e.wk && weekPart(e.wk).replace(/~r\d+$/, '') !== me) return;
+          if (f(k.slice(PID.length + 1), sl, e)) shut = Math.max(shut, n); else open = Math.max(open, n);
+        });
+      });
+    });
+    var n = Math.max(open, shut + 1);
+    _runOf = key; _run = n > 1 ? '~r' + n : '';
+    return v + _run;
+  }
+  function bankedNow() {
     var L = _mcLog(), raw = '';
-    if (!L || !L.bankedTest) return false;
+    if (!L || !L.bankedTest) return null;
     try { raw = dayStamp() + (localStorage.getItem('mc_workout_log_v1') || ''); } catch (e) {}
     if (!_bankedFn || raw !== _bankedOf) { _bankedFn = L.bankedTest(PID, dayStamp()); _bankedOf = raw; }
-    return _bankedFn(exId, slot, set);
+    return _bankedFn;
   }
 
   function rehydrateFromCloud() {

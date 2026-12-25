@@ -21,7 +21,7 @@
 :root{--accent:#84cc16;--accent-rgb:132,204,22;}
 .header{background:linear-gradient(135deg,#1a2e05,#0a0a0a);}
 .schedule{display:inline-block;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:var(--accent);font-weight:700;}
-.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
+.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.85;}
 
 /* ── Week selector ── */
 .week-selector{display:flex;gap:6px;padding:14px 16px;background:#0a0a0a;border-bottom:1px solid rgba(255,255,255,0.05);position:sticky;top:0;z-index:20;}
@@ -678,7 +678,7 @@ function render(){
       '<div class="eyebrow">💥 High-Volume Training Template</div>' +
       '<div class="title">4-Week Program Block</div>' +
       '<span class="schedule">Mostly 15–25 Reps · Trisets Banned</span>' +
-      '<div style="font-size:12px;font-weight:700;color:var(--accent);opacity:0.85;margin-top:8px;">✍️ Designed by Mike Cross</div>' +
+      '<div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:8px;">✍️ Designed by Mike Cross</div>' +
     '</div></div>' +
     '<div class="week-selector" id="weekSel">'+renderWeekTabs()+'</div>' +
     '<div class="content"><div class="hint">'+(openDayIdx===null?'Pick a session to start training':'Tap any field to edit \u00B7 Back returns to the session list')+'</div>'+themeBar+daysHtml+'</div>';

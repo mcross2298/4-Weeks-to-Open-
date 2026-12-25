@@ -526,3 +526,5 @@ html[data-theme="light"] .a-pill{color:var(--text)!important;}
 html[data-theme="light"] :is(.section-label,.picker-arrow,.week-name,.wcard-tag,.group-banner){color:var(--text)!important;}
 html[data-theme="light"] .day-card .day-toggle{color:var(--text);}
 html[data-theme="light"] :is(.mps-ico,.mps-arrow){color:#1c1a17;}
+/* Dark dims these with opacity; on cream that drops them under 4.5:1. */
+html[data-theme="light"] :is(.hint,.ex-note,.eyebrow,.wt-label){opacity:1!important;}

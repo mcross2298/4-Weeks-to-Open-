@@ -76,6 +76,7 @@ real training figure belongs in this file, a commit or a PR.
 | 41 | Rest days in Daily Gainz could be logged; a HIIT session finished a moderate cardio day; a second cardio session replaced the first; last night read as "today" the next morning. | Rest is an information card, cardio days match their own kind, both sessions stay, and days rested counts calendar days. | `test-mc-fleet.js`: `days` |
 | 42 | Home showed week 1's sets and minutes in a lighter week, and 0 / 0 / — on a conditioning day. | This week's own size, a deload's as built. A conditioning day shows no size. | `test-mc-gen-schedules.js`, `test-mc-fleet.js`: `days` |
 | 43 | Program pages in light had pale text on cream (as low as 1.1:1), grey on tinted headers in dark, and hints and notes at 10-12px. Program lists, week labels and hints said things the page did not do. | Fixed on the opened workouts and landings of every program; the labels match what is offered. | `check-contrast.js`, `check-touch-targets.js` |
+| 44 | A workout finished and then done again the same day took over the first one's set numbers, so discarding the second also deleted the first's cloud rows. The repeat is now its own run (`~r2` on the set's tag, `runTag()` in `mc-setlog.js`). Held by the `again` case in `test-mc-one-workout.js`. Found in the 11-program rerun, with text dimmed by `opacity`, which the contrast gate does not measure. | Shipped | Shipped |
 
 Rows 35-43 came from the fleet rehearsal (2026-12-25): three workouts per split in
 all 11 programs, one made-up athlete each.

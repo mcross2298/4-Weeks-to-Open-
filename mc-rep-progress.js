@@ -54,7 +54,7 @@
 
   // Set the live/done classes for a single logging unit from its checkbox state.
   function update(unit) {
-    var repsAll = unit.querySelectorAll('.a-rep');
+    var repsAll = unit.getElementsByClassName('a-rep');   // cached by the browser; this runs on every pass
     if (!repsAll.length) return;               // not a premier rep card — skip
 
     // Working-set markers: drop the special (AMRAP/drop) chips from the sequence.

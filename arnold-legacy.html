@@ -32,7 +32,7 @@
    They were inadvertently dropped during the Phase 2 CSS extraction. */
 .app{min-height:100vh;}
 .schedule{display:inline-block;background:rgba(var(--accent-rgb),0.12);border:1px solid rgba(var(--accent-rgb),0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:var(--accent);font-weight:700;}
-.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
+.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.85;}
 /* ── DAY ACCORDION ── */
 .day-card.open{border-color:rgba(var(--day-rgb,212,175,55),0.4);box-shadow:0 4px 24px rgba(var(--day-rgb,212,175,55),0.12),0 0 0 1px rgba(var(--day-rgb,212,175,55),0.1);}
 .day-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background 0.15s;}
@@ -405,7 +405,7 @@ function render(){
       <div class="eyebrow">STNDR · Inspired by Arnold</div>
       <div class="title">Arnold Legacy</div>
       <div class="schedule">${DATA.schedule}</div>
-      <div style="font-size:12px;font-weight:700;color:var(--accent);opacity:0.85;margin-top:8px;">✍️ Designed by CBUM · inspired by Arnold</div>
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:8px;">✍️ Designed by CBUM · inspired by Arnold</div>
     </div></div>
     <div class="content">
       <div class="hint">${openDayIdx===null?'Pick a session to start training':'Tap any field to edit · Back returns to the session list'}</div>

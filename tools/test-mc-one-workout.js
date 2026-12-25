@@ -103,6 +103,23 @@ const CASES = {
     await a.page.locator('.mcr-restore').click(); await sleep(2200);
     ok('and Restore brings the two back', await a.page.evaluate(() => _FW.checkedSets()), 2);
   },
+  // Finished, then done again the same day: with a program week, and without.
+  async again() {
+    for (const url of ['mm-p1.html?day=1&week=1', 'bis-tris-pump.html']) {
+      const c = new FakeCloud(), a = await phone(c, ET('02'));
+      await a.open(url, 1500); await tick(a, 0, 2); await finish(a);
+      await a.open(url, 1500); await tick(a, 0, 1);
+      ok(url + ': the second run adds a cloud row', c.rows.length, 3);
+      await a.page.reload(); await sleep(2000);
+      ok(url + ': its tick survives a reload', await ticked(a), 1);
+      await a.page.evaluate(() => _FW.discard()); await sleep(500);
+      await a.page.evaluate(() => { const b = document.querySelector('[data-mcsh-ok]'); if (b) b.click(); }); await sleep(1800);
+      ok(url + ': discarding it leaves the finished run', [c.rows.length, (await log(a)).map((e) => e[1])], [2, [2]]);
+      await a.open(url, 1500); await tick(a, 0, 1); await finish(a);
+      ok(url + ': or it is saved on its own', (await log(a)).map((e) => e[1]).sort(), [1, 2]);
+      await a.ctx.close();
+    }
+  },
   // Tabs that share a lift, and a lift done twice in one workout.
   async twice() {
     const c = new FakeCloud(), a = await phone(c, ET('02'));

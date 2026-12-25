@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 301
-     mc-strain.js @ line 1329
-     mc-finish.js @ line 1644
-     mc-supabase.js @ line 2776
-     mc-sync.js @ line 3896
-     mc-biometric.js @ line 5317
-     program-overrides.js @ line 5421
-     mc-hints.js @ line 6467
-     mc-card-actions.js @ line 6595
-     program-manager.js @ line 7847
-     mc-live-tracker.js @ line 9741
+     mc-strain.js @ line 1339
+     mc-finish.js @ line 1654
+     mc-supabase.js @ line 2786
+     mc-sync.js @ line 3906
+     mc-biometric.js @ line 5327
+     program-overrides.js @ line 5431
+     mc-hints.js @ line 6477
+     mc-card-actions.js @ line 6605
+     program-manager.js @ line 7857
+     mc-live-tracker.js @ line 9751
 */
 
 /* ---- mc-replace.js ---- */
@@ -1032,7 +1032,10 @@ try {
     wk = String(wk || '');
     return wk.slice(wk.lastIndexOf('|') + 1);
   }
+  // The same workout done again the same day ends in '~r2', '~r3': its own sets.
+  function runOf(wk) { var m = /~r(\d+)$/.exec(String(wk || '')); return m ? +m[1] : 1; }
   function sameWorkout(a, b) {
+    if (runOf(a) !== runOf(b)) return false;
     if (!a || !b) return true;
     var p = weekPart(a), q = weekPart(b);
     if (p === q) return true;
@@ -1044,7 +1047,8 @@ try {
   function slotIn(sets, sn, wk) {
     sn = String(sn);
     if (!wk || !sets) return sn;
-    var part = weekPart(wk), tries = [sn, sn + '@' + part.split('~')[0], sn + '@' + part], i, cur;
+    var part = weekPart(wk), wkOnly = part.split('~')[0];
+    var tries = [sn, sn + '@' + (wkOnly || part), sn + '@' + part], i, cur;
     for (i = tries.length - 1; i >= 0; i--) {
       cur = sets[tries[i]];
       if (cur && cur.wk && sameWorkout(cur.wk, wk)) return tries[i];
@@ -1059,20 +1063,25 @@ try {
   // function (exKey, slot, set) -> true once banked. A set ticked again after
   // that finish is new.
   function bankedTest(pageId, day) {
-    var by = {};
+    var by = {}, all = 0, any = false;
     readWorkoutLog().forEach(function (e) {
       if (!e || String(e.pageId || '').replace(/\.html$/, '') !== pageId || dayKey(e.date) !== day) return;
       var at = Date.parse(e.date) || 0;
-      readSets(e).forEach(function (s) {
-        if (!s.key) return;
+      var keyed = readSets(e).filter(function (s) { return s.key; });
+      any = true;
+      // An entry that names neither its workout nor its sets holds the page.
+      if (!keyed.length && !e.split && at > all) all = at;
+      keyed.forEach(function (s) {
         var k = s.key + '|' + (s.slot || s.setNum);
         if (!(by[k] >= at)) by[k] = at;
       });
     });
-    return function (exKey, slot, set) {
-      var at = by[exKey + '|' + slot];
-      return at != null && !(set && set.t > at);
+    var test = function (exKey, slot, set) {
+      var at = Math.max(by[exKey + '|' + slot] || 0, all);
+      return at > 0 && !(set && set.t > at);
     };
+    test.any = any;
+    return test;
   }
   // Today's sets on a page that no finished workout holds yet, one group per
   // workout, oldest first: { sets, split, prog, week, day, first, last }.
@@ -1263,6 +1272,7 @@ try {
     window.MC_LOG.weekPart = weekPart;
     window.MC_LOG.sameWorkout = sameWorkout;
     window.MC_LOG.slotIn = slotIn;
+    window.MC_LOG.runOf = runOf;
     window.MC_LOG.bankedTest = bankedTest;
     window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;

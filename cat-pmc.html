@@ -436,7 +436,7 @@ window.MC_NEXT_WORKOUT = function(){
   if(!s) return null;
   const list = s.workouts, i = list.findIndex(w=>w.id===currentWorkoutId);
   const wk = i+1<list.length ? activeWeek : activeWeek+1, n = list[(i+1)%list.length];
-  if(wk>2) return null;
+  if(wk>(activeWeek>2?4:2)) return null;
   return {t:'Split '+s.num+' · Week '+wk+' · '+n.name, href:'cat-pmc.html?resume='+encodeURIComponent(JSON.stringify({w:wk,x:n.id}))};
 };
 function showWorkout(workoutId, week){
