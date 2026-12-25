@@ -203,6 +203,9 @@ shard_flagship() {
   # keys, import, Back, sheets). Its Node-only sibling fa-engines runs
   # in the static job.
   gate fa-repro GO_LIVE/flagship-audit/scenarios/fa-repro.js "$URL"
+  # A set belongs to one workout, whatever tab, day or phone is on screen
+  # (value-stream-roadmap.md row 35).
+  gate test-mc-one-workout tools/test-mc-one-workout.js "$URL"
   # Offline with the REAL service worker (flagship readiness R3). sw.js
   # only acts on the production origin, so this serves a copy of the
   # checkout AS that origin (throwaway self-signed certificate, a local
@@ -257,6 +260,8 @@ shard_contrast() {
   # `node tools/check-contrast.js <url> --update` if a change is
   # deliberate.
   gate check-contrast tools/check-contrast.js "$URL"
+  # What the 11-program rehearsal found (value-stream-roadmap.md rows 36-42).
+  gate test-mc-fleet tools/test-mc-fleet.js "$URL"
   # Dark-mode contrast ratchet (W-I3, VOC/VOA Kaizen audit) — the
   # light-mode pass's sibling, same PROBE/ratchet mechanics, dark's
   # own budgets in tools/contrast-budgets-dark.json.

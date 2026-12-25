@@ -223,7 +223,7 @@
     el.querySelector('.mcr-name').textContent = L.title;   // textContent = no HTML injection
     el.querySelector('.mcr-ago').textContent = ago(L.ts);
 
-    function go() { location.href = L.pageId; }
+    function go() { location.href = String(L.href || '').split('?')[0] === L.pageId ? L.href : L.pageId; }
     el.addEventListener('click', go);
     el.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); }
@@ -337,7 +337,10 @@
               if (u && sets[sn]) sets[sn].t = Math.max(Date.now(), (u.ts || 0) + 1);
             });
             if (!sl[k]) sl[k] = [];
-            sl[k].unshift(snap.sets[k]);
+            // Part of the day can still be there: the sets of a workout already finished.
+            var day = sl[k].filter(function (s) { return s && s.d === x.d; })[0];
+            if (day) day.sets = Object.assign({}, day.sets, sets);
+            else sl[k].unshift(x);
           });
         };
         if (window.MC_LOG && MC_LOG.markDay) {
@@ -357,7 +360,7 @@
       // this handler navigates away. Navigating first would abandon the
       // restore mid-flight and lose the very sets it exists to bring back.
       Promise.resolve(written).catch(function () {}).then(function () {
-        location.href = snap.pageId + '.html';
+        location.href = snap.href || snap.pageId + '.html';
       });
     }
     el.addEventListener('click', restore);

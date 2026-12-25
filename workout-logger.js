@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4148
-     mc-classify.js @ line 4810
-     mc-suggest.js @ line 4946
-     mc-chart.js @ line 5615
-     mc-exercise-trends.js @ line 5902
-     mc-cues-data.js @ line 6245
-     mc-cues.js @ line 6395
-     mc-rep-progress.js @ line 6485
-     mc-superset-hop.js @ line 6632
+     mc-session.js @ line 4295
+     mc-classify.js @ line 4985
+     mc-suggest.js @ line 5121
+     mc-chart.js @ line 5790
+     mc-exercise-trends.js @ line 6077
+     mc-cues-data.js @ line 6420
+     mc-cues.js @ line 6570
+     mc-rep-progress.js @ line 6660
+     mc-superset-hop.js @ line 6807
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -417,7 +417,8 @@ try {
       // Flagship readiness C / D-25: how a reduced day changes one exercise's
       // row counts, so the schedule generator's deload check measures what
       // the logger actually builds instead of a copy of the rule.
-      reduceFor: function () { return reduceFor.apply(null, arguments); }
+      reduceFor: function () { return reduceFor.apply(null, arguments); },
+      unitOf: function () { return unitOf.apply(null, arguments); }
     };
     return;
   }
@@ -433,7 +434,19 @@ try {
   // log's own identity, so a reload or a second phone writes to the SAME row.
   // It used to be random per page load, and then unticking or discarding after
   // a reload deleted nothing, and the row put the set back.
-  function sessionId() { return PID + '|' + dayStamp(); }
+  // Then the workout, where one page holds several: two of them on one day can
+  // share a lift, and the second used to overwrite the first's rows.
+  function sessionId(day, wk) {
+    var part = weekPart(wk === undefined ? weekTag() : wk);
+    return PID + '|' + (day || dayStamp()) + (part ? '|' + part : '');
+  }
+  // A lift the workout holds twice ("x-push-up-1") is one exercise to the cloud,
+  // so its second card's sets are numbered from 101 there.
+  function cloudSn(exId, name, slot) {
+    var base = 'x-' + (String(name).trim().replace(/\s+/g, '-').toLowerCase() || 'ex');
+    var occ = exId.indexOf(base + '-') === 0 ? parseInt(exId.slice(base.length + 1), 10) || 0 : 0;
+    return occ * 100 + parseInt(slot, 10);
+  }
 
   // ---- friction in the gym (autonomy-exec-roadmap.md Part 2) ---------------
   // The 12-month measure the owner chose: seconds from opening a workout to
@@ -724,7 +737,7 @@ try {
     return Promise.resolve();
   }
 
-  function save(exId, sn, w, r, rpe, name, from, pr, scheme) {
+  function save(exId, sn, w, r, rpe, name, from, pr, scheme, unit) {
     var k = ek(exId), d = dayStamp();
     var entry = { w: w, r: r };
     if (rpe) entry.rpe = rpe;          // optional — older readers ignore it
@@ -738,6 +751,7 @@ try {
     // {d, sets, ts} but copies a set entry whole, so this survives a merge,
     // the cross-tab replay and the locked write with no change to any of them.
     if (name) entry.n = name;
+    if (unit) entry.u = unit;          // r is seconds or minutes, not reps
     if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
     // Phase T1.5: which week of a multi-week program this was ticked on.
@@ -745,6 +759,13 @@ try {
     // week-1 tick also painted on week 2's same lift. Repainting reads this.
     var wkt = weekTag();
     if (wkt) entry.wk = wkt;
+    // Which workout, in words and as a program day, so finishing from another
+    // tab, day or the list still files it where it was trained.
+    try {
+      var here = _mcLog().splitOf();
+      if (here && here.split) entry.sl = here.split;
+      if (here && here.day) entry.dy = here.day;
+    } catch (e) {}
     // Phase T1.8: logged in the program's scheduled deload week, so the
     // progression engine can read past it (mc-suggest.js completedSessions).
     try { if (deloadNow()) entry.dl = 1; } catch (e) {}
@@ -1565,7 +1586,7 @@ try {
   // REPS and names no set count at all; reading it as one clamped a
   // hundred-rep finisher into eight logging rows.
   function declaredSets(s) {
-    var m = String(s).match(/^\s*(\d+)\s*(?:[–\-—]\s*\d+\s*)?\+?\s*sets?\b/i);
+    var m = String(s).match(/^\s*(\d+)\s*(?:[–\-—]\s*\d+\s*)?\+?\s*(?:sets?|rounds?)\b/i);
     return m ? Math.min(parseInt(m[1], 10), 12) : null;
   }
 
@@ -1646,8 +1667,27 @@ try {
   // never been shown as a guess (audit P2-12). Surfaced on the logger's set
   // counter and in its screen-reader label; consumed by mc-suggest.js, which
   // refuses to judge progression against a set count nobody prescribed.
+  // Timed work: 'sec' or 'min', else ''. A break in brackets is not the work,
+  // and "AMRAP in 2 min" counts reps against a clock.
+  function unitOf(s) {
+    var str = String(s == null ? '' : s).replace(/\([^)]*\)/g, '');
+    if (isOpenRep(str)) return '';
+    var m = str.match(/\d\s*(sec|min)(?:s|onds?|utes?)?\b/i);
+    return m ? m[1].toLowerCase() : '';
+  }
+  // One effort, however it is broken up (owner, value stream row 37): a rep
+  // total ("100 reps", "AMRAP (target 100–200 reps)"), or one stretch of time.
+  function isOneEffort(s) {
+    var str = String(s == null ? '' : s).trim();
+    if (/[,/]|\d\s*[x×]|[x×]\s*\d/i.test(str) || declaredSets(str) != null) return false;
+    if (unitOf(str)) return true;
+    if (isOpenRep(str)) return /\d\s*min|\d{2,}\s*reps/i.test(str);
+    var m = str.match(/^(\d+)\s*(?:[–\-—]\s*\d+\s*)?(?:reps?|total)\b/i);
+    return !!m && parseInt(m[1], 10) >= 50;
+  }
   function statesSetCount(s) {
     if (s == null || s === '') return false;
+    if (isOneEffort(s)) return true;
     var str = String(s);
     if (/^\s*\d+\s*[x×]/i.test(str)) return true;
     if (declaredSets(str) != null) return true;
@@ -1665,6 +1705,7 @@ try {
 
   function computeRepList(s) {
     if (!s) return ['', '', ''];                    // no information -> 3 rows
+    if (isOneEffort(s)) return [loneRep(s)];
 
     // (1)(2) an N× multiplier states the set count outright, so it wins over
     // every slash rule below — this is why "4×10 / 12 per side" stays 4 rows
@@ -1932,6 +1973,58 @@ try {
   // a top-level `let activeWeek` (or `let week`), and classic scripts share
   // one global scope, so it is readable here by name; its tag is
   // "page:<PID>|<week>". A page with neither tags nothing, as before.
+  // The page's own view state: week, phase, day, tab, landing workout. Classic
+  // scripts share one global scope, so it is read, and put back, by name.
+  var VIEW = {
+    s: [function () { return activeSplitId; }, function (v) { activeSplitId = v; }],
+    p: [function () { return activePhase; }, function (v) { activePhase = v; }],
+    w: [function () { return activeWeek; }, function (v) { activeWeek = v; }],
+    k: [function () { return currentWeek; }, function (v) { currentWeek = v; }],
+    a: [function () { return activeDay; }, function (v) { activeDay = v; }],
+    i: [function () { return activeIdx; }, function (v) { activeIdx = v; }],
+    d: [function () { return openDayIdx; }, function (v) { openDayIdx = v; }],
+    o: [function () { return openDay; }, function (v) { openDay = v; }],
+    x: [function () { return landingShut() ? null : currentWorkoutId; }, function (v) { currentWorkoutId = v; }]
+  };
+  // A landing page keeps its last workout's id after going back to the list.
+  function landingShut() {
+    var v = document.getElementById('view-workout');
+    return !!v && !v.classList.contains('active');
+  }
+  function peek(k) {
+    var v; try { v = VIEW[k][0](); } catch (e) { return undefined; }
+    return (v === null || typeof v === 'number' || typeof v === 'string') ? v : undefined;
+  }
+  function viewNow() {
+    if (window.MM && MM.view) return MM.view();
+    var out = {};
+    Object.keys(VIEW).forEach(function (k) { var v = peek(k); if (v !== undefined) out[k] = v; });
+    return out;
+  }
+  // Which of the page's workouts is open, week aside: '' where there is one.
+  function viewPart() {
+    if (window.MM && MM.view) { var m = MM.view(); return m.d == null ? '' : 'd' + m.d; }
+    return ['p', 'a', 'i', 'd', 'o', 'x'].map(function (k) {
+      var v = peek(k); return v == null ? '' : k + v;
+    }).join('');
+  }
+  function setView(v) {
+    if (!v || typeof v !== 'object') return false;
+    if (window.MM && MM.setView) return MM.setView(v);
+    var hit = false;
+    Object.keys(VIEW).forEach(function (k) {
+      if (!(k in v) || peek(k) === undefined || peek(k) === v[k]) return;
+      try { VIEW[k][1](v[k]); hit = true; } catch (e) {}
+    });
+    if (!hit) return false;
+    try {
+      if (v.x != null && typeof showWorkout === 'function') {
+        showWorkout(v.x, v.w);
+        if (v.w != null && peek('w') !== v.w) { activeWeek = v.w; renderWorkout(); }
+      } else if (typeof render === 'function' && render.length === 0) render();
+    } catch (e) { return false; }
+    return true;
+  }
   function pageWeek() {
     var w = null;
     try { if (typeof activeWeek !== 'undefined') w = activeWeek; } catch (e) {}
@@ -1950,20 +2043,16 @@ try {
   // plain -- and readers that only want numbers get them from baseSn().
   // mc-sync.js's mergeSetlog() applies the same rule when two devices each
   // hold a different week in the same plain slot.
-  function weekPart(wk) {
-    wk = String(wk || '');
-    var i = wk.lastIndexOf('|');
-    return i < 0 ? wk : wk.slice(i + 1);
+  function weekPart(wk) { return String(wk || '').slice(String(wk || '').lastIndexOf('|') + 1); }
+  function sameWk(a, b) {
+    var L = _mcLog();
+    return !L || !L.sameWorkout || L.sameWorkout(a, b);
   }
   function baseSn(slot) { return String(slot).split('@')[0]; }
   // The slot this week's set `sn` lives in, given today's sets (or null).
   function slotFor(sets, sn, wk) {
-    sn = String(sn);
-    if (!wk || !sets) return sn;
-    var alt = sn + '@' + weekPart(wk);
-    if (sets[alt]) return alt;
-    var cur = sets[sn];
-    return (cur && cur.wk && cur.wk !== wk) ? alt : sn;
+    var L = _mcLog();
+    return L && L.slotIn ? L.slotIn(sets, sn, wk) : String(sn);
   }
   function todaySets(exId) {
     var sess = lsess(exId);
@@ -1972,9 +2061,10 @@ try {
   function weekTag() {
     var D = window.MC_PROGRAM_DAY, cur = null;
     try { cur = D && (D.currentWeek || D.current)(); } catch (e) {}
-    if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week;
+    var v = viewPart(); if (v) v = '~' + v;
+    if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week + v;
     var w = pageWeek();
-    return w ? 'page:' + PID + '|' + w : '';
+    return (w || v) ? 'page:' + PID + '|' + w + v : '';
   }
   function deloadNow() {
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
@@ -2153,14 +2243,16 @@ try {
   // Reps (Beyond the fixes D4): a whole number up to MAX_SET_REPS, or empty.
   // A cluster row's "5+5+6" is checked part by part.
   var MAX_SET_REPS = 200;
-  function checkReps(raw) {
+  // `most`: a 300-rep finisher is one set, so its own target raises the limit.
+  function checkReps(raw, most) {
+    most = Math.max(MAX_SET_REPS, 2 * (parseInt(most, 10) || 0));
     var v = String(raw == null ? '' : raw).trim();
     if (v === '') return { ok: true, value: '' };
     var parts = v.split('+');
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i].trim();
       if (!/^\d+$/.test(p)) return { ok: false, why: /^-/.test(p) ? 'Reps can\'t be negative.' : 'Reps are a whole number, like 8.' };
-      if (+p > MAX_SET_REPS) return { ok: false, why: p + ' reps is more than a set can log (' + MAX_SET_REPS + '). Check the reps.' };
+      if (+p > most) return { ok: false, why: p + ' reps is more than a set can log (' + most + '). Check the reps.' };
     }
     return { ok: true, value: parts.map(function (p) { return String(+p.trim()); }).join('+') };
   }
@@ -2231,11 +2323,10 @@ try {
       // winning the all-time maximum — a mistyped weight was uncorrectable.
       try {
         if (window.MC_SB && MC_SB.configured && MC_SB.unlogSet) {
-          var unNm = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
           MC_SB.unlogSet({
             session_id: sessionId(),
-            exercise: origNameOf(unNm),
-            set_number: sn
+            exercise: displayNameOf(card),
+            set_number: cloudSn(exId, displayNameOf(card), sn)
           }).catch(function () {});
         }
       } catch (ue) {}
@@ -2247,7 +2338,7 @@ try {
     if (!wChk.ok) { refuseWeight(w, wChk.why); return; }
     if (wChk.value !== wVal) { wVal = wChk.value; w.value = wVal; }
     var rBad = Array.prototype.some.call(row.querySelectorAll('.mcl-r'), function (x) { return x.validity && x.validity.badInput; });
-    var rChk = rBad ? { ok: false, why: 'Reps are a whole number, like 8.' } : checkReps(clusterRVal(row));
+    var rChk = rBad ? { ok: false, why: 'Reps are a whole number, like 8.' } : checkReps(clusterRVal(row), repFor(planFor(card).work, sn - 1));
     if (!rChk.ok) { refuseWeight(rEl || row.querySelector('.mcl-r') || w, rChk.why); return; }
     if (w && wVal && row.dataset.mclOutlierOk !== wVal && window.MC_SHEET && MC_SHEET.confirm &&
         !row.classList.contains('mcl-row-amrap')) {
@@ -2275,7 +2366,7 @@ try {
     var usageFirst = !sessionStarted();
     var usageIn = [w, rEl].filter(Boolean);
     var usageGhost = usageIn.length > 0 && usageIn.every(function (inp) { return !!inp.dataset.ghost; });
-    save(exId, sn, wVal, rVal, rpeVal, displayNameOf(card), swapFromOf(card), pr, schemeOf(card));
+    save(exId, sn, wVal, rVal, rpeVal, shownNameOf(card), swapFromOf(card), pr, schemeOf(card), unitOf(planFor(card).work));
     usageRecord(usageFirst, usageGhost);
     // Now committed for real — checking always solidifies a ghosted
     // suggestion (typing is not required), and the pending draft is
@@ -2289,13 +2380,12 @@ try {
     // Never blocks the UI; all Supabase calls are fire-and-forget.
     try {
       if (window.MC_SB && MC_SB.configured && MC_SB.logSet) {
-        var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
-        var exName = origNameOf(nmEl);
+        var exName = displayNameOf(card);
         var muscle = classifyForCloud(exName);
         var wNum = wVal ? (parseFloat(wVal) || null) : null;
         // A cluster row's rVal is "5+5+6" — sum the mini-sets for a meaningful
         // total rep count rather than parseInt-ing just the first number.
-        var repsNum = rVal
+        var repsNum = rVal && !unitOf(planFor(card).work)
           ? rVal.split('+').reduce(function (sum, p) { return sum + (parseInt(p, 10) || 0); }, 0) || null
           : null;
         var logEntry = {
@@ -2303,7 +2393,7 @@ try {
           logged_at:    new Date().toISOString(),   // the tick, not when the write got through
           exercise:     exName,
           muscle:       muscle,
-          set_number:   sn,
+          set_number:   cloudSn(exId, exName, sn),
           weight_lbs:   wNum,
           reps:         repsNum,
           rpe:          rpeVal || null,
@@ -2708,6 +2798,8 @@ try {
     // The count above starts at 0/total and updateCount() corrects it; the
     // set bar starts the same way, so an unvisited card shows its segments.
     paintStripBar(strip, 0, total);
+    var today = todaySets(exId);
+    if (plan.skipped || (today && Object.keys(today).length)) card.__mclToday = true;
     // R3: a freshly built card rests collapsed unless it is the one the
     // athlete is already on. Guarded on first build only (__mclR3Init) so a
     // later re-render pass never re-collapses a card mid-set.
@@ -2805,7 +2897,7 @@ try {
     // placeholder text ("lb" / "reps" when nothing else fills it) already
     // does the labeling job the header row was duplicating — "the inputs'
     // own placeholders, which is where a mobile form puts them anyway."
-    var html = '', scheme = schemeOf(card);
+    var html = '', scheme = schemeOf(card), unit = unitOf(work);
     for (var i = 0; i < total; i++) {
       var sn = i + 1, last = lastLike(exId, sn, scheme);
       var dropIdx = i - n;                          // ≥0 ⇒ this is a drop row
@@ -2835,7 +2927,7 @@ try {
       // variable. Display only, by construction.
       var openWork = !pr && /(^|[^a-z])(amrap|∞|failure|fail|max)\b/i.test(String(work == null ? '' : work));
       var rPh = isDropRow ? (dropTarget === 'AMRAP' ? 'AMRAP' : (dropTarget || 'reps'))
-                          : (pr || (openWork ? 'AMRAP' : (last && last.r ? last.r : 'reps')));
+                          : (pr || (openWork ? 'AMRAP' : (last && last.r ? last.r : (unit || 'reps'))));
       // One-tap fill values: focusing an empty field drops in last session's
       // weight (and the prescribed / last reps) so the athlete confirms instead
       // of retyping. Carry-down (below) keeps later sets' fill in sync with set 1.
@@ -2882,11 +2974,11 @@ try {
           '<div class="mcl-cluster-bubbles">' + bubbles + '</div>' +
         '</div>';
       } else {
-        repsCellHtml = '<input class="mcl-inp mcl-r' + (rGhost ? ' mcl-ghost' : '') + '" type="number" inputmode="numeric" placeholder="' + rPh + '"' +
-          ' enterkeyhint="done" aria-label="' + rowLbl + ' reps"' +
+        repsCellHtml = (unit && !isDropRow ? '<div class="mcl-unit" data-unit="' + unit + '">' : '') + '<input class="mcl-inp mcl-r' + (rGhost ? ' mcl-ghost' : '') + '" type="number" inputmode="numeric" placeholder="' + rPh + '"' +
+          ' enterkeyhint="done" aria-label="' + rowLbl + (unit && !isDropRow ? (unit === 'min' ? ' minutes' : ' seconds') : ' reps') + '"' +
           (rValue !== '' ? ' value="' + rValue + '"' : '') +
           (rFill !== '' ? ' data-fill="' + rFill + '"' : '') +
-          (rGhost ? ' data-ghost="1"' : '') + '>';
+          (rGhost ? ' data-ghost="1"' : '') + '>' + (unit && !isDropRow ? '</div>' : '');
       }
 
       html += '<div class="mcl-row' + (isDropRow ? ' mcl-row-amrap' : '') + '" id="mclr-' + cid + '-' + sn + '">' +
@@ -2983,7 +3075,7 @@ try {
         var next = (cur === btn.dataset.rpe) ? '' : btn.dataset.rpe;
         var lastRow = card.querySelector('#mclr-' + cid + '-' + total);
         var w = lastRow && lastRow.querySelector('.mcl-w');
-        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, displayNameOf(card), swapFromOf(card), null, schemeOf(card));
+        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, shownNameOf(card), swapFromOf(card), null, schemeOf(card));
         paintEffort(card, exId);
         updateHist(card, exId);
       });
@@ -3215,7 +3307,9 @@ try {
     // fix is for the SHAPE of the bug, not for one page's chip.
     var authored = el.querySelector('[data-field="name"]');
     var text = authored ? (authored.textContent || '') : (el.textContent || '');
-    return text.replace(/[\u2713\u2714]/g, '');
+    text = text.replace(/[\u2713\u2714]/g, '');
+    // A name the athlete typed on this page is a label too (mc-replace.js).
+    return (window.MC_REPLACE && MC_REPLACE.origOf) ? MC_REPLACE.origOf(text) : text;
   }
   // R4 / D-12: the slug used to be cut at 24 characters, so every name that
   // agrees on its first 24 shared one history key — 12 keys across 34 catalog
@@ -3343,7 +3437,7 @@ try {
       Object.keys(src.sets).forEach(function (slot) {
         var v = src.sets[slot], sn = baseSn(slot);
         if (!v || mineToday[slotFor(mineToday, sn, wkNow)]) return;
-        if (v.wk && wkNow && v.wk !== wkNow) return;    // another week's (T1.5)
+        if (!sameWk(v.wk, wkNow)) return;    // another week's (T1.5)
         var row = card.querySelector('#mclr-' + cid + '-' + sn);
         // Phase T1.7: a set number this card has no row for (the substitute
         // prescribes fewer sets) used to vanish from the card. It still
@@ -3406,13 +3500,28 @@ try {
     card.__mclRepaint = true;
     rekeyCard(card);
   }
+  // A card built with sets already logged today (a reload, another tab of the
+  // page and back, a second phone) or skipped today shows them from the start.
+  // __mclDone first: a repaint is not the moment that opens the next lift.
+  function paintToday() {
+    document.querySelectorAll(UNIT_SEL_R3).forEach(function (c) {
+      if (!c.__mclToday) return;
+      c.__mclToday = false;
+      if (c.__mclRepaint) return;
+      ensureRowsBuilt(c);
+      var rows = c.querySelectorAll('.mcl-row'), n = 0;
+      Array.prototype.forEach.call(rows, function (r) { if (!r.classList.contains('mcl-carried') && paintLoggedRow(r)) n++; });
+      c.__mclDone = c.dataset.mcSkipped === '1' || (n > 0 && n === rows.length);
+      updateCountByCard(c);
+    });
+  }
   function reopenRekeyed() {
     document.querySelectorAll(UNIT_SEL_R3).forEach(function (c) {
       if (c.__mclReopen) { c.__mclReopen = false; setActiveCard(c); }
       if (c.__mclRepaint) {
         c.__mclRepaint = false;
         ensureRowsBuilt(c);
-        Array.prototype.forEach.call(c.querySelectorAll('.mcl-row'), function (r) { paintLoggedRow(r); });
+        Array.prototype.forEach.call(c.querySelectorAll('.mcl-row'), function (r) { paintLoggedRow(r, null, true); });
         updateCountByCard(c);
       }
       if (c.__mclHandoff) {
@@ -3428,6 +3537,15 @@ try {
   function displayNameOf(card) {
     var nm = card && card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
     return nm ? origNameOf(nm).replace(/\s+/g, ' ').trim() : '';
+  }
+  // The name on screen when the athlete typed their own, for History only: the
+  // key and the cloud row keep the authored one, so nothing logged is orphaned.
+  function shownNameOf(card) {
+    var name = displayNameOf(card), nm = card && card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
+    var el = nm && (nm.querySelector('[data-field="name"]') || nm);
+    var seen = el ? el.textContent.replace(/[\u2713\u2714]/g, '').replace(/\s+/g, ' ').trim() : '';
+    return (seen && seen !== name && window.MC_REPLACE && MC_REPLACE.origOf &&
+            MC_REPLACE.origOf(seen).replace(/\s+/g, ' ').trim() === name) ? seen : name;
   }
   // R5: the lift a substitute stood in for, so History can say so.
   function swapFromOf(card) {
@@ -3647,6 +3765,7 @@ try {
     // now; only its `header`/`pick`-type informational cards (no .ex-card
     // class) still render with no logger, by design.
     /* MARKET:STRIP influencer-refs END */
+    paintToday();
     reopenRekeyed();                            // R5: after a swap re-keyed a card
     normalizeSupersetTimers();
     collapseNotes();
@@ -3718,7 +3837,7 @@ try {
   // caller when it has them (cloud rows carry their own), otherwise from TODAY's
   // entry in mc_setlog_v1. They are never read back out of the DOM, because the
   // DOM is precisely what could not be trusted here.
-  function paintLoggedRow(row, vals) {
+  function paintLoggedRow(row, vals, banked) {
     if (!row) return false;
     var card = row.closest('.ex-card, .ss-ex, .ex-item, .lift-card');
     if (!vals) {
@@ -3741,7 +3860,9 @@ try {
       // T1.5: a set ticked on another week of the same program is that
       // week's. A set with no tag predates the tag, or came from a page
       // without weeks, and paints as it always did.
-      if (vals.wk && wkNow && vals.wk !== wkNow) return false;
+      if (!sameWk(vals.wk, wkNow)) return false;
+      // A finished workout holds it: the page is ready to train again.
+      if (!banked && isBanked(exIdOf(card), slotFor(entry.sets, sn, wkNow), vals)) return false;
     }
     var solid = function (inp, v) {
       if (!inp || v == null || v === '') return;
@@ -3815,8 +3936,18 @@ try {
                                      // path and the cloud rehydrate path cannot
                                      // show the athlete two different sessions
 
-    get sessionId() { return sessionId(); },   // A-5: lets mc-finish.js purge exactly this
-                              // page-load's Supabase workout_logs rows on discard
+    view: viewNow, setView: setView, viewPart: viewPart,   // mc-session.js puts the athlete back on the workout they were on
+    // A discard's cloud half: these sets' rows, and no other workout's.
+    unlogCloud: function (sessions) {
+      if (!window.MC_SB || !MC_SB.configured || !MC_SB.unlogSet) return;
+      Object.keys(sessions || {}).forEach(function (k) {
+        var x = sessions[k], sets = (x && x.sets) || {}, exId = k.slice(PID.length + 1);
+        Object.keys(sets).forEach(function (sn) {
+          var v = sets[sn], L = _mcLog(), nm = v.n || (L && L.setName ? L.setName({ name: exId }) : exId);
+          MC_SB.unlogSet({ session_id: sessionId(x.d, v.wk || ''), exercise: nm, set_number: cloudSn(exId, nm, sn) }).catch(function () {});
+        });
+      });
+    },
     activateCard: setActiveCard,
     closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
   // §3.4: lets mc-session.js re-open the card
@@ -3976,6 +4107,15 @@ try {
     return L.readWorkoutLog().some(function (e) { return e && e.pageId === PID && L.dayKey(e.date) === d; });
   }
 
+  var _bankedFn = null, _bankedOf = '';
+  function isBanked(exId, slot, set) {
+    var L = _mcLog(), raw = '';
+    if (!L || !L.bankedTest) return false;
+    try { raw = dayStamp() + (localStorage.getItem('mc_workout_log_v1') || ''); } catch (e) {}
+    if (!_bankedFn || raw !== _bankedOf) { _bankedFn = L.bankedTest(PID, dayStamp()); _bankedOf = raw; }
+    return _bankedFn(exId, slot, set);
+  }
+
   function rehydrateFromCloud() {
     if (_rehydrated) return;
     if (!window.MC_SB || !MC_SB.configured || !MC_SB.getSessionSets) return;
@@ -3985,24 +4125,30 @@ try {
     var since = new Date(Date.now() - REHYDRATE_WINDOW_MS).toISOString();
     MC_SB.getSessionSets(since).then(function (rows) {
       if (!rows || !rows.length) return;
-      var d = dayStamp(), added = [], over = finishedToday(d), wk = weekTag();
+      var d = dayStamp(), added = [], over = finishedToday(d);
       withStore(function (s) {
         rows.forEach(function (row) {
           var exId = byName[String(row.exercise || '').trim().toLowerCase()];
           if (!exId) return;
-          var sn = row.set_number;
-          if (sn == null) return;
-          var k = ek(exId), day = d, at = Date.parse(row.logged_at) || 0;
+          if (row.set_number == null) return;
+          var occ = Math.floor(row.set_number / 100), base = row.set_number % 100;
+          if (occ) exId += '-' + occ;
+          var k = ek(exId), day = d, at = Date.parse(row.logged_at) || 0, wk = weekTag(), rowWk = '';
           if (row.session_id) {
             if (String(row.session_id).indexOf(PID + '|') !== 0) return;
-            day = String(row.session_id).slice(PID.length + 1);
+            var seg = String(row.session_id).slice(PID.length + 1).split('|');
+            day = seg[0];
+            if (seg[1]) rowWk = 'page:' + PID + '|' + seg[1];
           }
+          var sn = null;
+          (s[k] || []).forEach(function (x) { if (x && x.d === day && x.sets) sn = slotFor(x.sets, base, rowWk); });
+          if (sn == null) sn = String(base);
           if (untickTs(k, day, sn) >= (at || 1)) return;
           var list = s[k] || [];
           var sess = list.filter(function (x) { return x && x.d === day; })[0];
           var have = sess && sess.sets && sess.sets[sn];
           if (have) {                            // local always wins
-            if (day === d && !over && (!have.wk || have.wk === wk)) added.push({ exId: exId, sn: sn, w: have.w, r: have.r });
+            if (day === d && sameWk(have.wk, wk) && !isBanked(exId, sn, have)) added.push({ exId: exId, sn: base, w: have.w, r: have.r });
             return;
           }
           if (!sess) {
@@ -4018,7 +4164,8 @@ try {
             n: String(row.exercise || '').trim() || undefined
           };
           if (at) sess.sets[sn].t = at;
-          if (day === d && !over) added.push({ exId: exId, sn: sn, w: sess.sets[sn].w, r: sess.sets[sn].r });
+          if (rowWk) sess.sets[sn].wk = rowWk;
+          if (day === d && (rowWk ? !isBanked(exId, sn, sess.sets[sn]) : !over) && sameWk(rowWk, wk)) added.push({ exId: exId, sn: base, w: sess.sets[sn].w, r: sess.sets[sn].r });
         });
       }).then(function () {
         if (!added.length) return;
@@ -4596,6 +4743,7 @@ try {
     openDayIdx = Array.prototype.indexOf.call(days, h.closest('.day-card'));
   }, true);
   function currentView() {
+    if (window.MCSetlogUtil && MCSetlogUtil.view) return MCSetlogUtil.view();
     // More than one row means the athlete went back to the list on purpose,
     // whichever control did it, so a reload should stay there.
     if (document.querySelectorAll('.day-card').length !== 1) return null;
@@ -4607,10 +4755,34 @@ try {
     });
     return { day: day, tab: tab };
   }
+  // What the page was showing, for this tab: a reload (the app's own on an
+  // update included) comes back to it, whatever the link that first opened the
+  // page said. A new visit follows its link; Home's Resume carries the view.
+  var VIEW_KEY = 'mc_view_v1';
+  function noteView() {
+    try {
+      if (window.MCSetlogUtil && MCSetlogUtil.view) sessionStorage.setItem(VIEW_KEY, JSON.stringify({ p: PID, v: MCSetlogUtil.view() }));
+    } catch (e) {}
+  }
+  function resumeView() {
+    var q = null;
+    try { q = JSON.parse(new URLSearchParams(location.search).get('resume') || 'null'); } catch (e) {}
+    return (q && typeof q === 'object') ? q : null;
+  }
   function restoreView() {
-    if (/[?&](day|week|phase)=/.test(location.search)) return;   // the link decides
+    var set = window.MCSetlogUtil && MCSetlogUtil.setView, back = false;
+    try { back = /reload|back_forward/.test(performance.getEntriesByType('navigation')[0].type); } catch (e) {}
+    if (set && back) {
+      var was = null;
+      try { was = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null'); } catch (e2) {}
+      if (was && was.p === PID && was.v) { set(was.v); return; }
+    }
+    var asked = resumeView();
+    if (set && asked) { set(asked); return; }
+    if (/[?&](day|week|phase|w)=/.test(location.search)) return;   // the link decides
     var rec = prune(readAll())[PID];
     if (!rec || !rec.view || !((rec.sets && rec.sets.length) || rec.timer)) return;
+    if (set) { set(rec.view); return; }
     var tabs = document.querySelectorAll(TAB_SEL), t = tabs[rec.view.tab];
     if (t && !t.classList.contains('active')) t.click();
     var day = document.querySelectorAll('.day-card')[rec.view.day];
@@ -4694,7 +4866,9 @@ try {
   }
 
   // ---- init ----------------------------------------------------------------
-  var inited = false;
+  var inited = false, viewDone = false;
+  window.addEventListener('pagehide', noteView);
+  document.addEventListener('visibilitychange', noteView);
   function init() {
     if (inited) return;
 
@@ -4711,22 +4885,23 @@ try {
     // not rejected: MC_SCAN is the shared "cards just rendered" signal (S5a),
     // and init() re-runs the moment the first card appears. Pages with neither
     // cards nor day cards still return immediately, as before.
+    if (!viewDone) { viewDone = true; restoreView(); }
     if (!document.querySelector(CARD_SEL)) {
-      if (document.querySelector('.day-card') && window.MC_SCAN && MC_SCAN.subscribe) {
+      // ...and so does a landing page that opens its workouts in place: it has
+      // neither until one is opened, and used to record nothing.
+      if ((window.MCSetlogUtil || document.querySelector('.day-card')) && window.MC_SCAN && MC_SCAN.subscribe) {
         MC_SCAN.subscribe(function () {
           if (!inited && document.querySelector(CARD_SEL)) init();
         });
         if (MC_SCAN.start) MC_SCAN.start();
       }
-      restoreView();                                 // cards render, MC_SCAN re-runs init()
-      if (document.querySelector(CARD_SEL)) init();  // rendered synchronously
       return;                                        // not a workout page (yet)
     }
     inited = true;
 
     var s = prune(readAll());
     session = s[PID] || null;
-    window.MCSession = { startedTs: session ? session.startedTs : 0 };
+    window.MCSession = { get startedTs() { return session ? session.startedTs : 0; } };
 
     wrapTimers();
 

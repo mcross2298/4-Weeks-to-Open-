@@ -413,6 +413,15 @@ function resolveCprog(pageId){
   if(cp) return {id:'cprog-'+cid, name:'🧩 '+cp.name, color:cp.color||'#34d399', total:(cp.days||[]).length};
   return {id:'cprog-'+cid, name:'🧩 Custom Program', color:'#34d399'};
 }
+// A guided cardio session belongs to the program it was started from
+// (mc-cond.js stamps it), not to whichever page timed it.
+function programOfLog(e){
+  if(e && e.type==='conditioning' && e.programId){
+    const p = window.MC_PM_DATA && MC_PM_DATA.program && MC_PM_DATA.program(e.programId);
+    if(p) return resolveProgram(String(p.href||'').replace(/\.html$/,''));
+  }
+  return resolveProgram((e&&e.pageId)||'');
+}
 function resolveProgram(pageId){
   pageId = (pageId||'').replace(/\.html$/,'');
   if(!pageId) return STANDALONE_PROG;
@@ -568,7 +577,7 @@ function renderSessionCard(kind, idx, prog, inActive){
     return `
     <a class="set-row${la.dir?' has-cmp':''}" href="lift.html?name=${encodeURIComponent(g.name)}">
       ${arrow}<span class="set-ex">${escH(g.name)}${swap}</span>
-      <span class="set-data">${b.weight?escH(b.weight)+' lb':'—'} × ${escH(b.reps||'—')}${g.n>1?' <span class="set-n">· '+g.n+' sets</span>':''}</span>
+      <span class="set-data">${b.weight?escH(b.weight)+' lb':'—'} × ${escH(b.time||b.reps||'—')}${g.n>1?' <span class="set-n">· '+g.n+' sets</span>':''}</span>
       ${pr?'<span class="set-pr">'+escH(pr)+'</span>':''}
       ${cmp?'<span class="set-cmp '+(la.dir||'')+'">'+escH(cmp)+'</span>':''}
     </a>`;
@@ -1045,7 +1054,7 @@ let QUERY = '', VIEW = null;   // VIEW: one block's workouts {label, prog, from,
 function setQuery(q){ QUERY = q; const i = document.getElementById('wlQ'); if(i && i.value !== q) i.value = q; }
 document.getElementById('wlQ').addEventListener('input', e=>{ QUERY = e.target.value; VIEW = null; renderHistory(); });
 function cardsFor(entries){
-  return entries.map(e=>{ const i = LOGS.indexOf(e); return i < 0 ? '' : renderSessionCard('finished', i, resolveProgram(e.pageId||''), false); }).join('');
+  return entries.map(e=>{ const i = LOGS.indexOf(e); return i < 0 ? '' : renderSessionCard('finished', i, programOfLog(e), false); }).join('');
 }
 const SEARCH_MAX = 50;
 function renderResults(){
@@ -1056,7 +1065,7 @@ function renderResults(){
     return `<div class="sr-head"><div class="section-label">${escH(VIEW.label)} · ${list.length} workout${list.length===1?'':'s'}</div><button type="button" class="sr-clear" data-clear-view>All history</button></div>` +
       (list.length ? cardsFor(list) : '<div class="sr-none">No workouts saved with this block\'s weeks.</div>');
   }
-  const r = H && H.search ? H.search(LOGS, QUERY, {extra: e=>{ const p = resolveProgram(e.pageId||''); return [p.name, progLabel(p)]; }}) : null;
+  const r = H && H.search ? H.search(LOGS, QUERY, {extra: e=>{ const p = programOfLog(e); return [p.name, progLabel(p)]; }}) : null;
   if(!r) return '';
   let html = '';
   if(r.lifts.length){
@@ -1163,7 +1172,7 @@ function fileSlug(t){ return 'mc-training-' + String(t).toLowerCase().replace(/[
 function shareWorkout(logid){
   const log = LOGS.filter(l=>MC_LOG.workoutKey(l)===logid)[0];
   if(!log || !window.MC_LIFT_HISTORY) return;
-  const prog = resolveProgram(log.pageId||'');
+  const prog = programOfLog(log);
   const m = MC_LIFT_HISTORY.shareModel(log, ANN[logid]);
   const title = MC_LOG.splitTitle(log, prog.name);
   const ts = new Date(log.date).getTime();
@@ -1213,7 +1222,7 @@ function renderHistory(){
     (isActiveProg(prog, ap) ? active : standalone).push({kind:'daily', idx:i, ts, prog});
   });
   LOGS.forEach((log,i)=>{
-    const prog = resolveProgram(log.pageId||'');
+    const prog = programOfLog(log);
     (isActiveProg(prog, ap) ? active : standalone).push({kind:'finished', idx:i, ts:new Date(log.date).getTime()||0, prog});
   });
 

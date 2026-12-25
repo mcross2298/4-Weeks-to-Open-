@@ -67,7 +67,12 @@ function freqInitialDay(){
 // is the row's only subtitle and every rest day says it. Pluralise properly.
 function freqCount(n){ return n+" exercise"+(n===1?"":"s"); }
 
+// A rest day is something to read, not a workout: no rows, no timers, nothing
+// to finish (owner decision, value stream row 41).
+function freqIsRest(day){ return /\brest\b/i.test(day.name||""); }
+
 function freqHint(){
+  if(openDayIdx!==null&&freqIsRest(DATA.days[openDayIdx])) return "Nothing to log today \u00B7 Back returns to the day list";
   return openDayIdx===null
     ? "Pick a day to start training"
     : "Tap exercises to check off \u00B7 Back returns to the day list";
@@ -132,7 +137,7 @@ function renderDayRow(day,dIdx){
       <div class="day-icon">${day.icon}</div>
       <div class="day-info">
         <div class="day-session">${escapeHtml(day.name)}</div>
-        <div class="day-meta">${freqCount(day.exercises.length)}</div>
+        <div class="day-meta">${freqIsRest(day)?"Recovery":freqCount(day.exercises.length)}</div>
       </div>
       <div class="day-toggle">\u203A</div>
     </div>
@@ -142,6 +147,18 @@ function renderDayRow(day,dIdx){
 function renderDay(day,dIdx){
   if(openDayIdx===null) return renderDayRow(day,dIdx);
   if(openDayIdx!==dIdx) return "";      // one workout, one screen
+  if(freqIsRest(day)) return `<button type="button" class="mc-day-back" data-mc-day-back>\u2190 All days</button>
+  <div class="day-card open mc-rest-info" data-d="${dIdx}">
+    <div class="day-header">
+      <div class="day-icon">${day.icon}</div>
+      <div class="day-info">
+        <div class="day-session">${escapeHtml(day.name)}</div>
+        <div class="day-meta">Recovery</div>
+      </div>
+      <div class="day-toggle">\u25B2</div>
+    </div>
+    <ul class="mc-rest-list">${day.exercises.map(ex=>`<li>${escapeHtml(ex.name)}${/\d/.test(ex.sets)?" \u00B7 "+escapeHtml(ex.sets):""}</li>`).join("")}</ul>
+  </div>`;
   const exHtml=day.exercises.map((ex,eIdx)=>{
     const id=`d${dIdx}e${eIdx}`;
     const checked=checkState[id]?"checked":"";

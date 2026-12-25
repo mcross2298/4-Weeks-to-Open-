@@ -174,11 +174,12 @@
   // ---- training / completed state -----------------------------------------
 
   function renderTraining(cfg, info) {
-    var meta = (typeof cfg.dayMeta === 'function' ? cfg.dayMeta(info.workoutId) : null) || {};
+    var meta = (typeof cfg.dayMeta === 'function' ? cfg.dayMeta(info.workoutId, info.week) : null) || {};
     var accent = meta.color || cfg.accent || '#c9505a';
     var done = info.complete;
 
-    var stats = statGrid([
+    // A conditioning day prescribes no lifts, so there is no size to print.
+    var stats = meta.exercises === 0 ? '' : statGrid([
       statCell(meta.exercises != null ? String(meta.exercises) : '—', 'Exercises'),
       statCell(meta.sets != null ? String(meta.sets) : '—', 'Sets'),
       statCell(meta.minutes != null ? String(meta.minutes) : '—', 'Minutes')

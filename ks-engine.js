@@ -413,7 +413,7 @@ function bindEvents(week){
       const input=document.createElement('input');
       input.value=ex[field];input.className='edit-input';
       el.replaceWith(input);input.focus();
-      const save=()=>{ex[field]=input.value;render();};
+      const save=()=>{if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;render();};
       input.addEventListener('blur',save);
       input.addEventListener('keydown',ev=>{if(ev.key==='Enter')input.blur();});
     });

@@ -30,6 +30,11 @@
   }
   'use strict';
   function prN(log) { return window.MC_LOG && MC_LOG.prLifts ? MC_LOG.prLifts(log) : log.prs || 0; }
+  // The same name History gives it.
+  function titleOf(log) {
+    var L = window.MC_LOG;
+    return (L && L.splitTitle && L.splitTitle(log)) || log.workoutName || 'Workout';
+  }
 
   var host = document.getElementById('calendarCard');
   if (!host) return;
@@ -268,7 +273,7 @@
         html +=
           '<' + tag + ' class="cal-log"' + (log.id ? ' href="workout-detail.html?id=' + encodeURIComponent(log.id) + '"' : '') + '>' +
             '<div class="cal-log-head">' +
-              '<span class="cal-log-name">' + esc(log.workoutName || 'Workout') + (log.id ? ' ›' : '') + '</span>' +
+              '<span class="cal-log-name">' + esc(titleOf(log)) + (log.id ? ' ›' : '') + '</span>' +
               (log.time ? '<span class="cal-log-time">' + esc(log.time) + '</span>' : '') +
             '</div>' +
             '<div class="cal-log-tags">' +

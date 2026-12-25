@@ -105,6 +105,8 @@ const PHASES = [
   { weeks: 4, block: 2, prefix: 'ff-b2-', tag: 'Strength' },
   { weeks: 2, block: 3, prefix: 'ff-rt-', tag: 'Retest' }
 ];
+// The session that finishes each cardio day; another kind does not count for it.
+const ROUTINES = { z2: ['ff-zone2'], mod: ['ff-moderate'], hiit: ['sprint-30-10'] };
 const days = [], seen = {};
 function addDay(rec) { if (!seen[rec.id]) { seen[rec.id] = 1; days.push(rec); } }
 const phases = PHASES.map(function (ph) {
@@ -124,7 +126,7 @@ const phases = PHASES.map(function (ph) {
       const id = 'ff-' + d.id;
       ids.push(id);
       addDay({ id: id, title: d.name, icon: d.icon, tags: ['Foundational Fitness', 'Cardio'],
-               ex: 0, sets: 0, muscles: [], href: href });
+               ex: 0, sets: 0, muscles: [], routines: ROUTINES[d.kind], href: href });
     }
   });
   return { weeks: ph.weeks, days: ids };

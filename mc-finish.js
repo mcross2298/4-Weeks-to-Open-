@@ -58,12 +58,21 @@
   // Get workout name from page title
   function getWorkoutName(){
     var t=document.title||pageId;
-    return t.replace(' — MC Training','').replace('MC — ','').replace('PMC — ','');
+    return t.replace(' — MC Training','').replace(/^P?MC — /,'');
   }
 
   // Get duration string
-  function getDuration(){
-    var mins=Math.round((Date.now()-startTime)/60000);
+  // From when the workout began, not when this page last loaded: the first of
+  // its sets, the live session's own start, or this page load if that came
+  // before either and nothing has been finished on it since.
+  var finishedAt=0;
+  function workoutStart(first){
+    var a=[first,window.MCSession&&MCSession.startedTs].filter(function(t){return t>0&&t>finishedAt;});
+    if(startTime>finishedAt)a.push(startTime);
+    return a.length?Math.min.apply(null,a):Date.now();
+  }
+  function getDuration(first,last){
+    var mins=Math.round(((last||Date.now())-(last?first:workoutStart(first)))/60000);
     if(mins<1)return '<1 min';
     return mins+' min';
   }
@@ -130,12 +139,26 @@
   // lift on any page (R4 / D-11, G-03). The rules live in mc-log-read.js's
   // sessionSets() since command-center-roadmap.md PR 4, so the automatic
   // finish on Home banks a session exactly the way this button does.
-  function getSessionSets(){
+  // A set a finished workout already holds (this one, an earlier one today, or
+  // the same one finished on another phone) is not banked twice, and a page's
+  // workouts are kept apart (sessionGroups()).
+  function setStore(){
+    try{return JSON.parse(localStorage.getItem(SL_KEY)||'{}')||{};}catch(e){return {};}
+  }
+  function getGroups(){
     try{
-      var store=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
       var L=_mcLog();
-      return (L&&L.sessionSets)?L.sessionSets(store,pageId,dayToday()):[];
+      return (L&&L.sessionGroups)?L.sessionGroups(setStore(),pageId,dayToday(),L.splitOf()):[];
     }catch(e){return[];}
+  }
+  function anyToday(){
+    try{return _mcLog().sessionSets(setStore(),pageId,dayToday()).length>0;}catch(e){return false;}
+  }
+  // What Log workout saves and Exit & discard throws away: every unfinished set
+  // of today on this page, including a day, tab or lift that is not on screen.
+  function getPendingSets(){
+    var n=getGroups().reduce(function(t,g){return t+g.sets.length;},0);
+    return n||(anyToday()?0:getCheckedSets());
   }
 
   // ── recap helpers (Phase 5: Finish-Workout payoff) ──────────────────────
@@ -219,38 +242,74 @@
   }
 
   // Save to workout log
-  function saveWorkout(){
-    var sets=getSessionSets();
+  function saveWorkouts(){
+    var gs=getGroups();
+    if(!gs.length)gs=[null];
+    // Newest last, a millisecond apart, so each has its own id.
+    var now=Date.now();
+    var out=gs.map(function(g,i){return saveWorkout(g,new Date(now-(gs.length-1-i)),i===gs.length-1);});
+    finishedAt=now;
+    clearTodaysDailyEntry();
+    return out;
+  }
+  // The workout after this one, in the order the page itself lists them (value
+  // stream row 39). Home has no schedule for most programs, so it used to match
+  // program labels against workout names and point at the wrong split. Saved on
+  // the entry, so it follows the workout to another phone. null: no order here.
+  function nextUp(g,here){
+    try{
+      if(g&&here&&here.split&&g.split&&g.split!==here.split)return null;
+      if(here&&here.prog)return null;                     // a scheduled program has its own day
+      if(typeof window.MC_NEXT_WORKOUT==='function')return window.MC_NEXT_WORKOUT()||null;
+      if(typeof DATA==='undefined'||typeof openDayIdx==='undefined'||openDayIdx===null)return null;
+      var weeks=DATA.weeks||null, wi=0;
+      if(weeks)weeks.forEach(function(w,i){if(w.id===activeWeek)wi=i;});
+      var last=weeks?weeks.length-1:0;
+      for(var w=wi;w<=last+(weeks?0:1);w++){
+        var days=weeks?weeks[w].days:DATA.days;
+        for(var i=(w===wi?openDayIdx+1:0);i<days.length;i++){
+          var d=days[i];
+          if(!d.exercises||!d.exercises.length||(d.type&&d.type!=='training')||(typeof freqIsRest==='function'&&freqIsRest(d)))continue;
+          var v={d:i}; if(weeks)v.w=weeks[w].id;
+          return {t:(weeks&&weeks.length>1?(weeks[w].label||'')+' · ':'')+(d.session||d.name),
+                  href:pageId+'.html?resume='+encodeURIComponent(JSON.stringify(v))};
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function saveWorkout(g,when,isLast){
+    var sets=g?g.sets:[];
     var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
-    var iso=new Date().toISOString();
+    var iso=when.toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)
       pageId:pageId,
       workoutName:getWorkoutName(),
       date:iso,
       time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-      duration:getDuration(),
+      duration:getDuration(g&&g.first,isLast?0:g.last),
       sets:sets,
       prs:prs,
-      setsChecked:getCheckedSets()
+      setsChecked:g?sets.length:getCheckedSets()
     };
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).
     try{
-      var sp=_mcLog().splitOf&&_mcLog().splitOf();
+      var sp=g&&g.split?g:_mcLog().splitOf&&_mcLog().splitOf();
       if(sp&&sp.split){
         entry.split=sp.split;
         if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
       }
     }catch(e){}
+    if(isLast){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
     // MC_LOG.appendWorkout() is the one append for this store — it guards
     // the shape (L-03), keeps the newest 200 and archives the rest (R7) and warns.
     try{ _mcLog().appendWorkout(entry); }catch(e){}
-    clearTodaysDailyEntry();
     return entry;
   }
 
@@ -818,10 +877,11 @@
     // Ticked sets in the open day — what this modal's own "Total sets" shows.
     // mc-summary.js's End workout recap reads it too, so the two dialogs that
     // ask "log or discard?" cannot report different numbers.
-    checkedSets:function(){return getCheckedSets();},
+    checkedSets:function(){return getPendingSets();},
     open:function(){
-      var elapsed=Date.now()-startTime;
-      var checked=getCheckedSets();
+      var gs=getGroups();
+      var elapsed=Date.now()-workoutStart(gs.length?gs[0].first:0);
+      var checked=getPendingSets();
       var timeEl=document.getElementById('fwStatTime');
       if(timeEl)timeEl.textContent=fmtElapsed(elapsed);
       var setsEl=document.getElementById('fwStatSets');
@@ -855,11 +915,11 @@
     // applySwap()'s recoverable-swap pattern does. The dashboard offers
     // "Restore discarded workout" from that snapshot on arrival.
     discard:function(){
-      var checked=getCheckedSets();
+      var checked=getPendingSets();
       if(checked>0){
-        var noun=checked===1?'set':'sets';
+        var noun=checked===1?'set':'sets', away=checked-getCheckedSets();
         // R5 / D-16: the in-app confirm (mc-sheet.js), not the OS dialog.
-        var msg='Discard '+checked+' logged '+noun+'? You can restore this from the dashboard right after, but it will be gone if you log a new workout first.';
+        var msg='Discard '+checked+' logged '+noun+'?'+(away>0?' '+away+(away===1?' is':' are')+' from another part of this page.':'')+' You can restore this from the dashboard right after, but it will be gone if you log a new workout first.';
         (window.MC_SHEET ? MC_SHEET.confirm(msg, {ok:'Discard', danger:true}) : Promise.resolve(window.confirm(msg))).then(function(ok){ if(ok) _FW._discardNow(); });
         return;
       }
@@ -871,13 +931,20 @@
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
         var slAll=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
         var today=dayToday();
+        var L0=_mcLog(), banked=L0&&L0.bankedTest?L0.bankedTest(pageId,today):function(){return false;};
         Object.keys(slAll).forEach(function(k){
           if(k.indexOf(pageId+'|')!==0)return;
-          var top=datedSessions(slAll[k])[0];
-          if(top&&top.d===today)removedSets[k]=top;
+          var top=datedSessions(slAll[k]).filter(function(s){return s&&s.d===today;})[0];
+          if(!top)return;
+          var mine={};
+          Object.keys(top.sets||{}).forEach(function(sn){
+            if(!banked(k.slice(pageId.length+1),sn,top.sets[sn]))mine[sn]=top.sets[sn];
+          });
+          if(Object.keys(mine).length)removedSets[k]={d:top.d,sets:mine,ts:top.ts};
         });
         var snapshot={
           pageId:pageId,
+          href:location.pathname.split('/').pop()+location.search,
           workoutName:getWorkoutName(),
           ts:Date.now(),
           session:sessAll[pageId]||null,
@@ -905,10 +972,12 @@
         // localStorage, which is why datedSessions() guards that one too.
         var today2=dayToday();
         var mutate=function(sl){
-          Object.keys(sl).forEach(function(k){
-            if(k.indexOf(pageId+'|')!==0)return;
-            if(sl[k][0]&&sl[k][0].d===today2){sl[k].shift();}
-            if(!sl[k].length){delete sl[k];}
+          Object.keys(removedSets).forEach(function(k){
+            var sess=(sl[k]||[]).filter(function(s){return s&&s.d===today2;})[0];
+            if(!sess||!sess.sets)return;
+            Object.keys(removedSets[k].sets).forEach(function(sn){delete sess.sets[sn];});
+            if(!Object.keys(sess.sets).length)sl[k].splice(sl[k].indexOf(sess),1);
+            if(!sl[k].length)delete sl[k];
           });
         };
         if(window.MCSetlogUtil&&MCSetlogUtil.withStore){
@@ -956,9 +1025,7 @@
       // saveWorkout()/MC_SYNC.push() so nothing ever removed them again.
       // Best-effort, scoped to this page's sets of today.
       try{
-        if(window.MC_SB&&MC_SB.deleteSessionLog&&window.MCSetlogUtil&&MCSetlogUtil.sessionId){
-          MC_SB.deleteSessionLog(MCSetlogUtil.sessionId).catch(function(){});
-        }
+        if(window.MCSetlogUtil&&MCSetlogUtil.unlogCloud)MCSetlogUtil.unlogCloud(removedSets);
       }catch(e){}
       // R2: a rest left running would keep holding the screen after the
       // workout is over (in overtime, indefinitely). Ending the workout ends
@@ -974,11 +1041,30 @@
         location.href='dashboard.html';
       });
     },
+    // Another phone may have finished this workout while this one sat open, so
+    // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
+      var S=window.MC_SYNC;
+      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._confirmNow();
+      if(window._FW._pulling)return;
+      window._FW._pulling=true;
+      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._confirmNow(); };
+      setTimeout(go,2500);
+      Promise.resolve(S.pull()).then(go,go);
+    },
+    _confirmNow:function(){
       window._FW.finished=true;
+      if(getCheckedSets()>0&&!getPendingSets()&&anyToday()){
+        window._FW.close();
+        clearTodaysDailyEntry();
+        try{document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:null,pageId:pageId}}));}catch(e){}
+        try{if(window.MCActivity&&MCActivity.releaseSessionLock)MCActivity.releaseSessionLock();}catch(e){}
+        if(window.MC_SHEET)MC_SHEET.alert('This workout is already in History, with every set you ticked. Nothing was saved twice.');
+        return;
+      }
       var planned=0; try{planned=getTotalSets();}catch(e){}
-      var entry=saveWorkout();
-      saveSessionSummary(entry);
+      var entries=saveWorkouts(), entry=entries[entries.length-1];
+      entries.forEach(saveSessionSummary);
       // R2: a rest left running would keep holding the screen after the
       // workout is over (in overtime, indefinitely). Ending the workout ends
       // the rest; then the session lock goes with it.
@@ -1010,7 +1096,7 @@
       // log id and deep-link back into history.
       // Inert on the 77 other pages that load this file and don't listen.
       try{
-        document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:entry,pageId:pageId}}));
+        entries.forEach(function(e){ document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:e,pageId:pageId}})); });
       }catch(e){}
       // Roadmap Phase 4 step 3: "lighter session" was a decision about THIS
       // session. Clearing it on completion means the next workout in the same
@@ -1019,7 +1105,7 @@
       // backstop for a session that is never finished, not the primary rule.
       try{ sessionStorage.removeItem('mc_deload_v1'); }catch(e){}
       // Celebratory recap instead of just a button flash
-      showDone(entry,planned);
+      showDone(entries.length<2?entry:Object.assign({},entry,{split:entries.length+' workouts',sets:[].concat.apply([],entries.map(function(e){return e.sets;}))}),entries.length<2?planned:0);
       // Flash confirmation on the bar too
       var btn=document.querySelector('.fw-btn');
       if(btn){btn.textContent='✓ Saved!';btn.style.background='#34d399';}

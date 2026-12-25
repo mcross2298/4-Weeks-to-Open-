@@ -51,7 +51,7 @@
     // timestamp, so a live merge needs a conflict rule of its own (owner
     // decision, K-1.3: back them up now, sync as a follow-up).
     'mc_replacements_global', 'mc_ex_notes', 'mc_ex_favs',
-    'mc_ex_tempo', 'mc_ex_order', 'mc_personal_intensifiers'
+    'mc_ex_tempo', 'mc_ex_order', 'mc_ex_edits_v1', 'mc_personal_intensifiers'
   ];
   // Per-page swap keys are dynamic ('mc_replacements|<pageId>'), so they can
   // only be matched by prefix — a fixed list can never name them.
@@ -165,7 +165,7 @@
       }
       sets.forEach(function (x) {
         rows.push([day, w.time || '', name, x.name || x.key || '', x.setNum == null ? '' : x.setNum,
-          x.weight == null ? '' : x.weight, x.reps == null ? '' : x.reps, effortLabel(x.rpe),
+          x.weight == null ? '' : x.weight, x.time || (x.reps == null ? '' : x.reps), effortLabel(x.rpe),
           x.pr ? 'yes' : '', x.swappedFrom || '', w.duration || ''].map(csvCell).join(','));
       });
     });

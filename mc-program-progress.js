@@ -367,6 +367,9 @@
     var rec = get(progId, def);
     if (!rec.startedAt) rec.startedAt = nowIso();
     meta = meta || {};
+    // Logged twice on one day (cardio's "Log again"): both sessions count.
+    var was = rec.completed[String(day)], more = [];
+    if (meta.also && was) more = [was.logId].concat(was.more || []).filter(function (id) { return id && id !== meta.logId; });
     rec.completed[String(day)] = {
       // A caller banking a session that already happened (reconcileOpen())
       // passes the session's own time, so the next open day anchors after
@@ -376,6 +379,7 @@
       workoutId: meta.workoutId || workoutFor(rec, day),
       logId: meta.logId || null
     };
+    if (more.length) rec.completed[String(day)].more = more;
     rec.cursor = cursorAfter(rec, day);
     delete rec.cursorAt;
     return save(progId, rec);
@@ -389,6 +393,35 @@
     delete rec.completed[String(day)];
     if (rewind) { rec.cursor = day; delete rec.cursorAt; }
     return save(progId, rec);
+  }
+
+  // A workout was deleted from History: the day it finished is not done any
+  // more, in whichever program it was. The newest finished day is offered again;
+  // for an older one the athlete stays where they are.
+  function forget(logIds) {
+    var all = readAll(), gone = {}, hit = 0;
+    (logIds || []).forEach(function (id) { gone[id] = 1; });
+    Object.keys(all).forEach(function (progId) {
+      var rec = all[progId], done = rec && rec.completed, changed = false;
+      if (!done || typeof done !== 'object') return;
+      var last = furthestCompleted(rec);
+      Object.keys(done).forEach(function (k) {
+        var c = done[k];
+        if (!c || !c.logId) return;
+        var left = [c.logId].concat(c.more || []).filter(function (id) { return !gone[id]; });
+        if (left.length === 1 + (c.more || []).length) return;
+        changed = true; hit++;
+        if (!left.length) {
+          delete done[k];
+          if (+k === last) { rec.cursor = +k; delete rec.cursorAt; }
+        } else {
+          c.logId = left[0]; delete c.more;
+          if (left.length > 1) c.more = left.slice(1);
+        }
+      });
+      if (changed) save(progId, rec);
+    });
+    return hit;
   }
 
   // Explicit jump — the schedule bar tapping a day pill.
@@ -488,6 +521,13 @@
   // Days since the most recent completion, and this week's completed count —
   // the two recovery numbers the rest hero shows. `null` days-since means
   // nothing has ever been completed for this program.
+  // Calendar days, not 24-hour blocks: a 6pm workout is yesterday's by breakfast.
+  // Never negative, for a phone whose clock is ahead.
+  function daysBetween(a, b) {
+    var x = new Date(a), y = new Date(b);
+    return Math.max(0, Math.round((Date.UTC(y.getFullYear(), y.getMonth(), y.getDate()) -
+                                   Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())) / 86400000));
+  }
   function stats(progId, day, def) {
     var rec = (def && def.__rec) ? def.__rec : get(progId, def);
     var latest = 0, thisWeek = 0, total = 0;
@@ -502,7 +542,7 @@
     var trainPerWeek = rec.perWeek - restForWeek(rec, wk).length, all = 0;
     for (var w = 1; w <= rec.weeks; w++) all += rec.perWeek - restForWeek(rec, w).length;
     return {
-      daysSinceLast: latest ? Math.floor((Date.now() - latest) / 86400000) : null,
+      daysSinceLast: latest ? daysBetween(latest, Date.now()) : null,
       lastTs: latest || null,
       completedThisWeek: thisWeek,
       trainingDaysPerWeek: trainPerWeek,
@@ -542,6 +582,9 @@
       // banks them from a finished conditioning routine instead.
       openDays: sc.days.filter(function (d) { return d && d.id && d.ex === 0; })
                        .map(function (d) { return d.id; }),
+      // Which routines finish each of those days, where the program says; a day
+      // with none listed is finished by any Conditioning Corner session.
+      openRoutines: sc.days.reduce(function (m, d) { if (d && d.id && d.routines) m[d.id] = d.routines; return m; }, {}),
       phases: phases,
       order: (phases.length ? phases[0].order
                             : sc.days.map(function (d) { return d.id; })).slice()
@@ -598,6 +641,7 @@
     Object.keys(rec.completed).forEach(function (k) {
       var c = rec.completed[k];
       if (c && c.logId) used[c.logId] = 1;
+      ((c && c.more) || []).forEach(function (id) { used[id] = 1; });
     });
     var total = totalDays(rec), banked = 0;
     for (var guard = 0; guard < total; guard++) {
@@ -609,7 +653,9 @@
       var prior = last ? completionOf(rec, last) : null;
       var anchor = (prior && prior.ts) || Date.parse(rec.startedAt) || 0;
       var hit = null;
+      var only = (def.openRoutines || {})[wid];
       for (var i = 0; i < list.length; i++) {
+        if (only && only.indexOf(list[i].pageId) < 0) continue;
         if (!used[list[i].id] && entryTime(list[i]) > anchor) { hit = list[i]; break; }
       }
       if (!hit) break;
@@ -736,6 +782,7 @@
     nextTrainingFrom: nextTrainingFrom,
     complete: complete,
     uncomplete: uncomplete,
+    forget: forget,
     setCursor: setCursor,
     reorderWeek: reorderWeek,
     finishedSlots: finishedSlots,

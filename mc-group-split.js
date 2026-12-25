@@ -233,6 +233,9 @@
   }
 
   function cardName(card) {
+    // Swapped before it was grouped: hand on the lift the swap is filed under,
+    // so mc-replace.js marks the new row and not just its name.
+    if (card.getAttribute('data-mc-swap-from')) return card.getAttribute('data-mc-swap-from');
     return txt(card.querySelector('.ex-name .editable') || card.querySelector('.ex-name'));
   }
   function cardSets(card) {
@@ -301,6 +304,15 @@
     });
 
     var ssCard = buildGroup(members, tri, restRaw, idBase);
+    // What the coach wrote about the pair (the order of its rounds) has to
+    // survive the split, or there is nowhere left to read it.
+    var said = txt(card.querySelector('.a-notes'));
+    if (said) {
+      var nt = document.createElement('div');
+      nt.className = 'ex-note a-ss-note';
+      nt.textContent = said;
+      ssCard.insertBefore(nt, ssCard.firstChild.nextSibling);
+    }
     if (card.parentNode) card.parentNode.replaceChild(ssCard, card);
   }
 
@@ -318,6 +330,8 @@
     var sib = card.nextElementSibling;
     while (sib) {
       if (sib.classList && sib.classList.contains('ex-card')) {
+        if (cardName(sib).indexOf('×') >= 0) break;      // a whole superset of its own
+        if ((sib.getAttribute('data-mc-group') || '') !== (card.getAttribute('data-mc-group') || '')) break;
         var sameKind = tri ? isTriCard(sib) : (isSupersetCard(sib) && !isTriCard(sib));
         if (!sameKind) break;
         members.push(sib);

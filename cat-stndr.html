@@ -25,8 +25,8 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding:32px 18px 60px;}
 .eyebrow{font-size:13px;font-weight:800;letter-spacing:0.14em;color:#93c5fd;text-transform:uppercase;margin-bottom:10px;}
 .title{font-size:30px;font-weight:900;color:#fff;letter-spacing:-0.02em;margin-bottom:6px;}
 .subtitle{font-size:13px;color:var(--muted);margin-bottom:6px;}
-.designer{font-size:12px;font-weight:700;color:#60a5fa;opacity:0.8;margin-bottom:16px;}
-.inst-link{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin-bottom:24px;text-decoration:none;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:#60a5fa;font-size:11px;font-weight:800;padding:7px 14px;border-radius:20px;letter-spacing:0.06em;}
+.designer{font-size:var(--fs-sm);font-weight:700;color:#60a5fa;opacity:0.8;margin-bottom:16px;}
+.inst-link{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin-bottom:24px;text-decoration:none;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:#60a5fa;font-size:var(--fs-sm);font-weight:800;padding:7px 14px;border-radius:20px;letter-spacing:0.06em;}
 .plan-card{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:24px 22px;margin-bottom:14px;position:relative;overflow:hidden;transition:transform 0.15s;}
 .plan-card:active{transform:scale(0.98);}
 .plan-card.blue{background:linear-gradient(135deg,#0d1f3c,#0a0a0a);border:1px solid rgba(59,130,246,0.25);box-shadow:0 4px 20px rgba(59,130,246,0.15);}
@@ -34,7 +34,7 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding:32px 18px 60px;}
 .plan-card.purple{background:linear-gradient(135deg,#1e0a3c,#0a0a0a);border:1px solid rgba(168,85,247,0.22);box-shadow:0 4px 20px rgba(168,85,247,0.15);}
 .plan-card.green{background:linear-gradient(135deg,#052e1c,#0a0a0a);border:1px solid rgba(16,185,129,0.22);box-shadow:0 4px 20px rgba(16,185,129,0.15);}
 .plan-card.gold{background:linear-gradient(135deg,#2a2008,#0a0a0a);border:1px solid rgba(212,175,55,0.22);box-shadow:0 4px 20px rgba(212,175,55,0.15);}
-.plan-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:0.18em;padding:3px 10px;border-radius:5px;text-transform:uppercase;margin-bottom:10px;}
+.plan-tag{display:inline-block;font-size:var(--fs-sm);font-weight:900;letter-spacing:0.18em;padding:3px 10px;border-radius:5px;text-transform:uppercase;margin-bottom:10px;}
 .plan-card.blue .plan-tag{background:rgba(59,130,246,0.15);color:#93c5fd;border:1px solid rgba(59,130,246,0.3);}
 .plan-card.orange .plan-tag{background:rgba(249,115,22,0.15);color:#fdba74;border:1px solid rgba(249,115,22,0.3);}
 .plan-card.purple .plan-tag{background:rgba(168,85,247,0.15);color:#d8b4fe;border:1px solid rgba(168,85,247,0.3);}
@@ -59,7 +59,7 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding:32px 18px 60px;}
 .plan-card.purple .stat{color:#d8b4fe;opacity:0.7;}
 .plan-card.green .stat{color:#6ee7b7;opacity:0.7;}
 .plan-card.gold .stat{color:#e7d292;opacity:0.7;}
-.stat{font-size:11px;font-weight:600;}
+.stat{font-size:var(--fs-sm);font-weight:600;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -115,6 +115,7 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding:32px 18px 60px;}
 <!-- Volume II Phase 5 / Initiative 07 -- mc-resume.js's own header says it
      belongs on every cat-*.html page; was only on 3 of 13. -->
 <script src="mc-resume.js"></script>
+<script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
 <script>
 MCProgramStatus.mount(document.getElementById('programStatus'), {

@@ -88,7 +88,7 @@
     var html = '<div class="mps-strip" style="--mps-accent:' + escapeHtml(accent) + ';--mps-accent-rgb:' + hexToRgb(accent) + ';--mps-accent-night:' + nightFor(accent) + ';">';
 
     if (resuming) {
-      html += '<a class="mps-main mps-resume" href="' + escapeHtml(L.pageId) + '">' +
+      html += '<a class="mps-main mps-resume" href="' + escapeHtml(String(L.href || '').split('?')[0] === L.pageId ? L.href : L.pageId) + '">' +
         '<span class="mps-ico">↩️</span>' +
         '<span class="mps-body">' +
         '<span class="mps-lbl">Resume &middot; ' + escapeHtml(owner.title) + '</span>' +
@@ -100,12 +100,17 @@
         '<button type="button" class="mps-dismiss" aria-label="Dismiss">✕</button>';
     } else {
       var first = (cfg.splits || [])[0] || {};
-      var href = cfg.startHref || first.href || '#';
+      var href = cfg.startHref || first.href || '#', lbl = 'Start', name = first.title || cfg.name || 'Program', sub = 'Begin this program';
+      // Trained here before: the workout after the last one (mc-log-read.js).
+      var nx = (window.MC_LOG && MC_LOG.nextAfter) ? MC_LOG.nextAfter(function (id) {
+        return !!ownsPage(id + '.html', cfg.splits || []) || !!ownsPage(id, cfg.splits || []);
+      }) : null;
+      if (nx) { href = nx.href; lbl = 'Next'; name = nx.t; sub = 'After your last workout'; }
       html += '<a class="mps-main mps-start" href="' + escapeHtml(href) + '">' +
         '<span class="mps-ico">▶️</span>' +
         '<span class="mps-body">' +
-        '<span class="mps-lbl">Start &middot; ' + escapeHtml(first.title || cfg.name || 'Program') + '</span>' +
-        '<span class="mps-sub">Begin this program</span>' +
+        '<span class="mps-lbl">' + lbl + ' &middot; ' + escapeHtml(name) + '</span>' +
+        '<span class="mps-sub">' + sub + '</span>' +
         '</span>' +
         '<span class="mps-arrow">→</span>' +
         '</a>';
@@ -118,6 +123,7 @@
   function mount(el, cfg) {
     if (!el) return null;
     el.innerHTML = render(cfg);
+    if (!window.MC_LOG && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { mount(el, cfg); }, { once: true });
     var dismiss = el.querySelector('.mps-dismiss');
     if (dismiss) {
       dismiss.addEventListener('click', function (ev) {

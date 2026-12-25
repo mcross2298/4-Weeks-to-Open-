@@ -31,7 +31,7 @@ html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(192,132,
 .picker-split{margin-bottom:24px;}
 .picker-split-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:0 2px;}
 .picker-split-name{font-size:var(--fs-lg);font-weight:800;}
-.picker-split-label{font-size:var(--fs-xs);font-weight:700;opacity:0.7;white-space:nowrap;}
+.picker-split-label{font-size:var(--fs-sm);font-weight:700;opacity:0.7;white-space:nowrap;}
 .picker-workout{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;border-radius:12px;border:1.5px solid;margin-bottom:8px;cursor:pointer;transition:transform 0.15s;box-sizing:border-box;}
 .picker-workout:active{transform:scale(0.98);}
 .picker-icon{display:flex;flex-shrink:0;}
@@ -200,7 +200,9 @@ function render(){
     // UGEE SETS / Core / Abs — block format
     const wid = `${currentWorkoutId}-${activeWeek}`;
     const blocks = (workout.s7 && window.PMC_S7) ? PMC_S7.blocksForWeek(activeWeek) : workout.data;
-    contentHtml = renderBlocks(blocks, wid);
+    // Core and Abs are plain lists of lifts, each with its own sets to log.
+    const flat = Array.isArray(blocks) && !blocks.some(b=>b && Array.isArray(b.exercises));
+    contentHtml = flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid);
     const nRounds = (Array.isArray(blocks) && blocks[0] && Array.isArray(blocks[0].exercises)) ? (blocks[0].rounds || 5) : 3;
     const blockWeekTabs = workout.s7 ? `<div class="week-tabs" style="border-bottom:1px solid ${workout.color}1a;"><div class="wtabs">${tabs}</div></div>` : '';
     document.getElementById('app').innerHTML = `
@@ -244,7 +246,7 @@ function render(){
         <div class="wtabs">${tabs}</div>
       </div>
       <div class="content">
-        <div class="tap-hint">Tap any exercise to check off</div>
+        <div class="tap-hint">Tap an exercise to log its sets</div>
         ${contentHtml}
       </div>`;
   }

@@ -302,6 +302,7 @@ body.mcs-stat-active .header .eyebrow{text-transform:none;letter-spacing:0;font-
 body.mcs-stat-active .hint{text-transform:none;letter-spacing:0;color:var(--muted,#a8a196);opacity:1;}
 body.mcs-stat-active .wtab .wt-label,body.mcs-stat-active .tab .tab-sub{text-transform:none;letter-spacing:0;}
 body.mcs-stat-active .header .schedule{background:none;border:0;padding:0;color:var(--muted,#a8a196);font-weight:600;}
+html:not([data-theme="light"]) body.mcs-stat-active .header :is(.schedule,.mm-byline){color:#a8a196;}   /* the header is tinted: --muted is 3.9-4.4:1 on it */
 body.mcs-stat-active .mcl-toggle{text-transform:none;letter-spacing:0;}
 .rest-timer-icon .mc-ic,.mc-qp-trigger .mc-ic,.mc-ico .mc-ic,.mcgd-entry .mc-ic{width:1.15em;height:1.15em;vertical-align:-0.2em;}
 /* UX hybrid A, PR 2: the set count wears the Home week ring's shape, a small

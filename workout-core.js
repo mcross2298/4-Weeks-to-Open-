@@ -3,17 +3,17 @@
    Flagship readiness J (D-40): 12 shared modules in one request.
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
-     mc-log-read.js @ line 208
-     mc-strain.js @ line 1119
-     mc-finish.js @ line 1434
-     mc-supabase.js @ line 2480
-     mc-sync.js @ line 3621
-     mc-biometric.js @ line 5041
-     program-overrides.js @ line 5145
-     mc-hints.js @ line 6191
-     mc-card-actions.js @ line 6319
-     program-manager.js @ line 7562
-     mc-live-tracker.js @ line 9456
+     mc-log-read.js @ line 301
+     mc-strain.js @ line 1329
+     mc-finish.js @ line 1644
+     mc-supabase.js @ line 2776
+     mc-sync.js @ line 3896
+     mc-biometric.js @ line 5317
+     program-overrides.js @ line 5421
+     mc-hints.js @ line 6467
+     mc-card-actions.js @ line 6595
+     program-manager.js @ line 7847
+     mc-live-tracker.js @ line 9741
 */
 
 /* ---- mc-replace.js ---- */
@@ -77,6 +77,94 @@ try {
       else localStorage.removeItem(TODAY_KEY);
     } catch (e) {}
   }
+  // ---- edits typed straight into a program page ("Tap any field to edit") ----
+  // They changed the page's own copy of the program and nothing else, so a
+  // reload put the old text back while History kept the new name (value stream
+  // row 38). { 'page|name|Authored Name': 'New Name',
+  //            'page|sets|Authored Name|authored value': 'new value' }.
+  // Keyed by the authored text, so an edit stops applying by itself when the
+  // program's own text changes.
+  const EDITS_KEY = 'mc_ex_edits_v1';
+  const FIELDS = ['sets', 'rest'];
+  // Read once: origOf() runs for every card on every pass.
+  let _edits = null;
+  const edits = () => _edits || (_edits = readJSONObj(EDITS_KEY));
+  window.addEventListener('storage', e => { if (!e.key || e.key === EDITS_KEY) _edits = null; });
+  function programData() {
+    try { if (typeof DATA !== 'undefined' && DATA) return DATA; } catch (e) {}
+    try { if (typeof WEEKS !== 'undefined' && WEEKS) return WEEKS; } catch (e) {}
+    return (window.MM && MM.data) ? MM.data() : null;
+  }
+  // What the program itself says, kept beside the edited value.
+  function authored(o, f) {
+    return (o.__mcAuthored && f in o.__mcAuthored) ? o.__mcAuthored[f] : (o[f] == null ? '' : String(o[f]));
+  }
+  function setField(o, f, v) {
+    const was = authored(o, f);
+    if (v === undefined) v = was;
+    if (String(o[f] == null ? '' : o[f]) === v) return false;
+    if (!o.__mcAuthored) Object.defineProperty(o, '__mcAuthored', { value: {}, enumerable: false });
+    if (!(f in o.__mcAuthored)) o.__mcAuthored[f] = was;
+    o[f] = v;
+    return true;
+  }
+  function eachLift(node, fn, name) {
+    if (!node || typeof node !== 'object') return;
+    if (!Array.isArray(node)) {
+      const lift = typeof node.name === 'string' && ('sets' in node || 'w' in node);
+      if (lift) name = authored(node, 'name');
+      if (name) fn(node, name, lift);
+    }
+    Object.keys(node).forEach(k => eachLift(node[k], fn, name));
+  }
+  function applyEdits() {
+    const all = edits(), mine = _PAGE_ID + '|';
+    let changed = false;
+    if (!Object.keys(all).some(k => k.indexOf(mine) === 0) && !applyEdits.used) return false;
+    applyEdits.used = true;
+    eachLift(programData(), (o, name, lift) => {
+      if (lift && setField(o, 'name', all[mine + 'name|' + name])) changed = true;
+      FIELDS.forEach(f => {
+        if (typeof o[f] === 'string' && setField(o, f, all[mine + f + '|' + name + '|' + authored(o, f)])) changed = true;
+      });
+    });
+    return changed;
+  }
+  // The authored name behind a renamed lift: its sets stay filed under it.
+  function origOf(shown) {
+    const mine = _PAGE_ID + '|name|', all = edits(), low = String(shown).trim().toLowerCase();
+    for (const k in all) {
+      if (k.indexOf(mine) === 0 && String(all[k]).trim().toLowerCase() === low) return k.slice(mine.length);
+    }
+    return shown;
+  }
+  // `owner` is the lift when `o` is one week of it (mm-engine.js).
+  function edit(o, field, value, owner) {
+    const name = authored(owner || o, 'name'), was = authored(o, field), all = readJSONObj(EDITS_KEY);
+    const key = _PAGE_ID + '|' + field + '|' + name + (field === 'name' ? '' : '|' + was);
+    value = String(value == null ? '' : value).trim();
+    if (field === 'name' && value.toLowerCase() !== name.toLowerCase()) {
+      let taken = false;
+      eachLift(programData(), (x, n, lift) => {
+        if (lift && n !== name && [n, x.name].some(t => String(t).trim().toLowerCase() === value.toLowerCase())) taken = true;
+      });
+      if (taken) {
+        const msg = value + ' is already another lift in this program. To do it here instead, use Replace.';
+        if (window.MC_SHEET && MC_SHEET.alert) MC_SHEET.alert(msg);
+        return;
+      }
+    }
+    if (!value || value === was) delete all[key]; else all[key] = value;
+    const text = JSON.stringify(all);
+    _edits = all;
+    if (window.MC_LOG && MC_LOG.writeStore) MC_LOG.writeStore(EDITS_KEY, text); else localStorage.setItem(EDITS_KEY, text);
+    applyEdits.used = true;
+    applyEdits();
+  }
+  if (applyEdits()) {
+    if (window.MM && MM.redraw) MM.redraw(); else if (typeof render === 'function') render();
+  }
+
   // Every swap that applies on this page right now: kept-global (legacy),
   // kept-for-this-page, then today's, each later one winning.
   function effectiveMap() {
@@ -105,20 +193,24 @@ try {
   // B-04: the name text each card had after the last pass, so the MC_SCAN hook
   // below re-reads the swap stores only when a card's name actually changed.
   const _seen = new WeakMap();
+  // .ss-ex is one lift of a superset or tri-set; without it a swap there went
+  // back to the old name on the next draw (value stream row 36).
+  const CARDS = '.ex-card, .ex-item, .lift-card, .ss-ex';
+  const nameIn = card => card.querySelector(card.classList.contains('ss-ex') ? '.ss-name, .ex-name' : '.ex-name, .lift-name');
   function remember() {
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
-      const n = card.querySelector('.ex-name, .lift-name');
+    document.querySelectorAll(CARDS).forEach(card => {
+      const n = nameIn(card);
       if (n) _seen.set(card, n.textContent);
     });
   }
   function applyReplacements() {
     const replacements = effectiveMap();
     if (!Object.keys(replacements).length) { remember(); return; }
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
-      const nameEl = card.querySelector('.ex-name, .lift-name');
+    document.querySelectorAll(CARDS).forEach(card => {
+      const nameEl = nameIn(card);
       if (!nameEl) return;
       const origName = nameEl.textContent.trim();
-      const replacement = replacements[origName.toLowerCase()];
+      const replacement = replacements[origName.toLowerCase()] || replacements[origOf(origName).toLowerCase()];
       if (replacement) {
         markSwapped(card, replacement, origName);
         nameEl.textContent = replacement;
@@ -147,9 +239,9 @@ try {
   // never schedules itself.
   function scanPass() {
     let dirty = false;
-    document.querySelectorAll('.ex-card, .ex-item, .lift-card').forEach(card => {
+    document.querySelectorAll(CARDS).forEach(card => {
       if (dirty) return;
-      const n = card.querySelector('.ex-name, .lift-name');
+      const n = nameIn(card);
       if (n && _seen.get(card) !== n.textContent) dirty = true;
     });
     if (!dirty) return;
@@ -198,6 +290,7 @@ try {
     // mc-card-actions.js's substitute sheet (one owner of each).
     todayMap: todayMap, writeTodayMap: writeTodayMap, effectiveMap: effectiveMap,
     markSwapped: markSwapped, clearSwapped: clearSwapped,
+    edit: edit, origOf: origOf, applyEdits: applyEdits,
     TODAY_KEY: TODAY_KEY
   };
 })();
@@ -807,11 +900,26 @@ try {
     var del = pruneDeleted(readDeletedWorkouts(), now);
     Object.keys(want).forEach(function (k) { del[k] = { ts: now }; });
     writeStore(DEL_KEY, JSON.stringify(del));
+    // The program day it finished is owed again (value stream row 40).
+    var PP = typeof window !== 'undefined' && window.MC_PROGRAM_PROGRESS;
+    if (PP && PP.forget) { try { PP.forget(Object.keys(want)); } catch (e) {} }
     // R7: an archived workout can be deleted too (History's older list).
     var arch = readArchiveRaw(), archKept = arch.filter(function (e) { return !want[workoutKey(e)]; });
     if (archKept.length !== arch.length) writeStore(ARCH_KEY, JSON.stringify(archKept));
     var kept = readWorkoutLog().filter(function (e) { return !want[workoutKey(e)]; });
     return writeStore(WL_KEY, JSON.stringify(kept));
+  }
+
+  // What to train after the newest workout `owns(pageId)` accepts: the next one
+  // its page named at Finish, or null when there is none or no clear order.
+  function nextAfter(owns) {
+    var best = null;
+    readWorkoutLog().forEach(function (e) {
+      if (!e || typeof e !== 'object' || e.type === 'conditioning' || !owns(String(e.pageId || ''))) return;
+      if (!best || (Date.parse(e.date) || 0) > (Date.parse(best.date) || 0)) best = e;
+    });
+    var n = best && best.next;
+    return (n && typeof n.t === 'string' && /^[\w-]+\.html/.test(String(n.href || ''))) ? { t: n.t, href: n.href } : null;
   }
 
   function clearWorkouts() {
@@ -915,7 +1023,89 @@ try {
   function sessionOn(list, day) {
     return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
   }
-  function sessionSets(store, pageId, day) {
+  // ---- which workout a set belongs to (value stream rows 35-38) ------------
+  // One page can hold several workouts (days, tabs, a landing page's splits), so
+  // a set entry's `wk` ends in the open week and, after '~', the open workout.
+  // Two tags name the same workout when those agree; a set from before the '~'
+  // part, or ticked where nothing says, matches any workout of its week.
+  function weekPart(wk) {
+    wk = String(wk || '');
+    return wk.slice(wk.lastIndexOf('|') + 1);
+  }
+  function sameWorkout(a, b) {
+    if (!a || !b) return true;
+    var p = weekPart(a), q = weekPart(b);
+    if (p === q) return true;
+    var x = p.split('~'), y = q.split('~');
+    return x[0] === y[0] && (!x[1] || !y[1]);
+  }
+  // Where today's set `sn` of a lift lives: its plain number, or a number with
+  // the week, then the workout, behind an '@' when another workout has it.
+  function slotIn(sets, sn, wk) {
+    sn = String(sn);
+    if (!wk || !sets) return sn;
+    var part = weekPart(wk), tries = [sn, sn + '@' + part.split('~')[0], sn + '@' + part], i, cur;
+    for (i = tries.length - 1; i >= 0; i--) {
+      cur = sets[tries[i]];
+      if (cur && cur.wk && sameWorkout(cur.wk, wk)) return tries[i];
+    }
+    for (i = 0; i < tries.length; i++) {
+      cur = sets[tries[i]];
+      if (!cur || sameWorkout(cur.wk, wk)) return tries[i];
+    }
+    return tries[2];
+  }
+  // The sets of `pageId` on `day` that a finished workout already holds:
+  // function (exKey, slot, set) -> true once banked. A set ticked again after
+  // that finish is new.
+  function bankedTest(pageId, day) {
+    var by = {};
+    readWorkoutLog().forEach(function (e) {
+      if (!e || String(e.pageId || '').replace(/\.html$/, '') !== pageId || dayKey(e.date) !== day) return;
+      var at = Date.parse(e.date) || 0;
+      readSets(e).forEach(function (s) {
+        if (!s.key) return;
+        var k = s.key + '|' + (s.slot || s.setNum);
+        if (!(by[k] >= at)) by[k] = at;
+      });
+    });
+    return function (exKey, slot, set) {
+      var at = by[exKey + '|' + slot];
+      return at != null && !(set && set.t > at);
+    };
+  }
+  // Today's sets on a page that no finished workout holds yet, one group per
+  // workout, oldest first: { sets, split, prog, week, day, first, last }.
+  // `here` is the open workout (splitOf()), for sets that name none.
+  function sessionGroups(store, pageId, day, here) {
+    var banked = bankedTest(pageId, day), groups = {}, order = [], loose = [];
+    sessionSets(store, pageId, day, function (e, s) {
+      if (banked(e.key, e.slot || e.setNum, s)) return false;
+      var part = weekPart(s.wk), id = s.dy ? 'd' + s.dy : (part.indexOf('~') >= 0 ? part : '');
+      var g = groups[id];
+      if (!g) {
+        g = groups[id] = { sets: [], first: 0, last: 0 };
+        if (id) order.push(g); else loose.push(g);
+      }
+      if (s.dy) { g.day = s.dy; g.prog = String(s.wk).split('|')[0]; g.week = parseInt(part, 10); }
+      if (s.sl && !g.split) g.split = s.sl;
+      if (s.t) { if (!g.first || s.t < g.first) g.first = s.t; if (s.t > g.last) g.last = s.t; }
+      g.sets.push(e);
+      return true;
+    });
+    loose.forEach(function (g) {
+      var to = order.filter(function (o) { return here && (here.day ? o.day === here.day : o.split === here.split); })[0] || (order.length === 1 ? order[0] : null);
+      if (!to) {
+        if (here) { g.split = here.split; if (here.prog) { g.prog = here.prog; g.week = here.week; g.day = here.day; } }
+        order.push(g); return;
+      }
+      Array.prototype.push.apply(to.sets, g.sets);
+      if (g.first && (!to.first || g.first < to.first)) to.first = g.first;
+      if (g.last > to.last) to.last = g.last;
+    });
+    return order.sort(function (a, b) { return a.last - b.last; });
+  }
+  function sessionSets(store, pageId, day, keep) {
     var sets = [];
     store = store || {};
     Object.keys(store).forEach(function (k) {
@@ -930,9 +1120,12 @@ try {
         if (!s) return;
         var name = (typeof s.n === 'string' && s.n.trim()) ? s.n.trim() : setName({ name: exKey });
         var e = { name: name, key: exKey, setNum: parseInt(sn, 10), weight: s.w, reps: s.r, pr: false };
+        // Seconds and minutes are not reps: nothing may multiply them by a weight.
+        if (s.u) { e.time = s.r ? s.r + ' ' + s.u : ''; e.reps = ''; }
         if (s.sw) e.swappedFrom = s.sw;
         if (s.rpe) e.rpe = s.rpe;
-        sets.push(e);
+        if (String(sn).indexOf('@') >= 0) e.slot = sn;
+        if (!keep || keep(e, s)) sets.push(e);
       });
     });
     var prior = prevBestByExercise(store, day);
@@ -986,6 +1179,17 @@ try {
         if (t && names.indexOf(t) < 0) names.push(t);
       }
       if (names.length) return { split: names.join(' + ').slice(0, 80) };
+    } catch (e) {}
+    // A page of tabs, or a landing page with a workout open in place: its own
+    // title for what is open.
+    try {
+      var t2 = typeof w.MC_SPLIT_TITLE === 'function' ? w.MC_SPLIT_TITLE() : '';
+      if (!t2 && w.MCSetlogUtil && MCSetlogUtil.viewPart && MCSetlogUtil.viewPart()) {
+        var el = w.document.querySelector('#view-workout.active #workoutTitle, .workout-title');
+        t2 = el ? el.textContent : '';
+      }
+      t2 = String(t2 || '').replace(/\s+/g, ' ').trim();
+      if (t2) return { split: t2.slice(0, 80) };
     } catch (e) {}
     return null;
   }
@@ -1056,6 +1260,11 @@ try {
       prs: { title: 'Weight PRs', lines: ['Lifts where you went heavier than in any earlier session. A lift counts once per workout, however many sets beat the old best.', 'History also marks rep and volume PRs on each lift. Those are not added in here.'] }
     };
     window.MC_LOG.schemeKey = schemeKey;
+    window.MC_LOG.weekPart = weekPart;
+    window.MC_LOG.sameWorkout = sameWorkout;
+    window.MC_LOG.slotIn = slotIn;
+    window.MC_LOG.bankedTest = bankedTest;
+    window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;
     window.MC_LOG.keepSessions = keepSessions;
     window.MC_LOG.prLifts = prLifts;
@@ -1077,6 +1286,7 @@ try {
     window.MC_LOG.readDeletedWorkouts = readDeletedWorkouts;
     window.MC_LOG.appendWorkout = appendWorkout;
     window.MC_LOG.deleteWorkouts = deleteWorkouts;
+    window.MC_LOG.nextAfter = nextAfter;
     window.MC_LOG.clearWorkouts = clearWorkouts;
     window.MC_LOG.mergeWorkoutLogs = mergeWorkoutLogs;
     window.MC_LOG.writeWorkoutLog = writeWorkoutLog;
@@ -1491,12 +1701,21 @@ try {
   // Get workout name from page title
   function getWorkoutName(){
     var t=document.title||pageId;
-    return t.replace(' — MC Training','').replace('MC — ','').replace('PMC — ','');
+    return t.replace(' — MC Training','').replace(/^P?MC — /,'');
   }
 
   // Get duration string
-  function getDuration(){
-    var mins=Math.round((Date.now()-startTime)/60000);
+  // From when the workout began, not when this page last loaded: the first of
+  // its sets, the live session's own start, or this page load if that came
+  // before either and nothing has been finished on it since.
+  var finishedAt=0;
+  function workoutStart(first){
+    var a=[first,window.MCSession&&MCSession.startedTs].filter(function(t){return t>0&&t>finishedAt;});
+    if(startTime>finishedAt)a.push(startTime);
+    return a.length?Math.min.apply(null,a):Date.now();
+  }
+  function getDuration(first,last){
+    var mins=Math.round(((last||Date.now())-(last?first:workoutStart(first)))/60000);
     if(mins<1)return '<1 min';
     return mins+' min';
   }
@@ -1563,12 +1782,26 @@ try {
   // lift on any page (R4 / D-11, G-03). The rules live in mc-log-read.js's
   // sessionSets() since command-center-roadmap.md PR 4, so the automatic
   // finish on Home banks a session exactly the way this button does.
-  function getSessionSets(){
+  // A set a finished workout already holds (this one, an earlier one today, or
+  // the same one finished on another phone) is not banked twice, and a page's
+  // workouts are kept apart (sessionGroups()).
+  function setStore(){
+    try{return JSON.parse(localStorage.getItem(SL_KEY)||'{}')||{};}catch(e){return {};}
+  }
+  function getGroups(){
     try{
-      var store=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
       var L=_mcLog();
-      return (L&&L.sessionSets)?L.sessionSets(store,pageId,dayToday()):[];
+      return (L&&L.sessionGroups)?L.sessionGroups(setStore(),pageId,dayToday(),L.splitOf()):[];
     }catch(e){return[];}
+  }
+  function anyToday(){
+    try{return _mcLog().sessionSets(setStore(),pageId,dayToday()).length>0;}catch(e){return false;}
+  }
+  // What Log workout saves and Exit & discard throws away: every unfinished set
+  // of today on this page, including a day, tab or lift that is not on screen.
+  function getPendingSets(){
+    var n=getGroups().reduce(function(t,g){return t+g.sets.length;},0);
+    return n||(anyToday()?0:getCheckedSets());
   }
 
   // ── recap helpers (Phase 5: Finish-Workout payoff) ──────────────────────
@@ -1652,38 +1885,74 @@ try {
   }
 
   // Save to workout log
-  function saveWorkout(){
-    var sets=getSessionSets();
+  function saveWorkouts(){
+    var gs=getGroups();
+    if(!gs.length)gs=[null];
+    // Newest last, a millisecond apart, so each has its own id.
+    var now=Date.now();
+    var out=gs.map(function(g,i){return saveWorkout(g,new Date(now-(gs.length-1-i)),i===gs.length-1);});
+    finishedAt=now;
+    clearTodaysDailyEntry();
+    return out;
+  }
+  // The workout after this one, in the order the page itself lists them (value
+  // stream row 39). Home has no schedule for most programs, so it used to match
+  // program labels against workout names and point at the wrong split. Saved on
+  // the entry, so it follows the workout to another phone. null: no order here.
+  function nextUp(g,here){
+    try{
+      if(g&&here&&here.split&&g.split&&g.split!==here.split)return null;
+      if(here&&here.prog)return null;                     // a scheduled program has its own day
+      if(typeof window.MC_NEXT_WORKOUT==='function')return window.MC_NEXT_WORKOUT()||null;
+      if(typeof DATA==='undefined'||typeof openDayIdx==='undefined'||openDayIdx===null)return null;
+      var weeks=DATA.weeks||null, wi=0;
+      if(weeks)weeks.forEach(function(w,i){if(w.id===activeWeek)wi=i;});
+      var last=weeks?weeks.length-1:0;
+      for(var w=wi;w<=last+(weeks?0:1);w++){
+        var days=weeks?weeks[w].days:DATA.days;
+        for(var i=(w===wi?openDayIdx+1:0);i<days.length;i++){
+          var d=days[i];
+          if(!d.exercises||!d.exercises.length||(d.type&&d.type!=='training')||(typeof freqIsRest==='function'&&freqIsRest(d)))continue;
+          var v={d:i}; if(weeks)v.w=weeks[w].id;
+          return {t:(weeks&&weeks.length>1?(weeks[w].label||'')+' · ':'')+(d.session||d.name),
+                  href:pageId+'.html?resume='+encodeURIComponent(JSON.stringify(v))};
+        }
+      }
+    }catch(e){}
+    return null;
+  }
+  function saveWorkout(g,when,isLast){
+    var sets=g?g.sets:[];
     var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
-    var iso=new Date().toISOString();
+    var iso=when.toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)
       pageId:pageId,
       workoutName:getWorkoutName(),
       date:iso,
       time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-      duration:getDuration(),
+      duration:getDuration(g&&g.first,isLast?0:g.last),
       sets:sets,
       prs:prs,
-      setsChecked:getCheckedSets()
+      setsChecked:g?sets.length:getCheckedSets()
     };
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).
     try{
-      var sp=_mcLog().splitOf&&_mcLog().splitOf();
+      var sp=g&&g.split?g:_mcLog().splitOf&&_mcLog().splitOf();
       if(sp&&sp.split){
         entry.split=sp.split;
         if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
       }
     }catch(e){}
+    if(isLast){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
     // MC_LOG.appendWorkout() is the one append for this store — it guards
     // the shape (L-03), keeps the newest 200 and archives the rest (R7) and warns.
     try{ _mcLog().appendWorkout(entry); }catch(e){}
-    clearTodaysDailyEntry();
     return entry;
   }
 
@@ -2251,10 +2520,11 @@ try {
     // Ticked sets in the open day — what this modal's own "Total sets" shows.
     // mc-summary.js's End workout recap reads it too, so the two dialogs that
     // ask "log or discard?" cannot report different numbers.
-    checkedSets:function(){return getCheckedSets();},
+    checkedSets:function(){return getPendingSets();},
     open:function(){
-      var elapsed=Date.now()-startTime;
-      var checked=getCheckedSets();
+      var gs=getGroups();
+      var elapsed=Date.now()-workoutStart(gs.length?gs[0].first:0);
+      var checked=getPendingSets();
       var timeEl=document.getElementById('fwStatTime');
       if(timeEl)timeEl.textContent=fmtElapsed(elapsed);
       var setsEl=document.getElementById('fwStatSets');
@@ -2288,11 +2558,11 @@ try {
     // applySwap()'s recoverable-swap pattern does. The dashboard offers
     // "Restore discarded workout" from that snapshot on arrival.
     discard:function(){
-      var checked=getCheckedSets();
+      var checked=getPendingSets();
       if(checked>0){
-        var noun=checked===1?'set':'sets';
+        var noun=checked===1?'set':'sets', away=checked-getCheckedSets();
         // R5 / D-16: the in-app confirm (mc-sheet.js), not the OS dialog.
-        var msg='Discard '+checked+' logged '+noun+'? You can restore this from the dashboard right after, but it will be gone if you log a new workout first.';
+        var msg='Discard '+checked+' logged '+noun+'?'+(away>0?' '+away+(away===1?' is':' are')+' from another part of this page.':'')+' You can restore this from the dashboard right after, but it will be gone if you log a new workout first.';
         (window.MC_SHEET ? MC_SHEET.confirm(msg, {ok:'Discard', danger:true}) : Promise.resolve(window.confirm(msg))).then(function(ok){ if(ok) _FW._discardNow(); });
         return;
       }
@@ -2304,13 +2574,20 @@ try {
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
         var slAll=JSON.parse(localStorage.getItem(SL_KEY)||'{}');
         var today=dayToday();
+        var L0=_mcLog(), banked=L0&&L0.bankedTest?L0.bankedTest(pageId,today):function(){return false;};
         Object.keys(slAll).forEach(function(k){
           if(k.indexOf(pageId+'|')!==0)return;
-          var top=datedSessions(slAll[k])[0];
-          if(top&&top.d===today)removedSets[k]=top;
+          var top=datedSessions(slAll[k]).filter(function(s){return s&&s.d===today;})[0];
+          if(!top)return;
+          var mine={};
+          Object.keys(top.sets||{}).forEach(function(sn){
+            if(!banked(k.slice(pageId.length+1),sn,top.sets[sn]))mine[sn]=top.sets[sn];
+          });
+          if(Object.keys(mine).length)removedSets[k]={d:top.d,sets:mine,ts:top.ts};
         });
         var snapshot={
           pageId:pageId,
+          href:location.pathname.split('/').pop()+location.search,
           workoutName:getWorkoutName(),
           ts:Date.now(),
           session:sessAll[pageId]||null,
@@ -2338,10 +2615,12 @@ try {
         // localStorage, which is why datedSessions() guards that one too.
         var today2=dayToday();
         var mutate=function(sl){
-          Object.keys(sl).forEach(function(k){
-            if(k.indexOf(pageId+'|')!==0)return;
-            if(sl[k][0]&&sl[k][0].d===today2){sl[k].shift();}
-            if(!sl[k].length){delete sl[k];}
+          Object.keys(removedSets).forEach(function(k){
+            var sess=(sl[k]||[]).filter(function(s){return s&&s.d===today2;})[0];
+            if(!sess||!sess.sets)return;
+            Object.keys(removedSets[k].sets).forEach(function(sn){delete sess.sets[sn];});
+            if(!Object.keys(sess.sets).length)sl[k].splice(sl[k].indexOf(sess),1);
+            if(!sl[k].length)delete sl[k];
           });
         };
         if(window.MCSetlogUtil&&MCSetlogUtil.withStore){
@@ -2389,9 +2668,7 @@ try {
       // saveWorkout()/MC_SYNC.push() so nothing ever removed them again.
       // Best-effort, scoped to this page's sets of today.
       try{
-        if(window.MC_SB&&MC_SB.deleteSessionLog&&window.MCSetlogUtil&&MCSetlogUtil.sessionId){
-          MC_SB.deleteSessionLog(MCSetlogUtil.sessionId).catch(function(){});
-        }
+        if(window.MCSetlogUtil&&MCSetlogUtil.unlogCloud)MCSetlogUtil.unlogCloud(removedSets);
       }catch(e){}
       // R2: a rest left running would keep holding the screen after the
       // workout is over (in overtime, indefinitely). Ending the workout ends
@@ -2407,11 +2684,30 @@ try {
         location.href='dashboard.html';
       });
     },
+    // Another phone may have finished this workout while this one sat open, so
+    // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
+      var S=window.MC_SYNC;
+      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._confirmNow();
+      if(window._FW._pulling)return;
+      window._FW._pulling=true;
+      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._confirmNow(); };
+      setTimeout(go,2500);
+      Promise.resolve(S.pull()).then(go,go);
+    },
+    _confirmNow:function(){
       window._FW.finished=true;
+      if(getCheckedSets()>0&&!getPendingSets()&&anyToday()){
+        window._FW.close();
+        clearTodaysDailyEntry();
+        try{document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:null,pageId:pageId}}));}catch(e){}
+        try{if(window.MCActivity&&MCActivity.releaseSessionLock)MCActivity.releaseSessionLock();}catch(e){}
+        if(window.MC_SHEET)MC_SHEET.alert('This workout is already in History, with every set you ticked. Nothing was saved twice.');
+        return;
+      }
       var planned=0; try{planned=getTotalSets();}catch(e){}
-      var entry=saveWorkout();
-      saveSessionSummary(entry);
+      var entries=saveWorkouts(), entry=entries[entries.length-1];
+      entries.forEach(saveSessionSummary);
       // R2: a rest left running would keep holding the screen after the
       // workout is over (in overtime, indefinitely). Ending the workout ends
       // the rest; then the session lock goes with it.
@@ -2443,7 +2739,7 @@ try {
       // log id and deep-link back into history.
       // Inert on the 77 other pages that load this file and don't listen.
       try{
-        document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:entry,pageId:pageId}}));
+        entries.forEach(function(e){ document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:e,pageId:pageId}})); });
       }catch(e){}
       // Roadmap Phase 4 step 3: "lighter session" was a decision about THIS
       // session. Clearing it on completion means the next workout in the same
@@ -2452,7 +2748,7 @@ try {
       // backstop for a session that is never finished, not the primary rule.
       try{ sessionStorage.removeItem('mc_deload_v1'); }catch(e){}
       // Celebratory recap instead of just a button flash
-      showDone(entry,planned);
+      showDone(entries.length<2?entry:Object.assign({},entry,{split:entries.length+' workouts',sets:[].concat.apply([],entries.map(function(e){return e.sets;}))}),entries.length<2?planned:0);
       // Flash confirmation on the bar too
       var btn=document.querySelector('.fw-btn');
       if(btn){btn.textContent='✓ Saved!';btn.style.background='#34d399';}
@@ -3008,26 +3304,6 @@ try {
           .on('postgres_changes', { event: '*', schema: 'public', table: 'naming_overrides_canary' }, cb)
           .subscribe();
       } catch (e) {}
-    });
-  }
-  // A-5: deletes every workout_logs row this page-load session wrote, so a
-  // discarded workout does not leave server-side rows for local history that
-  // no longer exists. RLS scopes deletes to auth.uid() regardless, but
-  // filtering by session_id here keeps this from ever touching any other
-  // session's rows even in principle. Best-effort — callers should .catch().
-  function deleteSessionLog(sessionId) {
-    if (!sessionId) return Promise.resolve(null);
-    // Nothing of it still waiting to be sent may arrive afterwards.
-    var q = readOutbox(), kept = q.filter(function (o) { return o.op !== 'up' || o.entry.session_id !== sessionId; });
-    if (kept.length !== q.length) writeOutbox(kept);
-    return ready.then(function (c) {
-      if (!c) return null;
-      return currentUser().then(function (u) {
-        if (!u) return null;
-        return c.from('workout_logs').delete()
-          .eq('user_id', u.id).eq('session_id', sessionId)
-          .then(function (r) { if (r.error) throw r.error; return r; });
-      });
     });
   }
   // ---- workout_logs table (per-set history for suggestions + fatigue flag) -
@@ -3601,7 +3877,6 @@ try {
     unlogSet: unlogSet,               // FIX-05: the correction path
     flushOutbox: flushOutbox,         // R3 / D-19: replay sets written with no signal
     getSessionSets: getSessionSets,   // FIX-02: the durable copy, read back
-    deleteSessionLog: deleteSessionLog,
     getLastWeight: getLastWeight,
     getWeeklyVolume: getWeeklyVolume,
     getMaxWeight: getMaxWeight,
@@ -3784,6 +4059,7 @@ try {
     'mc_replacements_global':   'dictBase',   // { origLower: newName }
     'mc_ex_order':              'dictBase',   // { pageId: { containerKey: [names] } }
     'mc_ex_notes':              'dictBase',   // { pageId: { name: "text" } }
+    'mc_ex_edits_v1':           'dictBase',   // { 'page|field|authored text': new text }
     'mc_ex_tempo':              'dictBase',   // { pageId: { name: "3:0:1:0" } }
     'mc_personal_intensifiers': 'dictBase',   // { pageId: { baseKey: patch } }
     // Favourites are an ARRAY of names, not a dict, so none of the strategies
@@ -4179,9 +4455,9 @@ try {
           // each device may hold a DIFFERENT week in the same plain slot. The
           // first stays; the other moves to its week slot rather than being
           // dropped. Same-week collisions keep the old first-wins rule.
-          if (v && have && v.wk && have.wk && v.wk !== have.wk && String(sn).indexOf('@') < 0) {
+          if (v && have && v.wk && have.wk && !(_mcLog() && _mcLog().sameWorkout ? _mcLog().sameWorkout(v.wk, have.wk) : v.wk === have.wk) && String(sn).indexOf('@') < 0) {
             var wi = String(v.wk).lastIndexOf('|');
-            var alt = sn + '@' + (wi < 0 ? v.wk : String(v.wk).slice(wi + 1));
+            var alt = _mcLog() && _mcLog().slotIn ? _mcLog().slotIn(into, sn, v.wk) : sn + '@' + (wi < 0 ? v.wk : String(v.wk).slice(wi + 1));
             if (into[alt] == null) into[alt] = v;
           }
         }
@@ -5226,14 +5502,10 @@ try {
   // No page ever set MC_WEEK, so every in-place week page fell back to one
   // shared bucket (fleet audit B-WIRE-002). The week is now read where those
   // pages keep it, in mc-setlog.js weekTag()'s order: the day-identity
-  // resolver (mm, hv, ss), then ?week=, then the page's top-level
-  // `activeWeek` / `week` (classic scripts share one global scope).
+  // resolver (mm, hv, ss), then the page's top-level `activeWeek` / `week`
+  // (classic scripts share one global scope), then ?week=.
   function curWeek() {
     if (window.MC_WEEK != null && window.MC_WEEK !== '') return String(window.MC_WEEK);
-    var q = null;
-    try { q = new URLSearchParams(location.search); } catch (e) {}
-    var w = q && (q.get('w') || q.get('week'));
-    if (w) return String(w);
     try {
       var PDY = window.MC_PROGRAM_DAY, cur = PDY && (PDY.currentWeek || PDY.current)();
       if (cur && cur.week != null && cur.week !== '') return String(cur.week);
@@ -5241,6 +5513,10 @@ try {
     var g = null;
     try { if (typeof activeWeek !== 'undefined') g = activeWeek; } catch (e3) {}
     if (g == null) { try { if (typeof week !== 'undefined') g = week; } catch (e4) {} }
+    // The address last: a week tab does not change it.
+    if (g == null || g === '' || typeof g === 'object') {
+      try { var q = new URLSearchParams(location.search); g = q.get('w') || q.get('week'); } catch (e) {}
+    }
     return (g == null || g === '' || typeof g === 'object') ? '' : String(g);
   }
   function pagesKey() {
@@ -6763,12 +7039,21 @@ try {
   }
   function closeSub() { if (subOverlay) subOverlay.classList.remove('open'); subCard = null; }
 
+  // Every other lift in the open workout, and what a swapped one stands in for.
+  function namesHere(card) {
+    var out = [];
+    document.querySelectorAll(CARD_SEL).forEach(function (c) {
+      if (c === card || c.contains(card)) return;
+      out.push(cardName(c), c.getAttribute('data-mc-swap-from') || '');
+    });
+    return out;
+  }
   function renderSub() {
     var card = subCard;
     var name = cardName(card);
     var info = MCBiomech.classify(name);
     var lastWeight = lastLoggedWeight(card);
-    var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight }).slice(0, 3);
+    var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight, exclude: namesHere(card) }).slice(0, 3);
     var needMore = 3 - alts.length;
     var rows = alts.length ? alts.map(subRow).join('')
       : (needMore > 0 ? '' : '<div class="mc-sub-empty">No exact matches — try fewer keywords</div>');
@@ -6803,7 +7088,7 @@ try {
       removeSubLoading(card);
       return;
     }
-    var pool = MCBiomech.fallbackCandidates(name, { muscle: info.muscle });
+    var pool = MCBiomech.fallbackCandidates(name, { muscle: info.muscle, exclude: namesHere(card) });
     if (!pool.length) { removeSubLoading(card); return; }
     MC_SB.callSubstitute({
       name: name, muscle: info.muscle, pattern: info.pattern, equipment: info.equipment,
@@ -9677,13 +9962,25 @@ try {
     try { return localStorage.getItem('mc_device_id') || ''; } catch (e) { return ''; }
   }
 
+  // Where Resume goes: this page, on the week, day or tab being trained.
+  function resumeHref() {
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return PAGE_ID; }
+    var v = window.MCSetlogUtil && MCSetlogUtil.view ? MCSetlogUtil.view() : {};
+    if (Object.keys(v).length) {
+      ['day', 'week', 'phase', 'w', 'view', 'resume'].forEach(function (k) { q.delete(k); });
+      q.set('resume', JSON.stringify(v));
+    }
+    var s = q.toString();
+    return PAGE_ID + (s ? '?' + s : '');
+  }
   function logSession() {
     if (!isWorkoutPage()) return;
     var p = progress();
     if (!p.total) return;
     if (p.done <= 0) return;                  // only record sessions with real progress
     var a = readAct();
-    a.last = { pageId: PAGE_ID, title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
+    a.last = { pageId: PAGE_ID, href: resumeHref(), title: sessionTitle(), done: p.done, total: p.total, ts: Date.now(), deviceId: deviceId() };
     // Finished is not something to resume. Kept, not removed, so an older
     // pointer cannot come back from the other phone.
     if (window._FW && window._FW.finished) a.last.dismissed = true;

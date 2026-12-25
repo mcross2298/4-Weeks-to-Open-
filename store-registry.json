@@ -240,6 +240,13 @@
       "sync": "dictBase",
       "export": true
     },
+    "mc_ex_edits_v1": {
+      "owner": "mc-replace.js",
+      "storage": "local",
+      "sync": "dictBase",
+      "export": true,
+      "note": "Names, sets and rest typed straight into a program page (Tap any field to edit). One flat entry per edit, keyed by page, field and the authored text, so two devices' edits both survive and an edit lapses when the program's own text changes. A renamed lift keeps its history: the set log stays keyed by the authored name."
+    },
     "mc_ex_tempo": {
       "owner": "mc-card-actions.js",
       "storage": "local",
@@ -422,6 +429,13 @@
       "sync": false,
       "export": false,
       "note": "VOC-C2: dedup guard (keyed by mc_activity.last.ts) so the \"Session saved\" toast fires once per departure, not once per re-render. Tab-scoped bookkeeping, not user data."
+    },
+    "mc_view_v1": {
+      "owner": "mc-session.js",
+      "storage": "session",
+      "sync": false,
+      "export": false,
+      "note": "The week, day or tab a workout page was showing, so a reload in this tab comes back to it. Tab-scoped, not user data."
     },
     "mc_habits_v1": {
       "owner": "mc-habits.js",

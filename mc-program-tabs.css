@@ -57,7 +57,7 @@ html[data-palette="graphite"]:not([data-theme="light"]) .mpt{ --mpt-accent-text:
 }
 .mpt-sec{ margin-top:24px; }
 .mpt-sec-h{
-  font-size:11px;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;
+  font-size:var(--fs-sm);font-weight:900;letter-spacing:0.2em;text-transform:uppercase;
   color:var(--mpt-accent-text);margin:0 0 10px;
   display:flex;align-items:center;gap:8px;
 }

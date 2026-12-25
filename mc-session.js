@@ -449,6 +449,7 @@
     openDayIdx = Array.prototype.indexOf.call(days, h.closest('.day-card'));
   }, true);
   function currentView() {
+    if (window.MCSetlogUtil && MCSetlogUtil.view) return MCSetlogUtil.view();
     // More than one row means the athlete went back to the list on purpose,
     // whichever control did it, so a reload should stay there.
     if (document.querySelectorAll('.day-card').length !== 1) return null;
@@ -460,10 +461,34 @@
     });
     return { day: day, tab: tab };
   }
+  // What the page was showing, for this tab: a reload (the app's own on an
+  // update included) comes back to it, whatever the link that first opened the
+  // page said. A new visit follows its link; Home's Resume carries the view.
+  var VIEW_KEY = 'mc_view_v1';
+  function noteView() {
+    try {
+      if (window.MCSetlogUtil && MCSetlogUtil.view) sessionStorage.setItem(VIEW_KEY, JSON.stringify({ p: PID, v: MCSetlogUtil.view() }));
+    } catch (e) {}
+  }
+  function resumeView() {
+    var q = null;
+    try { q = JSON.parse(new URLSearchParams(location.search).get('resume') || 'null'); } catch (e) {}
+    return (q && typeof q === 'object') ? q : null;
+  }
   function restoreView() {
-    if (/[?&](day|week|phase)=/.test(location.search)) return;   // the link decides
+    var set = window.MCSetlogUtil && MCSetlogUtil.setView, back = false;
+    try { back = /reload|back_forward/.test(performance.getEntriesByType('navigation')[0].type); } catch (e) {}
+    if (set && back) {
+      var was = null;
+      try { was = JSON.parse(sessionStorage.getItem(VIEW_KEY) || 'null'); } catch (e2) {}
+      if (was && was.p === PID && was.v) { set(was.v); return; }
+    }
+    var asked = resumeView();
+    if (set && asked) { set(asked); return; }
+    if (/[?&](day|week|phase|w)=/.test(location.search)) return;   // the link decides
     var rec = prune(readAll())[PID];
     if (!rec || !rec.view || !((rec.sets && rec.sets.length) || rec.timer)) return;
+    if (set) { set(rec.view); return; }
     var tabs = document.querySelectorAll(TAB_SEL), t = tabs[rec.view.tab];
     if (t && !t.classList.contains('active')) t.click();
     var day = document.querySelectorAll('.day-card')[rec.view.day];
@@ -547,7 +572,9 @@
   }
 
   // ---- init ----------------------------------------------------------------
-  var inited = false;
+  var inited = false, viewDone = false;
+  window.addEventListener('pagehide', noteView);
+  document.addEventListener('visibilitychange', noteView);
   function init() {
     if (inited) return;
 
@@ -564,22 +591,23 @@
     // not rejected: MC_SCAN is the shared "cards just rendered" signal (S5a),
     // and init() re-runs the moment the first card appears. Pages with neither
     // cards nor day cards still return immediately, as before.
+    if (!viewDone) { viewDone = true; restoreView(); }
     if (!document.querySelector(CARD_SEL)) {
-      if (document.querySelector('.day-card') && window.MC_SCAN && MC_SCAN.subscribe) {
+      // ...and so does a landing page that opens its workouts in place: it has
+      // neither until one is opened, and used to record nothing.
+      if ((window.MCSetlogUtil || document.querySelector('.day-card')) && window.MC_SCAN && MC_SCAN.subscribe) {
         MC_SCAN.subscribe(function () {
           if (!inited && document.querySelector(CARD_SEL)) init();
         });
         if (MC_SCAN.start) MC_SCAN.start();
       }
-      restoreView();                                 // cards render, MC_SCAN re-runs init()
-      if (document.querySelector(CARD_SEL)) init();  // rendered synchronously
       return;                                        // not a workout page (yet)
     }
     inited = true;
 
     var s = prune(readAll());
     session = s[PID] || null;
-    window.MCSession = { startedTs: session ? session.startedTs : 0 };
+    window.MCSession = { get startedTs() { return session ? session.startedTs : 0; } };
 
     wrapTimers();
 

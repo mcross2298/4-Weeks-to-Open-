@@ -23,7 +23,7 @@
       document.getElementById('content').innerHTML =
         '<div class="section-head">Week ' + week + ' Workouts</div>' +
         WORKOUTS.map(function (w) {
-          return '<a href="' + w.href + '?w=' + week + '" class="workout-card' + (w.cls ? ' ' + w.cls : '') + '">' +
+          return '<a href="' + w.href + (w.href.indexOf('#') < 0 ? '?w=' + week : '-w' + week) + '" class="workout-card' + (w.cls ? ' ' + w.cls : '') + '">' +
             '<div class="wc-tag">' + w.tag + '</div>' +
             '<div class="wc-name">' + w.name + '</div>' +
             '<div class="wc-focus">' + w.focus + (week === 2 ? dash + 'Week 2' : '') + '</div>' +

@@ -59,8 +59,13 @@
   // ---- movement-pattern inference ----------------------------------------
   // Pattern is the biomechanical signature used for strict similarity. Inferred
   // from name keywords, disambiguated by the muscle when known.
+  // "Iso-Lateral", "Bilateral" and "Unilateral" say how many arms, not which
+  // way they go; only a lateral RAISE is a shoulder move.
+  function keywords(name) {
+    return ' ' + String(name || '').toLowerCase().replace(/\b(?:iso|bi|uni)[\s-]?lateral\b/g, ' ') + ' ';
+  }
   function patternOf(name, muscle) {
-    var s = ' ' + String(name || '').toLowerCase() + ' ';
+    var s = keywords(name);
     var m = String(muscle || '').toLowerCase();
     // pulls
     // pull-?up/chin-?up only tolerated a hyphen, not a space: "Weighted Pull
@@ -89,7 +94,7 @@
     // `overhead` alone claimed every overhead TRICEPS movement for the
     // shoulder press. "Overhead Dumbbell Extension" and "Overhead Rope
     // Extension" are elbow extension performed overhead, not a press.
-    if (/overhead|shoulder press|military|ohp|arnold press/.test(s) &&
+    if (/overhead|shoulder press|military|ohp|arnold press|push press/.test(s) &&
         !/extension|skull|kickback|tricep/.test(s)) return 'vertical-push';
     if (/incline/.test(s) && /press|bench/.test(s)) return 'incline-push';
     if (/decline/.test(s) && /press|bench/.test(s)) return 'horizontal-push';
@@ -117,6 +122,7 @@
     // spell it — so "Slight Incline DB Flies" had pattern 'other' and no
     // substitute could ever match it.
     if (/\bfl(?:y|ies)\b|flye|pec deck|pec-deck|cable cross|crossover/.test(s)) return 'chest-fly';
+    if (/kickback/.test(s) && /glute|hip|leg|donkey/.test(s)) return 'hip-hinge';
     // arms
     // A CURL is elbow flexion whatever grip it uses. The old rule demanded a
     // bicep keyword as well, so "Barbell Curls (close grip)" and "Close Grip
@@ -147,6 +153,7 @@
     if (m.indexOf('tricep') >= 0 && /extension/.test(s)) return 'elbow-extension';
     if (/deadlift|rdl|romanian|good morning|hip thrust|hip-?thrust|back extension|hyperextension|pull-?through|kettlebell swing/.test(s)) return 'hip-hinge';
     if (/lunge|split squat|bulgarian|step-?up|step up/.test(s)) return 'lunge';
+    if (/rack pull/.test(s)) return 'hip-hinge';
     // calf BEFORE squat: a "Leg Press Calf Raise" and a "Smith Machine Squat
     // Calf Raise" are calf work performed at that station, and the squat rule
     // claimed them — so the substitute picker searched for squats to replace a
@@ -165,7 +172,10 @@
   // Muscle inference when no muscle metadata is supplied (workout cards rarely
   // carry it). Keyword-first, then pattern-implied.
   function muscleOf(name, pattern) {
-    var s = ' ' + String(name || '').toLowerCase() + ' ';
+    var s = keywords(name);
+    if (/kickback/.test(s) && /glute|hip|leg|donkey/.test(s)) return 'Glutes';
+    if (/push press/.test(s)) return 'Shoulders';
+    if (/rack pull/.test(s)) return 'Back';
     if (/bicep|preacher|spider|hammer curl/.test(s)) return 'Biceps';
     // `close grip` used to sit in this list and pulled every close-grip curl
     // and close-grip row into Triceps.
@@ -366,8 +376,11 @@
   function tieredCandidates(name, opts) {
     var src = classify(name, opts.muscle);
     var selfKey = String(name || '').trim().toLowerCase();
+    var out = {};                      // the lifts already in this workout
+    (opts.exclude || []).forEach(function (n) { out[String(n).trim().toLowerCase()] = 1; });
     var candidates = pool().filter(function (e) {
-      return e.name.toLowerCase() !== selfKey;
+      var k = e.name.toLowerCase();
+      return k !== selfKey && !out[k];
     });
     var tier1 = candidates.filter(function (e) {
       return e.pattern === src.pattern && e.muscle === src.muscle;

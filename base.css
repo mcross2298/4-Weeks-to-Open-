@@ -761,7 +761,7 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
 /* ── NEXT WORKOUT LINK ──────────────────────────────────────────── */
 .next-workout{display:block;margin:28px 16px 32px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--text);transition:all var(--duration-fast);}
 .next-workout:active{transform:scale(0.98);background:rgba(255,255,255,0.07);}
-.next-workout-label{font-size:var(--fs-2xs);font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.next-workout-label{font-size:var(--fs-sm);font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
 .next-workout-row{display:flex;align-items:center;gap:10px;}
 .next-workout-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .next-workout-name{font-size:var(--fs-lg);font-weight:900;flex:1;}
@@ -1471,3 +1471,7 @@ body.mc-has-nav .timer-float{height:64px;padding-bottom:0;}
     width:auto !important; max-width:none !important;
   }
 }
+
+/* A rest day on the day-list pages: read it, nothing to log. */
+.mc-rest-list{list-style:none;margin:0;padding:var(--space-3,12px) 18px 18px;font-size:var(--fs-md);color:var(--text);line-height:1.5;}
+.mc-rest-list li + li{margin-top:8px;}

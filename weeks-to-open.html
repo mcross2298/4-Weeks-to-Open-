@@ -34,7 +34,7 @@
 /* ── WEEK TABS (weeks-to-open only) ── */
 .tabs-bar{background:#0a0a0a;border-bottom:1px solid rgba(var(--accent-rgb),0.1);padding:0 12px;position:sticky;top:0;z-index:8;}
 .tabs{max-width:680px;margin:0 auto;display:flex;overflow-x:auto;}
-.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:12px;background:transparent;color:#a8a196;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
+.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:var(--fs-sm);background:transparent;color:#a8a196;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
 /* App audit B-09 (owner decision 2026-12-01): this tab bar stays #0a0a0a in light
    theme, but --accent flips to light theme's darker gold (#7a6214), 3.76:1 on the
@@ -43,7 +43,7 @@ html[data-theme="light"] .tab.active{color:#d4af37;border-bottom-color:#d4af37;}
 /* #497: base.css's High-contrast rule gives inactive tabs --muted, which is near-black
    in Day High contrast (1.33:1 on this #0a0a0a bar). Colour only. */
 html[data-palette="hc"][data-theme="light"] .tabs-bar .tab:not(.active){color:#d8d2c6!important;}
-.hint{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
+.hint{font-size:var(--fs-sm);color:var(--accent);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px;text-align:center;opacity:0.6;}
 /* ── DAY ACCORDION ── */
 .day-card.open{border-color:rgba(var(--day-rgb,212,175,55),0.4);box-shadow:0 4px 24px rgba(var(--day-rgb,212,175,55),0.12),0 0 0 1px rgba(var(--day-rgb,212,175,55),0.1);}
 .day-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background 0.15s;}
@@ -60,7 +60,7 @@ html[data-palette="hc"][data-theme="light"] .tabs-bar .tab:not(.active){color:#d
 /* ── REST DAY ── */
 .rest-day{background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.08);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .rest-label{font-weight:800;font-size:13px;color:var(--muted2);letter-spacing:0.06em;}
-.rest-sub{font-size:11px;color:var(--muted, #a8a196);}
+.rest-sub{font-size:var(--fs-sm);color:var(--muted, #a8a196);}
 /* ── TAG BANNERS ── */
 .ex-tag{font-size:11px;font-weight:900;letter-spacing:0.14em;padding:5px 14px;text-transform:uppercase;position:relative;}
 .ex-tag.superset{background:rgba(251,191,36,0.12);color:#fbbf24;border-bottom:1px solid rgba(251,191,36,0.15);}
@@ -100,7 +100,7 @@ const DATA = {
       {type:"training",label:"Day 1",session:"Back & Biceps",color:"#0369a1",icon:"🏋️",exercises:[
         {name:"Bent Over Barbell Row",sets:"8, 8, 8, 8",rest:"150 sec",tempo:null,tag:null},
         {name:"T-Bar Rows",sets:"10, 10, 10",rest:"150 sec",tempo:null,tag:null},
-        {name:"Leaning Away Lat Pulldown",sets:"—",rest:"150 sec",tempo:null,tag:null},
+        {name:"Leaning Away Lat Pulldown",sets:"3 sets",rest:"150 sec",tempo:null,tag:null},
         {name:"DB Pullovers × Reverse Grip EZ Bar Curl",sets:"10, 12, 15 / 12, 10, 8",rest:"75 sec between & after",tempo:"3:1:1:0 / 4:0:0:0",tag:"SUPERSET"},
         {name:"Seated Commerford Curls × Standing DB Hammer Curls × DB Spider Curls",sets:"8,8,8 / 10,10,10 / 12,12,12",rest:"10 sec between · 180 sec after",tempo:"3:1:1:0 / 3:1:0:0 / 2:0:1:1",tag:"TRI-SET"},
       ]},
@@ -165,7 +165,7 @@ const DATA = {
         {name:"Single Arm DB Row",sets:"10, 10, 10 + 1× Drop",rest:"150 sec",tempo:null,tag:null},
         {name:"Neutral Grip Wide Seated Cable Rows",sets:"12, 12, 12",rest:"150 sec",tempo:"2:1:0:1",tag:null},
         {name:"Straight Arm Rope Lat Pulldowns × Side Lateral Raises",sets:"10, 12, 15 / 20, 15, 12",rest:"75 sec between & after",tempo:"3:1:0:0 / 2:0:0:1",tag:"SUPERSET"},
-        {name:"Seated Machine Shoulder Press × Wide Grip Upright Row × Bent Over DB Rear Delt Fly",sets:"—",rest:"—",tempo:"3:0:3:0 / 2:0:0:1 / 2:0:0:0",tag:"TRI-SET"},
+        {name:"Seated Machine Shoulder Press × Wide Grip Upright Row × Bent Over DB Rear Delt Fly",sets:"3 sets",rest:"—",tempo:"3:0:3:0 / 2:0:0:1 / 2:0:0:0",tag:"TRI-SET"},
       ]},
       {type:"training",label:"Day 6",session:"Lower – Posterior Dominant",color:"#e11d48",icon:"🔥",exercises:[
         {name:"Barbell Deadlift",sets:"9, 8, 7, 6",rest:"180 sec",tempo:null,tag:null},
@@ -220,7 +220,7 @@ const DATA = {
       {type:"training",label:"Day 1",session:"Back & Biceps",color:"#0369a1",icon:"🏋️",exercises:[
         {name:"Bent Over Barbell Row",sets:"11, 11, 11, 11",rest:"150 sec",tempo:null,tag:null},
         {name:"T-Bar Rows",sets:"10, 10, 10 + 3× Drop AMRAP",rest:"150 sec",tempo:null,tag:null},
-        {name:"Leaning Away Lat Pulldown",sets:"—",rest:"150 sec",tempo:null,tag:null},
+        {name:"Leaning Away Lat Pulldown",sets:"3 sets",rest:"150 sec",tempo:null,tag:null},
         {name:"DB Pullovers × Reverse Grip EZ Bar Curl",sets:"10, 12, 15 / 12, 10, 8",rest:"75 sec between & after",tempo:"3:1:1:0 / 4:0:0:0",tag:"SUPERSET"},
         {name:"Seated Commerford × DB Hammer Curls × DB Spider Curls",sets:"8,8,8 / 10,10,10 / 12,12,12",rest:"10 sec between · 180 sec after",tempo:"3:1:1:0 / 3:1:0:0 / 2:0:1:1",tag:"TRI-SET"},
       ]},
@@ -434,7 +434,7 @@ function bindEvents(){
       el.replaceWith(input);
       input.focus();
       const save=()=>{
-        ex[field]=input.value;
+        if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;
         render();
       };
       input.addEventListener("blur",save);

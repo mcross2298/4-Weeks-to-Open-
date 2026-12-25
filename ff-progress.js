@@ -76,9 +76,12 @@
     var completed = rec.completed || {};
     Object.keys(completed).forEach(function (k) {
       var c = completed[k];
-      if (!c || !c.logId || !byId[c.logId]) return;
+      if (!c || !c.logId) return;
       var wk = parseInt(c.week, 10) || Math.ceil(parseInt(k, 10) / 7);
-      if (wk >= 1 && wk <= weeks) perWeek[wk - 1].push(byId[c.logId]);
+      // `more`: a second session logged on the same day.
+      [c.logId].concat(c.more || []).forEach(function (id) {
+        if (byId[id] && wk >= 1 && wk <= weeks) perWeek[wk - 1].push(byId[id]);
+      });
     });
 
     // Key lifts: Set 1 by week. The lowest set number logged is "Set 1".
@@ -136,10 +139,12 @@
     var completed = rec.completed || {};
     Object.keys(completed).forEach(function (k) {
       var c = completed[k];
-      if (!c || !c.logId || !byId[c.logId]) return;
+      if (!c || !c.logId) return;
       var day = parseInt(k, 10);
       var wk = parseInt(c.week, 10) || Math.ceil(day / 7);
-      if (wk >= 1 && wk <= weeks) out.push({ day: day, week: wk, entry: byId[c.logId] });
+      [c.logId].concat(c.more || []).forEach(function (id) {
+        if (byId[id] && wk >= 1 && wk <= weeks) out.push({ day: day, week: wk, entry: byId[id] });
+      });
     });
     return out.sort(function (a, b) { return a.day - b.day; });
   }

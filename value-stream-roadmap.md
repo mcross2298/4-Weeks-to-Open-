@@ -18,6 +18,16 @@ real training figure belongs in this file, a commit or a PR.
 | What one PR is | One per lift per workout. Stats and History call their count "weight PRs". |
 | Rest days | Movable, but the program keeps its number of them. Where the program varies them by week, only the week in view changes. |
 | Rest on Home | One rest day passes per calendar day. Only rest is ever passed, never a workout. |
+| Fleet: rest days | An information card, nothing to log, not a workout. |
+| Fleet: totals and minutes | One row for a rep total; one row in minutes or seconds for timed work. |
+| Fleet: Home without a schedule | The workout after the last one finished in that split; no clear order, "Choose a workout". |
+| Fleet: "Tap any field to edit" | Save the new name; the sets stay with the lift. |
+| Fleet: PSU's five lifts without rows | Loggable. |
+| Fleet: cardio in Foundational Fitness | HIIT finishes only a HIIT day, moderate cardio only its own. The Modality Matrix keeps "any session counts". |
+| Fleet: lifts with no set count | "3 sets", reps blank. |
+| Fleet: PMC length | Two weeks a split, except Split 7, whose reps rotate over four. |
+| Fleet: size on Home | This week's real number. |
+| Fleet: deleting a workout | Its program day is not done; Undo restores both. |
 
 ## Fixed
 
@@ -57,6 +67,18 @@ real training figure belongs in this file, a commit or a PR.
 | 32 | After Finish, the finished cards left an "in progress" entry on the calendar. | Only work done since Finish counts as in progress. | `test-mc-rehearsal.js`: `undo` |
 | 33 | In light, a finished workout's title, the calendar's days and the resume banner were close to invisible; about 40 more lines, dark and light, were under 4.5:1. | Fixed on 12 screens, and held at zero with training data loaded. | `check-readable.js` |
 | 34 | The update and offline banners took their place once, so week tabs that pinned on a scroll ended up under them (issue #557). | They follow whatever is pinned at the top. | `test-mc-overlay-stack.js` |
+| 35 | A workout was a page, not a workout: two on one page or one day shared sets, a second phone could finish it again, and a reload, Resume or Discard could come back to the wrong day or drop sets it never mentioned. | A set carries which day or tab it was logged on. Finish banks each workout once, under its own name and day; Discard counts everything it takes; a reload returns to the same place with the clock still running. | `test-mc-one-workout.js` |
+| 36 | A substitute inside a superset or tri-set went back to the original on reload; Replace could offer a lift already in the workout, or one for another muscle. | Swaps hold in every card type, and Replace leaves out what the workout has. | `test-mc-fleet.js`: `swaps` |
+| 37 | "100 reps" and "45 min" were three sets of 100 or 45. Lifts that had no set rows: UGEE, Core, Abs, five of PSU's eight, some pump and STNDR lifts. | One row per total, timed work in minutes or seconds, and every prescribed lift can be logged. Seven lifts with no set count read "3 sets", reps blank. | `test-mc-fleet.js`: `train`, `test-mc-setlog-plan.js` |
+| 38 | "Tap any field to edit" changed the page until the next reload, while History kept the new name. | The edit is saved and synced, and the lift keeps one history under either name. | `test-mc-fleet.js`: `edits` |
+| 39 | Home never moved on for programs without a schedule. | It offers the workout after the one last finished in that split, else "Choose a workout". The landing page says the same. | `test-mc-fleet.js`: `next` |
+| 40 | A workout deleted from History left its program day done. | The day is owed again; Undo restores both. | `test-mc-fleet.js`: `days` |
+| 41 | Rest days in Daily Gainz could be logged; a HIIT session finished a moderate cardio day; a second cardio session replaced the first; last night read as "today" the next morning. | Rest is an information card, cardio days match their own kind, both sessions stay, and days rested counts calendar days. | `test-mc-fleet.js`: `days` |
+| 42 | Home showed week 1's sets and minutes in a lighter week, and 0 / 0 / — on a conditioning day. | This week's own size, a deload's as built. A conditioning day shows no size. | `test-mc-gen-schedules.js`, `test-mc-fleet.js`: `days` |
+| 43 | Program pages in light had pale text on cream (as low as 1.1:1), grey on tinted headers in dark, and hints and notes at 10-12px. Program lists, week labels and hints said things the page did not do. | Fixed on the opened workouts and landings of every program; the labels match what is offered. | `check-contrast.js`, `check-touch-targets.js` |
+
+Rows 35-43 came from the fleet rehearsal (2026-12-25): three workouts per split in
+all 11 programs, one made-up athlete each.
 
 Rows 22-33 came from the full rehearsal (2026-12-25): a made-up athlete's week on
 real pages, on one and two phones, with a stand-in cloud under the app's own sync.
@@ -86,14 +108,27 @@ real pages, on one and two phones, with a stand-in cloud under the app's own syn
 - Never upsert to `user_sync` without the row's `updated_at` as a condition
   (`putRow()`). Nothing on the server may rewrite that column.
 - Link to a program day through `MC_PM_DATA.dayHref()`, never `href + '?day='`.
+- A set's identity is page, day, week and tab, not the page alone: ask
+  `sessionGroups()` and `slotIn()`. A page with its own tabs or an in-page
+  workout reports them through the view table in `mc-setlog.js`.
+- Program text on screen may be the athlete's edit. History and progression file
+  under the authored name: `MC_REPLACE.origOf()`. A page that fills in its
+  program after `workout-core.js` calls `MC_REPLACE.applyEdits()` itself.
+- What is next is stamped on the finished workout (`entry.next`) by the page that
+  knows its order (`window.MC_NEXT_WORKOUT`), and read by `MC_LOG.nextAfter()`.
+- A program day's size is `MC_PM_DATA.daySize(day, week)`, never `day.sets`.
 - `tools/fake-cloud.js` serves the app's scripts with a `.localhost` name in place
   of the live project's, so no test can reach the real database.
 
 ## Known and left
 
-- Deleting a workout from History removes it there and in Stats, but its sets stay
-  in the set log, so the day still counts in the streak and stays finished in the
-  program. Whether a delete should undo the day is the owner's call.
+- Deleting a workout from History makes its program day not done, but its sets stay
+  in the set log, so that date still counts in the streak.
+- Two PSU targets the owner is checking against the source: bench 365 in Phase 2
+  week 14, and squat 10 x 375 in Phase 1 week 11.
+- Bro Split's "Leg Press (high and wide)" reads "10, 10 / 10, 10", which could mean
+  two sets or four. It gets two.
+- Week-tab captions ("Tempo", "Superset") are 11px: at 13 they do not fit five tabs.
 
 - In a themed block the feature lifts change scheme every week, so most show no
   suggested load until a scheme comes round again. That is the decision above.

@@ -27,6 +27,7 @@
 #view-workout{display:none;}
 #view-workout.active{display:block;}
 #view-dashboard.hidden{display:none;}
+body:has(#view-dashboard.hidden) #programHero{display:none;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -48,9 +49,9 @@
    since; cat-pmc.html is its only remaining consumer. */
 .dash-title{font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.02em;line-height:1.1;margin-bottom:4px;}
 .dash-title span{color:#a855f7;}
-.subtitle{font-size:12px;color:#787165;line-height:1.5;margin-bottom:12px;}
+.subtitle{font-size:var(--fs-sm);color:var(--muted);line-height:1.5;margin-bottom:12px;}
 .header-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0;}
-.header-pill{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800;color:#c084fc;letter-spacing:0.08em;text-transform:uppercase;}
+.header-pill{background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.25);border-radius:20px;padding:4px 12px;font-size:var(--fs-sm);font-weight:800;color:#c084fc;letter-spacing:0.08em;text-transform:uppercase;}
 /* Resume banner */
 .resume-banner{display:none;margin:16px 16px 0;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:14px;padding:12px 16px;cursor:pointer;transition:all 0.15s;}
 .resume-banner.visible{display:flex;align-items:center;gap:12px;}
@@ -59,7 +60,7 @@
 .resume-text{flex:1;}
 .resume-label{font-size:11px;font-weight:900;letter-spacing:0.15em;text-transform:uppercase;color:#a855f7;margin-bottom:2px;}
 .resume-name{font-size:14px;font-weight:800;color:#fff;}
-.resume-sub{font-size:11px;color:#787165;margin-top:1px;}
+.resume-sub{font-size:11px;color:var(--muted);margin-top:1px;}
 .resume-arrow{font-size:18px;color:#a855f7;font-weight:900;}
 /* Split selector cards (vertical, MC-style) */
 /* F1: .split-strip-wrap / -label / .split-strip removed with buildStrip() — the Program list replaced that strip. */
@@ -78,7 +79,7 @@
 .split-detail{max-width:680px;margin:0 auto;padding:20px 16px 0;}
 .split-detail-num{font-size:11px;font-weight:900;letter-spacing:0.18em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:8px;display:inline-block;}
 .split-detail-name{font-size:22px;font-weight:900;color:#fff;letter-spacing:-0.01em;margin-bottom:4px;}
-.split-detail-desc{font-size:12px;color:#787165;line-height:1.5;margin-bottom:16px;}
+.split-detail-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:16px;}
 .workouts-label{font-size:11px;font-weight:900;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .workouts-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.06);}
 .workout-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;border:1.5px solid;margin-bottom:10px;cursor:pointer;transition:all 0.15s;position:relative;overflow:hidden;}
@@ -91,14 +92,14 @@
 .workout-arrow{font-size:16px;color:var(--muted);flex-shrink:0;}
 /* Badge key */
 .badge-section{max-width:680px;margin:28px auto 0;padding:0 16px 40px;}
-.badge-section-head{font-size:11px;font-weight:900;letter-spacing:0.22em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.badge-section-head{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.22em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .badge-section-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(168,85,247,0.3),transparent);}
 .badge-card{background:#0f0f0f;border:1px solid rgba(139,92,246,0.15);border-radius:14px;padding:16px;}
-.badge-card-title{font-size:11px;font-weight:900;letter-spacing:0.16em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;}
+.badge-card-title{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.16em;color:#a855f7;text-transform:uppercase;margin-bottom:12px;}
 .badge-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
 .badge-row:last-child{margin-bottom:0;}
-.badge-demo{font-size:11px;font-weight:800;padding:3px 9px;border-radius:5px;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;min-width:100px;text-align:center;}
-.badge-desc{font-size:11px;color:#787165;line-height:1.4;}
+.badge-demo{font-size:var(--fs-sm);font-weight:800;padding:3px 9px;border-radius:5px;letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;min-width:100px;text-align:center;}
+.badge-desc{font-size:var(--fs-sm);color:var(--muted);line-height:1.4;}
 .lb-ss{background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.25);}
 .lb-py{background:rgba(249,115,22,0.15);color:#fb923c;border:1px solid rgba(249,115,22,0.25);}
 .lb-lr{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.25);}
@@ -141,7 +142,7 @@
 .picker-split{margin-bottom:24px;}
 .picker-split-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px;}
 .picker-split-name{font-size:15px;font-weight:900;}
-.picker-split-label{font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;opacity:0.6;}
+.picker-split-label{font-size:var(--fs-sm);font-weight:800;letter-spacing:0.15em;text-transform:uppercase;opacity:0.6;}
 .picker-workout{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid;margin-bottom:8px;cursor:pointer;transition:all 0.15s;}
 .picker-workout:active{transform:scale(0.98);}
 .picker-icon{font-size:18px;flex-shrink:0;}
@@ -154,7 +155,7 @@
 /* ── WORKOUT CONTENT ── */
 .workout-content{max-width:680px;margin:20px auto 0;padding:0 16px;}
 /* ── PRESCRIBED TEMPO CHIP (shows the actual E:I:C:P ratio on a card) ── */
-.ex-tempo{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:0.02em;padding:3px 8px;border-radius:6px;font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(225,29,72,0.12);color:#fb7185;border:1px solid rgba(225,29,72,0.32);white-space:nowrap;}
+.ex-tempo{display:inline-flex;align-items:center;font-size:var(--fs-sm);font-weight:800;letter-spacing:0.02em;padding:3px 8px;border-radius:6px;font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(225,29,72,0.12);color:#fb7185;border:1px solid rgba(225,29,72,0.32);white-space:nowrap;}
 .ex-tags .ex-tempo{margin-left:2px;}
 /* ── COOKIES CONDITIONING CORNER (Calves & Cardio day) ── */
 .ccc-section{margin:22px 0 8px;}
@@ -225,6 +226,7 @@ html[data-theme="light"] .ccc-dropdown:hover{background:#f0ece2;}
 html[data-theme="light"] .ccc-head,
 html[data-theme="light"] .ccc-dropdown-chev{color:#c2410c;}
 html[data-theme="light"] .ccc-sub{color:#6b6459;}
+html:not([data-theme="light"]) .mpt{--mpt-accent-text:#fb7185;}
 </style>
 <link rel="stylesheet" href="mc-program-hero.css"/>
 <!-- F1: the Overview | Program list tabs, plus mc-program-day.css for the
@@ -1120,7 +1122,7 @@ function render(){
 
     document.getElementById('workoutContent').innerHTML = `
       <div class="content">
-        <div class="tap-hint">Tap any exercise to check off</div>
+        <div class="tap-hint">Tap an exercise to log its sets</div>
         ${contentHtml}
       </div>`;
   }

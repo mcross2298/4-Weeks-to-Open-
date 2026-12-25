@@ -34,10 +34,10 @@
 .schedule{display:inline-block;background:rgba(251,146,60,0.1);border:1px solid rgba(251,146,60,0.3);border-radius:6px;padding:5px 12px;font-size:13px;color:#fb923c;font-weight:700;margin-right:6px;}
 .tabs-bar{background:#0a0a0a;border-bottom:1px solid rgba(251,146,60,0.1);padding:0 12px;position:sticky;top:0;z-index:8;}
 .tabs{max-width:680px;margin:0 auto;display:flex;overflow-x:auto;}
-.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:12px;background:transparent;color:#2a1a0e;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
+.tab{flex:1;padding:12px 8px;border:none;cursor:pointer;font-weight:900;font-size:var(--fs-sm);background:transparent;color:#a8a196;border-bottom:3px solid transparent;white-space:nowrap;text-align:center;letter-spacing:0.05em;}
 .tab.active{color:#fb923c;border-bottom-color:#fb923c;}
-.hint{font-size:11px;color:#fb923c;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;text-align:center;opacity:0.6;}
-.phase-note{background:rgba(251,146,60,0.06);border-left:3px solid rgba(251,146,60,0.5);padding:12px 14px;border-radius:0 8px 8px 0;margin-bottom:18px;color:#fed7aa;font-size:12px;line-height:1.6;}
+.hint{font-size:var(--fs-sm);color:#fb923c;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:14px;text-align:center;opacity:0.6;}
+.phase-note{background:rgba(251,146,60,0.06);border-left:3px solid rgba(251,146,60,0.5);padding:12px 14px;border-radius:0 8px 8px 0;margin-bottom:18px;color:#fed7aa;font-size:var(--fs-sm);line-height:1.6;}
 .phase-note strong{color:#fff;}
 .day-card.open{border-color:rgba(var(--day-rgb,251,146,60),0.4);box-shadow:0 4px 20px rgba(var(--day-rgb,251,146,0.15),0.12);}
 .day-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;transition:background 0.15s;}
@@ -55,12 +55,12 @@
    emoji, "▲"/"▼" IS a plain-color glyph). Dark text passes reliably against
    every governed day accent, in both themes, since the pairing is with the
    toggle's own inline background, not the page shell. */
-.day-card.open .day-toggle{color:#1c1a17;}
+.day-card.open .day-toggle{color:var(--muted);}
 .exercises{padding:4px 12px 14px;border-top:1px solid rgba(251,146,60,0.08);display:none;}
 .day-card.open .exercises{display:block;}
 .rest-day{background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.08);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:10px;}
 .rest-label{font-weight:800;font-size:13px;color:var(--muted2);letter-spacing:0.06em;}
-.rest-sub{font-size:11px;color:var(--muted, #a8a196);}
+.rest-sub{font-size:var(--fs-sm);color:var(--muted, #a8a196);}
 .ex-tag{font-size:11px;font-weight:900;letter-spacing:0.14em;padding:5px 14px;text-transform:uppercase;position:relative;}
 .ex-tag.superset{background:rgba(251,146,60,0.1);color:#fb923c;border-bottom:1px solid rgba(251,146,60,0.15);}
 .ex-tag.triset{background:rgba(220,38,38,0.1);color:#f87171;border-bottom:1px solid rgba(220,38,38,0.15);}
@@ -126,14 +126,14 @@ const DATA = {
         {name:"Hammer Grip DB Press",sets:"5×5",rest:"120 sec",tempo:"6:0:1:0",tag:null},
         {name:"Pronated DB Flies × Incline DB Press × Floor Press",sets:"3×10 / 3×12 / 3×20",rest:"180 sec",tempo:"3:0:3:0",tag:"TRI-SET"},
         {name:"Seated Machine Shoulder Press",sets:"8, 12, 15, 20",rest:"90 sec",tempo:"3:0:1:0",tag:null},
-        {name:"Floor Skullcrushers × Overhead Tricep Cable Extension",sets:"G1: 10 FS, 12 OCE, 10 FS, AMRAP OCE / G2: 10 FS, 12 OCE, AMRAP OCE / G3: 12 OCE, AMRAP OCE",rest:"120 sec",tempo:"3:0:1:0",tag:"SUPERSET"},
+        {name:"Floor Skullcrushers × Overhead Tricep Cable Extension",sets:"10, 10, 10 / 12, AMRAP, 12, AMRAP, 12, AMRAP",note:"Three groups. 1: 10 skullcrushers, 12 extensions, 10 skullcrushers, AMRAP extensions. 2: 10 skullcrushers, 12 extensions, AMRAP extensions. 3: 12 extensions, AMRAP extensions.",rest:"120 sec",tempo:"3:0:1:0",tag:"SUPERSET"},
         {name:"Single Arm DB Upright Row × Single Arm Cable Side Lateral Raises",sets:"3×12 / 3×15",rest:"60 sec",tempo:"2:0:1:1",tag:"SUPERSET"},
       ]},
       {type:"training",label:"Day 2",session:"Pull",color:"#e11d48",icon:"💪",exercises:[
         {name:"Wide Grip Pulldowns",sets:"5×5",rest:"120 sec",tempo:"5:0:1:0",tag:null},
         {name:"T-Bar Row",sets:"8, 12, 15, 20",rest:"90 sec",tempo:"3:0:1:0",tag:null},
         {name:"Bent Over Double Arm DB Row × Incline DB Row × DB Pullovers",sets:"3×10 / 3×12 / 3×20",rest:"180 sec",tempo:"2:0:2:0",tag:"TRI-SET"},
-        {name:"Incline Zottman Curls × Seated DB Curls",sets:"G1: 10 ZC, 12 SDC, 10 ZC, AMRAP SDC / G2: 10 ZC, 12 SDC, AMRAP SDC / G3: 12 SDC, AMRAP SDC",rest:"120 sec",tempo:"3:0:1:0",tag:"SUPERSET"},
+        {name:"Incline Zottman Curls × Seated DB Curls",sets:"10, 10, 10 / 12, AMRAP, 12, AMRAP, 12, AMRAP",note:"Three groups. 1: 10 Zottman, 12 seated, 10 Zottman, AMRAP seated. 2: 10 Zottman, 12 seated, AMRAP seated. 3: 12 seated, AMRAP seated.",rest:"120 sec",tempo:"3:0:1:0",tag:"SUPERSET"},
         {name:"DB Spider Curls × Incline Rear Delt Flies",sets:"3×12 / 3×30",rest:"90 sec",tempo:"2:0:1:1",tag:"SUPERSET"},
       ]},
       {type:"training",label:"Day 3",session:"Legs",color:"#f97316",icon:"🦵",exercises:[
@@ -328,7 +328,7 @@ function bindEvents(){
       input.className="edit-input";
       el.replaceWith(input);
       input.focus();
-      const save=()=>{ex[field]=input.value;render();};
+      const save=()=>{if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;render();};
       input.addEventListener("blur",save);
       input.addEventListener("keydown",ev=>{if(ev.key==="Enter")input.blur();});
     });

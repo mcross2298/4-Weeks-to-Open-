@@ -2332,9 +2332,11 @@ function openDayPreview(cfg,d){
     lines.push('A recovery day: low-intensity cardio, stretching or full rest.');
   }else{
     const bits=[];
-    if(m.ex!=null) bits.push(m.ex+' exercises');
-    if(m.sets!=null) bits.push(m.sets+' sets');
-    if(m.min) bits.push('about '+m.min+' min');
+    if(m.ex) bits.push(m.ex+' exercises');
+    else if(m.ex===0) bits.push('Conditioning session');
+    const size=MC_PM_DATA.daySize(m,wk);
+    if(size.sets) bits.push(size.sets+' sets');
+    if(size.min) bits.push('about '+size.min+' min');
     if(bits.length) lines.push(bits.join(' · '));
     if(m.muscles&&m.muscles.length) lines.push('Works: '+m.muscles.join(', '));
   }
@@ -2363,10 +2365,11 @@ function renderDayModule(cfg){
   const day=P.currentDay(cfg.prog.id,cfg.def);
   if(dmWeek==null) dmWeek=P.weekOf(rec,day);
   const accent=cfg.prog.color||'#c9505a';
-  const meta=function(id){
+  const meta=function(id,week){
     const d=cfg.byId[id]; if(!d) return null;
+    const size=MC_PM_DATA.daySize(d,week||P.weekOf(rec,day));
     return {title:d.title,icon:d.icon,color:accent,tags:d.tags||[],
-            exercises:d.ex,sets:d.sets,minutes:d.min,muscles:d.muscles||[]};
+            exercises:d.ex,sets:size.sets,minutes:size.min,muscles:d.muscles||[]};
   };
   // Deep link into the program page's own day view (cat-strength.html?day=…).
   const open=function(dayNo,workoutId){
@@ -2586,8 +2589,10 @@ function renderHero(){
   const di=heroDayCount(activeProg);
   if(di){
     document.getElementById('heroDay').textContent=di.day;
-    document.getElementById('heroRingLbl').textContent='WK '+di.week;
-    document.getElementById('heroBadge').textContent='Day '+di.day+' · Week '+di.week;
+    // No schedule, so no week to name: it used to divide the days by the
+    // number of splits, which put a 5-day program's fifth day in week 2.
+    document.getElementById('heroRingLbl').textContent=di.day===1?'DAY':'DAYS';
+    document.getElementById('heroBadge').textContent='Day '+di.day;
   }else{
     document.getElementById('heroDay').textContent=activeProg.splits.length;
     document.getElementById('heroRingLbl').textContent='SPLIT';
@@ -2598,13 +2603,11 @@ function renderHero(){
   // old per-program border/shadow tint.
   // Next lift, derived from workout completion data (see heroNextLift)
   const nx=heroNextLift(activeProg);
-  // Phases — keep a 4-pill window that always includes the next split, highlighted
+  // Every split of the program, the next workout's own one highlighted
   const splits=activeProg.splits||[];
-  let start=0;
-  if(nx.idx>=4)start=Math.min(nx.idx-3,Math.max(0,splits.length-4));
   const ph=document.getElementById('heroPhases');
-  ph.innerHTML=splits.slice(start,start+4).map((s,i)=>
-    `<div class="phase-pill${(start+i)===nx.idx?' active':''}">${s}</div>`
+  ph.innerHTML=splits.map((s,i)=>
+    `<div class="phase-pill${i===nx.idx?' active':''}">${s}</div>`
   ).join('');
   const tap=document.getElementById('heroTap');
   if(tap){
@@ -2645,8 +2648,7 @@ function updateHeroOffline(){
 }
 
 // Count unique training days logged since the program's start date.
-// Returns { day, week } where day = sessions since startedAt (deduped by
-// calendar date) and week = which program cycle the user is in.
+// Returns { day }: sessions since startedAt, deduped by calendar date.
 // Returns null when no startedAt is set (backward compat for old saves).
 function heroDayCount(prog){
   if(!prog||!prog.startedAt) return null;
@@ -2661,10 +2663,7 @@ function heroDayCount(prog){
     });
   }catch(e){}
   const count=daySet.size;
-  const day=Math.max(1,count);
-  const splitsLen=(prog.splits&&prog.splits.length)||1;
-  const week=Math.max(1,Math.ceil(day/splitsLen));
-  return {day:day,week:week};
+  return {day:Math.max(1,count)};
 }
 
 // Does a split label (e.g. "Back & Shoulders") share a muscle/keyword with a
@@ -2677,18 +2676,39 @@ function heroSplitMatches(splitLabel,title){
     .some(w=>w.length>=3&&!stop[w]&&tw.indexOf(w)>=0);
 }
 
-// Work out which lift is "next" for the active program from completion data:
-//   • an in-progress session (mc_activity.last) that matches this program wins
-//     — that's literally the lift to resume, and we deep-link straight to it.
-//   • otherwise step one past the most-recently-finished split in the rotation
-//     (mc_workout_log_v1). With no history we start at the first split.
+// Work out what is "next" for the active program:
+//   • a session in progress on one of its pages wins: that is what to resume.
+//   • a built-in program's last finished workout names the one after it
+//     (mc-finish.js nextUp(), value stream row 39). With nothing finished, or
+//     no order to follow, Home says "Choose a workout" instead of guessing.
+//   • a program built in the app has its days as splits, so it still steps
+//     through them by name.
+function heroOwns(p,pageId){
+  if(!pageId) return false;
+  const landing=String(p.href||'').replace(/\.html$/,'');
+  return pageId===landing||pageId===p.id||pageId.indexOf(p.id+'-')===0||
+    (p.pages||[]).some(stem=>pageId===stem||pageId.indexOf(stem+'-')===0);
+}
 function heroNextLift(p){
   const splits=p.splits||[];
-  // 1) in-progress workout — exact resume signal (kept in step with mc-resume.js)
   let act={};try{act=JSON.parse(localStorage.getItem('mc_activity')||'{}')||{};}catch(e){}
   const L=act.last;
   const live=!!(L&&L.done>0&&L.done<L.total&&!L.dismissed&&(Date.now()-L.ts)<=36*3600*1000);
-  // 2) most recently finished split for this program → next in rotation
+  const at=label=>{ let hit=-1; splits.forEach((s,i)=>{ if(hit<0&&String(label||'').toLowerCase().indexOf(String(s).toLowerCase())>=0) hit=i; }); return hit; };
+  const page=h=>String(h||'').split('?')[0];
+  if(!p.cprogId&&!p.pubId){
+    const src=(window.MC_PM_DATA&&MC_PM_DATA.program&&MC_PM_DATA.program(p.id))||p;
+    // Which chip a workout belongs to: named by the program's data where a page
+    // is one of its splits, else by the label's own words.
+    const chip=(href,t)=>{ const i=(src.pages||[]).length===splits.length?src.pages.indexOf(page(href).replace('.html','')):-1; return i>=0?i:at(t); };
+    if(live&&heroOwns(src,page(L.pageId))){
+      const href=page(L.href)===L.pageId?L.href:L.pageId;
+      return {idx:chip(L.pageId,L.title),resumeHref:href,href:href,cta:'↩️ Resume '+(L.title||'workout')+' · '+L.done+'/'+L.total+' →'};
+    }
+    const nx=(window.MC_LOG&&MC_LOG.nextAfter)?MC_LOG.nextAfter(id=>heroOwns(src,id)):null;
+    if(nx) return {idx:chip(nx.href,nx.t),href:nx.href,resumeHref:null,cta:'Next up: '+nx.t+' →'};
+    return {idx:-1,href:null,resumeHref:null,cta:'Choose a workout →'};
+  }
   let lastIdx=-1,lastTs=0;
   try{
     // L-03: valid JSON of the wrong shape walks past `|| '[]'`; a null member throws on e.date.
@@ -2698,17 +2718,14 @@ function heroNextLift(p){
       splits.forEach((s,i)=>{if(t>lastTs&&heroSplitMatches(s,e.workoutName)){lastTs=t;lastIdx=i;}});
     });
   }catch(e){}
-  let idx=lastIdx>=0?(lastIdx+1)%splits.length:0;
-  // a live session that belongs to this program takes over the "next" slot
-  let resumeHref=null;
+  let idx=lastIdx>=0?(lastIdx+1)%splits.length:0, resumeHref=null;
   if(live){
     let mi=-1;splits.forEach((s,i)=>{if(mi<0&&heroSplitMatches(s,L.title))mi=i;});
-    if(mi>=0){idx=mi;resumeHref=L.pageId;}
+    if(mi>=0){idx=mi;resumeHref=page(L.href)===L.pageId?L.href:L.pageId;}
   }
-  let cta;
-  if(resumeHref){cta='↩️ Resume '+(L.title||'workout')+' · '+L.done+'/'+L.total+' →';}
-  else{cta=(lastIdx>=0?'Next up: ':'Start: ')+(splits[idx]||'')+' →';}
-  return {idx:idx,cta:cta,resumeHref:resumeHref};
+  const cta=resumeHref?'↩️ Resume '+(L.title||'workout')+' · '+L.done+'/'+L.total+' →'
+    :(lastIdx>=0?'Next up: ':'Start: ')+(splits[idx]||'')+' →';
+  return {idx:idx,cta:cta,resumeHref:resumeHref,href:null};
 }
 
 // Hero tap → open the CURRENT program (not the change-program sheet — that
@@ -2719,7 +2736,7 @@ function heroNextLift(p){
 function activeProgramHref(){
   if(!activeProg) return '';
   const nx=heroNextLift(activeProg);
-  if(nx.resumeHref) return nx.resumeHref;
+  if(nx.resumeHref||nx.href) return nx.resumeHref||nx.href;
   return activeProg.href
     ||(activeProg.cprogId?'cat-custom.html?prog='+encodeURIComponent(activeProg.cprogId)
     :(activeProg.pubId?'cat-custom.html?pub='+encodeURIComponent(activeProg.pubId):''));

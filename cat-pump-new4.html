@@ -83,7 +83,7 @@
     margin-bottom:32px;text-decoration:none;
     background:rgba(251,191,36,0.08);
     border:1px solid rgba(251,191,36,0.25);
-    color:var(--gold);font-size:11px;font-weight:700;
+    color:var(--gold);font-size:var(--fs-sm);font-weight:700;
     padding:9px 18px;border-radius:20px;
     letter-spacing:0.06em;text-transform:uppercase;
     transition:background 0.15s;
@@ -178,7 +178,7 @@
   .m-crimson .row-detail{color:#f87171;}
   .m-crimson .row-badge{background:rgba(248,113,113,0.1);color:#f87171;border:1px solid rgba(248,113,113,0.22);}
 
-  .footer{text-align:center;margin-top:48px;font-size:11px;color:var(--muted);letter-spacing:0.06em;}
+  .footer{text-align:center;margin-top:48px;font-size:var(--fs-sm);color:var(--muted);letter-spacing:0.06em;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -241,7 +241,8 @@
 <!-- F1b: group-level list - mc-surprise.js opens a random split first. -->
 <script>window.MC_SURPRISE = { group: '.mpt-row[data-mpt-group]', sel: '.mpt-row[data-mpt-day]' };</script>
 <script src="mc-surprise.js"></script>
-<script>window.MC_PROG={id:'pump',icon:'⚡',name:'Daily Pump',meta:'10 Workouts',color:'#D85A30',desc:'Julian Smith pump protocols — in and out fast',href:'cat-pump-new4.html',splits:['Back','Chest','Shoulders','Arms','Legs']};</script>
+<script>window.MC_PROG={id:'pump',icon:'⚡',name:'Daily Pump',meta:'18 Workouts',color:'#D85A30',desc:'Julian Smith pump protocols — in and out fast',href:'cat-pump-new4.html',splits:['Back','Chest','Shoulders','Arms','Legs']};</script>
+<script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
 <script>
 MCProgramStatus.mount(document.getElementById('programStatus'), {
