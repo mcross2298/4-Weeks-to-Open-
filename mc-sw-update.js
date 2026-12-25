@@ -144,8 +144,12 @@
     // Most pages' top bars are in the flow, not fixed, so it counts the page
     // header on screen at the top as well; the banner also takes no taps.
     var heads = document.querySelectorAll('.topbar, header, .header, .hdr, .page-header');
+    // Bars that pin once the page scrolls are nested too, and stack under the
+    // session bar: the banner sat on hv-block's week tabs (issue #557).
+    var pins = document.querySelectorAll('.tabs-bar, .week-tabs, .week-selector, .phase-tabs, .stats-views, .search-wrap');
     var nodes = Array.prototype.slice.call(document.querySelectorAll('body > *'))
-      .concat(Array.prototype.slice.call(heads));
+      .concat(Array.prototype.slice.call(heads), Array.prototype.slice.call(pins));
+    var bars = [];
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el === b) continue;
@@ -153,10 +157,32 @@
       var isHead = Array.prototype.indexOf.call(heads, el) !== -1;
       if ((!isHead && cs.position !== 'fixed' && cs.position !== 'sticky') || cs.display === 'none' || cs.visibility === 'hidden') continue;
       var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.height < innerHeight / 3 && r.top <= 20 && r.bottom > top) top = r.bottom;
+      if (r.height > 0 && r.height < innerHeight / 3 && r.bottom > 0) bars.push({ top: r.top, bottom: r.bottom, pin: !isHead });
+    }
+    // Down from the top edge, each bar that touches the stack so far. The first
+    // pinned one may start below a notch.
+    bars.sort(function (x, y) { return x.top - y.top; });
+    for (i = 0; i < bars.length; i++) {
+      if (bars[i].top <= Math.max(top + 20, bars[i].pin ? 70 : 20) && bars[i].bottom > top) top = bars[i].bottom;
     }
     b.style.top = (top + 8) + 'px';
   }
+
+  // What is pinned at the top changes with a scroll, and with the first set
+  // ticked (the session bar), so a banner on screen follows it.
+  var moving = false;
+  function followBars() {
+    if (moving) return;
+    var on = [document.getElementById('swUpdate'), document.getElementById('mcOfflineBar')].filter(function (b) {
+      return b && /mc-swupd|mc-offlinebar/.test(b.className) && b.classList.contains('show');
+    });
+    if (!on.length) return;
+    moving = true;
+    requestAnimationFrame(function () { moving = false; on.forEach(positionBanner); });
+  }
+  window.addEventListener('scroll', followBars, { passive: true });
+  window.addEventListener('resize', followBars);
+  document.addEventListener('click', function () { setTimeout(followBars, 400); });
 
   function showBanner() {
     var b = ensureBanner();

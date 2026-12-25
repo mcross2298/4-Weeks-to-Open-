@@ -56,6 +56,7 @@ real training figure belongs in this file, a commit or a PR.
 | 31 | A phone still showed the morning's news in the evening (one sync reload per visit), and reloaded for nothing when the same data came back in another key order. | At most one reload a minute, and only for data that differs. | `test-mc-sync-runtime.js` |
 | 32 | After Finish, the finished cards left an "in progress" entry on the calendar. | Only work done since Finish counts as in progress. | `test-mc-rehearsal.js`: `undo` |
 | 33 | In light, a finished workout's title, the calendar's days and the resume banner were close to invisible; about 40 more lines, dark and light, were under 4.5:1. | Fixed on 12 screens, and held at zero with training data loaded. | `check-readable.js` |
+| 34 | The update and offline banners took their place once, so week tabs that pinned on a scroll ended up under them (issue #557). | They follow whatever is pinned at the top. | `test-mc-overlay-stack.js` |
 
 Rows 22-33 came from the full rehearsal (2026-12-25): a made-up athlete's week on
 real pages, on one and two phones, with a stand-in cloud under the app's own sync.
