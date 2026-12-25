@@ -60,6 +60,8 @@ real training figure belongs in this file, a commit or a PR.
   the update banner uses it to ask before a reload, and to say what it costs.
 - Which days count as trained is `MC_LOG.trainedDays(marks)`: the marks, days
   with saved sets, and finished workouts. Never read `mc_activity.days` alone.
+- On a screen under 740px tall the streak strip sits below the day card, so
+  Start stays above the nav (`check-home-hero.js`; the fixture has a streak now).
 - `currentDayFrom()` may be past the stored `cursor`, because rest passes on
   read. Code that asks "did finishing day N move the place" compares `cursor`.
 
