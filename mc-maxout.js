@@ -94,10 +94,14 @@
     try { return JSON.parse(localStorage.getItem(MAX_KEY) || '[]') || []; }
     catch (e) { return []; }
   }
+  function lk(n) {
+    var L = typeof window !== 'undefined' ? window.MC_LOG : null;
+    return L && L.liftKey ? L.liftKey(n) : String(n || '').trim();
+  }
   function bestVerified(name) {
     var b = null;
     maxes().forEach(function (m) {
-      if (m.exercise === name && (!b || m.weight > b.weight)) b = m;
+      if (lk(m.exercise) === lk(name) && (!b || m.weight > b.weight)) b = m;
     });
     return b;
   }
@@ -138,13 +142,14 @@
         // coefficient all live in mc-log-read.js's e1rm() now — one estimate.
         var e1 = estimate1RM(w, r, k);
         if (!e1) return;
-        if (!by[k] || e1 > by[k].e1) by[k] = { name: k, e1: e1, sessions: 0 };
+        var id = lk(k);
+        if (!by[id] || e1 > by[id].e1) by[id] = { name: k, e1: e1, sessions: 0 };
       });
     });
     logs().forEach(function (e) {
       var seen = {};
       setsOf(e).forEach(function (s) {
-        var k = String(s.name || '').trim();
+        var k = lk(s.name);
         if (by[k] && !seen[k]) { by[k].sessions++; seen[k] = 1; }
       });
     });

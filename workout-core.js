@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 301
-     mc-strain.js @ line 1339
-     mc-finish.js @ line 1654
-     mc-supabase.js @ line 2786
-     mc-sync.js @ line 3906
-     mc-biometric.js @ line 5327
-     program-overrides.js @ line 5431
-     mc-hints.js @ line 6477
-     mc-card-actions.js @ line 6605
-     program-manager.js @ line 7857
-     mc-live-tracker.js @ line 9751
+     mc-strain.js @ line 1397
+     mc-finish.js @ line 1712
+     mc-supabase.js @ line 2844
+     mc-sync.js @ line 3964
+     mc-biometric.js @ line 5385
+     program-overrides.js @ line 5489
+     mc-hints.js @ line 6535
+     mc-card-actions.js @ line 6663
+     program-manager.js @ line 7915
+     mc-live-tracker.js @ line 9809
 */
 
 /* ---- mc-replace.js ---- */
@@ -379,6 +379,29 @@ try {
   // otherwise the key spelled back out, with the abbreviations this app's
   // names use restored to capitals. A key two catalog names share is never
   // guessed at — it is spelled out, which is legible and claims nothing.
+  // ---- one lift, two spellings ---------------------------------------------
+  // The programs write "Leg Press Calf Raise" on one day and "Leg Press Calf
+  // Raises" on another. Nothing stored is renamed: every reader that asks "is
+  // this the same lift" compares liftKey(), for a name or a history key.
+  var _lk = Object.create(null);
+  function liftKey(name) {
+    var n = String(name == null ? '' : name);
+    return _lk[n] || (_lk[n] = n.trim().toLowerCase().replace(/\s+/g, ' ')
+      .replace(/([a-z](?:ch|sh|ss|x))es\b/g, '$1').replace(/([a-z][a-hj-rtv-z])s\b/g, '$1'));
+  }
+  // Every session of a lift on its page, newest first, under either spelling.
+  // The other spelling is another card, so its sets from today are not this
+  // card's; everything before today is this lift's history.
+  function liftHistory(store, key) {
+    var own = Array.isArray(store && store[key]) ? store[key] : [];
+    var cut = String(key).indexOf('|') + 1, page = key.slice(0, cut), want = liftKey(key.slice(cut)), more = [];
+    Object.keys(store || {}).forEach(function (k) {
+      if (k === key || k.slice(0, cut) !== page || liftKey(k.slice(cut)) !== want) return;
+      normalizeSessions(store[k]).forEach(function (s) { if (s && s.d !== dayKey()) more.push(s); });
+    });
+    if (!more.length) return own;
+    return normalizeSessions(own).concat(more).sort(function (a, b) { return a.d === b.d ? 0 : (a.d < b.d ? 1 : -1); });
+  }
   function isKeyName(n) { return typeof n === 'string' && /^x-[a-z0-9]/.test(n); }
   var _catIdx = null, _catLen = -1;
   function catalogIndex() {
@@ -893,7 +916,8 @@ try {
   // pull from another device cannot bring them back. The record is written
   // first: if the log write then fails, the workout is still on screen and
   // the athlete can retry, but a sync can never resurrect a half-deleted one.
-  function deleteWorkouts(keys) {
+  // `keepDay`: the automatic finish being undone; the training still happened.
+  function deleteWorkouts(keys, keepDay) {
     var want = {}, n = 0, now = Date.now();
     (keys || []).forEach(function (k) { if (k) { want[k] = 1; n++; } });
     if (!n) return false;
@@ -906,8 +930,40 @@ try {
     // R7: an archived workout can be deleted too (History's older list).
     var arch = readArchiveRaw(), archKept = arch.filter(function (e) { return !want[workoutKey(e)]; });
     if (archKept.length !== arch.length) writeStore(ARCH_KEY, JSON.stringify(archKept));
-    var kept = readWorkoutLog().filter(function (e) { return !want[workoutKey(e)]; });
-    return writeStore(WL_KEY, JSON.stringify(kept));
+    var log = readWorkoutLog(), kept = log.filter(function (e) { return !want[workoutKey(e)]; });
+    var gone = log.concat(arch.map(expandWorkout)).filter(function (e) { return want[workoutKey(e)]; });
+    var ok = writeStore(WL_KEY, JSON.stringify(kept));
+    if (!keepDay) { try { unmarkDays(gone); } catch (e) {} }
+    return ok;
+  }
+  // A deleted workout's day stops counting as trained, unless something else
+  // was done that day: another workout, conditioning, or sets it didn't hold.
+  // Its sets stay in the set log, where they still feed "last time".
+  function unmarkDays(gone) {
+    var byDay = {}, busy = {}, store = parseStore('mc_setlog_v1', {}), act = parseStore('mc_activity', {}), hit = false;
+    gone.forEach(function (e) { var d = e.date ? dayKey(new Date(e.date)) : ''; if (d) (byDay[d] = byDay[d] || []).push(e); });
+    var cond = parseStore('mc_cond_log_v1', []);
+    readAllWorkouts().concat(Array.isArray(cond) ? cond : []).forEach(function (e) { if (e && e.date) busy[dayKey(new Date(e.date))] = 1; });
+    Object.keys(byDay).forEach(function (d) {
+      if (busy[d]) return;
+      var held = {}, whole = {};
+      byDay[d].forEach(function (e) {
+        var p = String(e.pageId || '').replace(/\.html$/, ''), keyed = readSets(e).filter(function (s) { return s.key; });
+        if (!keyed.length) whole[p] = 1;
+        keyed.forEach(function (s) { held[p + '|' + s.key + '|' + (s.slot || s.setNum)] = 1; });
+      });
+      var other = Object.keys(store).some(function (k) {
+        if (whole[k.slice(0, k.indexOf('|'))]) return false;
+        return normalizeSessions(store[k]).some(function (s) {
+          return s && s.d === d && Object.keys(s.sets || {}).some(function (sn) { return s.sets[sn] && !held[k + '|' + sn]; });
+        });
+      });
+      if (!other) { markDay(act, d, false); hit = true; }
+    });
+    if (hit) writeStore('mc_activity', JSON.stringify(act));
+  }
+  function parseStore(key, empty) {
+    try { return JSON.parse(localStorage.getItem(key) || 'null') || empty; } catch (e) { return empty; }
   }
 
   // What to train after the newest workout `owns(pageId)` accepts: the next one
@@ -971,12 +1027,12 @@ try {
     Object.keys(store || {}).forEach(function (k) {
       var i = k.indexOf('|');
       if (i < 0) return;
-      var exId = k.slice(i + 1);
+      var lift = liftKey(k.slice(i + 1));
       normalizeSessions(store[k]).forEach(function (sess) {
         if (!sess || !sess.sets || sess.d === day) return;
         Object.keys(sess.sets).forEach(function (sn) {
           var w = parseFloat((sess.sets[sn] || {}).w);
-          if (isFinite(w) && w > (best[exId] || 0)) best[exId] = w;
+          if (isFinite(w) && w > (best[lift] || 0)) best[lift] = w;
         });
       });
     });
@@ -984,13 +1040,13 @@ try {
   }
   // Every day with a saved set, from the set log: { "YYYY-MM-DD": set count }.
   // The day mark (mc_activity.days) is written by the page you train on, and a
-  // page that misses it loses the day; the sets themselves are the evidence.
+  // page that misses it loses the day; the sets themselves are the evidence,
+  // unless the day was taken back (`off`) after they were logged.
   function setDays() {
-    var out = {}, store = {};
-    try { store = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}; } catch (e) {}
+    var out = {}, store = parseStore('mc_setlog_v1', {}), off = parseStore('mc_activity', {}).off || {};
     Object.keys(store).forEach(function (k) {
       normalizeSessions(store[k]).forEach(function (s) {
-        var n = s.sets && typeof s.sets === 'object' ? Object.keys(s.sets).filter(function (sn) { return s.sets[sn]; }).length : 0;
+        var n = s.sets && typeof s.sets === 'object' ? Object.keys(s.sets).filter(function (sn) { return s.sets[sn] && !(off[s.d] > 0 && !(s.sets[sn].t > off[s.d])); }).length : 0;
         if (n && ISO_DAY_RE.test(s.d)) out[s.d] = (out[s.d] || 0) + n;
       });
     });
@@ -1139,7 +1195,7 @@ try {
     });
     var prior = prevBestByExercise(store, day);
     sets.forEach(function (s) {
-      var prevMax = prior[s.key];
+      var prevMax = prior[liftKey(s.key)];
       if (prevMax > 0 && parseFloat(s.weight) > prevMax) s.pr = true;
     });
     return sets;
@@ -1254,7 +1310,7 @@ try {
   function prLifts(entry) {
     var by = {}, sets = (entry && Array.isArray(entry.sets)) ? entry.sets : [];
     if (!sets.length) return (entry && entry.prs) || 0;
-    sets.forEach(function (s) { if (s && s.pr) by[String(s.name || '').trim().toLowerCase()] = 1; });
+    sets.forEach(function (s) { if (s && s.pr) by[liftKey(s.name)] = 1; });
     return Object.keys(by).length;
   }
 
@@ -1269,6 +1325,8 @@ try {
       prs: { title: 'Weight PRs', lines: ['Lifts where you went heavier than in any earlier session. A lift counts once per workout, however many sets beat the old best.', 'History also marks rep and volume PRs on each lift. Those are not added in here.'] }
     };
     window.MC_LOG.schemeKey = schemeKey;
+    window.MC_LOG.liftKey = liftKey;
+    window.MC_LOG.liftHistory = liftHistory;
     window.MC_LOG.weekPart = weekPart;
     window.MC_LOG.sameWorkout = sameWorkout;
     window.MC_LOG.slotIn = slotIn;

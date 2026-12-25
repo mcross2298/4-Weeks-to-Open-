@@ -462,9 +462,10 @@
       if (!store || typeof store !== 'object' || Array.isArray(store)) return 0;
       var slug = String(name || '').trim().replace(/\s+/g, '-').toLowerCase();
       if (!slug) return 0;
-      var want = 'x-' + slug, best = 0;
+      var L = window.MC_LOG, lk = (L && L.liftKey) || function (x) { return x; };
+      var want = lk('x-' + slug), best = 0;
       Object.keys(store).forEach(function (k) {
-        var seg = k.slice(k.indexOf('|') + 1).toLowerCase();
+        var seg = lk(k.slice(k.indexOf('|') + 1).toLowerCase());
         if (seg !== want && !(seg.indexOf(want + '-') === 0 && /^\d+$/.test(seg.slice(want.length + 1)))) return;
         var w = heaviestIn(store[k]);
         if (w > best) best = w;

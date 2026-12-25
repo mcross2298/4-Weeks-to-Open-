@@ -33,6 +33,8 @@
   function allReps(v) { var L = _mcLog(); return L && L.repsTotal ? L.repsTotal(v) : num(v); }
   function topReps(v) { var L = _mcLog(); return L && L.repsTop ? L.repsTop(v) : num(v); }
   function lc(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
+  // The same lift under either spelling ("Raise" / "Raises").
+  function lk(s) { var L = _mcLog(); return L && L.liftKey ? L.liftKey(s) : lc(s); }
   function tsOf(e) { var t = new Date(e && e.date).getTime(); return isFinite(t) ? t : 0; }
 
   function setsOf(e, L) {
@@ -54,7 +56,7 @@
   function liftsIn(sets) {
     var by = {}, order = [];
     sets.forEach(function (s) {
-      var name = s.name || 'Exercise', k = lc(name);
+      var name = s.name || 'Exercise', k = lk(name);
       if (!by[k]) { by[k] = { name: name, n: 0, vol: 0, top: null, pairs: [] }; order.push(k); }
       var g = by[k], w = num(s.weight), r = topReps(s.reps);
       g.n++; g.vol += w * allReps(s.reps); g.pairs.push([w, r]);
@@ -141,7 +143,7 @@
   var REP_COUNTS = [1, 3, 5, 8, 10, 12];
   function liftReport(entries, name, L) {
     L = L || (typeof window !== 'undefined' ? window.MC_LOG : null);
-    var k = lc(name);
+    var k = lk(name);
     if (!k) return null;
     var keyOf = (L && L.workoutKey) ? L.workoutKey : function (e) { return e.id || (e.pageId + '|' + e.date); };
     var ann = annotate(entries, L);
@@ -150,7 +152,7 @@
     var out = { name: name, sessions: [], heaviest: null, mostReps: null, bestVol: null, repMax: {}, prs: [] };
     REP_COUNTS.forEach(function (n) { out.repMax[n] = null; });
     list.forEach(function (e) {
-      var sets = setsOf(e, L).filter(function (s) { return lc(s.name || 'Exercise') === k; });
+      var sets = setsOf(e, L).filter(function (s) { return lk(s.name || 'Exercise') === k; });
       if (!sets.length) return;
       var g = liftsIn(sets).by[k], est = 0;
       if (out.name === name && sets[0].name) out.name = sets[0].name;

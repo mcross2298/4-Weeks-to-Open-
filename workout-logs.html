@@ -569,7 +569,7 @@ function renderSessionCard(kind, idx, prog, inActive){
   const ann = ANN[MC_LOG.workoutKey(log)] || {lifts:{}};
   const linesHtml = lines.slice(0,SHOW).map(g=>{
     const b = g.best||{};
-    const la = ann.lifts[String(g.name).trim().toLowerCase()] || {};
+    const la = ann.lifts[MC_LOG.liftKey(g.name)] || {};
     const swap = g.swappedFrom ? '<span class="set-swap"> · swapped from '+escH(g.swappedFrom)+'</span>' : '';
     const pr = (la.prs && la.prs.length) ? PR_LABEL[la.prs[0]] : (g.pr ? 'PR' : '');
     const cmp = cmpText(la);
