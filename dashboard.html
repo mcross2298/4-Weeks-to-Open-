@@ -2503,11 +2503,10 @@ function renderHomeStatus(){
   });
   // Every logged workout counts here, any program; the block row above
   // already shows this program's own days, so no target is repeated. The
-  // count comes from MC_RECAP.weeklyStats() when it is loaded: the number the
-  // pulse strip lower on Home prints as "N workouts this week" (a trailing
-  // 7-day window), so the two never disagree.
+  // count comes from MC_RECAP.statsForWeek(0) when it is loaded: Monday to
+  // Sunday, the same number the pulse strip, Stats and History print.
   let n=days.size;
-  try{ if(window.MC_RECAP&&MC_RECAP.weeklyStats){ const s=MC_RECAP.weeklyStats(); if(s&&isFinite(s.sessions)) n=s.sessions; } }catch(e){}
+  try{ if(window.MC_RECAP&&MC_RECAP.statsForWeek){ const s=MC_RECAP.statsForWeek(0); if(s&&isFinite(s.sessions)) n=s.sessions; } }catch(e){}
   const wkTxt=n+(n===1?' workout':' workouts');
   let lastTxt='—';
   if(last){
@@ -3197,7 +3196,7 @@ function maybeCheckStreak(){
 <!-- command-center-roadmap.md PR 4: banks a session left unfinished for 12h,
      with Undo; waits for a signed-in device's first pull before acting. -->
 <script src="mc-auto.js"></script>
-<script>window.addEventListener('load',function(){setTimeout(function(){if(window.MC_AUTO)MC_AUTO.run();},2500);});</script>
+<script>window.addEventListener('load',function(){setTimeout(function(){if(window.MC_AUTO)MC_AUTO.run();},2500);});document.addEventListener('mc:auto-changed',function(){try{renderHero();}catch(e){}});</script>
 <script src="mc-backup-status.js"></script>
 <script src="mc-export.js"></script>
 <script src="mc-drawer.js"></script>

@@ -37,7 +37,7 @@
       var top = {};
       sets.forEach(function (st) {
         var nm = st && st.name; if (!nm || typeof nm !== 'string') return;
-        var wt = parseFloat(st.weight) || 0, rp = parseInt(st.reps, 10) || 0;
+        var wt = parseFloat(st.weight) || 0, rp = (window.MC_LOG && MC_LOG.repsTop) ? MC_LOG.repsTop(st.reps) : (parseInt(st.reps, 10) || 0);
         if (!top[nm] || wt > top[nm].w) top[nm] = { w: wt, r: rp };
       });
       Object.keys(top).forEach(function (nm) {

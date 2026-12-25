@@ -169,20 +169,57 @@ const SS = {
   const { P } = load({});
   P.ensure('ss', SS);
 
+  // The number of rest days is the program's; the athlete picks which
+  // (value-stream-roadmap.md). A third rest day used to drop the week's last
+  // workout, and one fewer left a day with none.
   P.setRest('ss', [5, 6, 7], SS);
-  const rec = P.get('ss', SS);
-  eq('6a four training days a week now', rec.rest.length, 3);
-  eq('6b the fourth training day is the last one', P.workoutFor(rec, 4), 'arms_forearms');
-  eq('6c position 5 is now rest', P.workoutFor(rec, 5), null);
+  eq('6a a third rest day is refused', P.restForWeek(P.get('ss', SS), 1), [6, 7]);
+  P.setRest('ss', [7], SS);
+  eq('6b one rest day fewer is refused', P.restForWeek(P.get('ss', SS), 1), [6, 7]);
 
-  // A week with no training slots would make the block unreachable with no UI
-  // path back out, so it is refused rather than stored.
-  P.setRest('ss', [1, 2, 3, 4, 5, 6, 7], SS);
-  ok('6d an all-rest week is refused', P.get('ss', SS).rest.length < 7);
-
-  // Out-of-range and duplicate positions are dropped, not stored.
+  P.setRest('ss', [3, 7], SS);
+  const rec = P.get('ss', SS), wk = w => [1, 2, 3, 4, 5, 6, 7].map(p => P.workoutFor(rec, (w - 1) * 7 + p));
+  eq('6c day 3 rests and every workout is still there, in order', wk(1),
+    ['legs', 'chest', null, 'back_shoulders', 'arms_forearms', 'cardio_calves', null]);
+  eq('6d the weeks after follow', wk(4), wk(1));
   P.setRest('ss', [7, 7, 9, 0, 6], SS);
-  eq('6e positions are deduped, sorted and range-checked', P.get('ss', SS).rest, [6, 7]);
+  eq('6e positions are deduped, sorted and range-checked', P.restForWeek(P.get('ss', SS), 1), [6, 7]);
+  eq('6f back to the program\'s own days stores nothing', P.get('ss', SS).weekRest, {});
+
+  // Finished days keep what they were.
+  [1, 2, 3].forEach(d => P.complete('ss', d, {}, SS));
+  P.setRest('ss', [2, 7], SS, 1);
+  eq('6g a move that relabels a finished day is refused', P.restForWeek(P.get('ss', SS), 1), [6, 7]);
+  P.setRest('ss', [4, 7], SS, 1);
+  eq('6h one after the finished days is fine', P.restForWeek(P.get('ss', SS), 1), [4, 7]);
+  P.setRest('ss', [1, 7], SS, 2);
+  eq('6i an earlier week keeps its days', P.restForWeek(P.get('ss', SS), 1), [4, 7]);
+
+  // A record the old free switches left with three rest days.
+  const old = load({ mc_program_progress_v1: JSON.stringify({ ss: { startedAt: '2026-12-01', weeks: 6, perWeek: 7, rest: [5, 6, 7], completed: {} } }) }).P;
+  eq('6j an old extra rest day no longer hides the last workout', old.workoutFor(old.get('ss', SS), 5), 'cardio_calves');
+
+  // Rest days that differ by week: only the week in hand moves.
+  const HV = { weeks: 2, perWeek: 7, rest: [3, 6], phases: [{ weeks: 1, order: ['a1', 'a2', 'a3', 'a4', 'a5'], rest: [3, 6] }, { weeks: 1, order: ['b1', 'b2', 'b3', 'b4', 'b5'], rest: [6, 7] }] };
+  const h = load({}).P; h.ensure('hv', HV); h.setRest('hv', [2, 6], HV, 1);
+  const hr = h.get('hv', HV);
+  eq('6k a phased block takes the move, that week only', [h.restForWeek(hr, 1), h.restForWeek(hr, 2), h.workoutFor(hr, 3)], [[2, 6], [6, 7], 'a2']);
+  eq('6l dayFor finds a workout by its own week\'s rest days', h.dayFor(hr, 2, 'b3'), 10);
+}
+
+// ── 6b. a rest day lasts one calendar day ───────────────────────────────────
+{
+  const { P } = load({});
+  P.ensure('ss', SS);
+  const fri = new Date(2026, 11, 18, 20).getTime(), on = d => P.currentDayFrom(P.get('ss', SS), new Date(2026, 11, d, 9).getTime());
+  [1, 2, 3, 4, 5].forEach(d => P.complete('ss', d, { ts: fri }, SS));
+  eq('6m Fri, Sat: day 6; Sun: day 7; Mon and later: day 8', [18, 19, 20, 21, 28].map(on), [6, 6, 7, 8, 8]);
+  const all = load({}).P; all.ensure('ss', SS);
+  all.complete('ss', 40, { ts: fri }, SS);
+  eq('6n the last rest days of the block are not passed off its end', all.currentDayFrom(all.get('ss', SS), fri + 90 * 864e5), 42);
+  P.setCursor('ss', 13, SS);
+  const now = new Date(), later = n => new Date(now.getFullYear(), now.getMonth(), now.getDate() + n, 9).getTime();
+  eq('6o a rest day the athlete picked is today', [0, 1, 2].map(n => P.currentDayFrom(P.get('ss', SS), later(n))), [13, 14, 15]);
 }
 
 // ── 7. restart ──────────────────────────────────────────────────────────────
@@ -460,6 +497,28 @@ const SS = {
   eq('14k currentWeekWindow is the open week', P.currentWeekWindow(rec, at(11, 17, 20)), { from: '2026-12-13', to: '2026-12-17', days: 5 });
   eq('14l ... a week waiting on its successor stays open (Dec 19)', P.currentWeekWindow(rec, at(11, 19)).from, '2026-12-13');
   eq('14m ... null with nothing started', P.currentWeekWindow({ weeks: 2, perWeek: 7 }, at(11, 6)), null);
+}
+
+// value-stream-roadmap.md: a missed day done late keeps your place.
+{
+  const { P } = load({});
+  P.ensure('ss', SS);
+  [1, 3, 4].forEach(d => P.complete('ss', d, {}, SS));
+  P.complete('ss', 2, {}, SS);
+  eq('15a finishing missed day 2 after 3 and 4 goes to day 5', P.currentDay('ss', SS), 5);
+  [5, 8, 10].forEach(d => P.complete('ss', d, {}, SS));
+  P.complete('ss', 9, {}, SS);
+  eq('15b ... and day 9 after 10 goes to 11', P.currentDay('ss', SS), 11);
+  const b = load({}).P; b.ensure('ss', SS);
+  [1, 2, 3, 4, 8].forEach(d => b.complete('ss', d, {}, SS));
+  b.complete('ss', 5, {}, SS);
+  eq('15c rest days already trained past are not returned to', b.currentDay('ss', SS), 9);
+  const c = load({}).P; c.ensure('ss', SS);
+  [1, 2, 3, 4, 5].forEach(d => c.complete('ss', d, {}, SS));
+  eq('15d a rest day ahead is still a stop', c.currentDay('ss', SS), 6);
+  const d2 = load({}).P; d2.ensure('ss', SS);
+  d2.complete('ss', 42, {}, SS);
+  eq('15e the last day of the block stays put', d2.currentDay('ss', SS), 42);
 }
 
 console.log((fail ? '✗' : '✓') + ' mc-program-progress: ' + pass + ' passed, ' + fail + ' failed');

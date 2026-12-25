@@ -667,14 +667,19 @@
     });
     return best;
   }
+  function sessionOn(list, day) {
+    return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
+  }
   function sessionSets(store, pageId, day) {
     var sets = [];
     store = store || {};
     Object.keys(store).forEach(function (k) {
       if (k.indexOf(pageId + '|') !== 0) return;
       var exKey = k.split('|')[1] || k;
-      var sess = normalizeSessions(store[k])[0];
-      if (!sess || sess.d !== day || !sess.sets) return;
+      // By day, not the newest: a lift trained again since is still part of
+      // the older session mc-auto.js is banking.
+      var sess = sessionOn(store[k], day);
+      if (!sess || !sess.sets) return;
       Object.keys(sess.sets).forEach(function (sn) {
         var s = sess.sets[sn];
         if (!s) return;
@@ -760,6 +765,41 @@
     return c || t || 'Workout';
   }
 
+  // The sets and reps a set was logged under ("5\u00d75"), so a lift whose
+  // program changes scheme by the week is compared with the last time it was
+  // done the same way (value-stream-roadmap.md). Spacing and dash style do not
+  // make a different scheme; a tempo does.
+  function schemeKey(text) {
+    return String(text == null ? '' : text).toLowerCase().replace(/[\u00d7\u2715]/g, 'x')
+      .replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, '');
+  }
+  // '' for a session logged before sets recorded their scheme.
+  function sessionScheme(sess) {
+    var sets = (sess && sess.sets) || {};
+    for (var k in sets) if (sets[k] && sets[k].sc) return schemeKey(sets[k].sc);
+    return '';
+  }
+  // A lift keeps its newest five sessions, plus the newest one of each other
+  // scheme (eight at most): a five-week block that changes scheme every week
+  // would otherwise lose week 1 before week 1 comes round again.
+  function keepSessions(list) {
+    var seen = {}, out = [];
+    (list || []).forEach(function (s) {
+      var k = sessionScheme(s);
+      if (out.length < 5 || (k && !seen[k] && out.length < 8)) out.push(s);
+      if (k) seen[k] = 1;
+    });
+    return out;
+  }
+  // PRs in one finished workout: each lift once, however many of its sets
+  // passed the old best. An entry with no sets keeps the count it was saved with.
+  function prLifts(entry) {
+    var by = {}, sets = (entry && Array.isArray(entry.sets)) ? entry.sets : [];
+    if (!sets.length) return (entry && entry.prs) || 0;
+    sets.forEach(function (s) { if (s && s.pr) by[String(s.name || '').trim().toLowerCase()] = 1; });
+    return Object.keys(by).length;
+  }
+
   if (typeof window !== 'undefined') {
     window.MC_LOG = window.MC_LOG || {};
     // UX review #2: how the three headline figures on Stats and History are
@@ -768,8 +808,12 @@
     window.MC_LOG.EXPLAIN = {
       workouts: { title: 'Workouts', lines: ['Every workout you finished, including ones older than your newest 200, which move to the archive and still count.', 'A session you started but did not finish is not counted here.'] },
       sets: { title: 'Sets logged', lines: ['Every set saved with a finished workout, added up across all of them.', 'A set you ticked and then unticked before finishing is not saved, so it is not counted.'] },
-      prs: { title: 'PRs set', lines: ['The personal records each workout recorded when you finished it, added up.', 'A record is a heavier set of a lift than any earlier session of that lift.'] }
+      prs: { title: 'Weight PRs', lines: ['Lifts where you went heavier than in any earlier session. A lift counts once per workout, however many sets beat the old best.', 'History also marks rep and volume PRs on each lift. Those are not added in here.'] }
     };
+    window.MC_LOG.schemeKey = schemeKey;
+    window.MC_LOG.sessionScheme = sessionScheme;
+    window.MC_LOG.keepSessions = keepSessions;
+    window.MC_LOG.prLifts = prLifts;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
     window.MC_LOG.setName = setName;
@@ -799,6 +843,7 @@
     window.MC_LOG.readAllWorkouts = readAllWorkouts;
     window.MC_LOG.LOG_CAP = LOG_CAP;
     window.MC_LOG.sessionSets = sessionSets;
+    window.MC_LOG.sessionOn = sessionOn;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }
@@ -815,7 +860,7 @@
       workoutKey: workoutKey, mergeWorkoutLogs: mergeWorkoutLogs,
       compactWorkout: compactWorkout, expandWorkout: expandWorkout, mergeArchive: mergeArchive,
       LOG_CAP: LOG_CAP, pruneDeleted: pruneDeleted, DEL_KEEP_MS: DEL_KEEP_MS,
-      sessionSets: sessionSets, splitOf: splitOf, splitTitle: splitTitle
+      sessionSets: sessionSets, sessionOn: sessionOn, splitOf: splitOf, splitTitle: splitTitle
     };
   }
 })();

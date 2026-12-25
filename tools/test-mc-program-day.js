@@ -206,5 +206,33 @@ function load(programs, seed) {
   eq('7b and again after it changes -- no value was captured at load', D.dayNumber(), 24);
 }
 
+// ── value-stream-roadmap.md: the athlete's week, not the authored one ───────
+// Raw records as mc-pm-data.js holds them: workouts under `days`.
+{
+  const RAW = { weeks: 2, perWeek: 7, rest: [3], days: ['z2', 'legs', 'torso', 'cond', 'hiit', 'arms'].map(id => ({ id, title: id, ex: id === 'cond' ? 0 : 9 })) };
+  const { D, P, sandbox } = load({ ff: RAW });
+  const def = P.defFromSchedule(RAW);
+  P.ensure('ff', def);
+  P.reorderWeek('ff', 1, ['legs', 'z2', 'torso', 'cond', 'hiit', 'arms'], def);
+  let pos = 2;                                     // the page opens Legs, written as day 2
+  D.provide(() => ({ prog: 'ff', week: 1, position: pos }));
+  eq('VS a reordered workout is credited to the day it was moved to', D.bank({ id: 'a' }), 1);
+  eq('VS ... under its own name', P.get('ff', def).completed['1'].workoutId, 'legs');
+  pos = 1;
+  eq('VS ... and the one it swapped with to the other day', D.bank({ id: 'b' }), 2);
+  D.provide(() => ({ prog: 'ff', week: 2, position: 4 }));
+  eq('VS a week nobody reordered is unchanged', D.dayNumber(), 11);
+  P.setRest('ff', [6], def, 2);
+  eq('VS a moved rest day moves the workout with it', D.dayNumber(), 10);
+  // A conditioning routine finished before today's lift banks its own day first.
+  const L = load({ ff: RAW });
+  L.P.ensure('ff', def);
+  [1, 2, 4].forEach(d => L.P.complete('ff', d, { ts: Date.parse('2026-12-01T12:00:00Z') }, def));
+  L.sandbox.window.MC_LOG = { readAllWorkouts: () => [{ id: 'c1', type: 'conditioning', date: '2026-12-02T12:00:00Z' }] };
+  L.D.provide(() => ({ prog: 'ff', week: 1, position: 6 }));
+  L.D.bank({ id: 'd' });
+  eq('VS a lift page banks the conditioning day owed before it', Object.keys(L.P.get('ff', def).completed), ['1', '2', '4', '5', '6']);
+}
+
 console.log('test-mc-program-day.js: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

@@ -221,7 +221,7 @@
   // Save to workout log
   function saveWorkout(){
     var sets=getSessionSets();
-    var prs=sets.filter(function(s){return s.pr;}).length;
+    var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
     var iso=new Date().toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)

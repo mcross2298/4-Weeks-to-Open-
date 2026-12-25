@@ -23,6 +23,7 @@
 // ===========================================================================
 import webpush from "npm:web-push@3";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { trainedDays } from "./week.mjs";
 
 const CRON_SECRET   = Deno.env.get("CRON_SECRET") ?? "";
 const VAPID_PUBLIC   = Deno.env.get("VAPID_PUBLIC_KEY")  ?? "";
@@ -53,7 +54,7 @@ function isoDaysAgo(n: number): string {
 function buildRecap(trainingDays: number, bodyweightDelta: number | null, macroDaysLogged: number, macroAvgKcal: number | null, macroGoalKcal: number | null): string {
   const clauses: string[] = [];
 
-  clauses.push(trainingDays === 1 ? "1 workout logged this week" : `${trainingDays} workouts logged this week`);
+  clauses.push(trainingDays === 1 ? "Trained 1 day this week" : `Trained ${trainingDays} days this week`);
 
   if (bodyweightDelta !== null && Math.abs(bodyweightDelta) >= 0.1) {
     const dir = bodyweightDelta > 0 ? "up" : "down";
@@ -76,15 +77,16 @@ function buildRecap(trainingDays: number, bodyweightDelta: number | null, macroD
 }
 
 async function computeRecap(sb: ReturnType<typeof createClient>, userId: string) {
-  const since7 = isoDaysAgo(7);
+  const now = new Date();
+  const since7 = isoDaysAgo(7), since8 = isoDaysAgo(8);
   const since30 = isoDaysAgo(30);
 
   const { data: logs } = await sb
     .from("workout_logs")
     .select("logged_at")
     .eq("user_id", userId)
-    .gte("logged_at", since7);
-  const trainingDays = new Set((logs || []).map((r: { logged_at: string }) => r.logged_at.slice(0, 10))).size;
+    .gte("logged_at", since8);
+  const trainingDays = trainedDays((logs || []).map((r: { logged_at: string }) => r.logged_at), now);
 
   const { data: syncRows } = await sb
     .from("user_sync")

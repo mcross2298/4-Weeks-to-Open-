@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 208
-     mc-strain.js @ line 1033
-     mc-finish.js @ line 1348
-     mc-supabase.js @ line 2382
-     mc-sync.js @ line 3494
-     mc-biometric.js @ line 4805
-     program-overrides.js @ line 4909
-     mc-hints.js @ line 5955
-     mc-card-actions.js @ line 6083
-     program-manager.js @ line 7326
-     mc-live-tracker.js @ line 9220
+     mc-strain.js @ line 1078
+     mc-finish.js @ line 1393
+     mc-supabase.js @ line 2427
+     mc-sync.js @ line 3539
+     mc-biometric.js @ line 4879
+     program-overrides.js @ line 4983
+     mc-hints.js @ line 6029
+     mc-card-actions.js @ line 6157
+     program-manager.js @ line 7400
+     mc-live-tracker.js @ line 9294
 */
 
 /* ---- mc-replace.js ---- */
@@ -874,14 +874,19 @@ try {
     });
     return best;
   }
+  function sessionOn(list, day) {
+    return normalizeSessions(list).filter(function (s) { return s && s.d === day; })[0] || null;
+  }
   function sessionSets(store, pageId, day) {
     var sets = [];
     store = store || {};
     Object.keys(store).forEach(function (k) {
       if (k.indexOf(pageId + '|') !== 0) return;
       var exKey = k.split('|')[1] || k;
-      var sess = normalizeSessions(store[k])[0];
-      if (!sess || sess.d !== day || !sess.sets) return;
+      // By day, not the newest: a lift trained again since is still part of
+      // the older session mc-auto.js is banking.
+      var sess = sessionOn(store[k], day);
+      if (!sess || !sess.sets) return;
       Object.keys(sess.sets).forEach(function (sn) {
         var s = sess.sets[sn];
         if (!s) return;
@@ -967,6 +972,41 @@ try {
     return c || t || 'Workout';
   }
 
+  // The sets and reps a set was logged under ("5\u00d75"), so a lift whose
+  // program changes scheme by the week is compared with the last time it was
+  // done the same way (value-stream-roadmap.md). Spacing and dash style do not
+  // make a different scheme; a tempo does.
+  function schemeKey(text) {
+    return String(text == null ? '' : text).toLowerCase().replace(/[\u00d7\u2715]/g, 'x')
+      .replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, '');
+  }
+  // '' for a session logged before sets recorded their scheme.
+  function sessionScheme(sess) {
+    var sets = (sess && sess.sets) || {};
+    for (var k in sets) if (sets[k] && sets[k].sc) return schemeKey(sets[k].sc);
+    return '';
+  }
+  // A lift keeps its newest five sessions, plus the newest one of each other
+  // scheme (eight at most): a five-week block that changes scheme every week
+  // would otherwise lose week 1 before week 1 comes round again.
+  function keepSessions(list) {
+    var seen = {}, out = [];
+    (list || []).forEach(function (s) {
+      var k = sessionScheme(s);
+      if (out.length < 5 || (k && !seen[k] && out.length < 8)) out.push(s);
+      if (k) seen[k] = 1;
+    });
+    return out;
+  }
+  // PRs in one finished workout: each lift once, however many of its sets
+  // passed the old best. An entry with no sets keeps the count it was saved with.
+  function prLifts(entry) {
+    var by = {}, sets = (entry && Array.isArray(entry.sets)) ? entry.sets : [];
+    if (!sets.length) return (entry && entry.prs) || 0;
+    sets.forEach(function (s) { if (s && s.pr) by[String(s.name || '').trim().toLowerCase()] = 1; });
+    return Object.keys(by).length;
+  }
+
   if (typeof window !== 'undefined') {
     window.MC_LOG = window.MC_LOG || {};
     // UX review #2: how the three headline figures on Stats and History are
@@ -975,8 +1015,12 @@ try {
     window.MC_LOG.EXPLAIN = {
       workouts: { title: 'Workouts', lines: ['Every workout you finished, including ones older than your newest 200, which move to the archive and still count.', 'A session you started but did not finish is not counted here.'] },
       sets: { title: 'Sets logged', lines: ['Every set saved with a finished workout, added up across all of them.', 'A set you ticked and then unticked before finishing is not saved, so it is not counted.'] },
-      prs: { title: 'PRs set', lines: ['The personal records each workout recorded when you finished it, added up.', 'A record is a heavier set of a lift than any earlier session of that lift.'] }
+      prs: { title: 'Weight PRs', lines: ['Lifts where you went heavier than in any earlier session. A lift counts once per workout, however many sets beat the old best.', 'History also marks rep and volume PRs on each lift. Those are not added in here.'] }
     };
+    window.MC_LOG.schemeKey = schemeKey;
+    window.MC_LOG.sessionScheme = sessionScheme;
+    window.MC_LOG.keepSessions = keepSessions;
+    window.MC_LOG.prLifts = prLifts;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
     window.MC_LOG.setName = setName;
@@ -1006,6 +1050,7 @@ try {
     window.MC_LOG.readAllWorkouts = readAllWorkouts;
     window.MC_LOG.LOG_CAP = LOG_CAP;
     window.MC_LOG.sessionSets = sessionSets;
+    window.MC_LOG.sessionOn = sessionOn;
     window.MC_LOG.splitOf = splitOf;             // history redesign H1
     window.MC_LOG.splitTitle = splitTitle;
   }
@@ -1022,7 +1067,7 @@ try {
       workoutKey: workoutKey, mergeWorkoutLogs: mergeWorkoutLogs,
       compactWorkout: compactWorkout, expandWorkout: expandWorkout, mergeArchive: mergeArchive,
       LOG_CAP: LOG_CAP, pruneDeleted: pruneDeleted, DEL_KEEP_MS: DEL_KEEP_MS,
-      sessionSets: sessionSets, splitOf: splitOf, splitTitle: splitTitle
+      sessionSets: sessionSets, sessionOn: sessionOn, splitOf: splitOf, splitTitle: splitTitle
     };
   }
 })();
@@ -1568,7 +1613,7 @@ try {
   // Save to workout log
   function saveWorkout(){
     var sets=getSessionSets();
-    var prs=sets.filter(function(s){return s.pr;}).length;
+    var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
     var iso=new Date().toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)
@@ -3531,6 +3576,7 @@ try {
       mergeExerciseByName: function () { return mergeExerciseByName.apply(null, arguments); },
       mergeScalarBase: function () { return mergeScalarBase.apply(null, arguments); },
       mergeDictBase: function () { return mergeDictBase.apply(null, arguments); },
+      mergeProgramProgress: function () { return mergeProgramProgress.apply(null, arguments); },
       // Phase 3.1
       mergeStringSetBase: function () { return mergeStringSetBase.apply(null, arguments); },
       prefixStrategy: function () { return prefixStrategy.apply(null, arguments); },
@@ -3636,7 +3682,7 @@ try {
     // the same per-key strategy as mc_weekly_overrides_v1 above: a block
     // half-finished on the phone has to be half-finished on the tablet, and
     // two devices advancing two DIFFERENT programs must both survive.
-    'mc_program_progress_v1': 'dictBase',
+    'mc_program_progress_v1': 'programProgress',
     // Phase 3.1 (audit P2-03) — the ATHLETE-AUTHORED training stores. All of
     // them were export-only: in a manual backup, but never synced, so none of
     // them followed the athlete to a second device. The registry's own note
@@ -4099,7 +4145,7 @@ try {
         });
         if (!days.length) continue;
       }
-      out[k] = days.slice(0, 5);
+      out[k] = (window.MC_LOG && window.MC_LOG.keepSessions) ? window.MC_LOG.keepSessions(days) : days.slice(0, 5);
     }
     return out;
   }
@@ -4300,6 +4346,33 @@ try {
   }
   // Same rule applied PER KEY of a dict, so two devices adjusting different
   // programs both survive instead of one whole object clobbering the other.
+  // mc_program_progress_v1: per program like dictBase, but when both devices
+  // touched the SAME program its finished days are merged one by one. Keeping
+  // one whole record dropped the day the other phone had finished. The newer
+  // record still supplies the cursor, rest days and order; a restart (a new
+  // startedAt) replaces the old run outright, so its days cannot come back.
+  function mergeProgramProgress(local, remote, base) {
+    var out = mergeDictBase(local, remote, base), baseObj = {}, k;
+    try { baseObj = base != null ? (JSON.parse(base) || {}) : {}; } catch (e) { baseObj = {}; }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    for (k in (remote || {})) {
+      var l = (local || {})[k], r = remote[k], b = baseObj[k];
+      if (!l || !r || typeof l !== 'object' || typeof r !== 'object' || same(l, r) || same(l, b) || same(r, b)) continue;
+      var newer = (r.ts || 0) > (l.ts || 0) ? r : l, older = newer === r ? l : r;
+      if (l.startedAt && r.startedAt && l.startedAt !== r.startedAt) { out[k] = newer; continue; }
+      var was = (b && b.completed) || {}, mine = newer.completed || {}, theirs = older.completed || {}, done = {}, d;
+      for (d in mine) if (theirs[d] || !same(mine[d], was[d])) done[d] = mine[d];
+      for (d in theirs) if (!done[d] && !mine[d] && !same(theirs[d], was[d])) done[d] = theirs[d];
+      var rec = {};
+      for (d in newer) rec[d] = newer[d];
+      rec.completed = done;
+      var cur = parseInt(rec.cursor, 10);
+      while (cur && done[String(cur)] && cur < (rec.weeks || 0) * (rec.perWeek || 0)) cur++;
+      if (cur && cur !== rec.cursor) { rec.cursor = cur; delete rec.cursorAt; }
+      out[k] = rec;
+    }
+    return out;
+  }
   function mergeDictBase(local, remote, base) {
     local = local || {}; remote = remote || {};
     var baseObj = {};
@@ -4343,6 +4416,7 @@ try {
     if (strategy === 'exerciseByName') return mergeExerciseByName(local, remote);
     if (strategy === 'scalarBase') return mergeScalarBase(local, remote, base);
     if (strategy === 'dictBase')   return mergeDictBase(local, remote, base);
+    if (strategy === 'programProgress') return mergeProgramProgress(local, remote, base);
     if (strategy === 'arrayById') return mergeArrayById(local, remote);
     if (strategy === 'arrayByIdTs') return mergeArrayByIdTs(local, remote);
     if (strategy === 'workoutLog') return mergeWorkoutLog(local, remote, base, extra);

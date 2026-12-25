@@ -64,10 +64,14 @@
   function paused(kind) { return !!pauseRec(store(), kind || 'finish').paused; }
   function undoCount(st, kind, now) {
     var since = Math.max(now - WINDOW_MS, pauseRec(st, kind).resumedAt || 0);
-    return Object.keys(st).filter(function (k) {
+    // Undos are taps, not workouts: one tap that takes back four banked
+    // sessions stamps them all with one `tap` and counts once.
+    var taps = {};
+    Object.keys(st).forEach(function (k) {
       var r = st[k];
-      return k.indexOf('act:') === 0 && r && r.kind === kind && r.undoneAt && r.undoneAt > since;
-    }).length;
+      if (k.indexOf('act:') === 0 && r && r.kind === kind && r.undoneAt && r.undoneAt > since) taps[r.tap || k] = 1;
+    });
+    return Object.keys(taps).length;
   }
   function resume(kind) {
     kind = kind || 'finish';
@@ -81,8 +85,8 @@
     var M = L(), t = 0;
     Object.keys(setlog || {}).forEach(function (k) {
       if (k.indexOf(pid + '|') !== 0) return;
-      var sess = (M && M.normalizeSessions ? M.normalizeSessions(setlog[k]) : (setlog[k] || []))[0];
-      if (!sess || sess.d !== day || !sess.sets) return;
+      var sess = M && M.sessionOn ? M.sessionOn(setlog[k], day) : null;
+      if (!sess || !sess.sets) return;
       Object.keys(sess.sets).forEach(function (sn) { var s = sess.sets[sn]; if (s && s.t > t) t = s.t; });
     });
     return t;
@@ -117,6 +121,30 @@
   }
 
   // ---- acting ---------------------------------------------------------------
+  // The program day too, as Finish does through mc-program-day.js. Without it
+  // Home stayed on a day already in History and the streak lost it.
+  function progDef(prog) {
+    var P = window.MC_PROGRAM_PROGRESS, D = window.MC_PM_DATA;
+    var p = P && D && D.program ? D.program(prog) : null;
+    return (p && p.schedule && P.defFromSchedule(p.schedule)) || null;
+  }
+  function repaintHome() {
+    try { document.dispatchEvent(new CustomEvent('mc:auto-changed')); } catch (e) {}
+  }
+  function bankDay(entry) {
+    try {
+      var P = window.MC_PROGRAM_PROGRESS, def = entry.prog && progDef(entry.prog);
+      if (!def || P.dayInfo(entry.prog, entry.day, def).complete) return;
+      P.complete(entry.prog, entry.day, { logId: entry.id, ts: Date.parse(entry.date) }, def);
+    } catch (e) {}
+  }
+  function unbankDay(r) {
+    try {
+      var P = window.MC_PROGRAM_PROGRESS, d = r.daily || {}, def = d.prog && progDef(d.prog);
+      if (!def || P.dayInfo(d.prog, d.day, def).logId !== r.ref) return;
+      P.uncomplete(d.prog, d.day, P.get(d.prog, def).cursor === d.day + 1, def);
+    } catch (e) {}
+  }
   function bank(c) {
     var M = L();
     var entry = {
@@ -124,11 +152,13 @@
       workoutName: c.daily.program || c.daily.pid,
       date: c.when.toISOString(),
       time: c.when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-      sets: c.sets, prs: c.sets.filter(function (s) { return s.pr; }).length,
+      sets: c.sets, prs: L().prLifts({ sets: c.sets }),
       setsChecked: c.sets.length, auto: true
     };
     if (c.daily.split) entry.split = c.daily.split;   // history redesign H1
+    if (c.daily.prog && c.daily.day) { entry.prog = c.daily.prog; entry.week = c.daily.week; entry.day = c.daily.day; }
     if (!M.appendWorkout(entry)) return null;
+    bankDay(entry);
     var daily = read(DAILY, {});
     delete daily[c.dailyKey];
     write(DAILY, daily);
@@ -157,20 +187,22 @@
         label: label(c), sets: c.sets.length };
       done.push(id);
     });
-    if (done.length) { put(prune(st, now)); toast(done); }
+    if (done.length) { put(prune(st, now)); toast(done); repaintHome(); }
     return done;
   }
 
-  function undo(actId) {
+  function undo(actId, tap) {
     var st = store(), r = st[actId], now = Date.now(), M = L();
     if (!r || r.undoneAt) return null;
     if (M && M.deleteWorkouts) M.deleteWorkouts([r.ref]);
+    unbankDay(r);
     var daily = read(DAILY, {});
     if (r.dailyKey && r.daily && !daily[r.dailyKey]) {
       daily[r.dailyKey] = Object.assign({}, r.daily, { ts: now });
       write(DAILY, daily);
     }
     r.undoneAt = now; r.ts = now;
+    if (tap) r.tap = tap;
     if (r.dailyKey) st['left:' + r.dailyKey] = { at: now, ts: now };
     var nowPaused = false;
     if (undoCount(st, r.kind, now) >= PAUSE_AFTER) {
@@ -178,6 +210,7 @@
       nowPaused = true;
     }
     put(st);
+    repaintHome();
     return nowPaused ? 'paused' : 'undone';
   }
 
@@ -245,13 +278,13 @@
     var head = ids.length === 1 ? 'Banked an unfinished workout' : 'Banked ' + ids.length + ' unfinished workouts';
     note('<b>' + esc(head) + '</b>' + esc(r.label + ' · ' + r.sets + (r.sets === 1 ? ' set' : ' sets')) +
       (ids.length > 1 ? ' and more. Each has Undo in Settings → Done for you.' : ''), [
-      { text: 'Undo', aria: 'Undo: unbank ' + r.label, run: function () { ids.forEach(undoAndSay); } },
+      { text: 'Undo', aria: 'Undo: unbank ' + r.label, run: function () { undoAndSay(ids); } },
       { text: '×', aria: 'Dismiss' }
     ]);
   }
-  function undoAndSay(id) {
-    var res = undo(id);
-    if (res === 'paused') {
+  function undoAndSay(ids) {
+    var res = ids.map(function (id) { return undo(id, ids[0]); });
+    if (res.indexOf('paused') >= 0) {
       note('<b>Auto-finish paused</b>That’s the second Undo in 30 days, so Home will ask before banking. Turn it back on in Settings → Done for you.',
         [{ text: 'OK' }]);
     }
@@ -260,7 +293,7 @@
     note('<b>Unfinished workout</b>' + esc(label(c) + ' · ' + c.sets.length + (c.sets.length === 1 ? ' set' : ' sets') + ' ticked, never finished.'), [
       { text: 'Bank it', go: true, run: function () {
         var entry = bank(c);
-        if (entry) { var st = store(); st['left:' + c.dailyKey] = { at: Date.now(), ts: Date.now() }; put(st); }
+        if (entry) { var st = store(); st['left:' + c.dailyKey] = { at: Date.now(), ts: Date.now() }; put(st); repaintHome(); }
       } },
       { text: 'Leave it', run: function () { var st = store(); st['left:' + c.dailyKey] = { at: Date.now(), ts: Date.now() }; put(st); } }
     ]);

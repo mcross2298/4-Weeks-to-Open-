@@ -146,6 +146,14 @@ async function click(data, windows) {
   r = await click({ type: 'stats' }, [B + 'workout-logs.html']);
   check('an unknown type opens Home', r.opened[0] === './dashboard.html?from=push', JSON.stringify(r));
 
+  // value-stream-roadmap.md: the check-in's week, from the file it deploys.
+  const wk = await import(require('url').pathToFileURL(require('path').resolve(__dirname, '../supabase/functions/weekly-checkin/week.mjs')).href);
+  const sun = new Date('2026-12-20T18:00:00Z');
+  check('check-in: one evening either side of 7 pm is one day', wk.trainedDays(['2026-12-16T23:30:00Z', '2026-12-17T00:30:00Z'], sun) === 1);
+  check('check-in: last Sunday is last week', wk.trainedDays(['2026-12-13T20:00:00Z', '2026-12-14T20:00:00Z'], sun) === 1);
+  check('check-in: a run that starts late, after midnight, still covers the week that ended',
+    wk.weekDays(new Date('2026-12-21T05:30:00Z')).size === 7 && wk.trainedDays(['2026-12-14T20:00:00Z'], new Date('2026-12-21T05:30:00Z')) === 1);
+
   console.log((failed ? 'FAILED' : 'OK') + '  test-mc-push-route: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
 })();

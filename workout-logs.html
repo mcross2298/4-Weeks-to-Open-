@@ -302,7 +302,7 @@ html[data-theme="light"] .wl-undo button{color:#e5c55a;}
 <div class="stats-bar">
   <button type="button" class="stat" data-stat="workouts" aria-label="Workouts. How this is counted."><div class="stat-num" id="statTotal">0</div><div class="stat-label">Workouts</div></button>
   <button type="button" class="stat" data-stat="sets" aria-label="Sets logged. How this is counted."><div class="stat-num" id="statSets">0</div><div class="stat-label">Sets Logged</div></button>
-  <button type="button" class="stat" data-stat="prs" aria-label="PRs set. How this is counted."><div class="stat-num" id="statPRs">0</div><div class="stat-label">PRs Set</div></button>
+  <button type="button" class="stat" data-stat="prs" aria-label="Weight PRs. How this is counted."><div class="stat-num" id="statPRs">0</div><div class="stat-label">Weight PRs</div></button>
 </div>
 <div id="backupStatus" style="display:none;"></div>
 
@@ -507,8 +507,8 @@ function exerciseLines(sets){
     const name = s.name || 'Exercise';
     if(!by[name]){ by[name] = {name, n:0, best:null, pr:false, swappedFrom:s.swappedFrom}; order.push(name); }
     const g = by[name]; g.n++; if(s.pr) g.pr = true;
-    const w = parseFloat(s.weight)||0, r = parseFloat(s.reps)||0;
-    const bw = g.best ? (parseFloat(g.best.weight)||0) : -1, br = g.best ? (parseFloat(g.best.reps)||0) : -1;
+    const w = parseFloat(s.weight)||0, r = MC_LOG.repsTop(s.reps);
+    const bw = g.best ? (parseFloat(g.best.weight)||0) : -1, br = g.best ? MC_LOG.repsTop(g.best.reps) : -1;
     if(!g.best || w>bw || (w===bw && r>br)) g.best = s;
   });
   return order.map(n=>by[n]);
@@ -576,7 +576,8 @@ function renderSessionCard(kind, idx, prog, inActive){
   const ts = new Date(log.date).getTime();
   const nSets = setsOf(log).length;
   const bits = [shortDate(ts), log.time, log.duration, nSets+' set'+(nSets!==1?'s':'')].filter(Boolean);
-  if(log.prs) bits.push(log.prs+' PR'+(log.prs>1?'s':''));
+  const nPr = MC_LOG.prLifts(log);
+  if(nPr) bits.push(nPr+' weight PR'+(nPr>1?'s':''));
   // A title that fell back to the program's own name needs no chip saying it again.
   const sameAsProg = title.trim().toLowerCase()===String(progLabel(prog)).trim().toLowerCase();
   let sub = inActive ? chip(dayChip(log)) : (sameAsProg ? '' : chip(progLabel(prog)));
@@ -1282,7 +1283,7 @@ function render(){
   let totalSets = 0, totalPRs = 0;
   LOGS.forEach(log=>{
     totalSets += setsOf(log).length;
-    if(log.prs) totalPRs += log.prs;
+    totalPRs += MC_LOG.prLifts(log);
   });
   document.getElementById('statTotal').textContent = LOGS.length;
   document.getElementById('statSets').textContent = totalSets;

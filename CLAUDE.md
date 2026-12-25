@@ -557,6 +557,7 @@ copied below word for word, not summarized.
 | Home/finish plan | [`home-finish-roadmap.md`](home-finish-roadmap.md) |
 | Inputs plan | [`inputs-states-roadmap.md`](inputs-states-roadmap.md) |
 | Motion/family plan | [`motion-family-roadmap.md`](motion-family-roadmap.md) |
+| Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
 

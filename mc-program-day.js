@@ -78,7 +78,10 @@
     try {
       var data = window.MC_PM_DATA;
       var p = data && data.program && data.program(progId);
-      return (p && p.schedule) || null;
+      var sc = (p && p.schedule) || null, PD = window.MC_PROGRAM_PROGRESS;
+      // The raw record names its workouts under `days`. Read as a definition it
+      // has no order, no phase content and no open days.
+      return sc && sc.days && PD && PD.defFromSchedule ? PD.defFromSchedule(sc) : sc;
     } catch (e) { return null; }
   }
 
@@ -97,11 +100,16 @@
     if (d.position != null) {
       var pos = parseInt(d.position, 10);
       if (!pos || pos < 1) return null;
+      // The page's slot is where the program WROTE the workout; the athlete's
+      // week may hold it on another day.
+      var PD = window.MC_PROGRAM_PROGRESS, def = defOf(out.prog);
+      var rec = PD && def ? PD.get(out.prog, def) : null;
+      if (rec && PD.dayOfAuthored && pos <= rec.perWeek && week <= rec.weeks) pos = PD.dayOfAuthored(rec, def, week, pos) - (week - 1) * rec.perWeek;
       out.position = pos;
     } else if (d.rank != null) {
       var rank = parseInt(d.rank, 10);
       if (!rank || rank < 1) return null;
-      out.position = positionOfRank(out.prog, rank);
+      out.position = positionOfRank(out.prog, rank, week);
       if (!out.position) return null;
     } else {
       return null;
@@ -113,13 +121,13 @@
   // the week, rest days counted). Reads the live record so a reordered or
   // re-rested week resolves against what the athlete actually has, not the
   // authored default.
-  function positionOfRank(progId, rank) {
+  function positionOfRank(progId, rank, week) {
     var PD = window.MC_PROGRAM_PROGRESS;
     var def = defOf(progId);
     if (!PD || !def) return null;
     var rec = PD.get(progId, def);
     if (!rec || !rec.perWeek) return null;
-    var rest = rec.rest || [];
+    var rest = PD.restForWeek(rec, week);
     var seen = 0;
     for (var p = 1; p <= rec.perWeek; p++) {
       if (rest.indexOf(p) >= 0) continue;

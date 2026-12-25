@@ -226,6 +226,7 @@ html[data-theme="light"] .mdh-art-glyph.is-line{color:var(--mdh-accent);}
   font-family:inherit;-webkit-tap-highlight-color:transparent;
 }
 .mpm-toggle:active{background:rgba(255,255,255,0.07);}
+.mpm-toggle.is-picked{outline:2px solid var(--gold,#d4af37);outline-offset:-2px;}
 .mpm-toggle-pos{font-size:var(--fs-lg,15px);font-weight:700;color:#ede7d9;}
 .mpm-toggle-state{
   font-family:'Archivo',system-ui,sans-serif;

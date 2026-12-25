@@ -38,6 +38,7 @@
       mergeExerciseByName: function () { return mergeExerciseByName.apply(null, arguments); },
       mergeScalarBase: function () { return mergeScalarBase.apply(null, arguments); },
       mergeDictBase: function () { return mergeDictBase.apply(null, arguments); },
+      mergeProgramProgress: function () { return mergeProgramProgress.apply(null, arguments); },
       // Phase 3.1
       mergeStringSetBase: function () { return mergeStringSetBase.apply(null, arguments); },
       prefixStrategy: function () { return prefixStrategy.apply(null, arguments); },
@@ -143,7 +144,7 @@
     // the same per-key strategy as mc_weekly_overrides_v1 above: a block
     // half-finished on the phone has to be half-finished on the tablet, and
     // two devices advancing two DIFFERENT programs must both survive.
-    'mc_program_progress_v1': 'dictBase',
+    'mc_program_progress_v1': 'programProgress',
     // Phase 3.1 (audit P2-03) — the ATHLETE-AUTHORED training stores. All of
     // them were export-only: in a manual backup, but never synced, so none of
     // them followed the athlete to a second device. The registry's own note
@@ -606,7 +607,7 @@
         });
         if (!days.length) continue;
       }
-      out[k] = days.slice(0, 5);
+      out[k] = (window.MC_LOG && window.MC_LOG.keepSessions) ? window.MC_LOG.keepSessions(days) : days.slice(0, 5);
     }
     return out;
   }
@@ -807,6 +808,33 @@
   }
   // Same rule applied PER KEY of a dict, so two devices adjusting different
   // programs both survive instead of one whole object clobbering the other.
+  // mc_program_progress_v1: per program like dictBase, but when both devices
+  // touched the SAME program its finished days are merged one by one. Keeping
+  // one whole record dropped the day the other phone had finished. The newer
+  // record still supplies the cursor, rest days and order; a restart (a new
+  // startedAt) replaces the old run outright, so its days cannot come back.
+  function mergeProgramProgress(local, remote, base) {
+    var out = mergeDictBase(local, remote, base), baseObj = {}, k;
+    try { baseObj = base != null ? (JSON.parse(base) || {}) : {}; } catch (e) { baseObj = {}; }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    for (k in (remote || {})) {
+      var l = (local || {})[k], r = remote[k], b = baseObj[k];
+      if (!l || !r || typeof l !== 'object' || typeof r !== 'object' || same(l, r) || same(l, b) || same(r, b)) continue;
+      var newer = (r.ts || 0) > (l.ts || 0) ? r : l, older = newer === r ? l : r;
+      if (l.startedAt && r.startedAt && l.startedAt !== r.startedAt) { out[k] = newer; continue; }
+      var was = (b && b.completed) || {}, mine = newer.completed || {}, theirs = older.completed || {}, done = {}, d;
+      for (d in mine) if (theirs[d] || !same(mine[d], was[d])) done[d] = mine[d];
+      for (d in theirs) if (!done[d] && !mine[d] && !same(theirs[d], was[d])) done[d] = theirs[d];
+      var rec = {};
+      for (d in newer) rec[d] = newer[d];
+      rec.completed = done;
+      var cur = parseInt(rec.cursor, 10);
+      while (cur && done[String(cur)] && cur < (rec.weeks || 0) * (rec.perWeek || 0)) cur++;
+      if (cur && cur !== rec.cursor) { rec.cursor = cur; delete rec.cursorAt; }
+      out[k] = rec;
+    }
+    return out;
+  }
   function mergeDictBase(local, remote, base) {
     local = local || {}; remote = remote || {};
     var baseObj = {};
@@ -850,6 +878,7 @@
     if (strategy === 'exerciseByName') return mergeExerciseByName(local, remote);
     if (strategy === 'scalarBase') return mergeScalarBase(local, remote, base);
     if (strategy === 'dictBase')   return mergeDictBase(local, remote, base);
+    if (strategy === 'programProgress') return mergeProgramProgress(local, remote, base);
     if (strategy === 'arrayById') return mergeArrayById(local, remote);
     if (strategy === 'arrayByIdTs') return mergeArrayByIdTs(local, remote);
     if (strategy === 'workoutLog') return mergeWorkoutLog(local, remote, base, extra);

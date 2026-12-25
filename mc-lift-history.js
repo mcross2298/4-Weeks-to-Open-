@@ -24,6 +24,14 @@
    ========================================================================== */
 (function () {
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  // A cluster set is stored "5+5+6": 16 reps of work, 6 the most in one go.
+  // num() read only the first 5, so volume and volume PRs disagreed with Stats.
+  function _mcLog() {
+    if (typeof window !== 'undefined' && window.MC_LOG) return window.MC_LOG;
+    try { return require('./mc-log-read.js'); } catch (e) { return null; }
+  }
+  function allReps(v) { var L = _mcLog(); return L && L.repsTotal ? L.repsTotal(v) : num(v); }
+  function topReps(v) { var L = _mcLog(); return L && L.repsTop ? L.repsTop(v) : num(v); }
   function lc(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
   function tsOf(e) { var t = new Date(e && e.date).getTime(); return isFinite(t) ? t : 0; }
 
@@ -48,8 +56,8 @@
     sets.forEach(function (s) {
       var name = s.name || 'Exercise', k = lc(name);
       if (!by[k]) { by[k] = { name: name, n: 0, vol: 0, top: null, pairs: [] }; order.push(k); }
-      var g = by[k], w = num(s.weight), r = num(s.reps);
-      g.n++; g.vol += w * r; g.pairs.push([w, r]);
+      var g = by[k], w = num(s.weight), r = topReps(s.reps);
+      g.n++; g.vol += w * allReps(s.reps); g.pairs.push([w, r]);
       if (!g.top || w > g.top.w || (w === g.top.w && r > g.top.r)) g.top = { w: w, r: r };
     });
     return { by: by, order: order };
@@ -117,7 +125,7 @@
 
   // Volume of one workout (all lifts), for the week summaries.
   function workoutVolume(e, L) {
-    return setsOf(e, L).reduce(function (t, s) { return t + num(s.weight) * num(s.reps); }, 0);
+    return setsOf(e, L).reduce(function (t, s) { return t + num(s.weight) * allReps(s.reps); }, 0);
   }
 
   // ---- one lift's whole history (H5, the lift page) --------------------------

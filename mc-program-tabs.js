@@ -141,16 +141,7 @@
   // is normal for a collection program) gets no number rather than a wrong one.
   function dayNumber(rec, week, dayId, P) {
     if (!rec || !P) return null;
-    var order = P.orderForWeek(rec, week);
-    var rank = order.indexOf(dayId);
-    if (rank < 0) return null;
-    var seen = -1;
-    for (var p = 1; p <= rec.perWeek; p++) {
-      if (rec.rest.indexOf(p) >= 0) continue;
-      seen++;
-      if (seen === rank) return (week - 1) * rec.perWeek + p;
-    }
-    return null;
+    return P.dayFor(rec, week, dayId);
   }
 
   function dayRow(cfg, rec, week, dayId, P) {

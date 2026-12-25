@@ -256,7 +256,7 @@ function render(){
   const sets = (window.MC_LOG && MC_LOG.readSets) ? MC_LOG.readSets(log)
              : (Array.isArray(log.sets) ? log.sets.filter(Boolean) : []);
   const exercises = groupByExercise(sets);
-  const tonnage = sets.reduce((t,s)=>t+((parseFloat(s.weight)||0)*(parseInt(s.reps,10)||0)),0);
+  const tonnage = sets.reduce((t,s)=>t+((parseFloat(s.weight)||0)*(window.MC_LOG&&MC_LOG.repsTotal?MC_LOG.repsTotal(s.reps):(parseInt(s.reps,10)||0))),0);
 
   document.getElementById('page').innerHTML = `
     <div class="hero" style="border-bottom-color:${prog.color}33;">
@@ -265,14 +265,14 @@ function render(){
       <p class="hero-sub">${formatDate(log.date)}${log.time?' · '+esc(log.time):''}</p>
       <div class="hero-tags">
         <span class="hero-tag gold">${esc(prog.name)}</span>
-        ${log.prs?`<span class="hero-tag gold">🏆 ${log.prs} PR${log.prs>1?'s':''}</span>`:''}
+        ${MC_LOG.prLifts(log)?`<span class="hero-tag gold">🏆 ${MC_LOG.prLifts(log)} weight PR${MC_LOG.prLifts(log)>1?'s':''}</span>`:''}
       </div>
     </div>
     <div class="stats-grid">
       <div class="stat"><div class="stat-num">${esc(log.duration||'—')}</div><div class="stat-label">Duration</div></div>
       <div class="stat"><div class="stat-num">${sets.length}</div><div class="stat-label">Sets</div></div>
       <div class="stat"><div class="stat-num">${fmtLb(tonnage)}</div><div class="stat-label">Volume (lb)</div></div>
-      <div class="stat"><div class="stat-num">${log.prs?'🏆 '+log.prs:'—'}</div><div class="stat-label">PRs</div></div>
+      <div class="stat"><div class="stat-num">${MC_LOG.prLifts(log)?'🏆 '+MC_LOG.prLifts(log):'—'}</div><div class="stat-label">Weight PRs</div></div>
     </div>
     <div class="content">
       <div class="readonly-note">🔒 This is a completed session — read-only. Exercises are grouped from what was actually logged; original superset/tri-set groupings aren't stored in your history.</div>

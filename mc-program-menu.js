@@ -5,7 +5,7 @@
    top-right menu icon:
 
      All programs · Workout logs · Calendar ·
-     Workout schedule · Reorder days · Restart program
+     Rest days · Reorder days · Restart program
 
    Built on the bottom-sheet markup mc-card-actions.css ALREADY defines
    (.mc-menu-overlay / .mc-sheet / .mc-sheet-title / .mc-item / .mc-ico) —
@@ -118,38 +118,43 @@
       '</span></button>';
   }
 
+  function restOf(cfg) { return window.MC_PROGRAM_PROGRESS.restForWeek(cfg.rec, cfg.week || 1); }
+
   // ---- root menu -----------------------------------------------------------
 
   function rootHtml(cfg) {
     var rec = cfg.rec;
-    var trainPerWeek = (rec.perWeek || 7) - ((rec.rest || []).length);
+    var trainPerWeek = (rec.perWeek || 7) - restOf(cfg).length;
     return '<div class="mc-sheet-title">' + escapeHtml(cfg.programName || 'Program') + '</div>' +
       item('programs', 'programs', 'All programs', 'Jump to the full library') +
       item('logs', 'logs', 'Workout logs', 'History for this program') +
       item('calendar', 'calendar', 'Calendar', 'Monthly overview') +
-      item('schedule', 'schedule', 'Workout schedule', trainPerWeek + ' training days a week') +
+      item('schedule', 'schedule', 'Rest days', trainPerWeek + ' training days a week') +
       item('reorder', 'reorder', 'Reorder days', 'Week ' + (cfg.week || 1)) +
       item('restart', 'restart', 'Restart program', 'Back to Day 1') +
       '<button type="button" class="mc-item mc-item-cancel mpm-item" data-mpm-act="close">Cancel</button>';
   }
 
-  // ---- workout schedule (rest-day pattern) --------------------------------
+  // ---- rest days -----------------------------------------------------------
+  // Move them, never add or remove one: `picked` is the day tapped first.
 
-  function scheduleHtml(cfg) {
-    var rec = cfg.rec;
-    var perWeek = rec.perWeek || 7;
+  function scheduleHtml(cfg, picked, note) {
+    var rest = restOf(cfg), week = cfg.week || 1;
+    var only = window.MC_PROGRAM_PROGRESS.restVaries(cfg.rec);
     var rows = '';
-    for (var p = 1; p <= perWeek; p++) {
-      var resting = (rec.rest || []).indexOf(p) >= 0;
-      rows += '<button type="button" class="mpm-toggle' + (resting ? ' is-rest' : '') + '" ' +
-        'data-pos="' + p + '" role="switch" aria-checked="' + (resting ? 'true' : 'false') + '">' +
+    for (var p = 1; p <= (cfg.rec.perWeek || 7); p++) {
+      var resting = rest.indexOf(p) >= 0;
+      rows += '<button type="button" class="mpm-toggle' + (resting ? ' is-rest' : '') + (p === picked ? ' is-picked' : '') + '" ' +
+        'data-pos="' + p + '" aria-pressed="' + (p === picked ? 'true' : 'false') + '">' +
         '<span class="mpm-toggle-pos">Day ' + p + '</span>' +
         '<span class="mpm-toggle-state">' + (resting ? 'Rest' : 'Train') + '</span>' +
         '</button>';
     }
-    return '<div class="mc-sheet-title">Workout schedule</div>' +
-      '<p class="mpm-note">Tap a day to switch it between training and rest. This changes your ' +
-      'schedule only — the program itself is never edited.</p>' +
+    return '<div class="mc-sheet-title">Rest days &middot; Week ' + week + '</div>' +
+      '<p class="mpm-note" role="status">' + (note || (picked
+        ? 'Now tap the ' + (rest.indexOf(picked) >= 0 ? 'training' : 'rest') + ' day to switch it with.'
+        : 'Tap a rest day, then the day to move it to. Your workouts keep their order and none is dropped. ' +
+          (only ? 'Only this week changes.' : 'This week and the ones after it change.'))) + '</p>' +
       '<div class="mpm-toggles">' + rows + '</div>' +
       '<button type="button" class="mc-item mc-item-cancel mpm-item" data-mpm-act="root">Done</button>';
   }
@@ -201,26 +206,23 @@
     };
   }
 
-  function openSchedule(cfg) {
+  function openSchedule(cfg, picked, note) {
     var P = window.MC_PROGRAM_PROGRESS;
-    var ov = show(scheduleHtml(cfg), cfg.accent);
+    var ov = show(scheduleHtml(cfg, picked, note), cfg.accent);
+    if (picked) { var on = ov.querySelector('.is-picked'); if (on) { try { on.focus(); } catch (e) {} } }
     ov.querySelector('.mpm-sheet').onclick = function (ev) {
       var back = ev.target.closest ? ev.target.closest('[data-mpm-act="root"]') : null;
       if (back) { openRoot(cfg); return; }
       var t = ev.target.closest ? ev.target.closest('.mpm-toggle') : null;
       if (!t) return;
-      var pos = parseInt(t.getAttribute('data-pos'), 10);
-      var rest = (cfg.rec.rest || []).slice();
-      var at = rest.indexOf(pos);
-      if (at >= 0) rest.splice(at, 1); else rest.push(pos);
-
-      var before = (cfg.rec.rest || []).join(',');
-      cfg.rec = P.setRest(cfg.progId, rest, cfg.def);
-      // setRest refuses an all-rest week; say so rather than silently
-      // no-op'ing the tap the athlete just made.
-      if (cfg.rec.rest.join(',') === before) {
-        var note = ov.querySelector('.mpm-note');
-        if (note) note.textContent = 'Keep at least one training day in the week.';
+      var pos = parseInt(t.getAttribute('data-pos'), 10), rest = restOf(cfg);
+      if (picked === pos) { openSchedule(cfg); return; }
+      var isRest = rest.indexOf(pos) >= 0;
+      if (!picked || isRest === (rest.indexOf(picked) >= 0)) { openSchedule(cfg, pos); return; }
+      var from = isRest ? pos : picked, to = isRest ? picked : pos;
+      cfg.rec = P.setRest(cfg.progId, rest.map(function (p) { return p === from ? to : p; }), cfg.def, cfg.week || 1);
+      if (restOf(cfg).indexOf(to) < 0) {
+        openSchedule(cfg, 0, 'That would change which workout a finished day was. Pick a day after the ones you have done.');
         return;
       }
       openSchedule(cfg);
