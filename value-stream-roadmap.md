@@ -41,6 +41,7 @@ real training figure belongs in this file, a commit or a PR.
 | 16 | Home stayed on a rest day until tapped. | `pastRest()`, derived on read. | `test-mc-program-progress.js` |
 | 17 | Three sets over the old best counted as three PRs. | `MC_LOG.prLifts()`. | `test-mc-normal.js` |
 | 18 | The Sunday check-in counted UTC days over 7 x 24 hours. | New York days, Monday to Sunday (`week.mjs`). **Needs a `weekly-checkin` redeploy.** | `test-mc-push-route.js` |
+| 19 | An app update reloaded a running conditioning workout on all 11 pages (#554). | A page answers `MC_SESSION_LIVE()`; `mc-sw-update.js` and `mc-sync.js` wait for it. | `test-mc-cond-update-hold.js` |
 
 ## Rules to know before touching this
 
@@ -51,6 +52,9 @@ real training figure belongs in this file, a commit or a PR.
   eight at most (`MC_LOG.keepSessions()`). Never cap that list with `slice`.
 - Never read `rec.rest` for a week: ask `restForWeek()`. Never turn a page's
   slot into a day number by arithmetic: ask `dayFor()` or `dayOfAuthored()`.
+- A page that runs its own clock defines `window.MC_SESSION_LIVE()`, true from
+  the first start until it is reset. Where progress is saved between visits,
+  old progress alone must not count, or the page would never update.
 - `currentDayFrom()` may be past the stored `cursor`, because rest passes on
   read. Code that asks "did finishing day N move the place" compares `cursor`.
 
@@ -66,7 +70,8 @@ real training figure belongs in this file, a commit or a PR.
   day. Moving a rest day cannot.
 - `ops_state`'s program day (`phase22`) reads the stored cursor, so it can say
   a rest day after Home has moved on.
-- #554 (an app update wipes a running conditioning workout) is not in this PR.
+- Tapping the update banner during a conditioning workout still reloads it, on
+  purpose. Only the guided timer and Boxing Camp come back where they were.
 
 ## Not tested
 

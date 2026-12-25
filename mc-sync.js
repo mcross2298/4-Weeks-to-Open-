@@ -1080,6 +1080,7 @@
     try {
       var tf = document.getElementById('timerFloat');
       if (tf && tf.classList.contains('visible')) return true;
+      if (window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()) return true;   // #554
       return !!document.querySelector(
         '.ex-card.checked, .ss-ex.checked, .lift-card.checked, .mcl-ck.done, .set-check.done');
     } catch (e) { return false; }

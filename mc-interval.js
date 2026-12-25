@@ -273,5 +273,8 @@
   $('ivPause').addEventListener('click', togglePause);
   $('ivQuit').addEventListener('click', quit);
 
+  // #554: an app update or a sync reload waits while this is true.
+  window.MC_SESSION_LIVE = function () { return idx >= 0; };
+
   if (restore()) resumeFromSnap();
 })();

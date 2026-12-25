@@ -920,6 +920,9 @@ function resetSessionNow(){
 /* keep elapsed rope/burpee values fresh once per second while anything runs */
 setInterval(updateSummary,1000);
 
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+window.MC_SESSION_LIVE=function(){ return !!ROPE.split || BURPEE.phase!=='idle' || BURN.chunks.length>0 || BURN.done; };
+
 /* ── BOOT ── */
 BURPEE.mount();
 BURN.mount();

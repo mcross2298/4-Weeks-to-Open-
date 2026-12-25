@@ -207,6 +207,11 @@ shard_flagship() {
   # leave "Available offline" claiming pages the cache no longer holds.
   # It does not use the static server; it starts its own.
   gate fa-offline-sw GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js
+  # An app update during a conditioning workout (#554). Starts each of the 11
+  # conditioning pages, deploys a new sw.js and checks the clock is still
+  # running with the update banner up; an idle page must still update itself.
+  # Starts its own server, because it has to change sw.js mid-run.
+  gate test-mc-cond-update-hold tools/test-mc-cond-update-hold.js
   # Exercise identity (Phase 2.1 / audit EN-1, EN-8). A history key must
   # name the EXERCISE, never its POSITION. 170 of 456 cards measured
   # across the fleet carried a positional data-id, and on the page that

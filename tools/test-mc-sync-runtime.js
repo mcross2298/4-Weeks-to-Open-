@@ -93,6 +93,7 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         querySelector() { return wip.checked ? {} : null; },
     };
     const win = { addEventListener(type, cb) { (windowListeners[type] = windowListeners[type] || []).push(cb); } };
+    if (opts.MC_SESSION_LIVE) win.MC_SESSION_LIVE = opts.MC_SESSION_LIVE;
     const location = { reload() { log.push('reload'); } };
     // S3: keepaliveFlush() calls the bare global fetch(), not client.from() —
     // separate mock, tracking calls so tests can assert keepalive:true and
@@ -164,6 +165,16 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         wip.checked = false;   // workout ends
         fireFocus();           // the drain listener wired in start() (mirrors mc-sw-update.js's applyIfIdle)
         ok('S2a: the deferred reload fires once idle', log.indexOf('reload') !== -1);
+    }
+    // #554: a conditioning page has no checked set; it answers for itself.
+    {
+        const log = [], live = { on: true };
+        const { fireFocus } = loadModule(new Set(), {}, log,
+            [{ store_key: 'mc_active_prog', data: 'remoteNew' }], { MC_SESSION_LIVE: () => live.on });
+        await flush();
+        ok('#554: no sync reload while a page says its session is live', log.indexOf('reload') === -1);
+        live.on = false; fireFocus();
+        ok('#554: the held sync reload fires once it is not', log.indexOf('reload') !== -1);
     }
 
     // ---- S2b: push() must complete before a reload can fire (ordering) ----

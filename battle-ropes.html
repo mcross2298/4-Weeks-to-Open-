@@ -480,6 +480,9 @@ function resetAllNow(toConfig){
 }
 setInterval(function(){ if(BR.L) updateSummary(); },1000);
 
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+window.MC_SESSION_LIVE=function(){ return !!BR.L; };
+
 CFG.init();
 </script>
 <script src="mc-haptics.js"></script>

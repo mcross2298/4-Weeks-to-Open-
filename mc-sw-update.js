@@ -229,6 +229,8 @@
     // so that test alone missed a rest running in the inline row (the same
     // root cause R2 fixed in mc-live-tracker.js). TMR.isRunning() is the truth.
     try { if (typeof TMR !== 'undefined' && typeof TMR.isRunning === 'function' && TMR.isRunning()) return true; } catch (e) {}
+    // #554: a page that runs its own clock (the 11 conditioning pages) says so.
+    try { if (window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()) return true; } catch (e) {}
     var tf = document.getElementById('timerFloat');
     if (tf && tf.classList.contains('visible')) return true;
     return !!document.querySelector(
