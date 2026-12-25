@@ -78,20 +78,20 @@ async function run(browser, c) {
     await page.reload({ waitUntil: 'load' });
     for (const sel of c.tap || []) await page.locator(sel).first().click({ timeout: 5000 });
     if (c.idle && c.reset) await page.evaluate(c.reset);
-    await page.evaluate(() => { window.__same = true; });
+    await page.evaluate(() => { document.documentElement.dataset.same = '1'; });
 
     s.state.deploy++;
-    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.evaluate(() => dispatchEvent(new Event('focus')));
     if (c.idle) {
-      const ok = await page.waitForFunction(() => !window.__same, null, { timeout: WAIT }).then(() => true, () => false);
+      const ok = await page.waitForFunction(() => !document.documentElement.dataset.same, null, { timeout: WAIT }).then(() => true, () => false);
       return report(ok, name + ' updates itself', 'the page never reloaded for the new version');
     }
-    await page.waitForFunction(() => { const b = document.getElementById('swUpdate'); return !window.__same || (b && b.classList.contains('show')); }, null, { timeout: WAIT });
+    await page.waitForFunction(() => { const b = document.getElementById('swUpdate'); return !document.documentElement.dataset.same || (b && b.classList.contains('show')); }, null, { timeout: WAIT });
     const before = await page.locator(c.clock).first().textContent().catch(() => null);
     await page.waitForTimeout(2300);
-    await page.evaluate(() => window.dispatchEvent(new Event('focus')));   // the drain must hold too
+    await page.evaluate(() => dispatchEvent(new Event('focus')));   // the drain must hold too
     await page.waitForTimeout(500);
-    const same = await page.evaluate(() => window.__same === true);
+    const same = await page.evaluate(() => document.documentElement.dataset.same === '1');
     const after = await page.locator(c.clock).first().textContent().catch(() => null);
     report(same && !!before && before !== after, name + ' keeps its workout',
       same ? 'the clock stood still at ' + after : 'the page reloaded and the workout was lost');
