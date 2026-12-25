@@ -91,7 +91,7 @@
     var w = q && (q.get('w') || q.get('week'));
     if (w) return String(w);
     try {
-      var cur = window.MC_PROGRAM_DAY && MC_PROGRAM_DAY.current && MC_PROGRAM_DAY.current();
+      var PDY = window.MC_PROGRAM_DAY, cur = PDY && (PDY.currentWeek || PDY.current)();
       if (cur && cur.week != null && cur.week !== '') return String(cur.week);
     } catch (e2) {}
     var g = null;

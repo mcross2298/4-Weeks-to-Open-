@@ -1591,7 +1591,7 @@
   }
   function weekTag() {
     var D = window.MC_PROGRAM_DAY, cur = null;
-    try { cur = D && D.current && D.current(); } catch (e) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e) {}
     if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week;
     var w = pageWeek();
     return w ? 'page:' + PID + '|' + w : '';
@@ -1599,7 +1599,7 @@
   function deloadNow() {
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
     var cur = null;
-    try { cur = D && D.current && D.current(); } catch (e2) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e2) {}
     // NOT cached while the answer is unknowable. mc-pm-data.js used to reach
     // three of these five pages only through an async injection, so the first
     // build ran before the record existed — and caching that "no" made a

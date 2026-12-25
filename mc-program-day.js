@@ -88,7 +88,9 @@
   // Resolve the page's own answer, normalised. Returns null when the page has
   // no day open, has not registered, or hands back something unusable -- a
   // caller must never have to distinguish those.
-  function current() {
+  // What the page answers, before it is matched to the athlete's own week.
+  // Reads no storage.
+  function answered() {
     var fn = activeResolver();
     if (!fn) return null;
     var d;
@@ -96,6 +98,18 @@
     if (!d || !d.prog) return null;
     var week = parseInt(d.week, 10);
     if (!week || week < 1) return null;
+    return (d.position != null ? parseInt(d.position, 10) : parseInt(d.rank, 10)) >= 1 ? { d: d, week: week } : null;
+  }
+  // The program and week alone. The set logger asks this for every card on
+  // every pass, and current()'s position costs a storage read each time.
+  function currentWeek() {
+    var a = answered();
+    return a ? { prog: String(a.d.prog), week: a.week } : null;
+  }
+  function current() {
+    var a = answered();
+    if (!a) return null;
+    var d = a.d, week = a.week;
     var out = { prog: String(d.prog), week: week, position: null };
     if (d.position != null) {
       var pos = parseInt(d.position, 10);
@@ -190,6 +204,7 @@
   window.MC_PROGRAM_DAY = {
     provide: provide,
     current: current,
+    currentWeek: currentWeek,
     dayNumber: dayNumber,
     bank: bank
   };
@@ -198,6 +213,6 @@
   // window (the test-mc-bridge.js technique), so the browser IIFE stays the
   // only runtime path and the test can never drift from a copy.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { provide: provide, current: current, dayNumber: dayNumber, bank: bank };
+    module.exports = { provide: provide, current: current, currentWeek: currentWeek, dayNumber: dayNumber, bank: bank };
   }
 })();

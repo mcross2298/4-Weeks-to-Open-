@@ -8,12 +8,12 @@
      mc-finish.js @ line 1393
      mc-supabase.js @ line 2427
      mc-sync.js @ line 3539
-     mc-biometric.js @ line 4879
-     program-overrides.js @ line 4983
-     mc-hints.js @ line 6029
-     mc-card-actions.js @ line 6157
-     program-manager.js @ line 7400
-     mc-live-tracker.js @ line 9294
+     mc-biometric.js @ line 4880
+     program-overrides.js @ line 4984
+     mc-hints.js @ line 6030
+     mc-card-actions.js @ line 6158
+     program-manager.js @ line 7401
+     mc-live-tracker.js @ line 9295
 */
 
 /* ---- mc-replace.js ---- */
@@ -4618,6 +4618,7 @@ try {
     try {
       var tf = document.getElementById('timerFloat');
       if (tf && tf.classList.contains('visible')) return true;
+      if (window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()) return true;   // #554
       return !!document.querySelector(
         '.ex-card.checked, .ss-ex.checked, .lift-card.checked, .mcl-ck.done, .set-check.done');
     } catch (e) { return false; }
@@ -5073,7 +5074,7 @@ try {
     var w = q && (q.get('w') || q.get('week'));
     if (w) return String(w);
     try {
-      var cur = window.MC_PROGRAM_DAY && MC_PROGRAM_DAY.current && MC_PROGRAM_DAY.current();
+      var PDY = window.MC_PROGRAM_DAY, cur = PDY && (PDY.currentWeek || PDY.current)();
       if (cur && cur.week != null && cur.week !== '') return String(cur.week);
     } catch (e2) {}
     var g = null;

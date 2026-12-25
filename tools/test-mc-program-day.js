@@ -220,6 +220,9 @@ function load(programs, seed) {
   eq('VS ... under its own name', P.get('ff', def).completed['1'].workoutId, 'legs');
   pos = 1;
   eq('VS ... and the one it swapped with to the other day', D.bank({ id: 'b' }), 2);
+  eq('VS currentWeek() names the same program and week', D.currentWeek(), { prog: 'ff', week: 1 });
+  D.provide(() => ({ prog: 'ff', week: 1 }));
+  eq('VS ... and is null where current() is', [D.currentWeek(), D.current()], [null, null]);
   D.provide(() => ({ prog: 'ff', week: 2, position: 4 }));
   eq('VS a week nobody reordered is unchanged', D.dayNumber(), 11);
   P.setRest('ff', [6], def, 2);
