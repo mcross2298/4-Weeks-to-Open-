@@ -51,7 +51,7 @@ function fakeEl() {
 // initialController: truthy simulates a page that already had a worker in
 // control before this module ran (an update); falsy simulates a fresh
 // install (nothing controlling the page yet).
-function loadModule(initialController, workoutInProgressRef) {
+function loadModule(initialController, workoutInProgressRef, waiting) {
     let controllerChangeCb = null;
     const windowListeners = {};
     const win = {
@@ -73,7 +73,7 @@ function loadModule(initialController, workoutInProgressRef) {
         head: { appendChild() {} },
         body: { appendChild() {} },
     };
-    const reg = { update() {}, waiting: null, addEventListener() {} };
+    const reg = { update() {}, waiting: waiting || null, addEventListener() {} };
     const sw = {
         controller: initialController,
         addEventListener(type, cb) { if (type === 'controllerchange') controllerChangeCb = cb; },
@@ -92,6 +92,7 @@ function loadModule(initialController, workoutInProgressRef) {
         fireControllerChange: () => { if (controllerChangeCb) controllerChangeCb(); },
         fireFocus: () => { (windowListeners.focus || []).forEach(cb => cb()); },
         reloaded: () => !!win.__reloaded,
+        tapBanner: () => win.doSwUpdate(),
     };
 }
 
@@ -269,6 +270,23 @@ function loadModuleForOffline(opts) {
         const m = loadModuleForOffline({ onLine: true, nativeOfflineBar: true, update: () => Promise.reject(new Error('x')) });
         await flush(); await flush();
         assert(m.offlineBar().classList.contains('show'), '6f: the dashboard\'s own bar shows on an unreachable network too');
+    }
+
+    // 7. The banner tap: reload once the new worker has control, not while it
+    //    is still taking over, and even though a workout is in progress.
+    {
+        const sent = [], worker = { state: 'installed', postMessage: x => sent.push(x) };
+        const m = loadModule({}, { checked: true }, worker);
+        await flush();
+        assert(sent.length === 0, '7a: mid-workout, the waiting update is held');
+        m.tapBanner();
+        assert(sent[0] === 'skipWaiting' && !m.reloaded(), '7b: the tap asks the new worker to take over, and does not reload yet');
+        m.fireControllerChange();
+        assert(m.reloaded(), '7c: the page reloads as soon as the new worker has control');
+        const taken = loadModule({}, { checked: true }, { state: 'activated', postMessage() {} });
+        await flush();
+        taken.tapBanner();
+        assert(taken.reloaded(), '7d: another tab already applied it: the tap reloads at once');
     }
 
     if (failures) { console.error(`\ntest-mc-sw-update: ${failures} FAILED of ${checks}`); process.exit(1); }

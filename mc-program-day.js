@@ -78,14 +78,19 @@
     try {
       var data = window.MC_PM_DATA;
       var p = data && data.program && data.program(progId);
-      return (p && p.schedule) || null;
+      var sc = (p && p.schedule) || null, PD = window.MC_PROGRAM_PROGRESS;
+      // The raw record names its workouts under `days`. Read as a definition it
+      // has no order, no phase content and no open days.
+      return sc && sc.days && PD && PD.defFromSchedule ? PD.defFromSchedule(sc) : sc;
     } catch (e) { return null; }
   }
 
   // Resolve the page's own answer, normalised. Returns null when the page has
   // no day open, has not registered, or hands back something unusable -- a
   // caller must never have to distinguish those.
-  function current() {
+  // What the page answers, before it is matched to the athlete's own week.
+  // Reads no storage.
+  function answered() {
     var fn = activeResolver();
     if (!fn) return null;
     var d;
@@ -93,15 +98,32 @@
     if (!d || !d.prog) return null;
     var week = parseInt(d.week, 10);
     if (!week || week < 1) return null;
+    return (d.position != null ? parseInt(d.position, 10) : parseInt(d.rank, 10)) >= 1 ? { d: d, week: week } : null;
+  }
+  // The program and week alone. The set logger asks this for every card on
+  // every pass, and current()'s position costs a storage read each time.
+  function currentWeek() {
+    var a = answered();
+    return a ? { prog: String(a.d.prog), week: a.week } : null;
+  }
+  function current() {
+    var a = answered();
+    if (!a) return null;
+    var d = a.d, week = a.week;
     var out = { prog: String(d.prog), week: week, position: null };
     if (d.position != null) {
       var pos = parseInt(d.position, 10);
       if (!pos || pos < 1) return null;
+      // The page's slot is where the program WROTE the workout; the athlete's
+      // week may hold it on another day.
+      var PD = window.MC_PROGRAM_PROGRESS, def = defOf(out.prog);
+      var rec = PD && def ? PD.get(out.prog, def) : null;
+      if (rec && PD.dayOfAuthored && pos <= rec.perWeek && week <= rec.weeks) pos = PD.dayOfAuthored(rec, def, week, pos) - (week - 1) * rec.perWeek;
       out.position = pos;
     } else if (d.rank != null) {
       var rank = parseInt(d.rank, 10);
       if (!rank || rank < 1) return null;
-      out.position = positionOfRank(out.prog, rank);
+      out.position = positionOfRank(out.prog, rank, week);
       if (!out.position) return null;
     } else {
       return null;
@@ -113,13 +135,13 @@
   // the week, rest days counted). Reads the live record so a reordered or
   // re-rested week resolves against what the athlete actually has, not the
   // authored default.
-  function positionOfRank(progId, rank) {
+  function positionOfRank(progId, rank, week) {
     var PD = window.MC_PROGRAM_PROGRESS;
     var def = defOf(progId);
     if (!PD || !def) return null;
     var rec = PD.get(progId, def);
     if (!rec || !rec.perWeek) return null;
-    var rest = rec.rest || [];
+    var rest = PD.restForWeek(rec, week);
     var seen = 0;
     for (var p = 1; p <= rec.perWeek; p++) {
       if (rest.indexOf(p) >= 0) continue;
@@ -182,6 +204,7 @@
   window.MC_PROGRAM_DAY = {
     provide: provide,
     current: current,
+    currentWeek: currentWeek,
     dayNumber: dayNumber,
     bank: bank
   };
@@ -190,6 +213,6 @@
   // window (the test-mc-bridge.js technique), so the browser IIFE stays the
   // only runtime path and the test can never drift from a copy.
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { provide: provide, current: current, dayNumber: dayNumber, bank: bank };
+    module.exports = { provide: provide, current: current, currentWeek: currentWeek, dayNumber: dayNumber, bank: bank };
   }
 })();

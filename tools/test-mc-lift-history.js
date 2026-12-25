@@ -147,5 +147,11 @@ check('one line per lift, top set', SM.lines.map(l => l.name + ' ' + l.w + 'x' +
 check('PR marks match the card (Press, Fly)', SM.lines.map(l => l.pr).join() === 'true,true,false' && SM.prs === 2, SM.lines);
 check('sets counted', SM.sets === 4);
 
+console.log('cluster sets (value-stream-roadmap.md)');
+const cl = w('cl', 20, 'Chest', [['Press', [[200, '5+5+6']]]]);
+const cr = H.liftReport([cl], 'Press', L);
+check('volume counts every rep of a cluster: 200 x 16', cr.sessions[0].vol === 3200 && H.workoutVolume(cl, L) === 3200, cr.sessions[0]);
+check('the top set is the most reps in one go: 6', cr.sessions[0].top.r === 6, cr.sessions[0].top);
+
 if (fails) { console.log('\n' + fails + ' failed'); process.exit(1); }
 console.log('\nall passed');

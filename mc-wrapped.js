@@ -80,7 +80,7 @@
       var t = new Date(e.date || 0).getTime();
       if (t < p.from || t > p.to) return;
       s.workouts++;
-      s.prs += e.prs || 0;
+      s.prs += (window.MC_LOG && window.MC_LOG.prLifts) ? window.MC_LOG.prLifts(e) : (e.prs || 0);
       var seen = {};
       setsOf(e).forEach(function (set) {
         s.sets++;

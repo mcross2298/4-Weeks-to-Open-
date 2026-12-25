@@ -853,6 +853,21 @@ async function runAsyncTests() {
     ok('consume: hash is stable and length-aware', M.hashStr('abc') === M.hashStr('abc') && M.hashStr('abc') !== M.hashStr('abd'), '');
   }
 
+  {
+    // value-stream-roadmap.md: two phones finish different days of one program.
+    const S = '2026-12-01T00:00:00Z', mk = (cursor, ts, days, x) => ({ ss: Object.assign({ startedAt: S, weeks: 6, perWeek: 7, cursor, ts, completed: days }, x) });
+    const base = JSON.stringify(mk(2, 1, { 1: { ts: 1 } }));
+    const a = mk(3, 5, { 1: { ts: 1 }, 2: { ts: 5 } }), b = mk(4, 9, { 1: { ts: 1 }, 3: { ts: 9 } });
+    const m = (l, r) => M.mergeStore('programProgress', l, r, base).ss;
+    eq('program: both phones\' finished days survive', Object.keys(m(a, b).completed), ['1', '2', '3']);
+    eq('program: either phone gets the same days', Object.keys(m(b, a).completed), ['1', '2', '3']);
+    eq('program: the newer phone\'s place is kept', [m(a, b).cursor, m(b, a).cursor], [4, 4]);
+    eq('program: a day un-finished on one phone stays un-finished', Object.keys(m(mk(1, 9, {}), a).completed), ['2']);
+    const restarted = { ss: { startedAt: '2026-12-10T00:00:00Z', weeks: 6, perWeek: 7, cursor: 1, ts: 20, completed: {} } };
+    eq('program: a restart is not undone by the other phone', [Object.keys(m(restarted, b).completed), Object.keys(m(b, restarted).completed)], [[], []]);
+    eq('program: only one phone changed: taken whole', m(JSON.parse(base), b), b.ss);
+  }
+
   if (fail) { console.error(`\ntest-mc-sync-merge: ${pass} passed, ${fail} FAILED`); process.exit(1); }
   console.log(`test-mc-sync-merge: all ${pass} assertions passed`);
 }

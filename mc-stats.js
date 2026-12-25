@@ -81,11 +81,11 @@
     var host = document.getElementById('statsTop');
     if (!host) return;
     var sets = 0, prs = 0;
-    all.forEach(function (e) { sets += setsOf(e).length; prs += e.prs || 0; });
+    all.forEach(function (e) { sets += setsOf(e).length; prs += MC_LOG.prLifts(e); });
     host.innerHTML =
       '<button type="button" class="stat-cell" data-stat="workouts" aria-label="' + all.length + ' workouts. How this is counted."><div class="stat-num">' + all.length + '</div><div class="stat-lbl">Workouts</div></button>' +
       '<button type="button" class="stat-cell" data-stat="sets" aria-label="' + sets + ' sets logged. How this is counted."><div class="stat-num">' + sets + '</div><div class="stat-lbl">Sets Logged</div></button>' +
-      '<button type="button" class="stat-cell" data-stat="prs" aria-label="' + prs + ' PRs set. How this is counted."><div class="stat-num">' + prs + '</div><div class="stat-lbl">PRs Set</div></button>';
+      '<button type="button" class="stat-cell" data-stat="prs" aria-label="' + prs + ' weight PRs. How this is counted."><div class="stat-num">' + prs + '</div><div class="stat-lbl">Weight PRs</div></button>';
     wireStatExplain(host);
   }
 
@@ -311,8 +311,12 @@
     if (!host) return;
     var prs = [];
     all.forEach(function (e) {
+      var by = {};
       setsOf(e).forEach(function (s) {
-        if (s.pr) prs.push({ name: s.name, weight: s.weight, reps: s.reps, date: e.date });
+        if (!s.pr) return;
+        var p = by[s.name];
+        if (!p) prs.push(p = by[s.name] = { name: s.name, weight: s.weight, reps: s.reps, date: e.date });
+        else if (parseFloat(s.weight) > parseFloat(p.weight)) { p.weight = s.weight; p.reps = s.reps; }
       });
     });
     if (!prs.length) {
@@ -490,7 +494,7 @@
     var sheet = window.MC_RECOVERY_SHEET;
     if (!sheet || !sheet.open) return;
     var wk = MC_RECAP.statsForWeek(offset), nm = MC_RECAP.weekNormal(offset);
-    var titles = { workouts: 'Workouts', sets: 'Sets', tonnage: 'Tonnage', prs: 'PRs' };
+    var titles = { workouts: 'Workouts', sets: 'Sets', tonnage: 'Tonnage', prs: 'Weight PRs' };
     function top(big, tag) { return '<p class="mcrs-big">' + big + '</p><p class="mcrs-tag">' + tag + '</p>'; }
     function row(attr, name, sub, val, valSub) {
       return '<' + (attr ? 'button type="button"' + attr : 'div') + ' class="mcrs-row"><span>' + name + (sub ? '<small>' + sub + '</small>' : '') + '</span><b>' + val +
@@ -548,7 +552,7 @@
         weekTile('workouts', 'Workouts', wk.sessions, nm && 'normal ' + nm.sessions) +
         weekTile('sets', 'Sets', wk.sets, nm && 'normal ' + nm.sets) +
         weekTile('tonnage', 'Tonnage', fmtTons(wk.tonnage) + ' lb', nm && 'normal ' + fmtTons(nm.tonnage) + ' lb') +
-        weekTile('prs', 'PRs', wk.prs || '—', prLifts ? 'in ' + prLifts + (prLifts === 1 ? ' lift' : ' lifts') : wk.prs ? '' : weekOffset ? 'none' : 'none yet');
+        weekTile('prs', 'Weight PRs', wk.prs || '—', prLifts ? 'in ' + prLifts + (prLifts === 1 ? ' lift' : ' lifts') : wk.prs ? '' : weekOffset ? 'none' : 'none yet');
       // The week in progress has no bars: part of a week always reads low.
       movedEl.innerHTML = weekOffset > 0 && wk.sessions ? movedHtml(weekOffset, wk, nm) : '';
       sparkEl.innerHTML = (window.MC_CHART && wk.perDay.some(function (p) { return p.value > 0; }))

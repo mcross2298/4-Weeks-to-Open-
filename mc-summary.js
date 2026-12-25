@@ -197,7 +197,7 @@
     };
     // History redesign H1: the split, so mc-auto.js's automatic finish banks
     // it as mc-finish.js does, and History can title a live session.
-    try{var sp=window.MC_LOG&&MC_LOG.splitOf&&MC_LOG.splitOf();if(sp&&sp.split)store[k].split=sp.split;}catch(e){}
+    try{var sp=window.MC_LOG&&MC_LOG.splitOf&&MC_LOG.splitOf();if(sp&&sp.split)store[k].split=sp.split;if(sp&&sp.prog){store[k].prog=sp.prog;store[k].week=sp.week;store[k].day=sp.day;}}catch(e){}
     try{((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(DAILY_KEY,JSON.stringify(store)):localStorage.setItem(DAILY_KEY,JSON.stringify(store)));}catch(e){}
   }
   function todayEntry(){

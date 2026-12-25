@@ -276,6 +276,17 @@ function loadState(){
 }
 function persist(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
 
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+// Steps are saved here, so progress left over from another day does not hold it: only a
+// clock, or progress made on this visit.
+function savedProgress(s){ return JSON.stringify(s); }
+var PROGRESS_AT_LOAD=savedProgress(S);
+window.MC_SESSION_KEEPS='steps';
+window.MC_SESSION_LIVE=function(){
+  var now=savedProgress(S);
+  return ladderResting || S.rope.some(function(r,i){ return !r.done && ROPE.base[i]>0; }) || (now!==PROGRESS_AT_LOAD && now!==savedProgress(DEFAULT_STATE));
+};
+
 /* ── card definitions in exact required order ── */
 var STEPS = [
   {n:1, type:'rope',  idx:0},
@@ -478,6 +489,7 @@ var ROPE = {
     if(disp && !S.rope[i].done) disp.className='rope-timer-disp';
   },
   reset:function(i){
+    this.base[i]=0;
     if(this.t[i]){ clearInterval(this.t[i]); this.t[i]=null; }
     var disp=document.getElementById('ropeDisp-'+i);
     if(disp){ disp.textContent='5:00'; disp.className='rope-timer-disp'; }

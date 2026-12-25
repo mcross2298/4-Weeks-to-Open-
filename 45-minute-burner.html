@@ -909,6 +909,9 @@ function resetAllNow(toConfig){
 
 /* keep timed values fresh while timers run */
 setInterval(function(){ if(BURNER.cfg) updateSummary(); },1000);
+
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+window.MC_SESSION_LIVE=function(){ return !!BURNER.cfg; };
 </script>
 
 <script src="mc-haptics.js"></script>

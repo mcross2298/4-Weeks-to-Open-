@@ -28,6 +28,7 @@
       ? window.MC_LOG.readSets(e) : [];
   }
   'use strict';
+  function prN(log) { return window.MC_LOG && MC_LOG.prLifts ? MC_LOG.prLifts(log) : log.prs || 0; }
 
   var host = document.getElementById('calendarCard');
   if (!host) return;
@@ -267,7 +268,7 @@
             '<div class="cal-log-tags">' +
               '<span class="cal-tag">' + sets + ' set' + (sets === 1 ? '' : 's') + '</span>' +
               (log.duration ? '<span class="cal-tag">⏱ ' + esc(log.duration) + '</span>' : '') +
-              (log.prs ? '<span class="cal-tag gold">🏆 ' + log.prs + ' PR' + (log.prs > 1 ? 's' : '') + '</span>' : '') +
+              (prN(log) ? '<span class="cal-tag gold">🏆 ' + prN(log) + ' PR' + (prN(log) > 1 ? 's' : '') + '</span>' : '') +
             '</div>' +
           '</' + tag + '>';
       });

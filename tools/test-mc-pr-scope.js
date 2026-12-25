@@ -159,10 +159,12 @@ async function finish(pg) {
         seed: [['mm-p1', 7, [200]]], log: [200], want: 0 },
       { name: 'the best of every prior session counts, not just the latest',
         seed: [['mm-p1', 14, [220]], ['mm-p1', 7, [180]]], log: [210], want: 0 },
-      { name: 'two PR sets in one session are both flagged',
-        seed: [[OTHER_PID, 7, [100]]], log: [150, 160], want: 2 },
+      // One PR per lift per workout is the owner's rule (value-stream-roadmap.md);
+      // `flagged` holds what these two always tested, that each set is marked.
+      { name: 'two PR sets of one lift in one session are one PR',
+        seed: [[OTHER_PID, 7, [100]]], log: [150, 160], want: 1, flagged: 2 },
       { name: 'an earlier set THIS session does not block a later one',
-        seed: [['mm-p1', 7, [100]]], log: [200, 205], want: 2 }
+        seed: [['mm-p1', 7, [100]]], log: [200, 205], want: 1, flagged: 2 }
     ];
 
     for (const c of cases) {
@@ -173,6 +175,7 @@ async function finish(pg) {
       const entry = await finish(pg);
       if (!entry) { fail('no workout was banked for: ' + c.name); continue; }
       eq(c.name, entry.prs, c.want);
+      if (c.flagged) eq(c.name + ': both sets flagged', entry.sets.filter((x) => x.pr).length, c.flagged);
     }
 
     if (errors.length) {

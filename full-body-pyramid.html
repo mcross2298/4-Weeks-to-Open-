@@ -600,6 +600,9 @@ function resetSessionNow(){
 /* keep live values fresh while timers run */
 setInterval(updateSummary,1000);
 
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+window.MC_SESSION_LIVE=function(){ return PY.activeIdx>0 || PY.resting || PY.flat.some(function(s){ return s.done || (s.timer && (s.timer.running || s.timer.elapsed()>0)); }); };
+
 /* ── BOOT ── */
 PY.build('timed');
 PY.render();

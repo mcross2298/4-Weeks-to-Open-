@@ -381,6 +381,9 @@ function resetAllNow(){
 }
 setInterval(updateSummary,1000);
 
+// #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
+window.MC_SESSION_LIVE=function(){ return BOX.activeIdx>0 || BOX.steps.some(function(s){ return s.done || (s.itimer && s.iphase!=='idle') || (s.timer && (s.timer.running || s.timer.elapsed()>0)) || (s.up && s.up.now()>0); }); };
+
 BOX.build(); BOX.render(); updateSummary();
 </script>
 <script src="mc-haptics.js"></script>

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+process.env.TZ = 'America/New_York';   // a zone with clock changes
 /* ==========================================================================
    test-mc-normal.js — "what's normal" (command-center-roadmap.md PR 3).
    Runs the real mc-log-read.js and mc-recap.js in a vm sandbox and checks
@@ -29,10 +30,11 @@ function session(weeksBack, n, sets) {
   const set = { name: 'Bench Press', weight: 100, reps: 10 };
   return { id: 'w' + weeksBack + '-' + n, date: wedOf(weeksBack), sets: Array.from({ length: sets }, () => Object.assign({}, set)) };
 }
-function load(log) {
+function load(log, now) {
+  class At extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return new Date(now).getTime(); } }
   const store = { mc_workout_log_v1: JSON.stringify(log) };
   const sb = {
-    window: {},
+    window: {}, Date: now ? At : Date,
     document: { readyState: 'complete', getElementById() { return null; }, addEventListener() {} },
     localStorage: {
       getItem: k => (k in store ? store[k] : null),
@@ -70,6 +72,21 @@ function load(log) {
 }
 
 {
+  // value-stream-roadmap.md: weeks run Monday 00:00 to Monday 00:00 through a
+  // clock change. Meaningful in a zone that has one, so CI pins TZ below.
+  for (const [now, back] of [['2026-11-04T12:00:00', 1], ['2027-03-17T12:00:00', 1]]) {
+    const w = load([], now).statsForWeek(back), at = t => [new Date(t).getDay(), new Date(t).getHours()];
+    eq('week bounds before ' + now, [at(w.start), at(w.end)], [[1, 0], [1, 0]]);
+  }
+  // Older than the newest 200: still counted, from the archive.
+  const L = [session(3, 1, 4)], arch = load([]);
+  eq('no archive, no week', arch.statsForWeek(3).sessions, 0);
+  eq('three weeks back is counted', load(L).statsForWeek(3).sessions, 1);
+  const src = SRC('mc-recap.js') + SRC('dashboard.html');
+  eq('Home and the pulse strip show the Monday week', [/const s=MC_RECAP\.statsForWeek\(0\)/.test(src), /var wk = statsForWeek\(0\);\s+var hasReady/.test(src)], [true, true]);
+}
+
+{
   const R = load([]);
   eq('no history: no normal', R.weekNormal(0), null);
 }
@@ -86,6 +103,13 @@ function load(log) {
   eq('tonnage differences add up to the week’s', Math.round(sum(r => r.tonnage - r.normalTonnage)), w.tonnage - n.tonnage);
   eq('sets add up to the week’s', sum(r => r.sets), w.sets);
   eq('no normal yet: sets only, normals null', load([session(0, 1, 3)]).weekByMuscle(0).map(r => [r.sets, r.normalSets]), [[3, null]]);
+}
+
+{
+  // One PR per lift per workout, counted when shown (owner decision).
+  const e = session(1, 1, 4, { prs: 3 }); e.sets.forEach((s, i) => { s.pr = i < 3; });
+  const w = load([e]).statsForWeek(1);
+  eq('three sets over the old best of one lift are one PR', w.prs, 1);
 }
 
 console.log('test-mc-normal: ' + pass + ' passed, ' + fail + ' failed');

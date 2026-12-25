@@ -258,7 +258,7 @@
           var mid = { d: r.d, sets: {}, ts: r.ts || Date.now() };
           mid.sets[r.sn] = r.entry;
           s[r.k].splice(pos, 0, mid);
-          s[r.k] = s[r.k].slice(0, 5);
+          s[r.k] = keepSessions(s[r.k]);
           return;
         }
       }
@@ -273,7 +273,7 @@
         // upgrade, and it is finer than a day. See mc-sync.js's mergeSetlog().
         sess = { d: r.d, sets: {}, ts: Date.now() };
         s[r.k].unshift(sess);
-        s[r.k] = s[r.k].slice(0, 5);
+        s[r.k] = keepSessions(s[r.k]);
       }
       sess.sets[r.sn] = r.entry;
     });
@@ -345,7 +345,7 @@
     return Promise.resolve();
   }
 
-  function save(exId, sn, w, r, rpe, name, from, pr) {
+  function save(exId, sn, w, r, rpe, name, from, pr, scheme) {
     var k = ek(exId), d = dayStamp();
     var entry = { w: w, r: r };
     if (rpe) entry.rpe = rpe;          // optional — older readers ignore it
@@ -359,6 +359,7 @@
     // {d, sets, ts} but copies a set entry whole, so this survives a merge,
     // the cross-tab replay and the locked write with no change to any of them.
     if (name) entry.n = name;
+    if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
@@ -577,6 +578,28 @@
       else out.sets[r.sn] = r.entry;
     });
     return out;
+  }
+  function keepSessions(list) {
+    var L = _mcLog();
+    return (L && L.keepSessions) ? L.keepSessions(list) : list.slice(0, 5);
+  }
+  // The prescription a set is logged under, from the chip mc-suggest.js judges.
+  function schemeOf(card) {
+    var se = card.querySelector('.ex-sets, [data-field="sets"], .lift-meta');
+    return se ? se.textContent.trim().slice(0, 40) : '';
+  }
+  // Set `sn` from the last time this lift was done at today's sets and reps:
+  // what the boxes pre-fill. A session with no scheme on record counts, as it
+  // always has. No match means empty boxes, not a heavy week's load.
+  function lastLike(exId, sn, scheme) {
+    var L = _mcLog(), sess = lsess(exId);
+    if (!sess || sess.d === dayStamp() || !scheme || !L || !L.schemeKey) return lset(exId, sn);
+    var want = L.schemeKey(scheme), hist = st()[ek(exId)] || [];
+    for (var i = 0; i < hist.length; i++) {
+      var got = L.sessionScheme(hist[i]);
+      if (!got || got === want) return (hist[i].sets && hist[i].sets[String(sn)]) || null;
+    }
+    return null;
   }
   function lset(exId, sn) {
     var sess = lsess(exId);
@@ -1568,7 +1591,7 @@
   }
   function weekTag() {
     var D = window.MC_PROGRAM_DAY, cur = null;
-    try { cur = D && D.current && D.current(); } catch (e) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e) {}
     if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week;
     var w = pageWeek();
     return w ? 'page:' + PID + '|' + w : '';
@@ -1576,7 +1599,7 @@
   function deloadNow() {
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
     var cur = null;
-    try { cur = D && D.current && D.current(); } catch (e2) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e2) {}
     // NOT cached while the answer is unknowable. mc-pm-data.js used to reach
     // three of these five pages only through an async injection, so the first
     // build ran before the record existed — and caching that "no" made a
@@ -1872,7 +1895,7 @@
     var usageFirst = !sessionStarted();
     var usageIn = [w, rEl].filter(Boolean);
     var usageGhost = usageIn.length > 0 && usageIn.every(function (inp) { return !!inp.dataset.ghost; });
-    save(exId, sn, wVal, rVal, rpeVal, displayNameOf(card), swapFromOf(card), pr);
+    save(exId, sn, wVal, rVal, rpeVal, displayNameOf(card), swapFromOf(card), pr, schemeOf(card));
     usageRecord(usageFirst, usageGhost);
     // Now committed for real — checking always solidifies a ghosted
     // suggestion (typing is not required), and the pending draft is
@@ -2396,9 +2419,9 @@
     // placeholder text ("lb" / "reps" when nothing else fills it) already
     // does the labeling job the header row was duplicating — "the inputs'
     // own placeholders, which is where a mobile form puts them anyway."
-    var html = '';
+    var html = '', scheme = schemeOf(card);
     for (var i = 0; i < total; i++) {
-      var sn = i + 1, last = lset(exId, sn);
+      var sn = i + 1, last = lastLike(exId, sn, scheme);
       var dropIdx = i - n;                          // ≥0 ⇒ this is a drop row
       var isDropRow = drop.is && dropIdx >= 0;
       var dropTarget = isDropRow ? drop.drops[dropIdx] : '';
@@ -2574,7 +2597,7 @@
         var next = (cur === btn.dataset.rpe) ? '' : btn.dataset.rpe;
         var lastRow = card.querySelector('#mclr-' + cid + '-' + total);
         var w = lastRow && lastRow.querySelector('.mcl-w');
-        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, displayNameOf(card), swapFromOf(card));
+        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, displayNameOf(card), swapFromOf(card), null, schemeOf(card));
         paintEffort(card, exId);
         updateHist(card, exId);
       });
@@ -3565,7 +3588,7 @@
           if (!sess || sess.d !== d) {
             sess = { d: d, sets: {}, ts: Date.now() };   // EN-10, see above
             s[k].unshift(sess);
-            s[k] = s[k].slice(0, 5);
+            s[k] = keepSessions(s[k]);
           }
           if (sess.sets[sn] != null) return;   // local always wins
           sess.sets[sn] = {

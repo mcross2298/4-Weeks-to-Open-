@@ -65,15 +65,33 @@
     // used to be silent: the banner below was shown only for a worker THIS tab
     // found, never for a swap another tab applied. Say so, so the athlete can
     // reload at a moment of their choosing instead of running mixed builds.
-    if (workoutInProgress()) { pendingReload = true; showBanner(); return; }
+    if (!applyNow && workoutInProgress()) { pendingReload = true; showBanner(); return; }
     window.__mcSwReloaded = true;
     window.location.reload();
   });
 
   // Manual fallback used by the Dashboard's #swUpdate banner (onclick).
+  // The reload waits for the new worker to take control, as an automatic update
+  // does: reloading while it was still taking over left the page hanging on CI.
+  var applyNow = false;
+  function updateNow() {
+    if (!swWaiting || swWaiting.state === 'activated' || swWaiting.state === 'redundant') { window.location.reload(); return; }
+    applyNow = true;
+    try { swWaiting.postMessage('skipWaiting'); } catch (e) {}
+    setTimeout(function () { if (!window.__mcSwReloaded) window.location.reload(); }, 4000);
+  }
+  // Asks first when the reload would cost a conditioning workout. MC_SESSION_KEEPS
+  // is what a page brings back by itself: 'all' (nothing to warn about), 'steps'
+  // (finished steps, not the clock), or unset (nothing).
   window.doSwUpdate = function () {
-    try { if (swWaiting) swWaiting.postMessage('skipWaiting'); } catch (e) {}
-    window.location.reload();
+    var live = false, keeps = window.MC_SESSION_KEEPS;
+    try { live = !!(window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()); } catch (e) {}
+    if (!live || keeps === 'all') { updateNow(); return; }
+    var q = keeps === 'steps'
+      ? 'Reload now? Your finished steps are kept, but a running timer will be lost. The update can wait until you leave this page.'
+      : 'Reload and lose this workout? Its timers and finished steps will clear. The update can wait until you leave this page.';
+    (window.MC_SHEET ? window.MC_SHEET.confirm(q, { ok: 'Reload', cancel: 'Keep going', danger: true }) : Promise.resolve(window.confirm(q)))
+      .then(function (ok) { if (ok) updateNow(); });
   };
 
   // The Dashboard ships its own in-flow #swUpdate banner. Every OTHER page had
@@ -229,6 +247,8 @@
     // so that test alone missed a rest running in the inline row (the same
     // root cause R2 fixed in mc-live-tracker.js). TMR.isRunning() is the truth.
     try { if (typeof TMR !== 'undefined' && typeof TMR.isRunning === 'function' && TMR.isRunning()) return true; } catch (e) {}
+    // #554: a page that runs its own clock (the 11 conditioning pages) says so.
+    try { if (window.MC_SESSION_LIVE && window.MC_SESSION_LIVE()) return true; } catch (e) {}
     var tf = document.getElementById('timerFloat');
     if (tf && tf.classList.contains('visible')) return true;
     return !!document.querySelector(

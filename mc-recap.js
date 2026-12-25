@@ -22,7 +22,7 @@
    dashboard-only and has been retired along with the div — its detail now
    lives in Stats' Weekly Review instead. renderPulseStrip() replaces it on
    the dashboard with a single glanceable line (readiness % + this week's
-   workout count), so the Current Program hero and Programs rail — what
+   workout count, Monday to Sunday), so the Current Program hero and Programs rail — what
    most trainees actually open the app to reach — aren't pushed below a
    full card's worth of stats every time. Requires mc-chart.js only for the
    (now-removed) rings/spark; kept as a dependency of the page, not this
@@ -60,9 +60,11 @@
   function logs() {
     // typeof-guarded: mc-maxout.js and this file's siblings are require()'d
     // from tools/ in Node, where a bare `window` is a ReferenceError.
-    return (typeof window !== 'undefined' && window.MC_LOG && window.MC_LOG.readWorkoutLog)
-      ? window.MC_LOG.readWorkoutLog()
-      : [];
+    var L = typeof window !== 'undefined' ? window.MC_LOG : null;
+    // The archive too: a week paged back past the newest 200 workouts, and the
+    // normal built from it, would otherwise read as no training.
+    if (L && L.readAllWorkouts) return L.readAllWorkouts();
+    return (L && L.readWorkoutLog) ? L.readWorkoutLog() : [];
   }
 
   function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
@@ -71,7 +73,7 @@
     var s = { sessions: 0, sets: 0, tonnage: 0, prs: 0 };
     entries.forEach(function (e) {
       s.sessions++;
-      s.prs += e.prs || 0;
+      s.prs += (window.MC_LOG && window.MC_LOG.prLifts) ? window.MC_LOG.prLifts(e) : (e.prs || 0);
       setsOf(e).forEach(function (set) {
         s.sets++;
         // P2-08: cluster sets store "5+5+6"; parseInt counted only the first.
@@ -103,8 +105,12 @@
   // week (0 = this week, 1 = last week, ...) — see file header for why this
   // is a separate window definition from weeklyStats() above.
   function statsForWeek(offset, all) {
-    var start = startOfWeek(new Date()).getTime() - (offset || 0) * 7 * DAY;
-    var end = start + 7 * DAY;
+    // Calendar steps, not 24 h multiples: a week with a clock change is 167 or
+    // 169 hours long, and fixed steps put its bounds an hour off.
+    var mon = startOfWeek(new Date());
+    mon.setDate(mon.getDate() - (offset || 0) * 7);
+    function dayAt(n) { return new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + n).getTime(); }
+    var start = mon.getTime(), end = dayAt(7);
     var entries = (all || logs()).filter(function (e) {
       var t = new Date(e.date || 0).getTime();
       return t >= start && t < end;
@@ -112,7 +118,7 @@
     var s = summarize(entries);
     var perDay = [];
     for (var i = 0; i < 7; i++) {
-      var d0 = start + i * DAY, d1 = d0 + DAY;
+      var d0 = dayAt(i), d1 = dayAt(i + 1);
       var sets = 0;
       entries.forEach(function (e) {
         var t = new Date(e.date || 0).getTime();
@@ -207,7 +213,9 @@
     var host = document.getElementById('weeklyPulseStrip');
     if (!host) return;
 
-    var wk = weeklyStats();
+    // Monday to Sunday, the week Stats and History count (owner decision,
+    // value-stream-roadmap.md).
+    var wk = statsForWeek(0);
     var hasReady = window.MC_READY && MC_READY.overall;
     var ov = hasReady ? MC_READY.overall() : { pct: null, status: null };
     if (!wk.sessions && ov.pct == null) { host.innerHTML = ''; return; }

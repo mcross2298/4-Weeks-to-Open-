@@ -28,7 +28,7 @@ const SRC = f => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8');
 function fakeEl() {
   return { setAttribute() {}, addEventListener() {}, remove() {}, appendChild() {}, classList: { add() {}, remove() {} }, style: {} };
 }
-function load(store) {
+function load(store, extra) {
   const sb = {
     window: {},
     document: { getElementById() { return null; }, createElement: fakeEl, head: fakeEl(), body: fakeEl() },
@@ -43,6 +43,7 @@ function load(store) {
   };
   vm.createContext(sb);
   vm.runInContext(SRC('mc-log-read.js'), sb);
+  (extra || []).forEach(f => vm.runInContext(SRC(f), sb));
   vm.runInContext(SRC('mc-auto.js'), sb);
   return sb.window;
 }
@@ -151,6 +152,41 @@ function seed(extra) {
   const again = w.MC_AUTO.finishStale(NOW);
   eq('resume: banks again', again.length, 1);
   eq('resume: the old Undos no longer count, one more does not pause', w.MC_AUTO.undo(again[0]), 'undone');
+}
+
+{
+  // value-stream-roadmap.md: one Undo tap over three banked sessions is one Undo.
+  const sl = {}, daily = {};
+  [30, 60, 90].forEach(h => {
+    const t = NOW - h * H, d = dayOf(t);
+    sl['p' + h + '|x-row'] = [{ d, sets: { '1': { w: 100, r: 8, n: 'Row', t } } }];
+    daily[d + '|p' + h] = { date: d, pid: 'p' + h, ts: t };
+  });
+  const w = load({ mc_setlog_v1: JSON.stringify(sl), mc_daily_v1: JSON.stringify(daily), mc_workout_log_v1: '[]' });
+  const ids = w.MC_AUTO.finishStale(NOW);
+  eq('one tap: three banked, three taken back, not paused', [ids.length, ids.map(i => w.MC_AUTO.undo(i, ids[0])), w.MC_AUTO.paused()],
+    [3, ['undone', 'undone', 'undone'], false]);
+}
+{
+  // A lift trained again since the unfinished session keeps its older sets.
+  const s = seed(), sl = JSON.parse(s.mc_setlog_v1);
+  sl['mm-p1|x-bench-press'].unshift({ d: dayOf(NOW + 24 * H), sets: { '1': { w: 190, r: 8, n: 'Bench Press', t: NOW } } });
+  const w = load(s);
+  eq('sessionSets: a newer session of the same lift does not hide this one', w.MC_LOG.sessionSets(sl, 'mm-p1', DAY0).length, 3);
+}
+{
+  // The program day is banked with the workout, and taken back with it.
+  const s = seed(), d = JSON.parse(s.mc_daily_v1);
+  Object.assign(d[DAY0 + '|mm-p1'], { split: 'Legs', prog: 'ss', week: 1, day: 1 });
+  s.mc_daily_v1 = JSON.stringify(d);
+  s.mc_program_progress_v1 = JSON.stringify({ ss: { startedAt: new Date(T0 - 99 * H).toISOString(), weeks: 6, perWeek: 7, rest: [6, 7], cursor: 1, completed: {} } });
+  const w = load(s, ['mc-pm-data.js', 'mc-program-progress.js']);
+  const day = () => { const r = JSON.parse(s.mc_program_progress_v1).ss; return [Object.keys(r.completed), r.cursor]; };
+  const ids = w.MC_AUTO.finishStale(NOW), e = JSON.parse(s.mc_workout_log_v1)[0];
+  eq('auto-finish: the workout carries its program day', [e.prog, e.week, e.day], ['ss', 1, 1]);
+  eq('auto-finish: the program day is done and Home moves on', day(), [['1'], 2]);
+  w.MC_AUTO.undo(ids[0]);
+  eq('undo: the program day is open again', day(), [[], 1]);
 }
 
 console.log('test-mc-auto: ' + pass + ' passed, ' + fail + ' failed');

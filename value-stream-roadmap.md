@@ -1,0 +1,78 @@
+# Value stream review: from a logged set to every screen
+
+Opened 2026-12-25. One PR. The owner asked for the finance app's value stream
+map and audit method, applied to training: follow each figure from the set it
+starts as to every screen that shows it, replay it on made-up athletes, and fix
+the engine rather than the screen. The map itself is a private artifact. No
+real training figure belongs in this file, a commit or a PR.
+
+## Decisions on record (owner, 2026-12-25)
+
+| Question | Answer |
+|---|---|
+| Deliverable | Map, then fix the clear bugs; bring only judgment calls. |
+| Data | Made-up athletes first, then a read-only look at the synced copy. |
+| Focus | Next weight and reps; screens that agree; program and schedule; nothing gets lost. |
+| "This week" | Monday to Sunday, everywhere. It restarts at 0 on Monday. |
+| Next weight when the week's theme changes | Compare only with the last time at the same sets and reps. Never done: show the last weight as history, suggest nothing. |
+| What one PR is | One per lift per workout. Stats and History call their count "weight PRs". |
+| Rest days | Movable, but the program keeps its number of them. Where the program varies them by week, only the week in view changes. |
+| Rest on Home | One rest day passes per calendar day. Only rest is ever passed, never a workout. |
+
+## Fixed
+
+| # | What happened | Now | Held by |
+|---|---|---|---|
+| 1 | Home counted the last 7 days; Stats and History counted from Monday. | `MC_RECAP.statsForWeek(0)` on all three. | `test-mc-normal.js` |
+| 2 | A cluster set (5+5+6) counted 5 reps in History's volume and 16 in Stats. | 16 everywhere; the top set reads 6. | `test-mc-lift-history.js` |
+| 3 | Reps climbing 8, 9, 10, 11 in an 8-12 range got a "Deload applied". | A stall is a run the newest session has not beaten. | `test-mc-suggest.js` |
+| 4 | Light loads: "Deload applied" with the same weight. | The next step down, or no deload if that cuts over a quarter. | `test-mc-suggest.js` |
+| 5 | Finishing missed day 2 after day 4 sent Home back to day 3. | `cursorAfter()`. | `test-mc-program-progress.js` |
+| 6 | Two phones finishing different days kept one day. | `programProgress` merge. | `test-mc-sync-merge.js` |
+| 7 | Auto-finish saved the workout but not its program day. | Both, and Undo takes both back. | `test-mc-auto.js` |
+| 8 | One Undo tap over several saved sessions counted as several and paused auto-finish. | One tap is one Undo. | `test-mc-auto.js` |
+| 9 | Saving an older session lost the sets of any lift trained since. | `MC_LOG.sessionOn()`. | `test-mc-auto.js` |
+| 10 | Weeks holding a clock change started an hour off. | Calendar arithmetic. | `test-mc-normal.js` |
+| 11 | A heavy week's load was suggested, and pre-filled, for a set of 15. | Each set stores its scheme (`sc`); `likeSessions()` and `lastLike()` compare like with like. | `test-mc-suggest.js` |
+| 12 | Rest-day switches dropped a workout, left a day empty, or did nothing in a phased block. | `setRest()` moves them, per week (`weekRest`). | `test-mc-program-progress.js` |
+| 13 | A reordered workout in mm, hv or ff was ticked on the day it was written for, so Home still owed it. | `dayOfAuthored()`. | `test-mc-program-day.js` |
+| 14 | High-Volume's landing numbered weeks 2-4 by week 1's rest days. | `dayFor()`. | `test-mc-program-progress.js` |
+| 15 | A lift page never banked the conditioning day owed before it: it read the raw schedule, which names no open days. | `defFromSchedule()`. | `test-mc-program-day.js` |
+| 16 | Home stayed on a rest day until tapped. | `pastRest()`, derived on read. | `test-mc-program-progress.js` |
+| 17 | Three sets over the old best counted as three PRs. | `MC_LOG.prLifts()`. | `test-mc-normal.js` |
+| 18 | The Sunday check-in counted UTC days over 7 x 24 hours. | New York days, Monday to Sunday (`week.mjs`). **Needs a `weekly-checkin` redeploy.** | `test-mc-push-route.js` |
+| 19 | An app update reloaded a running conditioning workout on all 11 pages (#554). | A page answers `MC_SESSION_LIVE()`; `mc-sw-update.js` and `mc-sync.js` wait for it. | `test-mc-cond-update-hold.js` |
+
+## Rules to know before touching this
+
+- A set entry may carry `sc`, the prescription text it was logged under.
+  Compare it through `MC_LOG.schemeKey()`. A session without one (before this
+  PR) still matches any scheme.
+- A lift keeps its newest five sessions plus the newest of each other scheme,
+  eight at most (`MC_LOG.keepSessions()`). Never cap that list with `slice`.
+- Never read `rec.rest` for a week: ask `restForWeek()`. Never turn a page's
+  slot into a day number by arithmetic: ask `dayFor()` or `dayOfAuthored()`.
+- A page that runs its own clock defines `window.MC_SESSION_LIVE()`, true from
+  the first start until it is reset. Where progress is saved between visits,
+  old progress alone must not count, or the page would never update. It also sets
+  `MC_SESSION_KEEPS` (`'all'` or `'steps'`) if a reload brings anything back:
+  the update banner uses it to ask before a reload, and to say what it costs.
+- `currentDayFrom()` may be past the stored `cursor`, because rest passes on
+  read. Code that asks "did finishing day N move the place" compares `cursor`.
+
+## Known and left
+
+- In a themed block the feature lifts change scheme every week, so most show no
+  suggested load until a scheme comes round again. That is the decision above.
+- Dumbbell volume counts one hand, and bodyweight sets add nothing to volume.
+- Readiness reads each muscle's latest session only.
+- `weeklyStats()` stays a trailing 7 days: only the macro calculator's activity
+  level reads it.
+- Reordering a week after finishing part of it can still relabel a finished
+  day. Moving a rest day cannot.
+- `ops_state`'s program day (`phase22`) reads the stored cursor, so it can say
+  a rest day after Home has moved on.
+
+## Not tested
+
+- iOS Safari; two real phones; the deployed `weekly-checkin`.

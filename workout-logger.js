@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 114
      mc-setlog.js @ line 377
-     mc-session.js @ line 4080
-     mc-classify.js @ line 4740
-     mc-suggest.js @ line 4876
-     mc-chart.js @ line 5505
-     mc-exercise-trends.js @ line 5792
-     mc-cues-data.js @ line 6134
-     mc-cues.js @ line 6284
-     mc-rep-progress.js @ line 6374
-     mc-superset-hop.js @ line 6521
+     mc-session.js @ line 4103
+     mc-classify.js @ line 4763
+     mc-suggest.js @ line 4899
+     mc-chart.js @ line 5568
+     mc-exercise-trends.js @ line 5855
+     mc-cues-data.js @ line 6198
+     mc-cues.js @ line 6348
+     mc-rep-progress.js @ line 6438
+     mc-superset-hop.js @ line 6585
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -634,7 +634,7 @@ try {
           var mid = { d: r.d, sets: {}, ts: r.ts || Date.now() };
           mid.sets[r.sn] = r.entry;
           s[r.k].splice(pos, 0, mid);
-          s[r.k] = s[r.k].slice(0, 5);
+          s[r.k] = keepSessions(s[r.k]);
           return;
         }
       }
@@ -649,7 +649,7 @@ try {
         // upgrade, and it is finer than a day. See mc-sync.js's mergeSetlog().
         sess = { d: r.d, sets: {}, ts: Date.now() };
         s[r.k].unshift(sess);
-        s[r.k] = s[r.k].slice(0, 5);
+        s[r.k] = keepSessions(s[r.k]);
       }
       sess.sets[r.sn] = r.entry;
     });
@@ -721,7 +721,7 @@ try {
     return Promise.resolve();
   }
 
-  function save(exId, sn, w, r, rpe, name, from, pr) {
+  function save(exId, sn, w, r, rpe, name, from, pr, scheme) {
     var k = ek(exId), d = dayStamp();
     var entry = { w: w, r: r };
     if (rpe) entry.rpe = rpe;          // optional — older readers ignore it
@@ -735,6 +735,7 @@ try {
     // {d, sets, ts} but copies a set entry whole, so this survives a merge,
     // the cross-tab replay and the locked write with no change to any of them.
     if (name) entry.n = name;
+    if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
@@ -953,6 +954,28 @@ try {
       else out.sets[r.sn] = r.entry;
     });
     return out;
+  }
+  function keepSessions(list) {
+    var L = _mcLog();
+    return (L && L.keepSessions) ? L.keepSessions(list) : list.slice(0, 5);
+  }
+  // The prescription a set is logged under, from the chip mc-suggest.js judges.
+  function schemeOf(card) {
+    var se = card.querySelector('.ex-sets, [data-field="sets"], .lift-meta');
+    return se ? se.textContent.trim().slice(0, 40) : '';
+  }
+  // Set `sn` from the last time this lift was done at today's sets and reps:
+  // what the boxes pre-fill. A session with no scheme on record counts, as it
+  // always has. No match means empty boxes, not a heavy week's load.
+  function lastLike(exId, sn, scheme) {
+    var L = _mcLog(), sess = lsess(exId);
+    if (!sess || sess.d === dayStamp() || !scheme || !L || !L.schemeKey) return lset(exId, sn);
+    var want = L.schemeKey(scheme), hist = st()[ek(exId)] || [];
+    for (var i = 0; i < hist.length; i++) {
+      var got = L.sessionScheme(hist[i]);
+      if (!got || got === want) return (hist[i].sets && hist[i].sets[String(sn)]) || null;
+    }
+    return null;
   }
   function lset(exId, sn) {
     var sess = lsess(exId);
@@ -1944,7 +1967,7 @@ try {
   }
   function weekTag() {
     var D = window.MC_PROGRAM_DAY, cur = null;
-    try { cur = D && D.current && D.current(); } catch (e) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e) {}
     if (cur && cur.prog && cur.week) return cur.prog + '|' + cur.week;
     var w = pageWeek();
     return w ? 'page:' + PID + '|' + w : '';
@@ -1952,7 +1975,7 @@ try {
   function deloadNow() {
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
     var cur = null;
-    try { cur = D && D.current && D.current(); } catch (e2) {}
+    try { cur = D && (D.currentWeek || D.current)(); } catch (e2) {}
     // NOT cached while the answer is unknowable. mc-pm-data.js used to reach
     // three of these five pages only through an async injection, so the first
     // build ran before the record existed — and caching that "no" made a
@@ -2248,7 +2271,7 @@ try {
     var usageFirst = !sessionStarted();
     var usageIn = [w, rEl].filter(Boolean);
     var usageGhost = usageIn.length > 0 && usageIn.every(function (inp) { return !!inp.dataset.ghost; });
-    save(exId, sn, wVal, rVal, rpeVal, displayNameOf(card), swapFromOf(card), pr);
+    save(exId, sn, wVal, rVal, rpeVal, displayNameOf(card), swapFromOf(card), pr, schemeOf(card));
     usageRecord(usageFirst, usageGhost);
     // Now committed for real — checking always solidifies a ghosted
     // suggestion (typing is not required), and the pending draft is
@@ -2772,9 +2795,9 @@ try {
     // placeholder text ("lb" / "reps" when nothing else fills it) already
     // does the labeling job the header row was duplicating — "the inputs'
     // own placeholders, which is where a mobile form puts them anyway."
-    var html = '';
+    var html = '', scheme = schemeOf(card);
     for (var i = 0; i < total; i++) {
-      var sn = i + 1, last = lset(exId, sn);
+      var sn = i + 1, last = lastLike(exId, sn, scheme);
       var dropIdx = i - n;                          // ≥0 ⇒ this is a drop row
       var isDropRow = drop.is && dropIdx >= 0;
       var dropTarget = isDropRow ? drop.drops[dropIdx] : '';
@@ -2950,7 +2973,7 @@ try {
         var next = (cur === btn.dataset.rpe) ? '' : btn.dataset.rpe;
         var lastRow = card.querySelector('#mclr-' + cid + '-' + total);
         var w = lastRow && lastRow.querySelector('.mcl-w');
-        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, displayNameOf(card), swapFromOf(card));
+        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, displayNameOf(card), swapFromOf(card), null, schemeOf(card));
         paintEffort(card, exId);
         updateHist(card, exId);
       });
@@ -3941,7 +3964,7 @@ try {
           if (!sess || sess.d !== d) {
             sess = { d: d, sets: {}, ts: Date.now() };   // EN-10, see above
             s[k].unshift(sess);
-            s[k] = s[k].slice(0, 5);
+            s[k] = keepSessions(s[k]);
           }
           if (sess.sets[sn] != null) return;   // local always wins
           sess.sets[sn] = {
@@ -4926,17 +4949,18 @@ try {
   // readable by other engines (recap, quick-pump, future deload insertion).
   // `name` (command-center-roadmap.md PR 2) lets the lift history sheet find
   // a lift's next load by its name on a page with no card to derive a key from.
-  function writeTarget(exId, s, name) {
+  function writeTarget(exId, s, name, scheme) {
     try {
       var all = JSON.parse(localStorage.getItem(PK) || '{}') || {};
       var k = historyKey(exId);
       var prev = all[k];
       var r = Array.isArray(s.r) ? s.r : undefined;
       var n = name ? String(name).trim() : (prev && prev.n);
-      if (prev && prev.w === s.w && prev.status === s.status && prev.n === n &&
+      if (prev && prev.w === s.w && prev.status === s.status && prev.n === n && (prev.sc || '') === (scheme || '') &&
           JSON.stringify(prev.r) === JSON.stringify(r)) return;
       all[k] = { w: s.w, status: s.status, why: s.why, ts: Date.now() };
       if (n) all[k].n = n;
+      if (scheme) all[k].sc = scheme;
       if (r) all[k].r = r;
       ((window.MC_LOG&&MC_LOG.writeStore)?MC_LOG.writeStore(PK,JSON.stringify(all)):localStorage.setItem(PK,JSON.stringify(all)));
     } catch (e) {}
@@ -5176,6 +5200,17 @@ try {
     var real = done.filter(function (s) { return !isDeloadSession(s); });
     return real.length ? real : done;
   }
+  // Only sessions done at these sets and reps. A block that goes 8/6/5/5/4,
+  // then 15/12/10/8/6, then 5x20 judged last week's heavy sets against this
+  // week's targets and offered an 85 lb single's load for a set of 15 (owner
+  // decision, value-stream-roadmap.md). A session with no scheme on record
+  // still counts.
+  function likeSessions(exId, setsStr) {
+    var L = (typeof window !== 'undefined') && window.MC_LOG, all = completedSessions(exId);
+    var want = L && L.schemeKey ? L.schemeKey(setsStr) : '';
+    if (!want) return all;
+    return all.filter(function (s) { var k = L.sessionScheme(s); return !k || k === want; });
+  }
   function isDeloadSession(s) {
     if (!s || !s.sets || typeof s.sets !== 'object') return false;
     return Object.keys(s.sets).some(function (k) { return s.sets[k] && s.sets[k].dl; });
@@ -5260,7 +5295,7 @@ try {
     // mid-workout off its own half-finished data. No history means no
     // suggestion; that is what "no history -> no hint" in this file's own
     // header has always said.
-    var sessions = completedSessions(exId);
+    var sessions = likeSessions(exId, setsStr);
     if (!sessions.length) return null;
     var cls = classifySession(sessions[0], setsStr);
     if (!cls) return null;
@@ -5315,19 +5350,45 @@ try {
     var C = _cls();
     // Plate-Loaded moves in the same small increments (audit EN-11).
     var step = (C && C.isLeverageAssisted(eq)) ? 2.5 : 5;
-    return Math.round((base * 0.9) / step) * step;
+    var w = Math.round((base * 0.9) / step) * step;
+    // Rounding must not undo the deload: 25 lb came back as 25, under a chip
+    // that says "Deload applied". The next step down is the honest
+    // answer, unless it cuts more than a quarter (10 lb dumbbells to 5): then
+    // null, and the lift stays flagged as a plateau with its load unchanged.
+    if (w >= base) w = (Math.ceil(base / step) - 1) * step;
+    return w >= base * 0.75 ? w : null;
+  }
+
+  // Did `cur` do more than `prev`? A heavier top set, or the same top set
+  // with more reps in total. Climbing 8, 9, 10 inside "8-12" is the plan
+  // working, though every one of those sessions grades 'repeat'.
+  function improvedOn(cur, prev) {
+    function read(sess) {
+      var top = 0, reps = 0;
+      Object.keys((sess && sess.sets) || {}).forEach(function (k) {
+        var s = sess.sets[k] || {}, r = repsOf(s.r);
+        top = Math.max(top, usableWeight(s.w));
+        if (!isNaN(r)) reps += r;
+      });
+      return { top: top, reps: reps };
+    }
+    var a = read(cur), b = read(prev);
+    return a.top > b.top || (a.top === b.top && a.reps > b.reps);
   }
 
   function detectPlateau(exId, setsStr) {
-    var sessions = completedSessions(exId);
+    var sessions = likeSessions(exId, setsStr);
     if (sessions.length < PLATEAU_STREAK) return null;
 
     var streak = 0;
     for (var i = 0; i < sessions.length; i++) {
       var cls = classifySession(sessions[i], setsStr);
-      if (cls && (cls.status === 'hold' || cls.status === 'repeat')) streak++;
-      else break;
+      if (!cls || (cls.status !== 'hold' && cls.status !== 'repeat')) break;
+      streak++;
     }
+    // The stall reaches back only to the oldest session the newest one has
+    // not beaten: climbing 8, 9, 10, 11 is no stall, 6, 8, 6 is.
+    while (streak > 1 && improvedOn(sessions[0], sessions[streak - 1])) streak--;
     if (streak >= DELOAD_STREAK) {
       return { level: 'deload', streak: streak, why: streak + ' sessions without progress — consider a deload (~10% off) next time' };
     }
@@ -5377,11 +5438,13 @@ try {
       // (which is all a plain 'hold'/'repeat' suggestion would carry forward).
       var plateau = detectPlateau(exId, setsStr);
       var target = s;
-      if (plateau && plateau.level === 'deload') {
+      var lighter = plateau && plateau.level === 'deload' ? deloadWeight(s.base, nmStr) : null;
+      if (plateau && plateau.level === 'deload' && !lighter) plateau = { level: 'plateau', streak: plateau.streak, why: plateau.streak + ' sessions without progress' };
+      if (lighter) {
         // A deload is a lighter load, not a rep chase: no rep goals ride it.
-        target = { w: deloadWeight(s.base, nmStr), base: s.base, status: 'deload', why: plateau.why };
+        target = { w: lighter, base: s.base, status: 'deload', why: plateau.why };
       }
-      writeTarget(exId, target, nmStr);
+      writeTarget(exId, target, nmStr, setsStr.slice(0, 40));
 
       if (plateau) {
         var flag = document.createElement('span');
@@ -6088,6 +6151,7 @@ try {
     var reps = nx && Array.isArray(nx.r) && nx.r.length && nx.r.every(function (v) { return v === nx.r[0]; }) ? nx.r[0] : null;
     out += '<div class="mct-fact"><span>Next suggested load</span><b>' +
       (nx ? escH(nx.w) + ' lb' + (reps ? ' × ' + reps : '') : 'none yet') + '</b></div>';
+    if (nx && nx.sc) out += '<p class="mct-why">When it is prescribed as ' + escH(nx.sc) + '.</p>';
     out += nx && nx.why ? '<p class="mct-why">' + escH(nx.why) + '</p>'
       : (nx ? '' : '<p class="mct-why">A suggestion appears once this lift is logged in a workout and opened again.</p>');
     var b = bestSet(series);

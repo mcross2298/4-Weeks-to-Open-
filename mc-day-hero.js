@@ -128,7 +128,7 @@
 
     // The Weekly Layout Standard distinguishes an Active Rest day from a full
     // Rest day; the last rest position of a week is the full-rest one.
-    var restPositions = rec.rest || [];
+    var restPositions = P.restForWeek(rec, info.week);
     var isFullRest = restPositions.length ? (info.position === restPositions[restPositions.length - 1]) : true;
     var accent = isFullRest ? FULL_REST : ACTIVE_REST;
     var title = isFullRest ? 'Rest Day' : 'Active Rest Day';

@@ -29,7 +29,8 @@
     var d = new Date(ms);
     d.setHours(0, 0, 0, 0);
     var back = (d.getDay() + 6) % 7;
-    return d.getTime() - back * DAY;
+    d.setDate(d.getDate() - back);
+    return d.getTime();
   }
 
   function summary(rec, now) {
@@ -43,14 +44,14 @@
       trainTotal++;
       if (rec.completed && rec.completed[String(d)]) trainDone++;
     }
-    var mon = mondayOf(now), thisWeek = 0, lastWeek = 0;
+    var mon = mondayOf(now), prevMon = mondayOf(mon - DAY), thisWeek = 0, lastWeek = 0;
     var c = rec.completed || {};
     for (var k in c) {
       if (!Object.prototype.hasOwnProperty.call(c, k)) continue;
       var ts = c[k] && c[k].ts;
       if (!ts) continue;
       if (ts >= mon && ts <= now) thisWeek++;
-      else if (ts >= mon - 7 * DAY && ts <= now - 7 * DAY) lastWeek++;
+      else if (ts >= prevMon && ts <= now - 7 * DAY) lastWeek++;
     }
     return {
       week: p.weekOf(rec, day), weeks: rec.weeks, day: day, total: total,

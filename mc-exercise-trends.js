@@ -297,6 +297,7 @@
     var reps = nx && Array.isArray(nx.r) && nx.r.length && nx.r.every(function (v) { return v === nx.r[0]; }) ? nx.r[0] : null;
     out += '<div class="mct-fact"><span>Next suggested load</span><b>' +
       (nx ? escH(nx.w) + ' lb' + (reps ? ' × ' + reps : '') : 'none yet') + '</b></div>';
+    if (nx && nx.sc) out += '<p class="mct-why">When it is prescribed as ' + escH(nx.sc) + '.</p>';
     out += nx && nx.why ? '<p class="mct-why">' + escH(nx.why) + '</p>'
       : (nx ? '' : '<p class="mct-why">A suggestion appears once this lift is logged in a workout and opened again.</p>');
     var b = bestSet(series);

@@ -79,7 +79,11 @@
     def = def || {};
     rec = rec || {};
     var order = rec.order && rec.order.length ? rec.order : (def.order || []);
-    var rest = rec.rest && rec.rest.length ? rec.rest : (def.rest || DEFAULT_REST);
+    // The program says how many rest days a week has; the athlete says which
+    // days they are (weekRest). A stored pattern of another length, which the
+    // old free switches allowed, dropped a workout or left a day with none.
+    var rest = def.rest || (rec.rest && rec.rest.length ? rec.rest : DEFAULT_REST);
+    if (def.rest && rec.rest && rec.rest.length === def.rest.length) rest = rec.rest;
     var perWeek = intOr(rec.perWeek, intOr(def.perWeek, DEFAULT_PER_WEEK));
     return {
       startedAt: rec.startedAt || null,
@@ -121,8 +125,10 @@
         return w >= 1 && w <= intOr(rec.weeks, intOr(def.weeks, 1));
       }),
       weekOrder: rec.weekOrder || {},
+      weekRest: rec.weekRest || {},
       completed: rec.completed || {},
       cursor: rec.cursor != null ? intOr(rec.cursor, null) : null,
+      cursorAt: intOr(rec.cursorAt, 0) || undefined,   // when the athlete chose the day themselves
       ts: intOr(rec.ts, 0)
     };
   }
@@ -171,6 +177,10 @@
   // declares one, else the program's flat pattern. Every rest-aware read goes
   // through here so a phase-varying block cannot be half-supported.
   function restForWeek(rec, week) {
+    var own = rec.weekRest && rec.weekRest[String(week)], authored = authoredRest(rec, week);
+    return own && own.length === authored.length ? own : authored;
+  }
+  function authoredRest(rec, week) {
     var ph = phaseForWeek(rec, week);
     return (ph && ph.rest && ph.rest.length) ? ph.rest : rec.rest;
   }
@@ -218,6 +228,25 @@
     return order[rank] != null ? order[rank] : null;
   }
 
+  // The day of `week` that holds a workout, or null: workoutFor() backwards.
+  function dayFor(rec, week, workoutId) {
+    var first = (week - 1) * rec.perWeek + 1;
+    for (var d = first; d < first + rec.perWeek; d++) {
+      if (workoutId != null && workoutFor(rec, d) === workoutId) return d;
+    }
+    return null;
+  }
+  // A program page knows the slot a workout was WRITTEN in. After a reorder or
+  // a moved rest day the athlete's week holds it somewhere else, and the slot
+  // number would tick another workout's day.
+  function dayOfAuthored(rec, def, week, position) {
+    var asWritten = (week - 1) * rec.perWeek + position;
+    var plain = normalize({}, def);
+    var id = plain.perWeek === rec.perWeek ? workoutFor(plain, asWritten) : null;
+    if (id == null || workoutFor(rec, asWritten) === id) return asWritten;
+    return dayFor(rec, week, id) || asWritten;
+  }
+
   function completionOf(rec, day) {
     return (rec.completed && rec.completed[String(day)]) || null;
   }
@@ -263,9 +292,28 @@
     var rec = (def && def.__rec) ? def.__rec : get(progId, def);
     return currentDayFrom(rec);
   }
-  function currentDayFrom(rec) {
-    if (rec.cursor && rec.cursor >= 1 && rec.cursor <= totalDays(rec)) return rec.cursor;
+  function currentDayFrom(rec, now) {
+    if (rec.cursor && rec.cursor >= 1 && rec.cursor <= totalDays(rec)) return pastRest(rec, rec.cursor, now);
     return firstIncompleteFrom(rec);
+  }
+  // A rest day lasts one calendar day (owner decision, value-stream-roadmap.md):
+  // finish on Friday with two rest days next, and Monday opens on the next
+  // workout. Only rest is ever passed. Derived on read, never stored, so
+  // looking at Home changes nothing.
+  function pastRest(rec, day, now) {
+    if (!isRest(rec, day)) return day;
+    var from = rec.cursorAt || 0, over = 0;
+    if (!from) {
+      for (var k in rec.completed) from = Math.max(from, (rec.completed[k] && rec.completed[k].ts) || 0);
+      over = 1;                               // the first rest day is the day AFTER the workout
+    }
+    if (!from) return day;
+    var a = new Date(from), b = new Date(now == null ? Date.now() : now);
+    var left = Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) -
+      Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5) - over;
+    var total = totalDays(rec), d = day;
+    while (left > 0 && d < total && isRest(rec, d)) { d++; left--; }
+    return isComplete(rec, d) ? cursorAfter(rec, d) : d;
   }
   function firstIncompleteFrom(rec) {
     var total = totalDays(rec);
@@ -281,6 +329,21 @@
   function nextDayFrom(rec, day) {
     var total = totalDays(rec);
     return day < total ? day + 1 : null;
+  }
+
+  // Where the cursor goes once `day` is done: the next day, passing over days
+  // already finished and rest days already trained past. Finishing a missed
+  // day 2 after days 3 and 4 used to send Home back to the finished day 3.
+  function cursorAfter(rec, day) {
+    var total = totalDays(rec), d = day + 1;
+    while (d <= total) {
+      if (isComplete(rec, d)) { d++; continue; }
+      if (!isRest(rec, d)) return d;
+      var t = nextTrainingFrom(rec, d);
+      if (t == null || !isComplete(rec, t)) return d;
+      d = t;
+    }
+    return day >= total ? day : firstIncompleteFrom(rec);
   }
 
   // The next TRAINING day at or after `day` — what a rest hero peeks at.
@@ -311,8 +374,8 @@
       workoutId: meta.workoutId || workoutFor(rec, day),
       logId: meta.logId || null
     };
-    var next = nextDayFrom(rec, day);
-    rec.cursor = next != null ? next : day;
+    rec.cursor = cursorAfter(rec, day);
+    delete rec.cursorAt;
     return save(progId, rec);
   }
 
@@ -322,7 +385,7 @@
   function uncomplete(progId, day, rewind, def) {
     var rec = get(progId, def);
     delete rec.completed[String(day)];
-    if (rewind) rec.cursor = day;
+    if (rewind) { rec.cursor = day; delete rec.cursorAt; }
     return save(progId, rec);
   }
 
@@ -333,6 +396,7 @@
     if (day < 1) day = 1;
     if (total && day > total) day = total;
     rec.cursor = day;
+    rec.cursorAt = Date.now();
     return save(progId, rec);
   }
 
@@ -352,22 +416,41 @@
     return save(progId, rec);
   }
 
-  // Which week positions are rest. Adjusting this changes the split frequency
-  // without touching the program template — same immutable-template principle
-  // mc-schedule.js follows.
-  function setRest(progId, positions, def) {
-    var rec = get(progId, def);
-    var perWeek = rec.perWeek;
-    var clean = [], seen = {};
+  function restVaries(rec) {
+    for (var w = 2; w <= rec.weeks; w++) if (authoredRest(rec, w).join() !== authoredRest(rec, 1).join()) return true;
+    return false;
+  }
+
+  // Which days of a week are rest. The number stays the program's own (owner
+  // decision, value-stream-roadmap.md), so no workout is dropped and no day is
+  // left empty. From `week` on where every week rests on the same days; that
+  // week alone where the program varies them. A week already trained keeps its
+  // days, and a move that would relabel a finished day of THIS week is refused:
+  // the record comes back unchanged.
+  function setRest(progId, positions, def, week) {
+    var rec = get(progId, def), clean = [];
     (positions || []).forEach(function (p) {
       p = intOr(p, 0);
-      if (p >= 1 && p <= perWeek && !seen[p]) { seen[p] = 1; clean.push(p); }
+      if (p >= 1 && p <= rec.perWeek && clean.indexOf(p) < 0) clean.push(p);
     });
     clean.sort(function (a, b) { return a - b; });
-    // Never leave a week with no training slots — that would make the whole
-    // block unreachable and there is no UI path back out of it.
-    if (clean.length >= perWeek) return rec;
-    rec.rest = clean;
+    week = week || weekOf(rec, currentDayFrom(rec));
+    if (clean.length !== authoredRest(rec, week).length) return rec;
+    function put(w) {
+      var first = (w - 1) * rec.perWeek + 1, was = [], old = rec.weekRest[String(w)], d;
+      for (d = first; d < first + rec.perWeek; d++) was.push(workoutFor(rec, d));
+      if (clean.join() === authoredRest(rec, w).join()) delete rec.weekRest[String(w)];
+      else rec.weekRest[String(w)] = clean.slice();
+      for (d = first; d < first + rec.perWeek; d++) {
+        if (isComplete(rec, d) && workoutFor(rec, d) !== was[d - first]) {
+          if (old) rec.weekRest[String(w)] = old; else delete rec.weekRest[String(w)];
+          return false;
+        }
+      }
+      return true;
+    }
+    if (!put(week)) return rec;
+    if (!restVaries(rec)) for (var w = week + 1; w <= rec.weeks; w++) put(w);
     return save(progId, rec);
   }
 
@@ -395,14 +478,15 @@
       if (c.ts > latest) latest = c.ts;
       if (weekOf(rec, intOr(k, 0)) === wk) thisWeek++;
     }
-    var trainPerWeek = rec.perWeek - rec.rest.length;
+    var trainPerWeek = rec.perWeek - restForWeek(rec, wk).length, all = 0;
+    for (var w = 1; w <= rec.weeks; w++) all += rec.perWeek - restForWeek(rec, w).length;
     return {
       daysSinceLast: latest ? Math.floor((Date.now() - latest) / 86400000) : null,
       lastTs: latest || null,
       completedThisWeek: thisWeek,
       trainingDaysPerWeek: trainPerWeek,
       completedTotal: total,
-      totalTrainingDays: trainPerWeek * rec.weeks
+      totalTrainingDays: all
     };
   }
 
@@ -618,6 +702,9 @@
     orderForWeek: orderForWeek,
     phaseForWeek: phaseForWeek,
     restForWeek: restForWeek,
+    dayFor: dayFor,
+    dayOfAuthored: dayOfAuthored,
+    restVaries: restVaries,
     dayInfo: dayInfo,
     dayInfoFrom: dayInfoFrom,
     week: week,

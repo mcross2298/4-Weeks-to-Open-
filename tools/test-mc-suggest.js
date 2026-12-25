@@ -228,6 +228,46 @@ check('S4 ghost after a load step is the bottom of the range',
 check('S4 no goal, no ghost',
   J(suggest.repGhosts(s10, suggest.repGoals(s10, '12,10,8', 'repeat'), 'repeat')), J([null, null, null]));
 
+// ---- value-stream-roadmap.md: a stall is a run the newest session has not beaten ----
+var run = function (id, rows) {
+  setlogData['test-page|' + id] = rows.map(function (r, i) {
+    return session('Feb ' + (20 - i), { 1: loggedSet(r[0], r[1]), 2: loggedSet(r[0], r[1]) });
+  });
+  return suggest.detectPlateau(id, '2×8-12');
+};
+check('VS reps climbing 8, 9, 10, 11 at one load is not a plateau', run('vs1', [[50, 11], [50, 10], [50, 9], [50, 8]]), null);
+check('VS load climbing short of the target is not a plateau', run('vs2', [[70, 9], [65, 9], [60, 9], [55, 9]]), null);
+var flat = run('vs3', [[50, 9], [50, 9], [50, 9], [50, 8]]);
+check('VS three equal sessions after a gain are a plateau of 3', flat && flat.level + flat.streak, 'plateau3');
+var stuck = run('vs4', [[50, 9], [50, 9], [50, 9], [50, 9]]);
+check('VS four equal sessions still deload', stuck && stuck.level, 'deload');
+check('VS a deload is lighter than the load (25 lb dumbbells -> 20)', suggest.deloadWeight(25, 'DB Curl'), 20);
+check('VS no lighter step within a quarter: no deload (10 lb)', suggest.deloadWeight(10, 'DB Lateral Raise'), null);
+
+// ---- themed weeks: judged only against the same sets and reps -------------
+(function () {
+  const L = {}; const keep = global.window;
+  const vm = require('vm'), fs = require('fs');
+  const sb = { window: {}, localStorage: global.localStorage, document: undefined, console };
+  vm.createContext(sb); vm.runInContext(fs.readFileSync(path.resolve(__dirname, '../mc-log-read.js'), 'utf8'), sb);
+  global.window = { MC_LOG: sb.window.MC_LOG };
+  const s = (d, w, reps, sc) => ({ d, sets: Object.fromEntries(reps.map((r, i) => [i + 1, { w, r, sc }])) });
+  const LOW = '8, 6, 5, 5, 4', PYR = '15, 12, 10, 8, 6';
+  setlogData['test-page|theme'] = [s('2026-02-08', 85, [8, 6, 5, 5, 4], LOW)];
+  check('VS a scheme never done has no suggested load', suggest.suggestFor('theme', 'DB Bench', PYR), null);
+  setlogData['test-page|theme'] = [s('2026-02-08', 85, [8, 6, 5, 5, 4], LOW), s('2026-02-01', 55, [15, 12, 10, 8, 6], PYR)];
+  check('VS it builds on the last time at that scheme, not on last week', suggest.suggestFor('theme', 'DB Bench', PYR).base, 55);
+  check('VS dash and spacing are not another scheme', suggest.suggestFor('theme', 'DB Bench', '15,12, 10,8,6').base, 55);
+  setlogData['test-page|theme'] = [s('2026-02-08', 85, [8, 6, 5, 5, 4])];
+  check('VS a session from before schemes were recorded still counts', suggest.suggestFor('theme', 'DB Bench', LOW).base, 85);
+  setlogData['test-page|theme'] = [s('2026-02-22', 40, [9, 9], '2×20'), s('2026-02-15', 50, [9, 9], '2×12'), s('2026-02-08', 60, [9, 9], '2×10')];
+  check('VS different schemes week to week are not a plateau', suggest.detectPlateau('theme', '2×20'), null);
+  const K = global.window.MC_LOG.keepSessions, days = ['A', 'B', 'C', 'D', 'E', 'F', 'A', 'B'].map((x, i) => s('2026-02-' + (28 - i), 50, [5], x));
+  check('VS the newest of each scheme is kept past five', K(days).length, 6);
+  check('VS one scheme still keeps five', K(days.map(x => s(x.d, 50, [5], 'A'))).length, 5);
+  global.window = keep;
+})();
+
 // ---- deloadWeight (Phase 2.1: auto-deload) ----
 check('deloadWeight: -10% off 200 lb barbell rounds to nearest 5 lb', suggest.deloadWeight(200, 'Barbell Squat'), 180);
 check('deloadWeight: -10% off 135 lb barbell rounds to nearest 5 lb', suggest.deloadWeight(135, 'Barbell Row'), 120);
