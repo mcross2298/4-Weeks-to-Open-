@@ -68,7 +68,7 @@ ok('a single-week block has no earlier week to compare against -> may NOT deload
 const hv = G.buildHV();
 const mm = G.buildMM();
 
-ok('High-Volume Training Template: escalates by its own design (146→196→210→238), verified from the real source, not assumed',
+ok('High-Volume Training Template: peaks in its last week, verified from the real source, not assumed',
    hv.weeks === 4 && hv.perWeek === 7);
 ok('…so it gets NO deload week — the last week is its own heaviest, calling that "lighter" would be the guess this feature exists to avoid',
    hv.deloadWeeks.length === 0, 'got ' + JSON.stringify(hv.deloadWeeks));
@@ -96,8 +96,10 @@ function weekVolumesFromPhases(rec) {
 }
 var hvVolumes = weekVolumesFromPhases(hv);
 var mmVolumes = weekVolumesFromPhases(mm);
-ok('HV\'s own generated day data reproduces the escalating shape (sanity check on the fixture, not a hardcoded number)',
-   hvVolumes.length === 4 && hvVolumes[3] > hvVolumes[2] && hvVolumes[2] > hvVolumes[1] && hvVolumes[1] > hvVolumes[0],
+// Week 3 sits below week 2 since the owner's 75-minute target
+// (high-volume-revision-roadmap.md); the last week is still the most sets.
+ok('HV\'s own generated day data peaks in the last week and never drops below week 1 (sanity check on the fixture, not a hardcoded number)',
+   hvVolumes.length === 4 && hvVolumes[3] === Math.max.apply(null, hvVolumes) && hvVolumes[0] === Math.min.apply(null, hvVolumes),
    'got ' + JSON.stringify(hvVolumes));
 ok('re-deriving deload eligibility from HV\'s own generated data agrees with the record it produced',
    G.lastWeekMayDeload(hvVolumes) === (hv.deloadWeeks.length > 0));

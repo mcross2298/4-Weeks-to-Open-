@@ -443,6 +443,10 @@ jobs:
         # and the six pages match the frozen original everywhere else.
         # kitchen-sink-revision-roadmap.md.
         run: node tools/test-ks-splits-data.js
+      - name: High-Volume holds the approved revision
+        # Fixes in both versions, updates in Revised only, and no workout over
+        # 90 estimated minutes. high-volume-revision-roadmap.md.
+        run: node tools/test-hv-data.js
 
       - name: Single rest-timer check (no orphan/duplicate/missing implementation — audit G5.0)
         # 27 pages once carried a dead second rest timer that never ran; 7 more

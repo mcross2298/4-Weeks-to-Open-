@@ -695,7 +695,7 @@
             "title": "Chest & Biceps",
             "icon": "🏋️",
             "tags": [
-              "3 Pyramids · 4 Supersets · 120 sec Rest"
+              "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
             "sets": 41,
@@ -710,10 +710,10 @@
             "title": "Shoulders & Triceps",
             "icon": "🎯",
             "tags": [
-              "3 Pyramids · 4 Supersets · 120 sec Rest"
+              "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 44,
+            "sets": 42,
             "muscles": [
               "shoulders",
               "triceps"
@@ -725,7 +725,7 @@
             "title": "Legs",
             "icon": "🦵",
             "tags": [
-              "3 Pyramids · 4 Supersets · 120 sec Rest"
+              "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
             "sets": 41,
@@ -740,10 +740,10 @@
             "title": "Back",
             "icon": "🔙",
             "tags": [
-              "3 Pyramids · 4 Supersets · 120 sec Rest"
+              "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 44,
+            "sets": 42,
             "muscles": [
               "back"
             ],
@@ -754,7 +754,7 @@
             "title": "Rear Delts & Traps",
             "icon": "🔺",
             "tags": [
-              "3 Pyramids · 4 Supersets · 120 sec Rest"
+              "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
             "sets": 41,
@@ -773,7 +773,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 45,
+            "sets": 38,
             "muscles": [
               "chest",
               "shoulders"
@@ -788,7 +788,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 45,
+            "sets": 38,
             "muscles": [
               "biceps",
               "triceps"
@@ -803,7 +803,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 45,
+            "sets": 38,
             "muscles": [
               "back",
               "shoulders"
@@ -818,7 +818,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 45,
+            "sets": 38,
             "muscles": [
               "legs"
             ],
@@ -832,7 +832,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 45,
+            "sets": 38,
             "muscles": [
               "back",
               "biceps",
@@ -847,11 +847,12 @@
             "title": "Full Body (Circuit Format)",
             "icon": "🔁",
             "tags": [
-              "Continuous Circuit · 45–60 sec Rest"
+              "Continuous Circuit · 2 min Rest Per Round"
             ],
             "ex": 8,
             "sets": 40,
             "muscles": [
+              "back",
               "chest",
               "legs",
               "shoulders"
@@ -863,7 +864,7 @@
             "title": "Core (Circuit Format)",
             "icon": "🎯",
             "tags": [
-              "Continuous Circuit · 45–60 sec Rest"
+              "Continuous Circuit · 2 min Rest Per Round"
             ],
             "ex": 8,
             "sets": 40,
@@ -877,7 +878,7 @@
             "title": "Calves & Forearms",
             "icon": "🦶",
             "tags": [
-              "3 Pyramids · 1 Static · 2 Supersets · 45–60 sec Rest"
+              "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest"
             ],
             "ex": 8,
             "sets": 39,
@@ -893,11 +894,12 @@
             "title": "Full Body (Circuit Format)",
             "icon": "🔁",
             "tags": [
-              "Continuous Circuit · 45–60 sec Rest"
+              "Continuous Circuit · 2 min Rest Per Round"
             ],
             "ex": 8,
             "sets": 40,
             "muscles": [
+              "back",
               "chest",
               "legs",
               "shoulders"
@@ -909,7 +911,7 @@
             "title": "Core (Circuit Format)",
             "icon": "🎯",
             "tags": [
-              "Continuous Circuit · 45–60 sec Rest"
+              "Continuous Circuit · 2 min Rest Per Round"
             ],
             "ex": 8,
             "sets": 40,
@@ -923,7 +925,7 @@
             "title": "Calves & Forearms",
             "icon": "🦶",
             "tags": [
-              "3 Pyramids · 1 Static · 2 Supersets · 45–60 sec Rest"
+              "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest"
             ],
             "ex": 8,
             "sets": 39,
