@@ -1,68 +1,90 @@
-/* mc-program-version.js: the Original / Revised switch for one program
+/* mc-program-version.js: which version of a program this account trains
    (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md).
    --------------------------------------------------------------------------
-   Revised, the default, is a program with its owner-approved updates laid over
-   it. Original is the authored program with its errors fixed. Which cards
-   change is the program page's own business; this module only holds the choice.
+   Every athlete gets the current program, and nothing in the app says there is
+   another. The owner can train a program as it was first written, with its
+   errors fixed, from PM Mode > Program Versions. That choice is the owner's
+   alone: it changes no one else's program.
 
-     MC_PROGRAM_VERSION.isRevised('ss')
-     MC_PROGRAM_VERSION.mount(el, { prog, revised, original })   // the two notes
+   It is read only on a device that has confirmed the owner (the flag
+   program-manager.js keeps), so it works offline, and a choice an athlete made
+   while the switch was public (2026-12-26) no longer does anything.
 
-   Store: mc_program_version_v1 = { progId: 'original' | 'revised' }. */
+     MC_PROGRAM_VERSION.isRevised('ss')   // false only for the owner, on the original
+     MC_PROGRAM_VERSION.open()            // the owner's sheet
+
+   mc-engine.js carries its own isRevised(), because the Mike Cross workout
+   pages do not load this file. Store: mc_program_version_v1. */
 (function () {
   'use strict';
+  if (window.MC_PROGRAM_VERSION) return;
   var KEY = 'mc_program_version_v1';
+  var PROGRAMS = [
+    { id: 'mc', name: 'Mike Cross\' Favorite Splits' },
+    { id: 'ss', name: 'Strength & Supersets' }
+  ];
 
   function read() {
     try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
     catch (e) { return {}; }
   }
-  function isRevised(prog) { return read()[prog] !== 'original'; }
+  function owner() { try { return localStorage.getItem('mc_pm_owner_seen') === '1'; } catch (e) { return false; } }
+  function isRevised(prog) { return !owner() || read()[prog] !== 'original'; }
 
   var CSS =
-    '.ver-card{padding:18px 20px;background:var(--surface,var(--card-bg));border:1px solid var(--border,var(--border-dim));border-radius:12px;}' +
-    '.ver-title{margin:0;font-size:15px;font-weight:700;color:var(--text);}' +
-    '.ver-seg{display:flex;gap:8px;margin:12px 0;}' +
-    '.ver-opt{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--muted);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:500;cursor:pointer;}' +
-    '.ver-opt[aria-checked="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:rgba(var(--accent-rgb),0.1);font-weight:700;}' +
-    '.ver-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}' +
-    '.ver-note{margin:0;font-size:13px;line-height:1.5;color:var(--muted);}';
+    '.pver-name{margin:16px 0 8px;font-size:15px;font-weight:700;color:#ede7d9;}' +
+    '.pver-seg{display:flex;gap:8px;}' +
+    '.pver-opt{flex:1;min-height:48px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#ede7d9;font:inherit;font-size:15px;font-weight:500;cursor:pointer;}' +
+    '.pver-opt[aria-checked="true"]{border-color:#22d3ee;background:rgba(34,211,238,0.12);font-weight:700;}' +
+    '.pver-opt:focus-visible{outline:2px solid #22d3ee;outline-offset:2px;}' +
+    '.pver-note{margin:0;font-size:13px;line-height:1.5;color:#d9d3c8;}';
 
-  function mount(el, cfg) {
-    if (!el || !cfg || !cfg.prog) return;
-    if (!document.getElementById('mcVerCss')) {
-      var st = document.createElement('style'); st.id = 'mcVerCss'; st.textContent = CSS; document.head.appendChild(st);
+  function open() {
+    if (!owner() || document.getElementById('pverSheet')) return;
+    if (!document.getElementById('pverCss')) {
+      var st = document.createElement('style'); st.id = 'pverCss'; st.textContent = CSS; document.head.appendChild(st);
     }
-    el.innerHTML = '<section class="ver-card" aria-labelledby="verTitle"><h2 class="ver-title" id="verTitle">Program version</h2>' +
-      '<div class="ver-seg" role="radiogroup" aria-labelledby="verTitle">' +
-      '<button type="button" class="ver-opt" role="radio" data-ver="revised">Revised</button>' +
-      '<button type="button" class="ver-opt" role="radio" data-ver="original">Original</button></div>' +
-      '<p class="ver-note" role="status" aria-live="polite"></p></section>';
-    var opts = [].slice.call(el.querySelectorAll('.ver-opt')), note = el.querySelector('.ver-note');
+    // The PM tools hub's own shell; program-manager.js holds its styles.
+    var ov = document.createElement('div');
+    ov.id = 'pverSheet'; ov.className = 'mc-pm-hub-bd'; ov.setAttribute('data-mc-sheet', '');
+    ov.innerHTML = '<div class="mc-pm-hub" role="dialog" aria-label="Program versions">' +
+      '<div class="mc-pm-hub-hd"><div class="mc-pm-hub-ttl">Program versions</div>' +
+      '<button type="button" class="mc-pm-hub-x" style="width:48px;height:48px" aria-label="Close">✕</button></div>' +
+      '<p class="pver-note">Only you see this, and it only changes your own workouts. Everyone else trains the current version. Your logged sets stay either way.</p>' +
+      PROGRAMS.map(function (p) {
+        var name = p.name.replace(/&/g, '&amp;');
+        return '<div class="pver-name" id="pver-' + p.id + '">' + name + '</div>' +
+          '<div class="pver-seg" role="radiogroup" aria-labelledby="pver-' + p.id + '" data-prog="' + p.id + '">' +
+          '<button type="button" class="pver-opt" role="radio" data-ver="revised">Current</button>' +
+          '<button type="button" class="pver-opt" role="radio" data-ver="original">Original</button></div>';
+      }).join('') +
+      '<p class="pver-note" style="margin-top:16px">A change shows the next time you open a workout. Original workouts say so beside the week.</p></div>';
     function paint() {
-      var cur = isRevised(cfg.prog) ? 'revised' : 'original';
-      opts.forEach(function (b) {
-        var on = b.dataset.ver === cur;
+      [].forEach.call(ov.querySelectorAll('.pver-opt'), function (b) {
+        var on = b.dataset.ver === (isRevised(b.parentNode.dataset.prog) ? 'revised' : 'original');
         b.setAttribute('aria-checked', String(on));
         b.tabIndex = on ? 0 : -1;
       });
-      note.textContent = cfg[cur] + ' Your logged sets stay either way.';
     }
     function pick(b) {
-      var v = read(); v[cfg.prog] = b.dataset.ver;
-      window.MC_LOG.writeStore(KEY, JSON.stringify(v));
+      var v = read(); v[b.parentNode.dataset.prog] = b.dataset.ver;
+      var json = JSON.stringify(v);
+      if (window.MC_LOG && MC_LOG.writeStore) MC_LOG.writeStore(KEY, json);
+      else try { localStorage.setItem(KEY, json); } catch (e) {}
       paint();
     }
-    opts.forEach(function (b, i) {
-      b.addEventListener('click', function () { pick(b); });
-      b.addEventListener('keydown', function (e) {
-        if (!/^Arrow/.test(e.key)) return;
-        e.preventDefault();
-        var o = opts[1 - i]; pick(o); o.focus();
-      });
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov || e.target.closest('.mc-pm-hub-x')) { ov.remove(); return; }
+      var b = e.target.closest('.pver-opt'); if (b) pick(b);
+    });
+    ov.addEventListener('keydown', function (e) {
+      var b = /^Arrow/.test(e.key) && e.target.closest('.pver-opt'); if (!b) return;
+      e.preventDefault();
+      var o = b.nextElementSibling || b.previousElementSibling; pick(o); o.focus();
     });
     paint();
+    document.body.appendChild(ov);
   }
 
-  window.MC_PROGRAM_VERSION = { isRevised: isRevised, mount: mount };
+  window.MC_PROGRAM_VERSION = { isRevised: isRevised, open: open };
 })();

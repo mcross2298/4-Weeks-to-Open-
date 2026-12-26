@@ -54,8 +54,10 @@ How it is built:
 - `SS_UPDATES` in `cat-strength.html` lies over `PMC_SPLITS` in `ssDay()`, in
   Revised only. **A fix is an edit to `PMC_SPLITS`; an update never is.**
 - Ranges and rest are rules (`ssRange()`, `ssRest()`), not a value on each card.
-- `mc-program-version.js` is the one Original / Revised switch, shared with
-  MC Home and ready for the next program. The store is `mc_program_version_v1`.
+- `mc-program-version.js` holds the choice for every revised program. **Only the
+  owner can see or use it** (PM Mode > Program Versions, owner's answer
+  2026-12-26), it changes only the owner's workouts, and no athlete-facing copy
+  says a second version exists. A new program adds a line to its `PROGRAMS`. The store is `mc_program_version_v1`.
 - The schedule record is generated from **Revised**, the default, so Home and
   the program list count what most athletes train. On Original, days with an
   added lift show one lift more there than the workout has.

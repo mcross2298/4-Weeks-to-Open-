@@ -101,6 +101,7 @@ has('legs', 2, 'Outer Thigh (Abductor) 4×15–20');
 has('back_shoulders', 2, 'Barbell Upright Row 4×12–15');
 has('back_shoulders', 2, 'Smith Machine Bent-Over Row AMRAP (50–100 reps)');
 
+// The choice counts only on the owner's device; an athlete always gets Revised.
 // ---- the switch --------------------------------------------------------------
 const store = {}, win = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'mc-program-version.js'), 'utf8'),
@@ -108,7 +109,17 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'mc-program-versio
 [[undefined, true], ['{}', true], ['{"ss":"revised"}', true], ['{"ss":"original"}', false], ['{"mc":"original"}', true], ['not json', true], ['null', true]
 ].forEach(([v, want]) => {
   if (v === undefined) delete store.mc_program_version_v1; else store.mc_program_version_v1 = v;
+  delete store.mc_pm_owner_seen;
+  check('athlete, switch ' + v, win.MC_PROGRAM_VERSION.isRevised('ss'));
+  store.mc_pm_owner_seen = '1';
   check('switch ' + v, win.MC_PROGRAM_VERSION.isRevised('ss') === want);
+});
+
+// Nothing an athlete reads may say there is a second version.
+['cat-mc.html', 'cat-strength.html', 'mc-instructions.html', 'ss-instructions.html', 'quick-tour-data.js'].forEach(f => {
+  const text = fs.readFileSync(path.join(__dirname, '..', f), 'utf8')
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
+  check(f + ' names no version', !/\bRevised\b|Program version|<strong>Original/.test(text));
 });
 
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }

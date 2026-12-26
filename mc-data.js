@@ -560,7 +560,7 @@ const MC_SPLITS = {
 };
 
 /* The owner-approved UPDATES (mike-cross-revision-roadmap.md, phase 2). They
-   lie over MC_SPLITS when the program is on Revised, and only then; MC Home
+   lie over MC_SPLITS when the program is on Revised, and only then; PM Mode
    has the switch. FIXES never go here: they are edits to MC_SPLITS itself, so
    Original keeps them. `swap` replaces one lift by its card number and side,
    `add` puts cards at the end of the day. */
