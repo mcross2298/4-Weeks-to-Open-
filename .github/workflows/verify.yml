@@ -432,6 +432,11 @@ jobs:
         # the updates show in Revised only. mike-cross-revision-roadmap.md.
         run: node tools/test-mc-splits-data.js
 
+      - name: Strength & Supersets holds the approved revision
+        # Timers that match their cards, one rep target per card.
+        # strength-supersets-revision-roadmap.md.
+        run: node tools/test-ss-splits-data.js
+
       - name: Single rest-timer check (no orphan/duplicate/missing implementation — audit G5.0)
         # 27 pages once carried a dead second rest timer that never ran; 7 more
         # carried a LIVE second one (no mc-timer.js at all). Both are
