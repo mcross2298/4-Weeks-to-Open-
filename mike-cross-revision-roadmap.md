@@ -72,7 +72,8 @@ How it is built:
   otherwise 90. Original keeps 60, and 120 after a superset.
 - The 10 s between superset lifts was already there (`mc-superset-hop.js`).
 - The choice is `mc_program_version_v1`, per program id, synced and backed up.
-  Another program can use the same store once it is approved.
+  Another program can use the same store once it is approved. The switch itself
+  is `mc-program-version.js`, shared since Strength & Supersets took it up.
 - A day already open changes the next time it is opened.
 
 **Neither PR merges until the owner has looked at it.**
