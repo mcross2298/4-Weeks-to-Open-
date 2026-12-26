@@ -29,7 +29,11 @@ def main():
     httpd = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Handler, directory=root))
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(cert, key)
-    httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
+    # Handshake in each connection's own thread, not inside accept(). Chromium
+    # opens spare connections it may never speak on; with the default, one of
+    # those blocked the accept loop, so the service worker's install stalled
+    # until this server was killed and S-08 failed (3 CI runs, last on #570).
+    httpd.socket = context.wrap_socket(httpd.socket, server_side=True, do_handshake_on_connect=False)
     httpd.serve_forever()
 
 
