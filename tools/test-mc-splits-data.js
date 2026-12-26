@@ -4,8 +4,9 @@
    test-mc-splits-data.js: Mike Cross' Favorite Splits, held to the owner's
    approved revision (mike-cross-revision-roadmap.md)
    --------------------------------------------------------------------------
-   These are the FIXES: errors in the authored program that must never come
-   back. Reads the real mc-data.js and runs mc-engine.js's own set counter.
+   The FIXES are errors in the authored program that must never come back, so
+   they are checked in Original and in Revised. The UPDATES must show in
+   Revised only. Runs the real mc-data.js and mc-engine.js.
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
@@ -20,22 +21,23 @@ function check(name, ok, got) {
   console.log('  FAIL ' + name + (got === undefined ? '' : ': ' + JSON.stringify(got)));
 }
 
-const ctx = vm.createContext({});
-vm.runInContext(read('mc-data.js') + '\n;globalThis.S = MC_SPLITS;', ctx);
-const S = ctx.S;
-const engine = read('mc-engine.js');
-const fn = /function setCount\(sets\)\{[\s\S]*?\n\}/.exec(engine);
-if (!fn) { console.log('FAIL mc-engine.js has no setCount()'); process.exit(1); }
-vm.runInContext(fn[0] + '\n;globalThis.setCount = setCount;', ctx);
-const { setCount } = ctx;
+const store = {};
+const ctx = vm.createContext({
+  window: {}, location: { search: '' }, URLSearchParams, buildTimerFloat() {},
+  localStorage: { getItem: k => (k in store ? store[k] : null) }
+});
+vm.runInContext(read('mc-data.js') + read('mc-engine.js').replace("'use strict';", '') +
+  '\n;globalThis.T = { S: MC_SPLITS, U: MC_SPLIT_UPDATES, setCount, dayOf, isRevised };', ctx);
+const { S, U, setCount, dayOf, isRevised } = ctx.T;
 
 const WEEKS = [1, 2, 3, 4];
 const lifts = day => day.reduce((a, e) => a.concat(e.type === 'ss' ? [e.a, e.b] : [e]), []);
-const each = f => Object.keys(S).forEach(id => WEEKS.forEach(w => f(id, w, S[id].data[w])));
+const each = f => [false, true].forEach(rev => Object.keys(S).forEach(id =>
+  WEEKS.forEach(w => f(id, w, dayOf(id, w, rev), rev))));
 
 check('23 workouts', Object.keys(S).length === 23, Object.keys(S).length);
-each((id, w, day) => {
-  const at = id + ' week ' + w;
+each((id, w, day, rev) => {
+  const at = (rev ? 'Revised ' : 'Original ') + id + ' week ' + w;
   check(at + ' exists', Array.isArray(day) && day.length > 0);
   check(at + ' cards are numbered in order', day.every((e, i) => e.num === i + 1), day.map(e => e.num));
   const names = lifts(day).map(l => l.name);
@@ -86,5 +88,42 @@ each((id, w, day) => lifts(day).forEach(l => {
   check(id + ' week ' + w + ' ' + l.name + ' has a plausible set count', n >= 2 && n <= 8, l.sets + ' -> ' + n);
 }));
 
+// ---- the updates, and the switch -------------------------------------------
+const plain = d => JSON.stringify(lifts(d).map(l => [l.name, l.sets, l.note]));
+const rowOf = (id, w, rev) => lifts(dayOf(id, w, rev)).map(l => l.name + ' ' + l.sets);
+Object.keys(S).forEach(id => WEEKS.forEach(w => {
+  check('Original ' + id + ' week ' + w + ' has no updates', dayOf(id, w, false) === S[id].data[w]);
+  const changed = !!(U[id] && U[id][w]);
+  check('Revised ' + id + ' week ' + w + ' changes lifts only where approved',
+    (plain(dayOf(id, w, true)) !== plain(dayOf(id, w, false))) === changed);
+  check('Revised ' + id + ' week ' + w + ' cuts nothing', lifts(dayOf(id, w, true)).length >= lifts(dayOf(id, w, false)).length);
+  dayOf(id, w, true).forEach(e => {
+    const want = e.type === 'ss' ? [90, 120] : [60, 75, 90, 120];
+    check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' rest', want.indexOf(parseInt(e.rest, 10)) >= 0, e.rest);
+    const five = (e.type === 'ss' ? [e.a, e.b] : [e]).some(l => /^5x5/.test(l.sets));
+    check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' 5x5 rests 2 minutes', !five || e.rest === '120 sec', e.rest);
+  });
+}));
+check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 29,
+  Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0));
+// CI-MC-006: every leg day trains hamstrings directly, weeks 2 to 4.
+['s1-legs', 's1-legs2', 's2-legs', 's2-legs2', 's3-legs', 's4-legs', 's5-legs'].forEach(id => [2, 3, 4].forEach(w =>
+  check('Revised ' + id + ' week ' + w + ' has a hamstring curl', rowOf(id, w, true).some(n => /hamstring curl/i.test(n)), rowOf(id, w, true))));
+// CI-MC-009: Split 4 Legs is not Split 3 Legs.
+[3, 4].forEach(w => check('Revised s4-legs week ' + w + ' squat and press',
+  rowOf('s4-legs', w, true).slice(0, 2).join('|') === 'Barbell Squat 5x5|Leg Press (feet together) 4x15', rowOf('s4-legs', w, true)));
+// CI-MC-007: a seated cable row never shares a superset with another cable.
+Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e => {
+  if (e.type !== 'ss') return;
+  const n = [e.a.name, e.b.name];
+  check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' is one station',
+    !(n.some(x => /seated cable row/i.test(x)) && n.some(x => /pulldown|cable curl/i.test(x))), n);
+})));
+[[undefined, true], ['{}', true], ['{"mc":"revised"}', true], ['{"mc":"original"}', false], ['not json', true], ['null', true]
+].forEach(([v, want]) => {
+  if (v === undefined) delete store.mc_program_version_v1; else store.mc_program_version_v1 = v;
+  check('switch ' + v, isRevised() === want);
+});
+
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
-console.log('Mike Cross splits: every approved fix holds, 23 workouts x 4 weeks');
+console.log('Mike Cross splits: every approved fix holds in both versions, updates in Revised only');

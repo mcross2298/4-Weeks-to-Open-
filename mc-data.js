@@ -558,3 +558,66 @@ const MC_SPLITS = {
     nextWorkout: { href: "mc-s5-pull.html", label: "Up Next in this Split", dotColor: "#c084fc", name: "Pull" }
   },
 };
+
+/* The owner-approved UPDATES (mike-cross-revision-roadmap.md, phase 2). They
+   lie over MC_SPLITS when the program is on Revised, and only then; MC Home
+   has the switch. FIXES never go here: they are edits to MC_SPLITS itself, so
+   Original keeps them. `swap` replaces one lift by its card number and side,
+   `add` puts cards at the end of the day. */
+const MC_SPLIT_UPDATES = (function () {
+  const CURL_ADD = {name:'Seated or Lying Hamstring Curl',sets:'3x12',b:['tb-midset'],note:'Slow on the way down'};
+  const CALF_ADD = {name:'Standing or Seated Calf Raise',sets:'4x15',b:['tb-highrep'],note:'2 sec pause at the bottom stretch'};
+  return {
+    "s1-legs": {
+      2: {add:[CURL_ADD, CALF_ADD]},
+      3: {add:[CURL_ADD, CALF_ADD]},
+      4: {add:[CURL_ADD, CALF_ADD]},
+    },
+    "s1-legs2": {
+      2: {add:[CURL_ADD]},
+      3: {add:[CURL_ADD]},
+      4: {add:[CURL_ADD]},
+    },
+    "s2-back": {
+      3: {swap:{'3A':{name:'Wide Grip Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'2 sec pause at bottom'}, '3B':{name:'DB Incline Row',sets:'12,10,8,8',b:['tb-pyramid'],note:'Bench and DBs in front of the pulldown'}}},
+      4: {swap:{'3A':{name:'Wide Grip Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'High rep · full stretch at top'}, '3B':{name:'DB Incline Row',sets:'4x12',b:['tb-midset'],note:'Bench and DBs in front of the pulldown'}}},
+    },
+    "s2-legs": {
+      2: {add:[CURL_ADD, CALF_ADD]},
+    },
+    "s2-legs2": {
+      2: {add:[CURL_ADD]},
+      3: {add:[CURL_ADD]},
+      4: {add:[CURL_ADD]},
+    },
+    "s3-back": {
+      3: {swap:{'4A':{name:'Single-Arm Standing Cable Row',sets:'4x15 each',b:['tb-highrep'],note:'Same column as the straight-arm pulldown'}}},
+      4: {swap:{'4A':{name:'Single-Arm Standing Cable Row',sets:'4x12 each',b:['tb-midset'],note:'Same column as the straight-arm pulldown'}}},
+    },
+    "s3-back-bis-forearms": {
+      2: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
+      3: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
+      4: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
+    },
+    "s3-legs": {
+      2: {add:[CURL_ADD, CALF_ADD]},
+      3: {add:[CURL_ADD, CALF_ADD]},
+      4: {add:[CURL_ADD, CALF_ADD]},
+    },
+    "s4-legs": {
+      2: {add:[CURL_ADD, CALF_ADD]},
+      3: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'3 sec negative · on descent · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}}, add:[CURL_ADD, CALF_ADD]},
+      4: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'Heavy · 3 sec negative · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}}, add:[CURL_ADD, CALF_ADD]},
+    },
+    "s5-legs": {
+      2: {add:[CURL_ADD, CALF_ADD]},
+      3: {add:[CURL_ADD, CALF_ADD]},
+      4: {add:[CURL_ADD, CALF_ADD]},
+    },
+    "s5-pull": {
+      2: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
+      3: {swap:{'2B':{name:'Seated DB Curl',sets:'4x12',b:['tb-midset'],note:'DBs beside the row bench'}}},
+      4: {swap:{'2B':{name:'Seated DB Curl',sets:'4x12',b:['tb-midset'],note:'DBs beside the row bench'}}},
+    },
+  };
+})();

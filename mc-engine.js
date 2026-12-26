@@ -25,6 +25,45 @@ function B(arr){
     'tb-amrap':'💀 AMRAP','tb-highset':'⚡ High Set','tb-superset':'⚡ Superset'};
   return arr.map(b=>'<span class="type-badge '+b+'">'+L[b]+'</span>').join('');
 }
+// ---- Original / Revised (mike-cross-revision-roadmap.md) ------------------
+// Original is the authored program with its errors fixed. Revised, the default,
+// lays MC_SPLIT_UPDATES over it and sets rest by the lift. The switch is on MC
+// Home; a day already open changes the next time it is opened.
+function isRevised(){
+  try{ return (JSON.parse(localStorage.getItem('mc_program_version_v1')||'{}')||{}).mc!=='original'; }
+  catch(e){ return true; }
+}
+// The owner's rest rule for one lift on its own: 5x5 two minutes, a pyramid on
+// a big lift 90 seconds, small lifts 60, everything else 75.
+function restFor(name,sets){
+  const n=name.toLowerCase(), pyramid=/^\d+,/.test(sets);
+  if(/^5x5\b/.test(sets)) return 120;
+  if(/curl|raise|wrist|pinwheel|shrug|calf|face pull/.test(n)&&!/hamstring/.test(n)) return 60;
+  if(/fl(y|ies)\b|skull/.test(n)&&!/cable|pec deck/.test(n)) return 60;
+  if(pyramid&&!/extension|tricep pulldown/.test(n)) return 90;
+  return 75;
+}
+// One day as it is trained today: [{type,num,name,sets,rest,…}].
+function dayOf(id,week,revised){
+  const rec=MC_SPLITS[id], base=rec.data[week]||rec.data[1];
+  if(!revised) return base;
+  const u=(MC_SPLIT_UPDATES[id]||{})[week]||{}, swap=u.swap||{};
+  const day=base.map(function(ex){
+    if(ex.type==='ss') return Object.assign({},ex,{ a:swap[ex.num+'A']||ex.a, b:swap[ex.num+'B']||ex.b });
+    return Object.assign({},ex,swap[ex.num]||{});
+  });
+  (u.add||[]).forEach(function(x){ day.push(Object.assign({type:'single',num:day.length+1},x)); });
+  day.forEach(function(ex){
+    const five=l=>/^5x5\b/.test(l.sets);
+    ex.rest=(ex.type==='ss'?(five(ex.a)||five(ex.b)?120:90):restFor(ex.name,ex.sets))+' sec';
+  });
+  return day;
+}
+function warmCard(icon,text,sub){
+  return '<div class="warmup-card"><div style="font-size:20px;margin-top:1px;flex-shrink:0;">'+icon+'</div><div><div class="wu-text">'+text+'</div>'+
+    '<div class="wu-sub" style="color:var(--muted);font-size:var(--fs-sm);margin-top:3px;">'+sub+'</div></div></div>';
+}
+
 function rS(ex,wk){
   const id=wk+'-s-'+ex.num,ck=checkState[id]?'checked':'';
   var rest=ex.rest||'60 sec';
@@ -47,7 +86,7 @@ function rSS(ex,wk){
   const ca=checkState[ia]?'checked':'',cb=checkState[ib]?'checked':'';
   function leg(side,who,idv,ckv){
     var note=who.note?'<div class="ex-note">'+who.note+'</div>':'';
-    var rest=side==='B'?'<div class="ex-rest">'+makeRestTimer('120 sec',who.name)+'</div>':'';
+    var rest=side==='B'?'<div class="ex-rest">'+makeRestTimer(ex.rest||'120 sec',who.name)+'</div>':'';
     var bh=B(who.b||[]);
     return '<div class="ss-ex '+ckv+'" data-id="'+idv+'" data-type="ssex">'+
       '<div class="ss-num">'+side+'</div><div class="ss-content">'+
@@ -74,15 +113,17 @@ function attachEv(){
 
 function render(rec){
   var wm='';
-  if(rec.warmup){
-    wm='<div class="warmup-card"><div style="font-size:20px;margin-top:1px;flex-shrink:0;">'+rec.warmup.icon+'</div><div><div class="wu-text">'+rec.warmup.text+'</div><div class="wu-sub" style="color:rgba('+rec.accentRgb+',0.8);font-size:11px;margin-top:3px;">'+rec.warmup.sub+'</div></div></div>';
+  const revised=isRevised(), ex=dayOf(rec.id,activeWeek,revised);
+  if(revised){
+    const first=(ex[0].a||ex[0]).name;
+    wm+=warmCard('🔥','Warm-up: 5 easy minutes','Then 2 or 3 '+(/^pull-ups/i.test(first)?'easy':'lighter')+' sets of '+first);
   }
-  const ex=rec.data[activeWeek]||rec.data[1];
+  if(rec.warmup) wm+=warmCard(rec.warmup.icon,rec.warmup.text,rec.warmup.sub);
   document.getElementById('app').innerHTML=
     '<div class="header"><a href="'+withWeek(rec.backHref,activeWeek)+'" class="back-link">← Back</a>'+
     '<div class="header-inner"><div class="eyebrow">'+rec.eyebrow+'</div>'+
     '<div class="title">'+rec.pageTitle+'</div>'+
-    '<div><span class="week-badge">Week '+activeWeek+'</span></div></div></div>'+
+    '<div><span class="week-badge">Week '+activeWeek+(revised?'':' · Original')+'</span></div></div></div>'+
 
     '<div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+wm+
     ex.map(e=>rEx(e,activeWeek)).join('')+'</div>';
@@ -104,7 +145,7 @@ function setCount(sets){
 function summaryRows(rec){
   const rows=[];
   if(rec.warmup) rows.push({ num:'•', name:rec.warmup.text+' warmup', sets:'', reps:'Max reps' });
-  (rec.data[activeWeek]||rec.data[1]).forEach(function(ex){
+  dayOf(rec.id,activeWeek,isRevised()).forEach(function(ex){
     (ex.type==='ss'?[['A',ex.a],['B',ex.b]]:[['',ex]]).forEach(function(l){
       rows.push({ num:ex.num+l[0], name:l[1].name, sets:setCount(l[1].sets)+' sets', reps:l[1].sets.replace(/(\d)x(?=\d|f)/g,'$1×').replace('×failure',' × failure') });
     });
@@ -156,6 +197,7 @@ function renderSummary(rec){
 function init(pageId){
   const rec=MC_SPLITS[pageId];
   if(!rec){ console.error('MC.init: unknown pageId', pageId); return; }
+  rec.id=pageId;
   document.title=rec.titleTag;
   render(rec);
   if(typeof updateProgress!=="undefined")updateProgress();

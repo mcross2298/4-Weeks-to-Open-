@@ -165,7 +165,7 @@ node tools/test-mc-setlog-plan.js      # planned-set count derived from the pres
 node tools/test-mc-streak.js           # one streak, counting prescribed training days (Phase 4.1)
 node tools/test-mc-macrocalc.js        # nutrition goal calculator vs published Mifflin-St Jeor / Atwater
 node tools/check-exports.js            # global-namespace convention (MC_SNAKE / MCPascal)
-node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes hold in every week (mike-cross-revision-roadmap.md)
+node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes hold in every week and both versions; updates in Revised only (mike-cross-revision-roadmap.md)
 node tools/check-program-data.js       # note-field + day-type vocabulary, fleet-wide
 node tools/check-one-timer.js          # no orphan/duplicate/missing rest-timer implementation
 node tools/check-single-impl.js        # declared shared functions exist exactly once tree-wide

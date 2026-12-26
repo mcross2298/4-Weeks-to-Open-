@@ -8,12 +8,12 @@
      mc-finish.js @ line 1712
      mc-supabase.js @ line 2844
      mc-sync.js @ line 3964
-     mc-biometric.js @ line 5385
-     program-overrides.js @ line 5489
-     mc-hints.js @ line 6535
-     mc-card-actions.js @ line 6663
-     program-manager.js @ line 7915
-     mc-live-tracker.js @ line 9809
+     mc-biometric.js @ line 5386
+     program-overrides.js @ line 5490
+     mc-hints.js @ line 6536
+     mc-card-actions.js @ line 6664
+     program-manager.js @ line 7916
+     mc-live-tracker.js @ line 9810
 */
 
 /* ---- mc-replace.js ---- */
@@ -4136,7 +4136,8 @@ try {
     // SP2: which push types are switched off ({ pr: false }; unset is on).
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
-    'mc_notify_v1':             'dictBase'
+    'mc_notify_v1':             'dictBase',
+    'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 
   // Dynamic key FAMILIES, where the key itself carries data (the page id) and
