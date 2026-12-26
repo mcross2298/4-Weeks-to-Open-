@@ -1,5 +1,6 @@
 /* mc-program-version.js: which version of a program this account trains
-   (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md).
+   (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md,
+   kitchen-sink-revision-roadmap.md).
    --------------------------------------------------------------------------
    Every athlete gets the current program, and nothing in the app says there is
    another. The owner can train a program as it was first written, with its
@@ -21,7 +22,8 @@
   var KEY = 'mc_program_version_v1';
   var PROGRAMS = [
     { id: 'mc', name: 'Mike Cross\' Favorite Splits' },
-    { id: 'ss', name: 'Strength & Supersets' }
+    { id: 'ss', name: 'Strength & Supersets' },
+    { id: 'ks', name: 'Everything Under the Kitchen Sink' }
   ];
 
   function read() {

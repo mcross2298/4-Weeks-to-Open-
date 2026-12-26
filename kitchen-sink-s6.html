@@ -102,7 +102,7 @@ html[data-theme="light"] .editable{color:#1c1a17;}
 <body>
 <div class="app" id="app"></div>
 <script>
-window.KS_CFG={sched:'4-on 1-off 2-on',eyebrow:'6-Day Split · 5-Cycle Block · High-Frequency Hypertrophy'};
+window.KS_CFG={split:6,sched:'4-on 1-off 2-on',eyebrow:'6-Day Split · 5-Cycle Block · High-Frequency Hypertrophy'};
 window.DATA={
   name: "CHEST · BACK · LEGS · SHOULDERS & BICEPS · CHEST & TRICEPS · LEGS & BACK",
   schedule: "5 Cycles · 4-On 1-Off 2-On · Station-Anchored",
@@ -218,7 +218,7 @@ window.DATA={
           {name:"BB Back Squat",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,note:"Compound 1. +2-5% from Cycle 1. Maintain depth and bracing."},
           {name:"BB Romanian Deadlift",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-0",note:"Compound 2 — +2-5% load. Hamstring stretch. Tempo maintained."},
           {name:"Leg Press",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Heavier. Machine anchor. No rest."},
-          {name:"BW Box Step-Up (Leg Press Platform)",sets:"12, 12, 12",rest:"—",tag:"TRI-SET",note:"Use platform ledge. Drive through lead heel. Alternate legs each rep. No rest."},
+          {name:"Leg Press Calf Raise",sets:"20, 15, 15",rest:"—",tag:"TRI-SET",note:"Stay on the leg press, with weight. Toes on the edge, pause at the top. No rest."},
           {name:"DB Lateral Lunge",sets:"15, 12, 10",rest:"2 min",tag:"TRI-SET",note:"DB at chest. Wide lateral step, sit into hip. Archetype C. Rest 2 min after round."},
           {name:"Lying Leg Curl Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"+2-5% load. Full ROM. No rest between A and B."},
           {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8, 8",rest:"60 sec",tag:"SUPERSET",note:"Pre-staged at machine. Legs nearly straight, hip hinge. Archetype C. 60 sec rest."},
@@ -507,6 +507,8 @@ window.DATA={
 </script>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="ks-revision.js"></script>
 <script src="ks-engine.js"></script>
 
 <div style="max-width:680px;margin:0 auto;">
@@ -526,15 +528,15 @@ window.DATA={
     <div class="sum-div" style="background:#f59e0b26;"></div>
     <div class="sum-grid">
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~28-32 sets/day</div>
+        <div class="sum-tv" style="color:#f59e0b;">~35 sets/day</div>
         <div class="sum-tl" style="color:#f59e0b;">Total Sets</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~180-220 reps</div>
+        <div class="sum-tv" style="color:#f59e0b;">~340-400 reps</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Reps/Session</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">55-70 min</div>
+        <div class="sum-tv" style="color:#f59e0b;">85-90 min</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Session Time</div>
       </div>
     </div>
