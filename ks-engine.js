@@ -17,8 +17,11 @@ buildTimerFloat();
 
 // ── PROGRAM DATA + CONFIG (per page, via window.DATA / window.KS_CFG) ──
 const CFG = window.KS_CFG || {};
-const SCHED = CFG.sched || '';
 const DATA = window.DATA;
+// The approved updates, laid over DATA before anything reads it (ks-revision.js).
+const REVISED = MC_KS_REVISION.apply(DATA, CFG.split);
+const REST_TEXT = MC_KS_REVISION.restText();
+const SCHED = (REVISED && CFG.schedRevised) || CFG.sched || '';
 
 
 
@@ -118,8 +121,8 @@ function renderExercise(ex,dIdx,eIdx){
 
 function groupBanner(tag){
   const labels={
-    'TRI-SET':['triset','TRI-SET · Complete all 3 exercises before resting · Rest 2-3 min after each full round'],
-    'SUPERSET':['superset','SUPERSET · No rest between A & B · Rest 60 sec after both'],
+    'TRI-SET':['triset','TRI-SET · Complete all 3 exercises before resting · Rest 2 min after each full round'],
+    'SUPERSET':['superset','SUPERSET · '+REST_TEXT.superset],
     'CLUSTER':['cluster','CLUSTER SET · Base pyramid sets, then 3 micro-sets with 15 sec intra-rest'],
     'DROP SET':['dropset','DROP SET · Base pyramid sets, then 2 immediate drops to AMRAP'],
     'FINISHER':['finisher','FINISHER · 3×AMRAP · 45 sec rest between rounds · Leave nothing behind']
@@ -350,7 +353,7 @@ function renderDay(day,dIdx){
       </div>
       <div class="day-toggle">▲</div>
     </div>
-    <div class="exercises" style="border-top-color:${day.color}33">${exHtml}</div>
+    <div class="exercises" style="border-top-color:${day.color}33">${MC_KS_REVISION.warmCard(day)}${exHtml}</div>
   </div>`;
 }
 
@@ -369,11 +372,11 @@ function render(){
     </div>
     <div class="tabs-bar"><div class="tabs">${tabs}</div></div>
     <div class="content">
-      <div class="phase-note"><strong>${week.label}:</strong> ${week.note}</div>
+      <div class="phase-note"><strong>${week.label}${REVISED?'':' · Original'}:</strong> ${week.note}</div>
       ${openDayIdx===null?'':`<div class="structure-legend">
-        <span class="sl-item">①② <b>Compounds</b> — 90 sec rest</span>
-        <span class="sl-item">③–⑤ <b>Tri-Set</b> — no rest between, 2-3 min after</span>
-        <span class="sl-item">⑥⑦ <b>Superset</b> — 60 sec after</span>
+        <span class="sl-item">①② <b>Compounds</b> — ${REST_TEXT.compounds}</span>
+        <span class="sl-item">③–⑤ <b>Tri-Set</b> — no rest between, 2 min after</span>
+        <span class="sl-item">⑥⑦ <b>Superset</b> — ${REST_TEXT.supersetAfter}</span>
         <span class="sl-item">⑧ <b>Cluster</b> — base sets + 3×micro (15 sec intra)</span>
         <span class="sl-item">⑨ <b>Drop Set</b> — base + 2×AMRAP drops</span>
         <span class="sl-item">⑩ <b>Finisher</b> — 3×AMRAP</span>

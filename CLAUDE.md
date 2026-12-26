@@ -167,6 +167,7 @@ node tools/test-mc-macrocalc.js        # nutrition goal calculator vs published 
 node tools/check-exports.js            # global-namespace convention (MC_SNAKE / MCPascal)
 node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes hold in every week and both versions; updates in Revised only (mike-cross-revision-roadmap.md)
 node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes hold in both versions; updates in Revised only (strength-supersets-revision-roadmap.md)
+node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
 node tools/check-program-data.js       # note-field + day-type vocabulary, fleet-wide
 node tools/check-one-timer.js          # no orphan/duplicate/missing rest-timer implementation
 node tools/check-single-impl.js        # declared shared functions exist exactly once tree-wide
@@ -568,6 +569,7 @@ copied below word for word, not summarized.
 | Motion/family plan | [`motion-family-roadmap.md`](motion-family-roadmap.md) |
 | Mike Cross revision | [`mike-cross-revision-roadmap.md`](mike-cross-revision-roadmap.md) |
 | Strength & Supersets revision | [`strength-supersets-revision-roadmap.md`](strength-supersets-revision-roadmap.md) |
+| Kitchen Sink revision | [`kitchen-sink-revision-roadmap.md`](kitchen-sink-revision-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)

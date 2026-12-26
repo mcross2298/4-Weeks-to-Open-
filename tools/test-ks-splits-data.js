@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+'use strict';
+/* ==========================================================================
+   test-ks-splits-data.js: the six Kitchen Sink splits, held to the owner's
+   approved revision (kitchen-sink-revision-roadmap.md)
+   --------------------------------------------------------------------------
+   Loads each page's own DATA and runs the real ks-revision.js over it, once as
+   an athlete and once as the owner on Original. The FIXES are the only
+   differences allowed between a page and the frozen original; the UPDATES must
+   show in Revised only.
+   ========================================================================== */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const PAGES = ['kitchen-sink', 'iron-engine', 'kitchen-sink-s3', 'kitchen-sink-s4', 'kitchen-sink-s5', 'kitchen-sink-s6'];
+
+let failed = 0;
+function check(name, ok, got) {
+  if (ok) return;
+  failed++;
+  console.log('  FAIL ' + name + (got === undefined ? '' : ': ' + JSON.stringify(got)));
+}
+
+function pageData(f) {
+  const src = read(f + '.html'), at = src.search(/(?:window\.DATA|const DATA)\s*=\s*\{/);
+  const from = src.indexOf('{', at), to = src.indexOf('\n};', from) + 2;
+  return vm.runInNewContext('(' + src.slice(from, to) + ')');
+}
+function revision(store) {
+  const win = {};
+  const ctx = { window: win, localStorage: { getItem: k => (k in store ? store[k] : null) } };
+  vm.runInNewContext(read('mc-program-version.js'), ctx);
+  vm.runInNewContext(read('ks-revision.js'), ctx);
+  return win.MC_KS_REVISION;
+}
+const REV = revision({ mc_program_version_v1: '{"ks":"original"}' });                          // an athlete
+const ORI = revision({ mc_program_version_v1: '{"ks":"original"}', mc_pm_owner_seen: '1' });    // the owner
+check('an athlete always gets Revised', REV.revised);
+check('only the owner can pick Original', !ORI.revised);
+check('Original shows no warm-up card', ORI.warmCard({ exercises: [{ name: 'x' }] }) === '');
+check('Revised names the first lift', /lighter sets of BB Back Squat/.test(REV.warmCard({ exercises: [{ name: 'BB Back Squat' }] })));
+
+const was = vm.runInNewContext(read('docs/claude/originals/kitchen-sink-original.js') + ';KS_ORIGINAL');
+const rows = D => {
+  const o = [];
+  D.weeks.forEach((w, wi) => w.days.forEach(d => (d.exercises || []).forEach((e, i) =>
+    o.push({ week: wi + 1, day: d.session, slot: i + 1, e }))));
+  return o;
+};
+const FIXED = {
+  'kitchen-sink': ['3 Chest & Biceps 6 EZ-Bar Curl', '1 Legs 10 BW Squat', '4 Legs 6 Smith Machine Squat'],
+  'iron-engine': ['4 Legs Day 6 Smith Machine Squat'],
+  'kitchen-sink-s3': ['1 Legs 7 DB Sumo Deadlift', '5 Legs 7 DB Sumo Deadlift'],
+  'kitchen-sink-s4': ['2 Legs — Quad Focus 5 DB Front Squat', '2 Legs — Glutes & Hamstrings 7 DB Stiff-Leg Deadlift'],
+  'kitchen-sink-s5': ['2 Lower Body 4 Leg Press Calf Raise'],
+  'kitchen-sink-s6': ['2 Legs 4 Leg Press Calf Raise']
+};
+const base = n => n.replace(/ \(.*?\)| Machine/g, '');
+const count = { workouts: 0, triset: 0, finisher: 0, clap: 0, hinge: 0, calf: 0, press: 0, swap6: 0, heavy: 0 };
+
+PAGES.forEach((f, p) => {
+  const split = p + 1, O = pageData(f), R = pageData(f);
+  check(f + ' stays as authored on Original', ORI.apply(O, split) === false && JSON.stringify(O) === JSON.stringify(pageData(f)));
+  check(f + ' is revised for an athlete', REV.apply(R, split) === true);
+
+  // ---- fixes ----
+  const o = rows(O), a = rows(was[f]);
+  check(f + ' lifts changed by the fixes', JSON.stringify(o.filter((x, i) => x.e.name !== a[i].e.name)
+    .map(x => [x.week, x.day, x.slot, x.e.name].join(' ')).sort()) === JSON.stringify(FIXED[f].slice().sort()));
+  o.forEach((x, i) => {
+    const at = f + ' week ' + x.week + ' ' + x.day + ' ' + x.slot;
+    if (x.slot === 5) check(at + ' rests 2 min, note and timer', x.e.rest === '2 min' && !/2-3 min/.test(x.e.note), x.e);
+    if (x.e.name === a[i].e.name) check(at + ' sets untouched', x.e.sets === a[i].e.sets && x.e.tempo === a[i].e.tempo && x.e.tag === a[i].e.tag);
+    if (x.slot < 8 || x.slot === 10) {
+      // A repeat is allowed only as a cluster or drop set. A pause variation is its own lift.
+      const twin = o.find(y => y !== x && y.week === x.week && y.day === x.day && y.slot !== 8 && y.slot !== 9 &&
+        base(y.e.name) === base(x.e.name) && !/Pause/.test(x.e.name + y.e.name));
+      check(at + ' is not a plain repeat', !twin, x.e.name);
+    }
+  });
+  const html = read(f + '.html');
+  check(f + ' states the corrected session', />85-90 min</.test(html) && />~35 sets\/day</.test(html));
+
+  // ---- updates ----
+  const at0 = x => [x.week, x.day, x.slot].join('|'), before = {};
+  o.forEach(x => { before[at0(x)] = x.e; });
+  const r = rows(R);
+  check(f + ' keeps every slot', r.length === o.length);
+  r.forEach(x => {
+    const at = 'Revised ' + f + ' week ' + x.week + ' ' + x.day + ' ' + x.slot + ' ' + x.e.name, b = before[at0(x)];
+    const bar = /^(BB|Barbell|EZ-Bar)/.test(x.e.name), n = (x.e.sets.match(/\d+/g) || []).map(Number);
+    if (x.slot === 1) count.workouts++;
+    check(at + ' cuts no set', x.e.sets.replace('+', '') === b.sets.replace('+', ''), [b.sets, x.e.sets]);
+    check(at + ' has no "+" on a bar', !(bar && /\+/.test(x.e.sets)), x.e.sets);
+    if (!bar) check(at + ' keeps its "+"', x.e.sets === b.sets);
+    if (bar && x.slot <= 2) check(at + ' does not ask for failure', !/failure/i.test(x.e.note), x.e.note);
+    check(at + ' note reads clean', x.e.note === x.e.note.trim() && x.e.note.length > 3 && !/\.\s*[.,—]|^[.,—]|\s{2}/.test(x.e.note), x.e.note);
+    if (/safe|Spotter/i.test(b.note)) check(at + ' keeps its safety note', /safe|Spotter/i.test(x.e.note), x.e.note);
+    const heavy = n.filter(v => v <= 8).length >= n.length - 1;
+    const want = x.slot <= 2 ? (heavy ? '120 sec' : '90 sec') : { 3: '—', 4: '—', 5: '2 min', 6: '—', 7: '120 sec', 8: '75 sec', 9: '90 sec', 10: '45 sec' }[x.slot];
+    check(at + ' rest', x.e.rest === want, x.e.rest);
+    if (x.slot <= 2 && heavy) count.heavy++;
+    if (x.slot === 5) count.triset++;
+    if (x.slot >= 3 && x.slot <= 7) check(at + ' note repeats no rest time', !/\brest\b/i.test(x.e.note), x.e.note);
+    if (x.slot === 8) check(at + ' says to lower the weight', /Lower the weight enough to get every rep/.test(x.e.note));
+    check(at + ' has no jumps', !/Jump|Burpee|Sprawl|Clap|Plyometric/.test(x.e.name));
+    if (x.e.name === b.name) return;
+    const k = x.slot === 10 ? 'finisher' : /Clap/.test(b.name) ? 'clap' : x.slot === 4 ? 'calf'
+      : split === 6 ? 'swap6' : x.slot === 8 ? 'press' : 'hinge';
+    count[k]++;
+    if (k === 'calf') check(at + ' is loaded', /^(Leg Press|Hack Squat) Calf Raise$/.test(x.e.name) && /^BW /.test(b.name));
+    if (k === 'press') check(at, x.e.name === 'Leg Press' && x.day === 'Full Body');
+    if (k === 'hinge') check(at, x.e.name === 'Seated Leg Curl' && x.slot === 9 && /Romanian/.test(b.name));
+    if (k === 'swap6') check(at, x.day === 'Chest & Triceps' && x.e.name === { 8: 'Machine Rear Delt Fly', 9: 'DB Lateral Raise' }[x.slot]);
+  });
+  R.weeks.forEach(w => check('Revised ' + f + ' ' + w.id + ' week line asks for failure on drops only',
+    split < 5 || !/failure on final/i.test(w.note), w.note));
+  if (split === 5) R.weeks.forEach(w => {
+    check('Revised Split 5 rests before deadlifts', w.days.map(d => d.session).join('|') === 'Upper Body|Lower Body|Rest Day|Full Body|Active Rest Day', w.days.map(d => d.session));
+    check('Revised Split 5 days are numbered in order', w.days.every((d, i) => d.label === 'Day ' + (i + 1)));
+  });
+  if (split === 4) check('Split 4 Glutes keeps its deadlift drop set', r.filter(x => /Glutes/.test(x.day) && x.slot === 9 && /Deadlift/.test(x.e.name)).length === 4);
+});
+const expect = { workouts: 113, triset: 113, finisher: 25, clap: 3, hinge: 8, calf: 26, press: 5, swap6: 10 };
+Object.keys(expect).forEach(k => check('count of ' + k, count[k] === expect[k], count[k]));
+check('some main lifts are heavy', count.heavy > 0);
+
+// Kept, after the owner was offered a change.
+check('Split 1 week 3 keeps three pushdowns', rows(pageData('kitchen-sink')).filter(x => x.week === 3 && /Shoulders/.test(x.day) && /Pushdown/.test(x.e.name)).length === 3);
+check('Split 4 keeps the behind-neck press', rows(pageData('kitchen-sink-s4')).some(x => /Behind-Neck/.test(x.e.name)));
+
+// Nothing an athlete reads may say there is a second version.
+PAGES.map(f => f + '.html').concat('cat-ks.html', 'cat-ie.html', 'ks-instructions.html').forEach(f => {
+  const text = read(f).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
+  check(f + ' names no version', !/\bRevised\b|Program version|<strong>Original/.test(text));
+});
+
+if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
+console.log('Kitchen Sink: every approved fix holds in both versions, updates in Revised only (' + count.workouts + ' workouts)');

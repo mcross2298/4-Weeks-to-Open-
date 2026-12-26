@@ -102,7 +102,7 @@ html[data-theme="light"] .editable{color:#1c1a17;}
 <body>
 <div class="app" id="app"></div>
 <script>
-window.KS_CFG={sched:'3-on 2-off',eyebrow:'3-Day Split · 5-Cycle Block · Full Body Specialization'};
+window.KS_CFG={split:5,sched:'3-on 2-off',schedRevised:'2-on 1-off 1-on 1-off',eyebrow:'3-Day Split · 5-Cycle Block · Full Body Specialization'};
 window.DATA={
   name: "UPPER · LOWER · FULL BODY",
   schedule: "5 Cycles · 3-On 2-Off · Station-Anchored",
@@ -171,7 +171,7 @@ window.DATA={
           {name:"BB Back Squat",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,note:"Compound 1. +2-5% from Cycle 1. Maintain depth and core bracing."},
           {name:"BB Romanian Deadlift",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-0",note:"Compound 2 — +2-5% load. Feel hamstring stretch, powerful hip drive. Tempo maintained."},
           {name:"Leg Press",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Heavier than Cycle 1. Machine anchor — shoulder-width, full range. Archetype C. No rest."},
-          {name:"BW Box Step-Up (Leg Press Platform)",sets:"12, 12, 12",rest:"—",tag:"TRI-SET",note:"Use platform ledge. Drive through lead heel, stand tall at top. Alternate legs each rep. No rest."},
+          {name:"Leg Press Calf Raise",sets:"20, 15, 15",rest:"—",tag:"TRI-SET",note:"Stay on the leg press, with weight. Toes on the edge, pause at the top. No rest."},
           {name:"DB Lateral Lunge",sets:"15, 12, 10",rest:"2 min",tag:"TRI-SET",note:"DB held at chest. Wide lateral step, sit into hip, push back up. Archetype C. Rest 2 min after round."},
           {name:"Lying Leg Curl Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Full ROM, squeeze peak contraction. No rest between A and B."},
           {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8, 8",rest:"60 sec",tag:"SUPERSET",note:"DB pre-staged at machine. Legs nearly straight, hinge from hip, full hamstring stretch. Archetype C. 60 sec rest."},
@@ -332,6 +332,8 @@ window.DATA={
 </script>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="ks-revision.js"></script>
 <script src="ks-engine.js"></script>
 
 <div style="max-width:680px;margin:0 auto;">
@@ -340,24 +342,24 @@ window.DATA={
     <span style="flex:1;height:1px;background:linear-gradient(90deg,#f59e0b4d,transparent);display:block;margin-left:8px;"></span>
   </div>
   <div class="sum-card" style="background:#0f0f0f;border:1px solid #f59e0b33;">
-    <div class="sum-sub" style="color:#f59e0b;">5 Cycles · 3-On 2-Off · 10 Exercises/Session · Station-Anchored · Pyramid + Cluster + Drop Set + Finisher</div>
+    <div class="sum-sub" style="color:#f59e0b;">5 Cycles · 2-On 1-Off 1-On 1-Off · 10 Exercises/Session · Station-Anchored · Pyramid + Cluster + Drop Set + Finisher</div>
     <div class="sum-row" style="border-bottom-color:#e11d4822;"><span class="sum-ico">💪</span><span class="sum-nm">Upper Body — Day 1</span><div class="sum-dt"><span class="sum-st" style="color:#f59e0b;">10 exs</span><span class="sum-rp" style="color:#f59e0b;">Bench · Cable Tri-Set · DB Bench SS · Cluster · Drop</span></div></div>
     <div class="sum-row" style="border-bottom-color:#16a34a22;"><span class="sum-ico">🦵</span><span class="sum-nm">Lower Body — Day 2</span><div class="sum-dt"><span class="sum-st" style="color:#f59e0b;">10 exs</span><span class="sum-rp" style="color:#f59e0b;">Squat · Machine Tri-Set · Curl SS · Cluster · Drop</span></div></div>
-    <div class="sum-row" style="border-bottom-color:#7c3aed22;"><span class="sum-ico">⚡</span><span class="sum-nm">Full Body — Day 3</span><div class="sum-dt"><span class="sum-st" style="color:#f59e0b;">10 exs</span><span class="sum-rp" style="color:#f59e0b;">Deadlift · DB Bench Tri-Set · Cable SS · Cluster · Drop</span></div></div>
-    <div class="sum-row" style="border-bottom-color:#33415522;"><span class="sum-ico">😴</span><span class="sum-nm" style="color:#a8a196;">Rest Day — Day 4</span><div class="sum-dt"><span class="sum-st" style="color:var(--muted);">Full Rest</span><span class="sum-rp" style="color:var(--muted);">Sleep · Nutrition · Recovery</span></div></div>
+    <div class="sum-row" style="border-bottom-color:#33415522;"><span class="sum-ico">😴</span><span class="sum-nm" style="color:#a8a196;">Rest Day — Day 3</span><div class="sum-dt"><span class="sum-st" style="color:var(--muted);">Full Rest</span><span class="sum-rp" style="color:var(--muted);">Sleep · Nutrition · Recovery</span></div></div>
+    <div class="sum-row" style="border-bottom-color:#7c3aed22;"><span class="sum-ico">⚡</span><span class="sum-nm">Full Body — Day 4</span><div class="sum-dt"><span class="sum-st" style="color:#f59e0b;">10 exs</span><span class="sum-rp" style="color:#f59e0b;">Deadlift · DB Bench Tri-Set · Cable SS · Cluster · Drop</span></div></div>
     <div class="sum-row" style="border-bottom-color:#0d948822;"><span class="sum-ico">🚶</span><span class="sum-nm" style="color:#2dd4bf;">Active Rest — Day 5</span><div class="sum-dt"><span class="sum-st" style="color:#0d9488;">Low Intensity</span><span class="sum-rp" style="color:#0d9488;">Cardio · Stretching · Mobility</span></div></div>
     <div class="sum-div" style="background:#f59e0b26;"></div>
     <div class="sum-grid">
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~28-32 sets/day</div>
+        <div class="sum-tv" style="color:#f59e0b;">~35 sets/day</div>
         <div class="sum-tl" style="color:#f59e0b;">Total Sets</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~180-220 reps</div>
+        <div class="sum-tv" style="color:#f59e0b;">~340-400 reps</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Reps/Session</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">55-70 min</div>
+        <div class="sum-tv" style="color:#f59e0b;">85-90 min</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Session Time</div>
       </div>
     </div>

@@ -102,7 +102,7 @@ html[data-theme="light"] .editable{color:#1c1a17;}
 <body>
 <div class="app" id="app"></div>
 <script>
-window.KS_CFG={sched:'5 Training · 2 Recovery',eyebrow:'5-Day Split · 5-Cycle Block · Hypertrophy'};
+window.KS_CFG={split:4,sched:'5 Training · 2 Recovery',eyebrow:'5-Day Split · 5-Cycle Block · Hypertrophy'};
 window.DATA={
   name: "LEGS · CHEST · BACK & BICEPS · LEGS · SHOULDERS & TRICEPS",
   schedule: "5 Cycles · 5 Training + 2 Recovery · Station-Anchored",
@@ -184,7 +184,7 @@ window.DATA={
           {name:"BB Front Squat",sets:"10, 8, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Front rack or crossed-arm. Upright torso."},
           {name:"Leg Extension",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Machine anchor — 1-sec pause at full extension. No rest."},
           {name:"BW Sissy Squat",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Hold machine for balance. Lean back, knees forward, full quad stretch. No rest."},
-          {name:"DB Goblet Squat",sets:"15, 12, 10",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged next to leg extension. Heels elevated. Archetype C. Rest 2 min after full tri-set round."},
+          {name:"DB Front Squat",sets:"15, 12, 10",rest:"2 min",tag:"TRI-SET",note:"DBs at your shoulders, beside the leg extension. Knees out, chest up. Rest 2 min after full tri-set round."},
           {name:"Smith Machine Squat",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Feet slightly forward. Full depth — control the descent. No rest between A and B."},
           {name:"DB Walking Lunge",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DBs pre-staged at Smith Machine. Full depth each step. Archetype C. 60 sec rest after superset."},
           {name:"Leg Press",sets:"15, 12, 12 → 3×11",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 11 reps with 15 sec rest each. Total: 6 sets."},
@@ -222,7 +222,7 @@ window.DATA={
           {name:"BW Hip Thrust",sets:"20, 15, 15",rest:"—",tag:"TRI-SET",note:"On floor near machine. Drive hips to ceiling, 1-sec glute squeeze at top. No rest."},
           {name:"DB Single-Leg Stiff-Leg Deadlift",sets:"15, 12, 10",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged at machine foot. Per leg, balance drill. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hip Adductor Machine",sets:"15, 12, 10, 10",rest:"—",tag:"SUPERSET",note:"Seated, squeeze inward at full range. Pre-stage DBs at machine. No rest between A and B."},
-          {name:"DB Romanian Deadlift",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DB pre-staged at adductor machine. Hip hinge, hamstring emphasis. Archetype C. 60 sec rest after superset."},
+          {name:"DB Stiff-Leg Deadlift",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — pre-staged at the machine. Flat back, slow on the way down. 60 sec rest after superset."},
           {name:"Seated Leg Curl",sets:"15, 12, 12 → 3×11",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 11 reps with 15 sec rest each. Total: 6 sets."},
           {name:"DB Sumo Deadlift (Drop)",sets:"12, 10, 8, 8 → AMRAP, AMRAP",rest:"90 sec",tag:"DROP SET",note:"4 base sets. Wide stance, DB between legs. Drop 25% twice → AMRAP. Total: 6 sets."},
           {name:"BW Reverse Hyperextension",sets:"AMRAP × 3",rest:"45 sec",tag:"FINISHER",note:"On bench face-down, hip hinge, drive legs up to full extension. 3 rounds to failure."},
@@ -252,7 +252,7 @@ window.DATA={
           {name:"DB Bulgarian Split Squat",sets:"12, 10, 8, 8",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Per leg. Push the weight."},
           {name:"Hack Squat",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — deep range, full quad stretch at bottom. No rest."},
           {name:"BW Calf Raise (Hack Platform)",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Remain on platform — full range, pause at top. No rest."},
-          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Heaviest goblet squat of the block. DB pre-staged at hack squat foot. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Heaviest goblet squat of the block. DB pre-staged at hack squat foot. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Leg Extension",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"1-sec pause at full extension. Volume spike. No rest between A and B."},
           {name:"DB Goblet Squat (Pause)",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — 2-sec pause at bottom. DB pre-staged at leg extension machine. Archetype C. 60 sec rest after superset."},
           {name:"Leg Press",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps with 15 sec rest each. Total: 6 sets."},
@@ -264,7 +264,7 @@ window.DATA={
           {name:"BB Incline Bench Press",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-0-2",note:"Compound 2 — Tempo: 3s lower, 2s press. Push max loads upper chest."},
           {name:"Cable Mid-Chest Crossover",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Arms cross fully, full squeeze. No rest."},
           {name:"Cable Low-to-High Fly",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Low pulley, arc up and across to chest height. Same cable column. No rest."},
-          {name:"BW Push-Up to Failure",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Volume spike — strict form, every rep counts. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"BW Push-Up to Failure",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Volume spike — strict form, every rep counts. Archetype D. Rest 2 min after full tri-set round."},
           {name:"DB Hex Press",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Pinkies touching throughout. Heaviest hex press of the block. No rest between A and B."},
           {name:"EZ-Bar Skull Crusher",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same bench, control the eccentric, elbows stationary. Archetype B. 60 sec rest after superset."},
           {name:"Pec Deck Machine",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps with 15 sec rest each. Total: 6 sets."},
@@ -276,7 +276,7 @@ window.DATA={
           {name:"DB Single-Arm Row",sets:"12, 10, 8, 8",rest:"90 sec",tag:null,tempo:"3-1-0",note:"Compound 2 — Tempo: 3s lower, 1s dead-hang, explosive pull. Per arm. Push the loads."},
           {name:"DB Chest-Supported Row",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Incline bench anchor · Both arms, elbows wide, squeeze hard. No rest."},
           {name:"DB Incline Hammer Curl",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same incline bench, neutral grip, slight supination at peak. No rest."},
-          {name:"DB Chest-Supported Rear Delt Fly",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Same incline bench, chest down. Heavy. Archetype A. Rest 2-3 min after full tri-set round."},
+          {name:"DB Chest-Supported Rear Delt Fly",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Same incline bench, chest down. Heavy. Archetype A. Rest 2 min after full tri-set round."},
           {name:"Close-Grip Lat Pulldown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Palms facing each other, drive elbows straight down to hips. Pre-stage DBs at machine. No rest between A and B."},
           {name:"DB Scott Curl",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — use bench as improvised preacher. Full dead-hang stretch. DBs pre-staged at machine. Archetype C. 60 sec rest after superset."},
           {name:"Wide-Grip Lat Pulldown",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps with 15 sec rest each. Total: 6 sets."},
@@ -288,7 +288,7 @@ window.DATA={
           {name:"BB Hip Thrust",sets:"12, 10, 8, 8",rest:"90 sec",tag:null,tempo:"2-1-2",note:"Compound 2 — Tempo: 2s lower, 1s hold at top, 2s return. Full glute squeeze at peak."},
           {name:"Leg Curl Machine",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — squeeze hard, slow 2-sec eccentric. Volume spike. No rest."},
           {name:"BW Single-Leg Hip Thrust",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"On floor near machine — drive one hip at a time, full extension. No rest."},
-          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"DB pre-staged at machine foot. 2-sec pause at bottom. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged at machine foot. 2-sec pause at bottom. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hip Abductor Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Full range — control the eccentric. Volume spike. Pre-stage DBs. No rest between A and B."},
           {name:"DB Lateral Lunge (Pause)",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — 1-sec pause at bottom of lunge. DBs pre-staged at abductor machine. Archetype C. 60 sec rest after superset."},
           {name:"Seated Leg Curl",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps with 15 sec rest each. Total: 6 sets."},
@@ -300,7 +300,7 @@ window.DATA={
           {name:"DB Arnold Press",sets:"12, 10, 8, 8",rest:"90 sec",tag:null,tempo:"3-0-2",note:"Compound 2 — Tempo: 3s lower, 2s press. Full rotation through every rep."},
           {name:"Cable Lateral Raise",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Heavy — controlled slow eccentric. No rest."},
           {name:"Cable Front Raise",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same cable column. 1-sec pause at top. No rest."},
-          {name:"Cable Reverse Fly",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Low pulley, cross-body, rear delt emphasis. Same cable column. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"Cable Reverse Fly",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Low pulley, cross-body, rear delt emphasis. Same cable column. Archetype D. Rest 2 min after full tri-set round."},
           {name:"Tricep Rope Pushdown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"High pulley, rope. Volume spike — push heaviest loads. No rest between A and B."},
           {name:"Overhead Cable Extension",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same cable column, face away. Full stretch. Archetype D. 60 sec rest after superset."},
           {name:"DB Lateral Raise",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps with 15 sec rest each. Total: 6 sets."},
@@ -320,7 +320,7 @@ window.DATA={
           {name:"DB Bulgarian Split Squat",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Heaviest per-leg load yet."},
           {name:"Leg Press",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — narrow stance, quad-biased. No rest."},
           {name:"BW Calf Raise (Platform)",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Remain on platform — full range, pause at top. No rest."},
-          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Peak intensity — heaviest goblet squat. DB pre-staged at leg press foot. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Peak intensity — heaviest goblet squat. DB pre-staged at leg press foot. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hack Squat Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Deepest range possible. Peak intensity. No rest between A and B."},
           {name:"DB Goblet Reverse Lunge",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — peak loads. DB pre-staged at hack squat. Archetype C. 60 sec rest after superset."},
           {name:"Leg Extension",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -332,7 +332,7 @@ window.DATA={
           {name:"DB Incline Press",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s press. Peak upper chest intensity."},
           {name:"Cable Chest Fly (Low-to-High)",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Low pulley, arc up, full squeeze at top. No rest."},
           {name:"Cable Crossover (High-to-Low)",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"High pulley, pull down and across. Same cable column. No rest."},
-          {name:"BW Push-Up",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Peak form — no partial reps. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"BW Push-Up",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Peak form — no partial reps. Archetype D. Rest 2 min after full tri-set round."},
           {name:"DB Hex Press",sets:"10, 8, 8, 8",rest:"—",tag:"SUPERSET",note:"Heaviest hex press of the program. No rest between A and B."},
           {name:"EZ-Bar Close-Grip Press",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same bench. Peak tricep strength. Archetype B. 60 sec rest after superset."},
           {name:"Pec Deck Machine",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -344,7 +344,7 @@ window.DATA={
           {name:"DB Single-Arm Row",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-1-0",note:"Compound 2 — Tempo: 3s lower, 1s dead-hang, explosive pull. Heaviest single-arm load."},
           {name:"DB Chest-Supported Row",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Incline bench anchor · Peak intensity — full squeeze every rep. No rest."},
           {name:"DB Incline Curl",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same bench — heavy. Supinate hard at peak. No rest."},
-          {name:"DB Chest-Supported Rear Delt Fly",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Same bench. Heavy. Archetype A. Rest 2-3 min after full tri-set round."},
+          {name:"DB Chest-Supported Rear Delt Fly",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Same bench. Heavy. Archetype A. Rest 2 min after full tri-set round."},
           {name:"Wide-Grip Lat Pulldown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Full dead hang — pull to chin. Peak intensity. Pre-stage DBs at machine. No rest between A and B."},
           {name:"DB Hammer Curl",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DBs pre-staged at lat pulldown. Neutral grip, 2-sec hold at peak. Archetype C. 60 sec rest after superset."},
           {name:"Close-Grip Lat Pulldown",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -356,7 +356,7 @@ window.DATA={
           {name:"DB Sumo Squat",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Heaviest sumo squat yet."},
           {name:"Seated Leg Curl",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — maximum squeeze, slow 2-sec eccentric. No rest."},
           {name:"BW Glute Bridge",sets:"20, 15, 15",rest:"—",tag:"TRI-SET",note:"On floor near machine — drive hips to ceiling, 1-sec squeeze. No rest."},
-          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"DB pre-staged at leg curl machine. 2-sec pause at bottom. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged at leg curl machine. 2-sec pause at bottom. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hip Abductor Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Full range — heavy. Peak intensity. Pre-stage DBs. No rest between A and B."},
           {name:"DB Lateral Lunge",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DBs pre-staged at abductor machine. Full depth. Archetype C. 60 sec rest after superset."},
           {name:"Leg Curl Machine",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -368,7 +368,7 @@ window.DATA={
           {name:"DB Seated Arnold Press",sets:"10, 8, 6, 6",rest:"90 sec",tag:null,tempo:"3-0-2",note:"Compound 2 — Tempo: 3s lower, 2s press. Peak intensity — full rotation every rep."},
           {name:"Cable Lateral Raise",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Heavy loads. No rest."},
           {name:"Cable Front Raise",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same cable column. 1-sec pause at top. No rest."},
-          {name:"Cable Face Pull",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Rope, mid pulley, full external rotation. Same cable column. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"Cable Face Pull",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Rope, mid pulley, full external rotation. Same cable column. Archetype D. Rest 2 min after full tri-set round."},
           {name:"Tricep Rope Pushdown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Peak intensity — heaviest loads. No rest between A and B."},
           {name:"Overhead Rope Extension",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same cable column, face away. Full stretch. Archetype D. 60 sec rest after superset."},
           {name:"DB Lateral Raise",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -388,7 +388,7 @@ window.DATA={
           {name:"DB Bulgarian Split Squat",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Final cycle — leave it on the floor."},
           {name:"Leg Extension",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — 1-sec pause at full extension. Final cycle. No rest."},
           {name:"BW Sissy Squat",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"Hold machine for balance — full quad stretch. No rest."},
-          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"DB pre-staged next to leg extension machine. Final cycle. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Goblet Squat",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged next to leg extension machine. Final cycle. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hack Squat Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Deepest range. Final session — send it. No rest between A and B."},
           {name:"DB Goblet Reverse Lunge",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DB pre-staged at hack squat. Alternate legs. Final session. Archetype C. 60 sec rest after superset."},
           {name:"Leg Press",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -400,7 +400,7 @@ window.DATA={
           {name:"BB Incline Bench Press",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s press. Final week — leave it on the bar."},
           {name:"Cable Mid-Chest Fly",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Wide arc, full squeeze. Final cycle. No rest."},
           {name:"Cable Crossover",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same cable column. Arms cross fully. No rest."},
-          {name:"BW Push-Up",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Strict form — no partial reps. Final session. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"BW Push-Up",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Strict form — no partial reps. Final session. Archetype D. Rest 2 min after full tri-set round."},
           {name:"DB Hex Press",sets:"10, 8, 8, 8",rest:"—",tag:"SUPERSET",note:"Final session — heaviest hex press. No rest between A and B."},
           {name:"EZ-Bar Skull Crusher",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same bench. Final session — push the loads. Archetype B. 60 sec rest after superset."},
           {name:"Pec Deck Machine",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -412,7 +412,7 @@ window.DATA={
           {name:"DB Single-Arm Row",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-0",note:"Compound 2 — Tempo: 3s lower, 1s dead-hang, explosive pull. Final session — leave everything."},
           {name:"DB Chest-Supported Row",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Incline bench anchor · Final cycle — full squeeze each rep. No rest."},
           {name:"DB Incline Curl",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same bench. Supinate fully. Final session. No rest."},
-          {name:"DB Rear Delt Fly",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Same bench, chest supported. Final cycle. Archetype A. Rest 2-3 min after full tri-set round."},
+          {name:"DB Rear Delt Fly",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Same bench, chest supported. Final cycle. Archetype A. Rest 2 min after full tri-set round."},
           {name:"Wide-Grip Lat Pulldown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Full dead hang. Final session — maximum effort. Pre-stage DBs at machine. No rest between A and B."},
           {name:"DB Hammer Curl",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DBs pre-staged at lat pulldown. Final cycle — push it. Archetype C. 60 sec rest after superset."},
           {name:"Underhand Lat Pulldown",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -424,7 +424,7 @@ window.DATA={
           {name:"DB Sumo Squat",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"3-1-1",note:"Compound 2 — Tempo: 3s lower, 1s pause, 1s drive. Final session."},
           {name:"Seated Leg Curl",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Machine anchor — maximum squeeze, slow eccentric. Final cycle. No rest."},
           {name:"BW Single-Leg Hip Thrust",sets:"15, 12, 10",rest:"—",tag:"TRI-SET",note:"On floor near machine — full hip extension per leg. No rest."},
-          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"DB pre-staged at leg curl machine. 2-sec pause at bottom. Final cycle. Archetype C. Rest 2-3 min after full tri-set round."},
+          {name:"DB Stiff-Leg Deadlift",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"DB pre-staged at leg curl machine. 2-sec pause at bottom. Final cycle. Archetype C. Rest 2 min after full tri-set round."},
           {name:"Hip Abductor Machine",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Final cycle — maximum loads. Pre-stage DBs. No rest between A and B."},
           {name:"DB Romanian Deadlift",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — DB pre-staged at abductor machine. Final session. Archetype C. 60 sec rest after superset."},
           {name:"Leg Curl Machine",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -436,7 +436,7 @@ window.DATA={
           {name:"DB Seated Arnold Press",sets:"12, 10, 8, 6",rest:"90 sec",tag:null,tempo:"2-0-2",note:"Compound 2 — Tempo: 2s lower, 2s press. Final session — leave it all."},
           {name:"Cable Upright Row",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Single cable column · Pull to chin, elbows high. Final cycle. No rest."},
           {name:"Cable Lateral Raise",sets:"12, 10, 8",rest:"—",tag:"TRI-SET",note:"Same cable column. Final session. No rest."},
-          {name:"Cable Face Pull",sets:"12, 10, 8",rest:"2-3 min",tag:"TRI-SET",note:"Rope, external rotation. Same cable column. Archetype D. Rest 2-3 min after full tri-set round."},
+          {name:"Cable Face Pull",sets:"12, 10, 8",rest:"2 min",tag:"TRI-SET",note:"Rope, external rotation. Same cable column. Archetype D. Rest 2 min after full tri-set round."},
           {name:"Tricep Rope Pushdown",sets:"12, 10, 8, 8",rest:"—",tag:"SUPERSET",note:"Final cycle — heaviest loads. No rest between A and B."},
           {name:"Overhead Rope Extension",sets:"8, 10, 12, 15",rest:"60 sec",tag:"SUPERSET",note:"REVERSE PYRAMID — same cable column, face away. Full stretch. Final session. Archetype D. 60 sec rest after superset."},
           {name:"DB Lateral Raise",sets:"15, 12, 12 → 3×12",rest:"90 sec",tag:"CLUSTER",note:"3 base sets (15,12,12). Add 3 cluster micro-sets of 12 reps, 15 sec rest each. Total: 6 sets."},
@@ -452,6 +452,8 @@ window.DATA={
 </script>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="ks-revision.js"></script>
 <script src="ks-engine.js"></script>
 
 <div style="max-width:680px;margin:0 auto;">
@@ -471,15 +473,15 @@ window.DATA={
     <div class="sum-div" style="background:#f59e0b26;"></div>
     <div class="sum-grid">
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~28-32 sets/day</div>
+        <div class="sum-tv" style="color:#f59e0b;">~35 sets/day</div>
         <div class="sum-tl" style="color:#f59e0b;">Total Sets</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">~200-240 reps</div>
+        <div class="sum-tv" style="color:#f59e0b;">~340-400 reps</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Reps/Session</div>
       </div>
       <div class="sum-tot" style="background:#f59e0b14;border:1px solid #f59e0b26;">
-        <div class="sum-tv" style="color:#f59e0b;">60-80 min</div>
+        <div class="sum-tv" style="color:#f59e0b;">85-90 min</div>
         <div class="sum-tl" style="color:#f59e0b;">Est. Session Time</div>
       </div>
     </div>
