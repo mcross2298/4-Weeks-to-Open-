@@ -341,7 +341,9 @@
     var tls=host.querySelectorAll('.sum-total-label');
     if(tvs.length>=3){
       tvs[0].textContent=t.exDone+' / '+t.exTotal;
-      tvs[1].textContent=String(t.doneSets);
+      // The sets ticked, as the recap counts them: t.doneSets adds a lift only
+      // once it is finished, and reads "3xfailure" as one set (CI-MC-005).
+      tvs[1].textContent=String((window._FW&&_FW.checkedSets&&document.querySelector('.set-check'))?_FW.checkedSets():t.doneSets);
       tvs[2].textContent=String(t.doneReps);
     }
     if(tls.length>=3){

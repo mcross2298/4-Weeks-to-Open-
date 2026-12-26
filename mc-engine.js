@@ -3,8 +3,9 @@
  * Reads a page record from MC_SPLITS (mc-data.js) and renders the day page:
  * header, optional warmup card, exercise list, workout summary, next-workout
  * link. Ported verbatim from the 23 previously hand-cloned mc-s*.html pages
- * (their render/badge/superset logic was byte-identical) plus the summary
- * block, which was hand-typed per page and is now driven by data.
+ * (their render/badge/superset logic was byte-identical). The summary is
+ * built from the open week's own cards (CI-MC-004): it was hand-typed per page
+ * from week 1, so weeks 2-4 listed lifts the day does not have.
  *
  *   MC.init(pageId)  -> renders everything for that page
  */
@@ -88,35 +89,59 @@ function render(rec){
   attachEv();
 }
 
+// Sets a prescription asks for, a second block included: "5x5 then 5x10" is 10,
+// "12,10,8,8 then AMRAP" is 5. Drops ride on the set they follow.
+function setCount(sets){
+  return String(sets).split(/\bthen\b/i).reduce(function(n,part){
+    const t=part.replace(/\bdrop\b.*$/i,'').trim(), m=/^(\d+)\s*x/i.exec(t);
+    return n+(m?+m[1]:t.split(',').length);
+  },0);
+}
+
+// One row per lift, supersets included, named exactly as its card is:
+// mc-summary.js ticks a row off by that name. It also rewrites the three
+// totals live; what is written here is only their first paint.
+function summaryRows(rec){
+  const rows=[];
+  if(rec.warmup) rows.push({ num:'•', name:rec.warmup.text+' warmup', sets:'', reps:'Max reps' });
+  (rec.data[activeWeek]||rec.data[1]).forEach(function(ex){
+    (ex.type==='ss'?[['A',ex.a],['B',ex.b]]:[['',ex]]).forEach(function(l){
+      rows.push({ num:ex.num+l[0], name:l[1].name, sets:setCount(l[1].sets)+' sets', reps:l[1].sets.replace(/(\d)x(?=\d|f)/g,'$1×').replace('×failure',' × failure') });
+    });
+  });
+  return rows;
+}
+
 function renderSummary(rec){
-  const s=rec.summary;
+  const s=rec.summary, rows=summaryRows(rec);
   const accent=rec.accent, rgb=rec.accentRgb;
-  const rowsHtml=s.rows.map(r=>
+  const rowsHtml=rows.map(r=>
     '<div class="sum-row" style="border-bottom-color:rgba('+rgb+',0.08);">'+
-      '<span class="sum-icon">'+r.icon+'</span>'+
-      '<span class="sum-name">'+r.name+'</span>'+
-      '<div class="sum-detail">'+
-        '<span class="sum-sets" style="color:'+accent+';">'+r.sets+'</span>'+
-        '<span class="sum-reps" style="color:'+accent+';">'+r.reps+'</span>'+
+      '<span class="sum-ico">'+r.num+'</span>'+
+      '<span class="sum-nm">'+r.name+'</span>'+
+      '<div class="sum-dt">'+
+        '<span class="sum-st" style="color:'+accent+';">'+r.sets+'</span>'+
+        '<span class="sum-rp" style="color:'+accent+';">'+r.reps+'</span>'+
       '</div>'+
     '</div>'
   ).join('');
-  const totalsHtml=s.totals.map(t=>
-    '<div class="sum-total-card" style="background:rgba('+rgb+',0.08);border:1px solid rgba('+rgb+',0.15);">'+
-      '<div class="sum-total-val" style="color:'+accent+';">'+t.val+'</div>'+
-      '<div class="sum-total-label" style="color:'+accent+';">'+t.label+'</div>'+
+  const lifts=rows.length-(rec.warmup?1:0);
+  const totalsHtml=[['0 / '+lifts,'Exercises'],['0','Sets Done'],['0','Reps Done']].map(t=>
+    '<div class="sum-tot" style="background:rgba('+rgb+',0.08);border:1px solid rgba('+rgb+',0.15);">'+
+      '<div class="sum-tv sum-total-val" style="color:'+accent+';">'+t[0]+'</div>'+
+      '<div class="sum-tl sum-total-label" style="color:'+accent+';">'+t[1]+'</div>'+
     '</div>'
   ).join('');
   var html='<div style="max-width:680px;margin:0 auto;padding:0 16px;">'+
-    '<div class="summary-section">'+
-      '<div class="sum-head" style="color:'+accent+';">📊 Workout Summary '+
+    '<div class="summary-section sum-section">'+
+      '<div class="sum-hd" style="color:'+accent+';">📊 Workout Summary '+
         '<span style="flex:1;height:1px;background:linear-gradient(90deg,rgba('+rgb+',0.3),transparent);display:block;"></span>'+
       '</div>'+
       '<div class="sum-card" style="background:#0f0f0f;border:1px solid rgba('+rgb+',0.2);">'+
-        '<div class="sum-subtitle" style="color:'+accent+';">'+s.subtitle+'</div>'+
+        '<div class="sum-sub sum-subtitle" style="color:'+accent+';">'+s.subtitle+'</div>'+
         rowsHtml+
-        '<div class="sum-divider" style="background:rgba('+rgb+',0.15);"></div>'+
-        '<div class="sum-totals">'+totalsHtml+'</div>'+
+        '<div class="sum-div" style="background:rgba('+rgb+',0.15);"></div>'+
+        '<div class="sum-grid">'+totalsHtml+'</div>'+
       '</div>'+
     '</div></div>';
   if(rec.nextWorkout){
