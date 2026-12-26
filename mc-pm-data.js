@@ -188,7 +188,7 @@
     { id: 'pmc',  tier: 'flagship', icon: '⚡', name: 'Project Muscle Confusion',   meta: '7 Splits · 2 Weeks Each', facts: ['7 splits', '2 weeks each', 'Variety'], color: '#8b7ff0', tagTint: '#c4bdfa', tagTintLight: '#5b4fc7', desc: 'Constantly varied supersets, pyramids, drop sets, AMRAP and tempo work that never lets your muscles adapt.', forWho: 'Lifters who get bored easily and want constant variety — a new stimulus every split, no two weeks alike.', href: 'cat-pmc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5', 'Split 6', 'Split 7'] },
     { id: 'mc',   tier: 'flagship', icon: '👑', name: "Mike Cross' Favorite Splits", meta: '5 Splits · 23 Workouts', facts: ['5 splits', '23 workouts'], color: '#d8b463', tagTint: 'var(--o-gold)', desc: "Mike's five personal splits spanning every major training style — the way he actually trains.", forWho: "Trainees who want a well-rounded sample of Mike's own go-to training styles across one program.", href: 'cat-mc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5'] },
     { id: 'ks',   tier: 'flagship', icon: '🔥', name: 'Everything Under the Kitchen Sink', meta: '6 Splits · Station-Anchored', facts: ['6 splits', 'Station-anchored'], color: '#e0a03c', tagTint: '#f0c078', tagTintLight: '#a3701f', desc: 'Six distinct training splits under one roof — the complete MC arsenal, station-anchored for commercial gym efficiency.', forWho: 'Commercial-gym lifters who want maximum split variety without hogging equipment — everything station-anchored.', href: 'cat-ks.html', pages: ['kitchen-sink', 'iron-engine', 'kitchen-sink-s3', 'kitchen-sink-s4', 'kitchen-sink-s5', 'kitchen-sink-s6'], splits: ['Everything Under the Kitchen Sink', 'Iron Engine', 'Split 3', 'Split 4', 'Split 5', 'Split 6'] },
-    { id: 'mm',   tier: 'flagship', icon: '⬡',  name: 'The Modality Matrix',            meta: '15 Weeks · 3 Phases · 4 Lift + 2 Conditioning Days', facts: ['15 weeks', '6 days/wk', '3 phases'],   color: '#6f77e0', tagTint: '#a3a8f2', tagTintLight: '#454dc4', desc: 'Three phases, three modalities — dumbbell isolation, barbell strength, cable conditioning — one complete system.', forWho: 'Lifters committing to a longer block who want to master every major equipment modality in sequence.', href: 'cat-mm.html', splits: ['Phase 1 · Dumbbell', 'Phase 2 · Barbell', 'Phase 3 · Cable'],
+    { id: 'mm',   tier: 'flagship', icon: '⬡',  name: 'The Modality Matrix',            meta: '15 Weeks · 3 Phases · 4 Lift + 2 Conditioning Days', facts: ['15 weeks', '6 days/wk', '3 phases'],   color: '#6f77e0', tagTint: '#a3a8f2', tagTintLight: '#454dc4', desc: 'Build with dumbbells, load with barbells, finish with cables. Three phases, one complete system.', forWho: 'Lifters committing to a longer block who want to master every major equipment modality in sequence.', href: 'cat-mm.html', splits: ['Phase 1 · Dumbbell', 'Phase 2 · Barbell', 'Phase 3 · Cable'],
       /* GEN:schedule:mm */
       schedule: {
         "weeks": 15,
@@ -350,10 +350,7 @@
             "muscles": [
               "legs"
             ],
-            "href": "mm-p2.html?day=1",
-            "weeks": {
-              "10": 48
-            }
+            "href": "mm-p2.html?day=1"
           },
           {
             "id": "p2-2",
@@ -369,10 +366,7 @@
               "chest",
               "triceps"
             ],
-            "href": "mm-p2.html?day=2",
-            "weeks": {
-              "10": 48
-            }
+            "href": "mm-p2.html?day=2"
           },
           {
             "id": "p2-3",
@@ -389,10 +383,7 @@
               "biceps",
               "shoulders"
             ],
-            "href": "mm-p2.html?day=3",
-            "weeks": {
-              "10": 48
-            }
+            "href": "mm-p2.html?day=3"
           },
           {
             "id": "p2-4",
@@ -409,10 +400,7 @@
               "shoulders",
               "triceps"
             ],
-            "href": "mm-p2.html?day=4",
-            "weeks": {
-              "10": 48
-            }
+            "href": "mm-p2.html?day=4"
           },
           {
             "id": "p2-6",

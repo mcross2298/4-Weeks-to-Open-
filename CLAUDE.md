@@ -169,6 +169,7 @@ node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes ho
 node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes hold in both versions; updates in Revised only (strength-supersets-revision-roadmap.md)
 node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
 node tools/test-hv-data.js            # High-Volume: the approved fixes hold in both versions; updates in Revised only; no workout over 90 minutes (high-volume-revision-roadmap.md)
+node tools/test-mm-data.js            # The Modality Matrix: the approved fixes hold in both versions; phase reps and rests in Revised only; the grid; no workout over 90 minutes (modality-matrix-revision-roadmap.md)
 node tools/check-program-data.js       # note-field + day-type vocabulary, fleet-wide
 node tools/check-one-timer.js          # no orphan/duplicate/missing rest-timer implementation
 node tools/check-single-impl.js        # declared shared functions exist exactly once tree-wide
@@ -572,6 +573,7 @@ copied below word for word, not summarized.
 | Strength & Supersets revision | [`strength-supersets-revision-roadmap.md`](strength-supersets-revision-roadmap.md) |
 | Kitchen Sink revision | [`kitchen-sink-revision-roadmap.md`](kitchen-sink-revision-roadmap.md) |
 | High-Volume revision | [`high-volume-revision-roadmap.md`](high-volume-revision-roadmap.md) |
+| Modality Matrix revision | [`modality-matrix-revision-roadmap.md`](modality-matrix-revision-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
@@ -1374,6 +1376,11 @@ keeps a barbell phase barbell-dominant (it extends Archetype B).
 > TUT, tri-set, superset, cluster, drop). A weekly theme must never strip an
 > intensifier out of the day — the week's dominant style is applied **visibly to
 > exactly 4 feature lifts**, not the whole workout.
+
+> **The Modality Matrix's phases have different jobs** (owner, 2026-12-26): Build,
+> Load, Finish. `mm-revision.js` shifts the reps and rests of Phases 2 and 3; the
+> positions, tags and set counts below hold in all three. In week 5 of Phase 2, Pos 2
+> is a barbell lift that never pairs, so it carries no AMRAP.
 
 **Each training day = 10 exercises** on a fixed position → intensifier blueprint
 (the 10-exercise table above). The intensifier TYPE per position never changes

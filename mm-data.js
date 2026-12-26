@@ -24,13 +24,13 @@
   { icon: "📈", label: "Week 2 · Pyramid", text: "Pyramid — the 4 FEATURE lifts run ascending-weight pyramids (15/12/10/8/6 · 12/10/8). All anchors stay put, so the full intensifier spread is intact." },
   { icon: "⏱️", label: "Week 3 · Tempo", text: "Tempo — the 4 FEATURE lifts use explicit tempo (5×10 @ 4-0-1 · 4×10 @ 3-1-1): slow eccentrics, constant tension. The complete intensifier spread remains across all 10 exercises." },
   { icon: "🔥", label: "Week 4 · High-Rep", text: "High-Rep Hypertrophy — the 4 FEATURE lifts blast 15–20 reps. The low-rep anchor stays heavy so every day keeps both ends of the rep spectrum." },
-  { icon: "🔗", label: "Week 5 · Superset", text: "Superset — the 4 FEATURE lifts run paired back-to-back with AMRAP burnouts and minimal rest. Tri-set, cluster, drop, low-rep and high-rep anchors all remain, so every intensifier is still present." },
+  { icon: "🔗", label: "Week 5 · Superset", text: "Superset — lifts 4 and 5 pair up, and so do 6 and 7, with AMRAP burnouts and short rest. Lifts 2 and 8 stay on their own. Tri-set, cluster, drop, low-rep and high-rep anchors all remain, so every intensifier is still present." },
 ];
 
   var PROGRAMS = {
     p1: {
       id: 'p1', phase: 1, title: 'Dumbbell Split', modality: 'DB Only',
-      accent: '#3b82f6', estPerSession: '60–75 min', backHref: 'cat-mm.html',
+      accent: '#3b82f6', estPerSession: '75–90 min', backHref: 'cat-mm.html',
       days: [
 
   /* ════════════════ DAY 1 — CHEST (10 exercises) ════════════════ */
@@ -379,12 +379,12 @@
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"superset week — strip to failure · minimal rest" },
       ]},
       /* Ex 10 — FINISHER · HIGH-REP ANCHOR (bodyweight, high-rep every week) */
-      { name: "Superman Hold (bodyweight, prone on floor)", w: [
-        { sets:"3×AMRAP reps", rest:"45 sec", tag:"FINISHER", note:"BW only · prone on floor · max reps · 2–3 sec isometric squeeze at full extension" },
-        { sets:"3×AMRAP reps", rest:"45 sec", tag:"FINISHER", note:"beat W1 reps · 3–4 sec slow raise · hold at top · rear delt squeeze" },
-        { sets:"3×AMRAP reps", rest:"30 sec", tag:"FINISHER", note:"shorter rest · max reps · 2–3 sec isometric squeeze at top" },
-        { sets:"3×AMRAP reps", rest:"30 sec", tag:"FINISHER", note:"absolute failure each set · 3–4 sec eccentric · full posterior chain flush" },
-        { sets:"3×AMRAP reps", rest:"30 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full extension each rep" },
+      { name: "Superman (bodyweight, prone on floor)", w: [
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"lift arms and legs, hold 2 sec, lower · count every rep" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"beat W1 reps · 2 sec hold on every rep" },
+        { sets:"3×AMRAP", rest:"30 sec", tag:"FINISHER", note:"slow lower · 2 sec hold on every rep" },
+        { sets:"3×AMRAP", rest:"30 sec", tag:"FINISHER", note:"max reps · 2 sec hold on every rep" },
+        { sets:"3×AMRAP", rest:"30 sec", tag:"FINISHER", note:"superset week · short rest · 2 sec hold on every rep" },
       ]},
     ]
   },
@@ -399,7 +399,7 @@
     },
     p2: {
       id: 'p2', phase: 2, title: 'Barbell & Smith', modality: 'Barbell & Smith',
-      accent: '#ef4444', estPerSession: '60–75 min', backHref: 'cat-mm.html',
+      accent: '#ef4444', estPerSession: '75–90 min', backHref: 'cat-mm.html',
       days: [
 
   /* ════════════════ DAY 1 — SQUAT (10 exercises) ════════════════ */
@@ -422,7 +422,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — add weight each set · upright torso · drive up" },
         { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 (4 sec down · 0 pause · 1 sec up) · constant tension · elbows high" },
         { sets:"5×20",             rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · moderate load · full ROM every rep · controlled" },
-        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3–5 — TRI-SET · single bar-on-back barbell complex (one loaded bar, station-anchored) */
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
@@ -472,7 +472,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP + ascending cluster 15→15→20 · metabolic peak" },
-        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets on the Smith · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · stays on its own at the Smith · + 3 clusters of 12" },
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Hack Squat (drop set)", w: [
@@ -513,7 +513,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — add weight each set · 3–4 sec eccentric on heavier sets" },
         { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 · constant tension · controlled to upper chest" },
         { sets:"5×20",             rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · moderate load · full ROM · 2–3 sec bottom pause" },
-        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3–5 — TRI-SET · single EZ-bar complex at one bench (one loaded bar, station-anchored) */
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
@@ -563,7 +563,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP + ascending cluster 15→15→20 · metabolic peak" },
-        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets on the Smith · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · stays on its own at the Smith · + 3 clusters of 12" },
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Incline Press (drop set)", w: [
@@ -604,7 +604,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — add weight each set · 2–3 sec peak squeeze on heavier sets" },
         { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 · controlled lower · full scapular retraction" },
         { sets:"5×20",             rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · moderate load · squeeze each rep · flat back" },
-        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3–5 — TRI-SET · single barbell complex (one loaded bar, station-anchored) */
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
@@ -654,7 +654,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP + ascending cluster 15→15→20 · upper-back peak" },
-        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets on the Smith · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · stays on its own at the Smith · + 3 clusters of 12" },
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Shrug (drop set)", w: [
@@ -693,9 +693,9 @@
       { name: "Barbell Push Press", w: [
         { sets:"8, 6, 5, 5, 4",    rest:"90 sec", tag:null, note:"Week 1 LOW-REP · heavy descending load · dip-drive · 3–4 sec eccentric lower" },
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — add weight each set · explosive drive · controlled catch" },
-        { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 on the lower · strict-ish · constant tension" },
+        { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · drive up fast, then take 4 sec to lower · dip straight down, straight up" },
         { sets:"5×20",             rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · moderate load · full ROM · rhythm reps" },
-        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3–5 — TRI-SET · single barbell complex (one loaded bar, station-anchored) */
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
@@ -745,7 +745,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP + ascending cluster 15→15→20 · shoulder pump peak" },
-        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets on the Smith · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · stays on its own at the Smith · + 3 clusters of 12" },
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Upright Row (drop set)", w: [
@@ -776,7 +776,7 @@
     },
     p3: {
       id: 'p3', phase: 3, title: 'Cable & Plate-Loaded', modality: 'Cable & Plate-Loaded',
-      accent: '#10b981', estPerSession: '60–75 min', backHref: 'cat-mm.html',
+      accent: '#10b981', estPerSession: '70–85 min', backHref: 'cat-mm.html',
       days: [
 
   /* ════════════════ DAY 1 — PUSH (10 exercises) ════════════════ */
