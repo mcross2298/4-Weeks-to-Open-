@@ -122,6 +122,9 @@ Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e
 [[undefined, true], ['{}', true], ['{"mc":"revised"}', true], ['{"mc":"original"}', false], ['not json', true], ['null', true]
 ].forEach(([v, want]) => {
   if (v === undefined) delete store.mc_program_version_v1; else store.mc_program_version_v1 = v;
+  delete store.mc_pm_owner_seen;
+  check('athlete, switch ' + v, isRevised());
+  store.mc_pm_owner_seen = '1';
   check('switch ' + v, isRevised() === want);
 });
 

@@ -88,7 +88,9 @@ function beaconFingerprint() {
     const bad = R._buildRow({ category: 'drop table', severity: '9', message: 'x'.repeat(5000) });
     ok(bad.category === 'bug' && bad.severity === 'annoying', 'unknown enums fall back to allowed values');
     ok(bad.message.length === 2000, 'message capped at 2000');
-    const serialized = JSON.stringify(row);
+    // The random id and the clock are generated, and hold "225" by chance often
+    // enough to have failed a deploy (2026-12-26). Every other field is checked.
+    const serialized = JSON.stringify(Object.assign({}, row, { client_id: '', created_at: '' }));
     ok(!/225|999|1234/.test(serialized), 'no workout, set or macro data rides along');
   }
 

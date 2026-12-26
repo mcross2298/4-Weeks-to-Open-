@@ -58,8 +58,11 @@ summary's count and that the second block was drawn as drop rows.
 | CI-MC-002 | Rest by the owner's rule above |
 | CI-ALL-001 | A warm-up on every day. The four max-rep pull-up openers stay |
 
-One Original / Revised switch for the program, on MC Home. Revised is the
-default. Logged sets stay whichever way it is set.
+One Original / Revised switch for the program. Revised is the default. Logged
+sets stay whichever way it is set. **It shipped on MC Home on 2026-12-26 and was
+hidden the same day**: the owner did not want athletes to see two versions. It
+is now PM Mode > Program Versions, for the owner's own workouts only; everyone
+else always gets Revised, and no athlete-facing copy names a version.
 
 How it is built:
 
@@ -72,7 +75,8 @@ How it is built:
   otherwise 90. Original keeps 60, and 120 after a superset.
 - The 10 s between superset lifts was already there (`mc-superset-hop.js`).
 - The choice is `mc_program_version_v1`, per program id, synced and backed up.
-  Another program can use the same store once it is approved.
+  Another program can use the same store once it is approved. The switch itself
+  is `mc-program-version.js`, shared since Strength & Supersets took it up.
 - A day already open changes the next time it is opened.
 
 **Neither PR merges until the owner has looked at it.**

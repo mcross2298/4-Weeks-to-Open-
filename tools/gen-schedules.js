@@ -382,7 +382,12 @@ function buildSS() {
   if (!ms || !mm) die('cat-strength.html: could not find PMC_SPLITS / PMC_SPLIT_META');
   const ctx = {};
   vm.createContext(ctx);
+  const up = src.match(/\/\* SS-UPDATES START[\s\S]*?SS-UPDATES END \*\//);
+  if (!up) die('cat-strength.html: could not find the SS-UPDATES block');
   const SPLITS = vm.runInContext('(' + ms[1].replace(/;\s*$/, '') + ')', ctx);
+  // The record describes Revised, the default (strength-supersets-revision-roadmap.md).
+  ctx.PMC_SPLITS = SPLITS;
+  const ssDay = vm.runInContext('(function(){' + up[0] + ';return ssDay;})()', ctx);
   const META = vm.runInContext('(' + mm[1].replace(/;\s*$/, '') + ')', ctx);
   const cycle = META.cycle;
   if (!cycle || !Array.isArray(cycle.workouts) || !cycle.workouts.length) die('cat-strength.html: PMC_SPLIT_META.cycle names no workouts');
@@ -407,7 +412,7 @@ function buildSS() {
   });
 
   const days = cycle.workouts.map(function (id) {
-    const w = SPLITS[id], wk1 = lifts(w.data[1]);
+    const w = SPLITS[id], wk1 = lifts(ssDay(id, 1, true));
     const sets = wk1.reduce(function (n, e) { return n + setsOf(e.sets); }, 0);
     return {
       id: id, title: w.title, icon: w.icon, tags: (w.tags || []).slice(),
@@ -419,7 +424,7 @@ function buildSS() {
   const weekSets = [];
   for (let k = 1; k <= weeks; k++) {
     const sets = [];
-    cycle.workouts.forEach(function (id) { lifts(SPLITS[id].data[k]).forEach(function (e) { sets.push(e.sets); }); });
+    cycle.workouts.forEach(function (id) { lifts(ssDay(id, k, true)).forEach(function (e) { sets.push(e.sets); }); });
     weekSets.push(sets);
   }
 
@@ -428,13 +433,13 @@ function buildSS() {
     perWeek: cycle.workouts.length + cycle.rest.length,
     rest: cycle.rest.slice(),
     // Declared by the program, not proposed by lastWeekMayDeload(): ss's
-    // week 6 is authored as its heaviest week (157 rows against 142-154) and
+    // week 6 is authored heavy (154 rows against 138-155) and
     // made light by the real deload at render. deloadProblems() checks that.
     deloadWeeks: (cycle.deloadWeeks || []).slice(),
     days: days
   }, weekSets), function (id) {
     const out = {};
-    for (let k = 1; k <= weeks; k++) out[k] = lifts(SPLITS[id].data[k]).map(function (e) { return e.sets; });
+    for (let k = 1; k <= weeks; k++) out[k] = lifts(ssDay(id, k, true)).map(function (e) { return e.sets; });
     return out;
   });
 }

@@ -327,6 +327,7 @@ window.MC_TEMPO_ENABLED = true;
 <script src="mc-program-menu.js"></script>
 <script src="mc-biomech.js"></script>
 <script src="mc-program-tabs.js"></script>
+<script src="mc-program-version.js"></script>
 <script>
 
 // ══════════════════════════════════════════════════════════════
@@ -684,7 +685,7 @@ const PMC_SPLITS = {
   //   Grouping 1 → 1 superset (2 exercises) · Grouping 2 → 1 solo exercise.
   // Reps are the number on the card. Notes never give a second target
   // (strength-supersets-revision-roadmap.md).
-  // Tempo is prescribed on every card (⏱ Eccentric : Iso/pause-stretch : Concentric : Pause-top).
+  // Tempo is prescribed on every machine card (⏱ Eccentric : Iso/pause-stretch : Concentric : Pause-top).
   // The solo exercise rotates its set structure across weeks (standard → pyramid → reverse pyramid).
   // Cardio is run via the "Cookies Conditions Corner" dropdown injected below these cards.
   1:[
@@ -726,6 +727,91 @@ const PMC_SPLITS = {
 }
   },
 };
+
+/* SS-UPDATES START: read by tools/gen-schedules.js and test-ss-splits-data.js */
+// The owner-approved UPDATES (strength-supersets-revision-roadmap.md, phase 2).
+// They lie over PMC_SPLITS on Revised, and only then. FIXES never go here: they
+// are edits to PMC_SPLITS itself, so Original keeps them. `swap` replaces one
+// lift by its card number and side, `move` puts a card after another one, and
+// `add` puts new cards after a card number.
+const SS_UPDATES = (function(){
+  const CURL = {after:5,name:'Seated Leg Curl',sets:'3×12',badges:['tb-highrep12'],note:'Slow on the way down · squeeze'};
+  const PULL = {after:3,name:'Neutral-Grip Lat Pulldown',sets:'4×10',badges:['tb-highrep12'],note:'Drive elbows down · full stretch at top'};
+  const CALF = {after:2,name:'Bodyweight Calf Raise',sets:'AMRAP (50–100 reps)',badges:['tb-finisher','tb-amrap'],note:'🏁 Finisher · AMRAP · target 50–100 reps · on a step'};
+  const sissy = sets => ({name:'Bodyweight Sissy Squats',sets:sets,badges:['tb-superset','tb-highrep20'],note:'⚡ Superset B · high volume · beside the calf machine · slow on the way down'});
+  const FLAT = {name:'Barbell Flat Bench',note:'⛰ Heavy compound · pyramid up in weight · drive the bar'};
+  return {
+    legs:{
+      2:{add:[CURL]},
+      3:{swap:{'5A':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 A · reverse pyramid (reps ↑ / weight ↓) · hinge · stretch'}}, add:[CURL]},
+      4:{swap:{'5B':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 B · high volume · hinge · flat back'}}, add:[CURL]},
+      5:{swap:{'1':{name:'Barbell Squat (shoulder width)',note:'Heavy · drive through heels · reset each rep'}}},
+      6:{swap:{
+        '1':{name:'Barbell Squat (sumo stance)',sets:'5×5',note:'Heavy · wide stance · toes out · upright'},
+        '2':{name:'Leg Press (medium stance)',sets:'6×4',note:'Heavy · medium stance · full depth'},
+        '4A':{name:'DB Romanian Deadlift',note:'⚡ Superset 1 A · pyramid (reps ↓ / weight ↑) · hinge · stretch'},
+        '4B':{name:'DB Split Squat',note:'⚡ Superset 1 B · high volume · per leg · same DBs'},
+        '6':{name:'Bodyweight Walking Lunges',note:'🏁 Finisher · AMRAP · no weight · clear floor lane'}}}
+    },
+    chest:{
+      2:{swap:{'6':{name:'100-Rep Machine Chest Press'}}},
+      3:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':FLAT}, move:{1:3}},
+      4:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}}, move:{1:3}},
+      5:{swap:{'1':{name:'Slight Incline DB Press',note:'Heavy · controlled · squeeze at top'}, '3':FLAT}}
+    },
+    back_shoulders:{
+      1:{add:[PULL]},
+      2:{add:[PULL]},
+      3:{swap:{'2':{name:'Barbell Pendlay Row',note:'⛰ Pyramid up in weight · pull off the floor · reset each rep'}}, add:[PULL]},
+      5:{add:[PULL]},
+      6:{swap:{'5B':{name:'Single-Arm DB Lateral Raise',note:'⚡ Superset 2 B · high volume · per arm · DB beside the pulldown'}}}
+    },
+    cardio_calves:{
+      1:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:0'}}, add:[CALF]},
+      2:{swap:{'1B':sissy('3×20')}, add:[CALF]},
+      4:{swap:{'1B':sissy('4×20')}, add:[CALF]},
+      6:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:1'}}, add:[CALF]}
+    }
+  };
+})();
+// Volume lifts are a range on Revised: 4×20 is 4×15–20. Heavy lifts, pyramids,
+// calf raises and the 8×8s stay exact.
+function ssRange(l){
+  const m=/^(\d+)×(10|12|15|20)$/.exec(l.sets);
+  if(!m || /calf/i.test(l.name)) return l.sets;
+  return m[1]+'×'+{10:'8–10',12:'10–12',15:'12–15',20:'15–20'}[m[2]];
+}
+// Rest for one lift on its own. Heavy (8 reps or fewer) two minutes, a pyramid
+// 90 seconds, volume lifts 75. A card with its own rest keeps it, and a one-set
+// finisher has nothing to rest between.
+function ssRest(ex){
+  if(ex.rest) return ex.rest;
+  if(/^\d+,/.test(ex.sets)) return '90 sec';
+  const m=/^\d+×(\d+)/.exec(ex.sets);
+  if(m && +m[1]<=8 && !/calf|–/i.test(ex.name+ex.sets)) return '120 sec';
+  return /^(AMRAP \(|\d+ reps|1 set)/.test(ex.sets) ? '90 sec' : '75 sec';
+}
+// One day as it is trained today: the cards of PMC_SPLITS[id], numbered.
+function ssDay(id, week, revised){
+  const d=(PMC_SPLITS[id]||{}).data||{}, base=d[week]||d[1]||[];
+  if(!revised) return base;
+  const u=(SS_UPDATES[id]||{})[week]||{}, swap=u.swap||{}, move=u.move||{};
+  // A swapped lift is another lift: it never inherits the old one's tempo.
+  const lay=(l,k)=>{ const s=swap[k], o=Object.assign({},l,s||{}); if(s && s.name && !s.tempo) delete o.tempo; return o; };
+  const cards=base.map(ex=>ex.type==='superset'
+    ? Object.assign({},ex,{at:ex.num, a:lay(ex.a,ex.num+'A'), b:lay(ex.b,ex.num+'B')})
+    : Object.assign(lay(ex,String(ex.num)),{at:move[ex.num]?move[ex.num]+0.5:ex.num}));
+  (u.add||[]).forEach(x=>cards.push(Object.assign({type:'single'},x,{at:x.after+0.5})));
+  cards.sort((x,y)=>x.at-y.at);
+  cards.forEach((ex,i)=>{
+    ex.num=i+1; delete ex.at; delete ex.after;
+    if(ex.type==='superset'){ ex.a.sets=ssRange(ex.a); ex.b.sets=ssRange(ex.b); }
+    else { ex.rest=ssRest(ex); ex.sets=ssRange(ex); }
+  });
+  return cards;
+}
+/* SS-UPDATES END */
+function ssRevised(){ return !window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised('ss'); }
 
 const PMC_SPLIT_META = {
   // rest + deloadWeeks are the block's own shape (5-on 2-off, week 6 is the
@@ -1019,7 +1105,8 @@ function getWeekData(workout, week){
   function hasWarmup(weekData){ return !!(weekData && weekData.warmup === true); }
 
   const wd = raw[week] || raw[1];
-  return { exercises: getExercises(wd), warmup: hasWarmup(wd) };
+  const revised = ssRevised();
+  return { exercises: revised ? ssDay(workout.id, week, true) : getExercises(wd), warmup: revised || hasWarmup(wd) };
 }
 
 // ── APPLY THEME ───────────────────────────────────────────────────
@@ -1051,7 +1138,7 @@ function render(){
     document.getElementById('workoutEyebrow').textContent = `${_w.icon || '💪'} ${_w.split}`;
     document.getElementById('workoutEyebrow').style.color = _color;
     document.getElementById('workoutTitle').textContent   = _w.title;
-    document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}`;
+    document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}${ssRevised() ? '' : ' · Original'}`;
     document.getElementById('workoutWeekBadge').style.background = _color+'22';
     document.getElementById('workoutWeekBadge').style.color = _color;
     document.getElementById('workoutWeekBadge').style.border = `1px solid ${_color}44`;
@@ -1111,11 +1198,13 @@ function render(){
     const exercises = weekData ? weekData.exercises : [];
     const showWarmup = weekData ? weekData.warmup : false;
 
+    // The first lift is named, so nobody has to work out what to ramp up on.
+    const first = exercises[0] ? (exercises[0].a || exercises[0]).name : '';
     const warmupHtml = showWarmup ? `
       <div class="warmup-card" style="background:${workout.color}14;border:1px solid ${workout.color}4d;">
         <div class="wu-icon">🔥</div>
-        <div><div class="wu-text" style="color:${workout.color}">WARMUP</div>
-        <div class="wu-sub" style="color:${workout.color}cc">5–8 min · ramp up to working weight</div></div>
+        <div><div class="wu-text">Warm-up: 5 easy minutes</div>
+        <div class="wu-sub" style="color:var(--muted)">Then 2 or 3 lighter sets of ${first}</div></div>
       </div>` : '';
 
     contentHtml = warmupHtml + confusionBanner(activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('')
@@ -1262,8 +1351,7 @@ const SS_DAY_META = {};
 function ssExerciseNames(){
   var out = [];
   Object.keys(PMC_SPLITS).forEach(function (id) {
-    var wk = (PMC_SPLITS[id].data || {})[1] || [];
-    wk.forEach(function (ex) {
+    ssDay(id, 1, ssRevised()).forEach(function (ex) {
       if (ex.type === 'superset') { if (ex.a) out.push(ex.a.name); if (ex.b) out.push(ex.b.name); }
       else if (ex.name) out.push(ex.name);
     });

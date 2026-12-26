@@ -433,7 +433,8 @@ jobs:
         run: node tools/test-mc-splits-data.js
 
       - name: Strength & Supersets holds the approved revision
-        # Timers that match their cards, one rep target per card.
+        # Fixes (timers that match their cards, one rep target per card) hold in
+        # Original and Revised; the updates show in Revised only.
         # strength-supersets-revision-roadmap.md.
         run: node tools/test-ss-splits-data.js
 

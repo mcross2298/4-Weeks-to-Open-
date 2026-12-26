@@ -22,7 +22,7 @@
      • a compact top control pill always offers Publish (one-tap upsert to
        Supabase — live for all users) and nothing else.
      • all other tools open from the dashboard "PM Mode" module, which opens a
-       hub (Edit Layout, Rename Center, Create, Find, Preview, History, Drafts,
+       hub (Edit Layout, Rename Center, Create, Find, Program Versions, Preview, History, Drafts,
        Export, Import, Guide, Discard, Lock).
 
    Edits write to the localStorage working copy and preview instantly via
@@ -251,6 +251,16 @@
     document.head.appendChild(s);
   }
 
+  // The owner's own Current / Original choice per program. Lazy-loaded too.
+  function openVersions() {
+    if (window.MC_PROGRAM_VERSION) { MC_PROGRAM_VERSION.open(); return; }
+    var s = document.createElement('script');
+    s.src = 'mc-program-version.js';
+    s.onload = function () { if (window.MC_PROGRAM_VERSION) MC_PROGRAM_VERSION.open(); };
+    s.onerror = function () { msg('Unavailable', 'Could not load program versions on this page.'); };
+    document.head.appendChild(s);
+  }
+
   // ---- PM bar (visible only while unlocked) --------------------------------
   function localEditCount() {
     if (!window.MC_PO) return 0;
@@ -272,6 +282,7 @@
     else if (act === 'names') openRenameCenter();
     else if (act === 'layout') openLayoutEditor();
     else if (act === 'create') openCreator();
+    else if (act === 'versions') openVersions();
     else if (act === 'find') findExercise();
     else if (act === 'preview') togglePreview();
     else if (act === 'export') doExport();
@@ -315,7 +326,8 @@
   var HUB_GROUPS = [
     { t: 'Edit & create', items: [
       ['layout', '✏️', 'Edit Layout'], ['names', '🏷️', 'Rename Center'],
-      ['create', '＋', 'Create New'],  ['find', '🔍', 'Find Exercise'] ] },
+      ['create', '＋', 'Create New'],  ['find', '🔍', 'Find Exercise'],
+      ['versions', '↩️', 'Program Versions'] ] },
     { t: 'Review & publish', items: [
       ['publish', '☁️', 'Publish'],    ['preview', '👁️', 'Preview as user'],
       ['history', '🕘', 'History'],     ['drafts', '🗂️', 'Drafts'] ] },

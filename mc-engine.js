@@ -27,10 +27,10 @@ function B(arr){
 }
 // ---- Original / Revised (mike-cross-revision-roadmap.md) ------------------
 // Original is the authored program with its errors fixed. Revised, the default,
-// lays MC_SPLIT_UPDATES over it and sets rest by the lift. The switch is on MC
-// Home; a day already open changes the next time it is opened.
+// lays MC_SPLIT_UPDATES over it and sets rest by the lift. Only the owner can
+// train the Original (PM Mode > Program Versions); see mc-program-version.js.
 function isRevised(){
-  try{ return (JSON.parse(localStorage.getItem('mc_program_version_v1')||'{}')||{}).mc!=='original'; }
+  try{ return localStorage.getItem('mc_pm_owner_seen')!=='1'||(JSON.parse(localStorage.getItem('mc_program_version_v1')||'{}')||{}).mc!=='original'; }
   catch(e){ return true; }
 }
 // The owner's rest rule for one lift on its own: 5x5 two minutes, a pyramid on
