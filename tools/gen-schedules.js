@@ -204,6 +204,9 @@ function buildMM() {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'mm-data.js'), 'utf8'), ctx);
   const D = ctx.window.MM_DATA;
+  // The record describes the program athletes train: its updates on.
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'mm-revision.js'), 'utf8'), ctx);
+  ctx.window.MC_MM_REVISION.apply(D);
   if (!D || !D.PROGRAMS) die('mm-data.js exposed no MM_DATA.PROGRAMS');
 
   const ids = Object.keys(D.PROGRAMS).sort();       // p1, p2, p3

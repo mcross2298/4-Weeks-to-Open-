@@ -35,6 +35,7 @@
   var activeProgram = null;
   var DAYS = [];
   var WEEK_THEMES = [];
+  var REV = window.MC_MM_REVISION;   // the approved updates (mm-revision.js)
 
   /* ─────────────────────────────────────────────────
      UTILITIES
@@ -79,7 +80,10 @@
     // logic. Collapse the Pos 3–5 tri-set: Ex 3 (eIdx 2) runs STANDALONE while
     // Ex 4–5 pair as the superset. Render-only — blueprint data is unchanged.
     if(currentWeek === WEEK_THEMES.length - 1 && wd.tag === "TRI-SET"){
-      if(eIdx === 2){ tag = null; note = "SUPERSET WEEK — run STANDALONE (tri-set collapses; Ex 4–5 pair as the superset) · " + note; }
+      if(eIdx === 2){
+        tag = null;
+        // On its own it needs a rest of its own; the tri-set's sits on Ex 5.
+        restText = String(DAYS[dIdx].exercises[4].w[currentWeek].rest || "").replace(/ after.*$/, ""); note = "SUPERSET WEEK — run STANDALONE (tri-set collapses; Ex 4–5 pair as the superset) · " + note; }
       else {
         tag = "SUPERSET";
         // Ex 6-7 are the next cards and a superset of their own; without a name
@@ -140,11 +144,12 @@
         infoHtml +
         '<div class="a-hdr-meta">'+badgeHtml+'<div class="a-reps">'+repsHtml+'</div></div>' +
       '</div>' +
+      (REV ? REV.signature(activeProgram.id, eIdx, dIdx) : '') +
       '<div class="a-strip">' +
         '<div class="a-cell"><span class="k">Sets</span><span class="v"><span class="editable" data-field="sets" data-d="'+dIdx+'" data-e="'+eIdx+'">'+esc(wd.sets)+'</span></span></div>' +
         '<div class="a-cell"><span class="k">Rest</span><span class="v"><span class="editable" data-field="rest" data-d="'+dIdx+'" data-e="'+eIdx+'">'+esc(restText)+'</span></span></div>' +
       '</div>' +
-      '<div class="a-timerbar">'+makeRestTimer(wd.rest||'60 sec', ex.name)+'</div>' +
+      '<div class="a-timerbar">'+makeRestTimer((tag ? wd.rest : restText)||'60 sec', ex.name)+'</div>' +
       noteHtml +
       '</div></div>';
   }
@@ -248,7 +253,7 @@
         '</div>' +
         '<div class="day-toggle" id="tog-'+dIdx+'">▲</div>' +
       '</div>' +
-      '<div class="exercises" id="ex-'+dIdx+'" style="border-top-color:'+day.color+'33">'+themeBar+exHtml+'</div>' +
+      '<div class="exercises" id="ex-'+dIdx+'" style="border-top-color:'+day.color+'33">'+themeBar+(REV ? REV.warmCard(day) : '')+exHtml+'</div>' +
     '</div>';
   }
 
@@ -317,7 +322,7 @@
     document.getElementById("app").innerHTML =
       '<div class="header"><a href="'+p.backHref+'" class="back-link">← The Modality Matrix</a>' +
       '<div class="header-inner">' +
-        '<div class="eyebrow">The Modality Matrix · Phase '+p.phase+'</div>' +
+        '<div class="eyebrow">The Modality Matrix · Phase '+p.phase+(p.job ? ' · '+esc(p.job) : '')+(REV && !REV.revised ? ' · Original' : '')+'</div>' +
         '<div class="title">'+esc(p.title)+'</div>' +
         '<span class="schedule">5-week block · 4-on / 1-off / 2-on · '+esc(p.modality)+'</span>' +
         '<div class="mm-byline">Designed by Mike Cross</div>' +
@@ -436,9 +441,10 @@
      INIT
   ───────────────────────────────────────────────── */
   function init(programId){
+    if (REV) REV.apply(MM_DATA);
     activeProgram = MM_DATA.PROGRAMS[programId];
     DAYS = activeProgram.days;
-    WEEK_THEMES = MM_DATA.WEEK_THEMES;
+    WEEK_THEMES = activeProgram.themes || MM_DATA.WEEK_THEMES;
     if (window.MC_REPLACE && MC_REPLACE.applyEdits) MC_REPLACE.applyEdits();   // saved edits: the program was not there when they loaded
     currentWeek = 0;
     openDayIdx = null;
