@@ -36,8 +36,12 @@ it as a signal, not a rule.
 - YYYY-MM-DD — #<issue> <title> — APPROVED | REJECTED | DEFERRED — <owner's reason>
 -->
 
+- 2026-12-25 — #554 CI idea: an app update never wipes a conditioning workout in progress — APPROVED (shipped) — no reason given
+- 2026-12-06 — #424 Continue ops signals to phase 2? — APPROVED (shipped) — "yes, continue ops signals to phase 2" (approved 2026-11-30)
+- 2026-12-04 — #475 Record Apple Health sync as parked (owner decision) — APPROVED (shipped) — "park it"; re-open only on the owner's ask (approved 2026-12-02)
 - 2026-12-04 — #497 CI idea: a High-contrast look can't ship unreadable text without failing CI — APPROVED (shipped) — no reason given
 - 2026-12-04 — #473 CI idea: a durability-gate failure keeps Playwright's call log, so it can be diagnosed — APPROVED (shipped) — no reason given
+- 2026-12-03 — #474 CI rule: close an idea not approved within 21 days — APPROVED (shipped) — no reason given (approved 2026-12-02)
 - 2026-12-03 — #476 Frequency-family rows squeeze long exercise names mid-word (layout decision) — APPROVED (shipped) — no reason given
 - 2026-12-03 — #440 CI idea: a Rolodex deploy the leak scan could not verify gets re-checked or reported, not left red — APPROVED (shipped) — no reason given
 - 2026-12-03 — #435 CI idea: a nightly that cannot reach the live site still leaves an issue — APPROVED (shipped) — no reason given
