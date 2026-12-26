@@ -110,6 +110,8 @@ html[data-theme="light"] .week-selector .wtab.active,html[data-theme="light"] .w
 <div class="app" id="app"></div>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="hv-revision.js"></script>
 <script>
 
 /* ─────────────────────────────────────────────────
@@ -132,7 +134,7 @@ const WEEK_META = [
   { tag: "W3", label: "Week 3 · High-Volume Pyramids", icon: "📈",
     text: "3-On / 2-Off. 8 exercises/day: 4 standalone ascending/descending pyramids (12–25 reps) + 1 station-anchored superset + 1 low-volume drop set (6–10 reps) + 1 low-volume cluster set (6–10 reps). Rest: 90 sec standalone/drop/cluster · 120 sec superset." },
   { tag: "W4", label: "Week 4 · Bodyweight & Accessory", icon: "🔁",
-    text: "Full Body & Core days run as one continuous 8-exercise circuit. Calves & Forearms days run 3 pyramids (12–25 reps) + 1 static standalone + 2 station-anchored supersets. Rest: 45–60 sec max, everywhere, all week." },
+    text: "Full Body & Core days run as one continuous 8-exercise circuit. Calves & Forearms days run 3 pyramids (12–25 reps) + 1 static standalone + 2 station-anchored supersets. Rest: circuits 2 min after each full round · everything else 60 sec." },
 ];
 
 /*
@@ -150,7 +152,7 @@ const WEEKS = [
         { name: "Barbell Bench Press", tag: null, sets: "25, 20, 20, 15, 12", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · flat bench · controlled descent, drive through mid-chest" },
         { name: "Incline Barbell Bench Press", tag: null, sets: "20, 20, 15, 15", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · 30–45° incline · upper-chest emphasis" },
         { name: "Flat DB Bench Flies", tag: "SUPERSET", sets: "15, 15, 20, 20, 25", rest: "120 sec after superset", note: "SUPERSET · Archetype A (DB/Bench) · reverse pyramid, paired with the static 5×20 press · same flat bench · big stretch, squeeze at the top" },
-        { name: "Flat Bench DB Press (hands touching)", tag: "SUPERSET", sets: "5×20", rest: "120 sec after superset", note: "SUPERSET · Archetype A · static 5×20 · same dumbbells, same bench, straight into the press" },
+        { name: "Flat Bench DB Press (hands touching)", tag: "SUPERSET", sets: "5×20", rest: "120 sec after superset", note: "SUPERSET · Archetype A · static 5×20 · two pairs at the bench: light for the flies, heavier for the press" },
         { name: "Cable Crossover", tag: "DROP", sets: "4×8, Drop AMRAP", rest: "90 sec", note: "DROP · single cable column · 4 low-volume sets then strip the pin ~30% · AMRAP to failure" },
         { name: "Dip Machine", tag: "CLUSTER", sets: "4×6, + Cluster 6/6/6", rest: "90 sec", note: "CLUSTER · single-station machine · 3 mini-clusters of 6, ~15 sec between" },
       ]},
@@ -173,9 +175,9 @@ const WEEKS = [
       ]},
       { type: "training", label: "Day 5", session: "Shoulders", icon: "🎯", color: "#eab308", exCount: 6, meta: "3 Pyramids · 1 Static · 1 Drop · 1 Cluster", exercises: [
         { name: "Standing Overhead Barbell Press", tag: null, sets: "25, 25, 20, 20, 15, 15", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · strict press, no leg drive" },
-        { name: "DB Shoulder Press", tag: null, sets: "15, 15, 15, 12, 12, 12", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · full lockout each rep" },
+        { name: "Machine Rear Delt Fly", tag: null, sets: "15, 15, 15, 12, 12, 12", rest: "90 sec", note: "Standalone · ascending-weight pyramid · chest on the pad, elbows wide, squeeze at the back" },
         { name: "Seated DB Lateral Raise", tag: "SUPERSET", sets: "12, 12, 15, 20, 25", rest: "120 sec after superset", note: "SUPERSET · Archetype A (DB/Bench) · reverse pyramid, paired with the static seated press · same seated station, raise straight into the press" },
-        { name: "DB Seated Shoulder Press", tag: "SUPERSET", sets: "5×20", rest: "120 sec after superset", note: "SUPERSET · Archetype A · static 5×20 · same dumbbells, same seat, mechanical drop-set feel" },
+        { name: "DB Seated Shoulder Press", tag: "SUPERSET", sets: "5×20", rest: "120 sec after superset", note: "SUPERSET · Archetype A · static 5×20 · two pairs at the seat: light for the raise, heavier for the press" },
         { name: "Side Lateral Raise (Cable, Single Arm)", tag: "DROP", sets: "4×8, Drop AMRAP", rest: "90 sec", note: "DROP · single cable column · strip the pin ~30% · AMRAP to failure" },
         { name: "Machine Shoulder Press", tag: "CLUSTER", sets: "4×6, + Cluster 6/6/6", rest: "90 sec", note: "CLUSTER · single-station machine · 3 mini-clusters of 6" },
       ]},
@@ -231,7 +233,7 @@ const WEEKS = [
         { name: "Straight Arm Pulldown", tag: "SUPERSET", sets: "5×20", rest: "120 sec", note: "SUPERSET 2 · Archetype D — same cable tower, swap attachment · static 5×20" },
         { name: "Seated Cable Row (Cable, Wide)", tag: "SUPERSET", sets: "15, 15, 15, 12, 12, 12", rest: "120 sec", note: "SUPERSET 3 · ascending-weight pyramid, paired with the drop set" },
         { name: "Seated Cable Row (Cable, Seated, Close)", tag: "DROP", sets: "4×8, Drop AMRAP", rest: "120 sec", note: "SUPERSET 3 · Archetype D · 2nd exercise carries the drop set" },
-        { name: "DB Row (Slight Incline)", tag: "SUPERSET", sets: "5×20", rest: "120 sec" },
+        { name: "DB Lat-Focus Pullover", tag: "SUPERSET", sets: "5×20", rest: "120 sec", note: "SUPERSET 4 · lie back on the incline bench, one dumbbell, long stretch overhead · static 5×20, paired with the cluster row" },
         { name: "DB Row (Incline)", tag: "CLUSTER", sets: "4×6, + Cluster 6/6/6", rest: "120 sec", note: "SUPERSET 4 · Archetype A · 2nd exercise carries the cluster set" },
       ]},
       { type: "training", label: "Day 5", session: "Rear Delts & Traps", icon: "🔺", color: "#ec4899", exCount: 8, meta: "3 Pyramids · 4 Supersets · 120 sec Rest", exercises: [
@@ -310,27 +312,27 @@ const WEEKS = [
   /* ════════════════════════ WEEK 4 — BODYWEIGHT & ACCESSORY VOLUME ════════════════════════ */
   {
     days: [
-      { type: "training", label: "Day 1", session: "Full Body (Circuit Format)", icon: "🔁", color: "#f97316", exCount: 8, meta: "Continuous Circuit · 45–60 sec Rest", exercises: [
-        { name: "Weighted Push-ups", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · straight into the next exercise · rest only between full rounds" },
-        { name: "Plate Shoulder Front Raise", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · single weight plate, arms straight" },
-        { name: "Plate Press", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · plate pressed straight overhead or out from chest" },
-        { name: "Alternating Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "45 sec", note: "CIRCUIT · hip-hinge drive, alternate arms each rep" },
-        { name: "Double Arm Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "45 sec", note: "CIRCUIT · both hands on the bell, full hip extension" },
-        { name: "Bodyweight Squats", tag: "CIRCUIT", sets: "5×25", rest: "45 sec", note: "CIRCUIT · full depth, brisk tempo" },
-        { name: "Walking Lunges", tag: "CIRCUIT", sets: "5×20 each", rest: "45 sec", note: "CIRCUIT · bodyweight, continuous steps" },
-        { name: "Spider Crawl", tag: "CIRCUIT", sets: "5×20 (10 each side)", rest: "60 sec", note: "CIRCUIT · finisher · rest 60 sec before repeating the round" },
+      { type: "training", label: "Day 1", session: "Full Body (Circuit Format)", icon: "🔁", color: "#f97316", exCount: 8, meta: "Continuous Circuit · 2 min Rest Per Round", exercises: [
+        { name: "Weighted Push-ups", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · straight into the next exercise · rest only between full rounds" },
+        { name: "Plate Shoulder Front Raise", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · single weight plate, arms straight" },
+        { name: "Plate Press", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · plate pressed straight overhead or out from chest" },
+        { name: "Alternating Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "—", note: "CIRCUIT · hip-hinge drive, alternate arms each rep" },
+        { name: "Double Arm Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "—", note: "CIRCUIT · both hands on the bell, full hip extension" },
+        { name: "Bodyweight Squats", tag: "CIRCUIT", sets: "5×25", rest: "—", note: "CIRCUIT · full depth, brisk tempo" },
+        { name: "Walking Lunges", tag: "CIRCUIT", sets: "5×20 each", rest: "—", note: "CIRCUIT · bodyweight, continuous steps" },
+        { name: "Spider Crawl", tag: "CIRCUIT", sets: "5×20 (10 each side)", rest: "2 min", note: "CIRCUIT · finisher · rest 2 min, then start the next round" },
       ]},
-      { type: "training", label: "Day 2", session: "Core (Circuit Format)", icon: "🎯", color: "#eab308", exCount: 8, meta: "Continuous Circuit · 45–60 sec Rest", exercises: [
-        { name: "Hanging Leg Raises", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "Ab Wheel Rollout", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "Plank", tag: "CIRCUIT", sets: "5×45 sec hold", rest: "45 sec" },
-        { name: "Side Plank", tag: "CIRCUIT", sets: "5×30 sec each side", rest: "45 sec" },
-        { name: "Sit-Ups (AMRAP)", tag: "CIRCUIT", sets: "5×AMRAP", rest: "45 sec" },
-        { name: "USA Twists", tag: "CIRCUIT", sets: "5×20", rest: "45 sec" },
-        { name: "V-Sit", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "In & Outs", tag: "CIRCUIT", sets: "5×20", rest: "60 sec", note: "CIRCUIT · finisher · rest 60 sec before repeating the round" },
+      { type: "training", label: "Day 2", session: "Core (Circuit Format)", icon: "🎯", color: "#eab308", exCount: 8, meta: "Continuous Circuit · 2 min Rest Per Round", exercises: [
+        { name: "Hanging Leg Raises", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "Ab Wheel Rollout", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "Plank", tag: "CIRCUIT", sets: "5×45 sec hold", rest: "—" },
+        { name: "Side Plank", tag: "CIRCUIT", sets: "5×30 sec each side", rest: "—" },
+        { name: "Sit-Ups (AMRAP)", tag: "CIRCUIT", sets: "5×AMRAP", rest: "—" },
+        { name: "USA Twists", tag: "CIRCUIT", sets: "5×20", rest: "—" },
+        { name: "V-Sit", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "In & Outs", tag: "CIRCUIT", sets: "5×20", rest: "2 min", note: "CIRCUIT · finisher · rest 2 min, then start the next round" },
       ]},
-      { type: "training", label: "Day 3", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 45–60 sec Rest", exercises: [
+      { type: "training", label: "Day 3", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest", exercises: [
         { name: "Standing Calf Raise (feet neutral)", tag: null, sets: "25, 20, 20, 15, 12", rest: "60 sec", note: "Standalone · single-station machine · ascending-weight pyramid" },
         { name: "Seated Calf Raise (feet neutral)", tag: null, sets: "15, 15, 20, 20, 25", rest: "60 sec", note: "Standalone · single-station machine · reverse pyramid" },
         { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C — bodyweight calf raises right on the same platform" },
@@ -341,27 +343,27 @@ const WEEKS = [
         { name: "Kneeling Single-Arm DB Forearm Curl", tag: "SUPERSET", sets: "5×20 each", rest: "60 sec", note: "SUPERSET · Archetype A · same bench, right after the wrist curls" },
       ]},
       { type: "rest", label: "Day 4", session: "Rest Day" },
-      { type: "training", label: "Day 5", session: "Full Body (Circuit Format)", icon: "🔁", color: "#f97316", exCount: 8, meta: "Continuous Circuit · 45–60 sec Rest", exercises: [
-        { name: "Weighted Push-ups", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · straight into the next exercise · rest only between full rounds" },
-        { name: "Plate Shoulder Front Raise", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · single weight plate, arms straight" },
-        { name: "Plate Press", tag: "CIRCUIT", sets: "5×15", rest: "45 sec", note: "CIRCUIT · plate pressed straight overhead or out from chest" },
-        { name: "Alternating Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "45 sec", note: "CIRCUIT · hip-hinge drive, alternate arms each rep" },
-        { name: "Double Arm Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "45 sec", note: "CIRCUIT · both hands on the bell, full hip extension" },
-        { name: "Bodyweight Squats", tag: "CIRCUIT", sets: "5×25", rest: "45 sec", note: "CIRCUIT · full depth, brisk tempo" },
-        { name: "Walking Lunges", tag: "CIRCUIT", sets: "5×20 each", rest: "45 sec", note: "CIRCUIT · bodyweight, continuous steps" },
-        { name: "Spider Crawl", tag: "CIRCUIT", sets: "5×20 (10 each side)", rest: "60 sec", note: "CIRCUIT · finisher · rest 60 sec before repeating the round" },
+      { type: "training", label: "Day 5", session: "Full Body (Circuit Format)", icon: "🔁", color: "#f97316", exCount: 8, meta: "Continuous Circuit · 2 min Rest Per Round", exercises: [
+        { name: "Weighted Push-ups", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · straight into the next exercise · rest only between full rounds" },
+        { name: "Plate Shoulder Front Raise", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · single weight plate, arms straight" },
+        { name: "Plate Press", tag: "CIRCUIT", sets: "5×15", rest: "—", note: "CIRCUIT · plate pressed straight overhead or out from chest" },
+        { name: "Alternating Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "—", note: "CIRCUIT · hip-hinge drive, alternate arms each rep" },
+        { name: "Double Arm Kettlebell Swings", tag: "CIRCUIT", sets: "5×20", rest: "—", note: "CIRCUIT · both hands on the bell, full hip extension" },
+        { name: "Bodyweight Squats", tag: "CIRCUIT", sets: "5×25", rest: "—", note: "CIRCUIT · full depth, brisk tempo" },
+        { name: "Walking Lunges", tag: "CIRCUIT", sets: "5×20 each", rest: "—", note: "CIRCUIT · bodyweight, continuous steps" },
+        { name: "Spider Crawl", tag: "CIRCUIT", sets: "5×20 (10 each side)", rest: "2 min", note: "CIRCUIT · finisher · rest 2 min, then start the next round" },
       ]},
-      { type: "training", label: "Day 6", session: "Core (Circuit Format)", icon: "🎯", color: "#eab308", exCount: 8, meta: "Continuous Circuit · 45–60 sec Rest", exercises: [
-        { name: "Hanging Leg Raises", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "Ab Wheel Rollout", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "Plank", tag: "CIRCUIT", sets: "5×45 sec hold", rest: "45 sec" },
-        { name: "Side Plank", tag: "CIRCUIT", sets: "5×30 sec each side", rest: "45 sec" },
-        { name: "Sit-Ups (AMRAP)", tag: "CIRCUIT", sets: "5×AMRAP", rest: "45 sec" },
-        { name: "USA Twists", tag: "CIRCUIT", sets: "5×20", rest: "45 sec" },
-        { name: "V-Sit", tag: "CIRCUIT", sets: "5×15", rest: "45 sec" },
-        { name: "In & Outs", tag: "CIRCUIT", sets: "5×20", rest: "60 sec", note: "CIRCUIT · finisher · rest 60 sec before repeating the round" },
+      { type: "training", label: "Day 6", session: "Core (Circuit Format)", icon: "🎯", color: "#eab308", exCount: 8, meta: "Continuous Circuit · 2 min Rest Per Round", exercises: [
+        { name: "Hanging Leg Raises", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "Ab Wheel Rollout", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "Plank", tag: "CIRCUIT", sets: "5×45 sec hold", rest: "—" },
+        { name: "Side Plank", tag: "CIRCUIT", sets: "5×30 sec each side", rest: "—" },
+        { name: "Sit-Ups (AMRAP)", tag: "CIRCUIT", sets: "5×AMRAP", rest: "—" },
+        { name: "USA Twists", tag: "CIRCUIT", sets: "5×20", rest: "—" },
+        { name: "V-Sit", tag: "CIRCUIT", sets: "5×15", rest: "—" },
+        { name: "In & Outs", tag: "CIRCUIT", sets: "5×20", rest: "2 min", note: "CIRCUIT · finisher · rest 2 min, then start the next round" },
       ]},
-      { type: "training", label: "Day 7", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 45–60 sec Rest", exercises: [
+      { type: "training", label: "Day 7", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest", exercises: [
         { name: "Standing Calf Raise (feet neutral)", tag: null, sets: "25, 20, 20, 15, 12", rest: "60 sec", note: "Standalone · single-station machine · ascending-weight pyramid" },
         { name: "Seated Calf Raise (feet neutral)", tag: null, sets: "15, 15, 20, 20, 25", rest: "60 sec", note: "Standalone · single-station machine · reverse pyramid" },
         { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C — bodyweight calf raises right on the same platform" },
@@ -375,6 +377,8 @@ const WEEKS = [
   },
 
 ];
+// The approved updates, laid over WEEKS before anything reads it (hv-revision.js).
+const REVISED = MC_HV_REVISION.apply(WEEKS, WEEK_META);
 
 /* ─────────────────────────────────────────────────
    UTILITIES
@@ -469,13 +473,9 @@ function renderExercise(ex, wIdx, dIdx, eIdx){
    run-based rule cannot see that a tag change mid-run is still the SAME
    pair's second half.
 
-   CIRCUIT days are untouched on purpose: CIRCUIT here is a distinct
-   whole-day format (6-8 exercises done back-to-back with round rest, one
-   continuous circuit) rather than a 2-3 member station-anchored group, so
-   the shared .ss-card component -- built for exactly that station-anchored
-   shape -- doesn't extend to it. ks-engine.js's own GROUP_SIZE map likewise
-   only knows TRI-SET and SUPERSET; this mirrors that scope exactly rather
-   than inventing a wider one hv-block was never asked for.
+   A CIRCUIT day is one card holding every move, so the hop (mc-superset-hop.js)
+   carries the athlete from move to move and the one rest runs after the full
+   round (owner, 2026-12-26). As eight separate cards it timed 40 straight sets.
 
    One rest timer, on the final member only -- matching every other .ss-card
    emitter in the tree (ks-engine.js, mc-group-split.js, mc-engine.js,
@@ -514,24 +514,25 @@ function renderSSMember(ex, wIdx, dIdx, eIdx, side, isLast){
   '</div>';
 }
 
-function renderSSCard(members, wIdx, dIdx, startEIdx){
+function renderSSCard(members, wIdx, dIdx, startEIdx, circuit){
   const rowsHtml = members.map((ex,i)=>{
     const eIdx = startEIdx+i;
     const isLast = i===members.length-1;
-    const divider = isLast?"":'<div class="ss-divider"><span class="ss-x">× SUPERSET ×</span></div>';
+    const divider = isLast?"":'<div class="ss-divider"><span class="ss-x">'+(circuit?'× NEXT ×':'× SUPERSET ×')+'</span></div>';
     return renderSSMember(ex, wIdx, dIdx, eIdx, letter(i), isLast) + divider;
   }).join("");
   return '<div class="ss-card a-ss">' +
-    '<div class="ss-header"><span class="ss-label">⚡ Superset</span></div>' +
+    '<div class="ss-header"><span class="ss-label">'+(circuit?'🔁 Circuit · 5 rounds':'⚡ Superset')+'</span></div>' +
     rowsHtml +
   '</div>';
 }
 
 // Walks a day's exercises, pairing a SUPERSET-tagged leader with the
 // exercise immediately after it and leaving everything else -- standalone
-// pyramids, lone DROP/CLUSTER intensifiers, whole CIRCUIT days -- exactly as
-// renderExercise() already renders it.
+// pyramids, lone DROP/CLUSTER intensifiers -- exactly as renderExercise()
+// already renders it. A CIRCUIT day is one card.
 function groupExerciseBlocks(exercises, wIdx, dIdx){
+  if(exercises.length && exercises.every(e=>e.tag==="CIRCUIT")) return renderSSCard(exercises, wIdx, dIdx, 0, true);
   const blocks = []; let i = 0;
   while(i < exercises.length){
     const ex = exercises[i];
@@ -595,7 +596,7 @@ function renderDay(day, wIdx, dIdx){
       '</div>' +
       '<div class="day-toggle" id="tog-'+wIdx+'-'+dIdx+'">▲</div>' +
     '</div>' +
-    '<div class="exercises" id="ex-'+wIdx+'-'+dIdx+'" style="border-top-color:'+day.color+'33">'+exHtml+'</div>' +
+    '<div class="exercises" id="ex-'+wIdx+'-'+dIdx+'" style="border-top-color:'+day.color+'33">'+MC_HV_REVISION.warmCard(day)+exHtml+'</div>' +
   '</div>';
 }
 
@@ -671,7 +672,7 @@ function render(){
   const week = WEEKS[currentWeek];
   const meta = WEEK_META[currentWeek];
   const daysHtml = week.days.map((d,i)=>renderDay(d,currentWeek,i)).join("");
-  const themeBar = meta ? '<div class="week-theme-bar"><span class="wtb-icon">'+meta.icon+'</span><div><div class="wtb-label">'+esc(meta.label)+'</div><div class="wtb-text">'+esc(meta.text)+'</div></div></div>' : '';
+  const themeBar = meta ? '<div class="week-theme-bar"><span class="wtb-icon">'+meta.icon+'</span><div><div class="wtb-label">'+esc(meta.label)+(REVISED?'':' · Original')+'</div><div class="wtb-text">'+esc(meta.text)+'</div></div></div>' : '';
   document.getElementById("app").innerHTML =
     '<div class="header"><a href="cat-hv.html" class="back-link">← High-Volume Training Template</a>' +
     '<div class="header-inner">' +

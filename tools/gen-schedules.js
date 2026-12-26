@@ -316,6 +316,10 @@ function buildHV() {
   vm.createContext(ctx);
   const WEEKS = vm.runInContext('(' + m[1].replace(/;\s*$/, '') + ')', ctx);
   if (!Array.isArray(WEEKS) || !WEEKS.length) die('hv-block.html: WEEKS is not a non-empty array');
+  // The record describes the program athletes train: WEEKS with its updates on.
+  const rev = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'hv-revision.js'), 'utf8'), rev);
+  rev.window.MC_HV_REVISION.apply(WEEKS);
 
   let perWeek = null, rest = null;
   const phases = [], days = [], weekVolumes = [], weekSets = [];
@@ -358,7 +362,7 @@ function buildHV() {
   });
 
   // lastWeekMayDeload() (audit F-03): this block ESCALATES by its own design
-  // (146 -> 196 -> 210 -> 238 sets across its four weeks — "compound-dominant,
+  // (161 -> 207 -> 190 -> 238 sets across its four weeks — "compound-dominant,
   // into full supersets, into high-set pyramids, into bodyweight density" per
   // the program's own description), so its final week is the block's own
   // heaviest, not its lightest. Flagging it a deload previously had the app
