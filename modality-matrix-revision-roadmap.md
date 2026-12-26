@@ -31,7 +31,7 @@ run nearly the same sets and reps.
 | found on read | Week 3 push press: drive up fast, lower for 4 seconds. The card had asked for a slow tempo on an explosive lift |
 | CI-MM-010 | "Superman Hold, AMRAP reps" is a Superman with a 2-second hold each rep |
 | CI-MM-007 | Stated time was 60–75 minutes; it says 75–90, or 70–85 in Phase 3 |
-| found on read | Phase 2's week 5 notes told barbell and Smith lifts to pair. They never do |
+| found on read | Week 5 notes in Phases 1 and 2 told lifts 2 and 8 to pair. They run alone (Phase 1 approved and fixed right after the first merge) |
 | found on build | Lift 3 in week 5 runs alone but had no rest timer; it uses the rest of its group |
 
 ## Updates, in Revised only
