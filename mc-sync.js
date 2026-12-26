@@ -173,7 +173,8 @@
     // SP2: which push types are switched off ({ pr: false }; unset is on).
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
-    'mc_notify_v1':             'dictBase'
+    'mc_notify_v1':             'dictBase',
+    'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 
   // Dynamic key FAMILIES, where the key itself carries data (the page id) and

@@ -428,7 +428,8 @@ jobs:
 
       - name: Mike Cross splits hold the approved revision
         # The owner approved these as FIXES (shoulder work on a leg day, a
-        # summary typed from week 1). mike-cross-revision-roadmap.md.
+        # summary typed from week 1): they hold in Original and Revised, and
+        # the updates show in Revised only. mike-cross-revision-roadmap.md.
         run: node tools/test-mc-splits-data.js
 
       - name: Single rest-timer check (no orphan/duplicate/missing implementation — audit G5.0)

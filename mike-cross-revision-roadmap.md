@@ -58,7 +58,21 @@ summary's count and that the second block was drawn as drop rows.
 | CI-MC-002 | Rest by the owner's rule above |
 | CI-ALL-001 | A warm-up on every day. The four max-rep pull-up openers stay |
 
-One Original / Revised switch for the program, on MC Home. Logged sets stay
-whichever way it is set.
+One Original / Revised switch for the program, on MC Home. Revised is the
+default. Logged sets stay whichever way it is set.
+
+How it is built:
+
+- `MC_SPLIT_UPDATES` in `mc-data.js` holds the updates. `dayOf()` in
+  `mc-engine.js` lays them over the fixed program in Revised only. **A fix is
+  an edit to `MC_SPLITS`; an update never is.**
+- Rest is a rule (`restFor()`), not a value on each card. 5x5: 120 s. Pyramids
+  on big lifts: 90. Other big lifts, machines and cables: 75. Curls, raises,
+  flyes, calves, shrugs, face pulls: 60. Supersets: 120 if either lift is 5x5,
+  otherwise 90. Original keeps 60, and 120 after a superset.
+- The 10 s between superset lifts was already there (`mc-superset-hop.js`).
+- The choice is `mc_program_version_v1`, per program id, synced and backed up.
+  Another program can use the same store once it is approved.
+- A day already open changes the next time it is opened.
 
 **Neither PR merges until the owner has looked at it.**

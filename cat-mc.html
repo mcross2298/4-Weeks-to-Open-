@@ -139,6 +139,16 @@
   }
   .guide-link:hover { background: rgba(212,175,55,0.2); }
 
+  /* ── Original / Revised (mike-cross-revision-roadmap.md) ── */
+  .ver-card { margin-top: 12px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .ver-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .ver-seg { display: flex; gap: 8px; margin: 12px 0; }
+  .ver-opt { flex: 1; min-height: 48px; border-radius: 10px; border: 1px solid var(--muted); background: transparent;
+    color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .ver-opt[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-dim); font-weight: 700; }
+  .ver-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ver-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+
   /* ── Section Title ── */
   .section-title {
     font-size: 11px;
@@ -305,6 +315,17 @@
     <button type="button" class="mc-surprise-btn" data-mc-surprise style="--sp-accent:#d8b463"><span class="mc-surprise-ico">🎲</span>Surprise Me</button>
   </div>
 
+  <!-- Original / Revised: turns the approved updates on or off together.
+       Fixes are not behind it (mike-cross-revision-roadmap.md). -->
+  <section class="ver-card" aria-labelledby="verTitle">
+    <h2 class="ver-title" id="verTitle">Program version</h2>
+    <div class="ver-seg" role="radiogroup" aria-labelledby="verTitle" id="verSeg">
+      <button type="button" class="ver-opt" role="radio" data-ver="revised">Revised</button>
+      <button type="button" class="ver-opt" role="radio" data-ver="original">Original</button>
+    </div>
+    <p class="ver-note" id="verNote" role="status" aria-live="polite"></p>
+  </section>
+
   <!-- ③ Select Split -->
   <!-- F1b: Overview | Program list. -->
   <div id="progTabs"></div>
@@ -343,6 +364,42 @@
 <script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
 <script>
+/* mc-engine.js reads this on every workout page; unset is Revised. */
+(function () {
+  var KEY = 'mc_program_version_v1';
+  var NOTE = {
+    revised: 'More hamstring and calf work on leg days, supersets kept at one station, rest matched to the lift, and a warm-up on every day.',
+    original: 'The program as first written, with its mistakes fixed. No added lifts, new rest times or daily warm-up.'
+  };
+  var opts = [].slice.call(document.querySelectorAll('.ver-opt')), note = document.getElementById('verNote');
+  function read() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    catch (e) { return {}; }
+  }
+  function paint() {
+    var cur = read().mc === 'original' ? 'original' : 'revised';
+    opts.forEach(function (b) {
+      var on = b.dataset.ver === cur;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    note.textContent = NOTE[cur] + ' Your logged sets stay either way.';
+  }
+  function pick(b) {
+    var v = read(); v.mc = b.dataset.ver;
+    MC_LOG.writeStore(KEY, JSON.stringify(v));
+    paint();
+  }
+  opts.forEach(function (b, i) {
+    b.addEventListener('click', function () { pick(b); });
+    b.addEventListener('keydown', function (e) {
+      if (!/^Arrow/.test(e.key)) return;
+      e.preventDefault();
+      var o = opts[1 - i]; pick(o); o.focus();
+    });
+  });
+  paint();
+})();
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: "Mike Cross' Favorite Splits",
   accent: '#d4af37',

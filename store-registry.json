@@ -368,6 +368,13 @@
       "export": false,
       "note": "PM publish queue; drains to Supabase."
     },
+    "mc_program_version_v1": {
+      "owner": "cat-mc.html",
+      "storage": "local",
+      "sync": "dictBase",
+      "export": true,
+      "note": "Original or Revised, per program id ({ mc: 'original' }; unset is Revised). Turns a program's approved updates off; fixes are never behind it (mike-cross-revision-roadmap.md). mc-engine.js reads it."
+    },
     "mc_notify_v1": {
       "owner": "workout-settings.html",
       "storage": "local",
