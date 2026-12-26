@@ -500,7 +500,7 @@ const PMC_SPLITS = {
     {type:'superset',num:5,
      a:{name:'Alternating Slight Incline Press',sets:'8,12,15,20',badges:['tb-superset','tb-highrep20'],note:'⚡ Superset 2 A · reverse pyramid (reps ↑ / weight ↓) · alternate arms'},
      b:{name:'Flat Bench DB Flies',sets:'4×15',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset 2 B · high volume · deep stretch · squeeze at top'}},
-    {type:'single',num:6,name:'Decline Machine Press',sets:'8×8',badges:['tb-finisher','tb-minrest'],note:'🏁 Burnout · 8×8 · 20 sec rest between sets'},
+    {type:'single',num:6,name:'Decline Machine Press',sets:'8×8',rest:'20 sec',badges:['tb-finisher','tb-minrest'],note:'🏁 Burnout · 8×8 · 20 sec rest between sets'},
   ]
 }
   },
@@ -616,7 +616,7 @@ const PMC_SPLITS = {
     {type:'superset',num:5,
      a:{name:'Kneeling Single-Arm DB Forearm Curl',sets:'3×12',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset A · wrist over knee · full ROM'},
      b:{name:'Kneeling Reverse Barbell Curl',sets:'3×12',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset B · pronated grip · wrist extensors'}},
-    {type:'single',num:6,name:'Tricep Gauntlet',sets:'10,12,15,20,20,15,12,10',badges:['tb-finisher'],note:'🏁 Finisher · run the full gauntlet without racking'},
+    {type:'single',num:6,name:'Tricep Gauntlet',sets:'10,12,15,20,20,15,12,10',rest:'10 sec',badges:['tb-finisher'],note:'🏁 Finisher · run the full gauntlet without racking'},
   ],
   3:[
     {type:'superset',num:1,
@@ -642,7 +642,7 @@ const PMC_SPLITS = {
     {type:'superset',num:5,
      a:{name:'Double-Arm Kneeling Wrist Curl',sets:'3×15',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset A · wrists over bench · flexion'},
      b:{name:'Kneeling Barbell Wrist Curl (wide grip)',sets:'3×12',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset B · wide grip · full ROM'}},
-    {type:'single',num:6,name:'Preacher Curl (hammer grip)',sets:'8×8',badges:['tb-finisher','tb-minrest'],note:'🏁 Finisher · 8×8 · 20 sec rest between sets'},
+    {type:'single',num:6,name:'Preacher Curl (hammer grip)',sets:'8×8',rest:'20 sec',badges:['tb-finisher','tb-minrest'],note:'🏁 Finisher · 8×8 · 20 sec rest between sets'},
   ],
   5:[
     {type:'superset',num:1,
@@ -670,7 +670,7 @@ const PMC_SPLITS = {
     {type:'superset',num:5,
      a:{name:'DB Twists',sets:'3×15',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset A · pronation/supination'},
      b:{name:'Reverse Kneeling Wrist Curl',sets:'3×12',badges:['tb-superset','tb-highrep12'],note:'⚡ Forearm superset B · wrist extensors'}},
-    {type:'single',num:6,name:'Spider Curl (gauntlet set)',sets:'10,12,15,20,20,15,12,10',badges:['tb-finisher'],note:'🏁 Finisher · gauntlet · run all 8 sets'},
+    {type:'single',num:6,name:'Spider Curl (gauntlet set)',sets:'10,12,15,20,20,15,12,10',rest:'10 sec',badges:['tb-finisher'],note:'🏁 Finisher · gauntlet · run all 8 sets'},
   ]
 }
   },
@@ -682,44 +682,45 @@ const PMC_SPLITS = {
     data:{
   // Each week = exactly 3 calf exercises in 2 groupings:
   //   Grouping 1 → 1 superset (2 exercises) · Grouping 2 → 1 solo exercise.
-  // Reps: "High Volume" cards = 20–30 reps · standard cards = 8–15 reps.
+  // Reps are the number on the card. Notes never give a second target
+  // (strength-supersets-revision-roadmap.md).
   // Tempo is prescribed on every card (⏱ Eccentric : Iso/pause-stretch : Concentric : Pause-top).
   // The solo exercise rotates its set structure across weeks (standard → pyramid → reverse pyramid).
   // Cardio is run via the "Cookies Conditions Corner" dropdown injected below these cards.
   1:[
     {type:'superset',num:1,
-     a:{name:'Standing Calf Raise (Machine)',sets:'4×12',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · 3s lower · 2s pause at full stretch · 1s up'},
-     b:{name:'Seated Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · 1s squeeze at the top'}},
-    {type:'single',num:2,name:'Leg Press Calf Raise',sets:'4×12',tempo:'3:1:1:0',badges:['tb-tempo'],note:'🦵 Solo · standard 8–15 reps · 3s lower · 1s pause at stretch · drive up'},
+     a:{name:'Standing Calf Raise (Machine)',sets:'4×12',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 3s lower · 2s pause at full stretch · 1s up'},
+     b:{name:'Seated Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · 1s squeeze at the top'}},
+    {type:'single',num:2,name:'Leg Press Calf Raise',sets:'4×12',tempo:'3:1:1:0',badges:['tb-tempo'],note:'🦵 Solo · 3s lower · 1s pause at stretch · drive up'},
   ],
   2:[
     {type:'superset',num:1,
-     a:{name:'Leg Press Calf Raise',sets:'4×15',tempo:'3:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · controlled lower · pause at stretch'},
-     b:{name:'Standing Calf Raise — High Volume',sets:'3×30',tempo:'2:0:1:0',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · constant tension · no bouncing'}},
+     a:{name:'Leg Press Calf Raise',sets:'4×15',tempo:'3:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · controlled lower · pause at stretch'},
+     b:{name:'Standing Calf Raise — High Volume',sets:'3×30',tempo:'2:0:1:0',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · constant tension · no bouncing'}},
     {type:'single',num:2,name:'Seated Calf Raise',sets:'15,12,10,8',tempo:'4:1:1:0',badges:['tb-pyramid','tb-tempo'],note:'🦵 Solo · ⛰ pyramid (reps ↓ / weight ↑) · 4s negative · 1s pause at stretch'},
   ],
   3:[
     {type:'superset',num:1,
-     a:{name:'Smith Machine Calf Raise (toes out)',sets:'5×10',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · toes out · deep stretch hold'},
-     b:{name:'Donkey Calf Raise — High Volume',sets:'4×20',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · full ROM · squeeze at top'}},
+     a:{name:'Smith Machine Calf Raise (toes out)',sets:'5×10',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · toes out · deep stretch hold'},
+     b:{name:'Donkey Calf Raise — High Volume',sets:'4×20',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · full ROM · squeeze at top'}},
     {type:'single',num:2,name:'Standing Calf Raise (Machine)',sets:'8,10,12,15',tempo:'3:1:1:1',badges:['tb-tempo'],note:'🦵 Solo · ⬇ reverse pyramid (reps ↑ / weight ↓) · pause both ends'},
   ],
   4:[
     {type:'superset',num:1,
-     a:{name:'Seated Calf Raise',sets:'4×12',tempo:'4:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · slow negative · pause at stretch'},
-     b:{name:'Leg Press Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · high & wide · squeeze at top'}},
-    {type:'single',num:2,name:'Single-Leg DB Calf Raise',sets:'5×8',tempo:'3:2:1:0',badges:['tb-tempo'],note:'🦵 Solo · standard 8–15 reps per leg · 2s pause at full stretch'},
+     a:{name:'Seated Calf Raise',sets:'4×12',tempo:'4:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · slow negative · pause at stretch'},
+     b:{name:'Leg Press Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · high & wide · squeeze at top'}},
+    {type:'single',num:2,name:'Single-Leg DB Calf Raise',sets:'5×8',tempo:'3:2:1:0',badges:['tb-tempo'],note:'🦵 Solo · per leg · 2s pause at full stretch'},
   ],
   5:[
     {type:'superset',num:1,
-     a:{name:'Donkey Calf Raise',sets:'4×15',tempo:'3:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · hips hinged · long stretch'},
-     b:{name:'Smith Machine Calf Raise (toes out) — High Volume',sets:'3×30',tempo:'2:0:1:0',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · constant tension'}},
+     a:{name:'Donkey Calf Raise',sets:'4×15',tempo:'3:1:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · hips hinged · long stretch'},
+     b:{name:'Smith Machine Calf Raise (toes out) — High Volume',sets:'3×30',tempo:'2:0:1:0',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · constant tension'}},
     {type:'single',num:2,name:'Standing Calf Raise (Machine)',sets:'15,12,10,8',tempo:'4:1:1:0',badges:['tb-pyramid','tb-tempo'],note:'🦵 Solo · ⛰ pyramid (reps ↓ / weight ↑) · 4s negative · pause at stretch'},
   ],
   6:[
     {type:'superset',num:1,
-     a:{name:'Standing Calf Raise (Machine)',sets:'5×10',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 8–15 reps · 2s pause at full stretch · 1s up'},
-     b:{name:'Seated Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume 20–30 reps · squeeze at the top'}},
+     a:{name:'Standing Calf Raise (Machine)',sets:'5×10',tempo:'3:2:1:0',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 2s pause at full stretch · 1s up'},
+     b:{name:'Seated Calf Raise — High Volume',sets:'4×25',tempo:'2:0:1:1',badges:['tb-superset','tb-highrep20','tb-tempo'],note:'⚡ Superset B · High Volume · squeeze at the top'}},
     {type:'single',num:2,name:'Leg Press Calf Raise',sets:'10,12,15,20',tempo:'3:1:1:1',badges:['tb-tempo'],note:'🦵 Solo · ⬇ reverse pyramid (reps ↑ / weight ↓) · pause both ends'},
   ]
 }
