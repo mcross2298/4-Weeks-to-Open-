@@ -50,7 +50,7 @@ same('fixes change no rest', diff(was, ori, 'rest'), []);
 check('Superman counts reps', ori['p1|4|10|1'].sets === '3×AMRAP' && /2 sec/.test(ori['p1|4|10|1'].note));
 [ori, rev].forEach((o, v) => {
   check('push press is driven fast, version ' + v, /drive up fast/.test(o['p2|4|2|3'].note));
-  Object.keys(o).filter(k => /^p2.*\|(2|8)\|5$/.test(k)).forEach(k => check('no pairing note ' + k, !/paired|superset the working/.test(o[k].note), o[k].note));
+  Object.keys(o).filter(k => /^p[12].*\|(2|8)\|5$/.test(k)).forEach(k => check('no pairing note ' + k, !/paired|superset the (21s )?working/.test(o[k].note), o[k].note));
 });
 [oriWin, revWin].forEach(w => Object.values(w.MM_DATA.PROGRAMS).forEach(p => check('stated time ' + p.id, !/^60/.test(p.estPerSession))));
 

@@ -53,7 +53,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — add weight each set · 3–4 sec eccentric on heavier sets" },
         { sets:"5×10 @ 4-0-1",     rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 (4 sec down · 0 pause · 1 sec up) · constant tension" },
         { sets:"5×20",             rest:"60 sec", tag:null, note:"Week 4 HIGH-REP blast · moderate weight · full ROM · 2–3 sec bottom pause" },
-        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP",  rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
       { name: "Decline DB Press", w: [
@@ -101,7 +101,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP + ascending cluster 15→15→20 · metabolic peak" },
-        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12",   rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · this lift stays on its own · + 3 clusters of 12" },
       ]},
       /* Ex 9 — DROP · anchor (4×12 then strip to failure, every week) */
       { name: "Low-Incline DB Press (drop set)", w: [
@@ -142,7 +142,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — increase weight each set · 3–4 sec eccentric descent · controlled to forehead" },
         { sets:"5×10 @ 4-0-1", rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 · elbows stay stacked · full ROM lockout" },
         { sets:"5×20",         rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · moderate weight · 2–3 sec bottom pause · squeeze at lockout" },
-        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
       { name: "Incline DB Curl (bilateral, on incline bench)", w: [
@@ -190,7 +190,7 @@
         { sets:"4×21, + Cluster 8/10/12",  rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID cue · ascending cluster 8→10→12 lower-range · 15 sec between" },
         { sets:"4×21 @ 3-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 3-0-1 on the 21s + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×21, + Cluster 15/15/20", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP · ascending cluster 15→15→20 · metabolic peak" },
-        { sets:"4×21, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the 21s working sets · + 3 clusters of 12" },
+        { sets:"4×21, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · this lift stays on its own · + 3 clusters of 12" },
       ]},
       /* Ex 9 — DROP · anchor (4×12 then strip to failure, every week) */
       { name: "Single-Arm DB Preacher Curl (on incline bench)", w: [
@@ -231,7 +231,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — increase weight each set · hip hinge strict · 2–3 sec bottom pause" },
         { sets:"5×10 @ 4-0-1", rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 · hamstring fully loaded at the stretch point" },
         { sets:"5×20",         rest:"60 sec", tag:null, note:"Week 4 HIGH-REP · feel hamstring stretch every rep · moderate weight" },
-        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3 — TRI-SET A · anchor (3×10 each every week) */
       { name: "DB Bulgarian Split Squat (rear foot on bench)", w: [
@@ -279,7 +279,7 @@
         { sets:"12, 10, 8, 6 each, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 each side · 15 sec between" },
         { sets:"4×8 each @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 each · 15 sec micro-rest" },
         { sets:"4×15 each, + Cluster 15/15/20", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP · ascending cluster 15→15→20 each side · metabolic peak" },
-        { sets:"4×12 each, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets · + 3 clusters of 12 each side" },
+        { sets:"4×12 each, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · this lift stays on its own · + 3 clusters of 12 each side" },
       ]},
       /* Ex 9 — DROP · anchor (4×12 then strip to failure, every week) */
       { name: "Heels-Elevated DB Goblet Squat (drop set)", w: [
@@ -320,7 +320,7 @@
         { sets:"15, 12, 10, 8, 6", rest:"90 sec", tag:null, note:"Week 2 PYRAMID — increase weight each set · 2–3 sec bottom pause · controlled descent" },
         { sets:"5×10 @ 4-0-1", rest:"75 sec", tag:null, note:"Week 3 TEMPO · 4-0-1 · control the descent · full ROM press" },
         { sets:"5×20",         rest:"60 sec", tag:null, note:"Week 4 HIGH-REP shoulder blast · 3–4 sec eccentric · moderate weight · full ROM" },
-        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · run paired back-to-back · minimal rest · 2 AMRAP burnout rounds" },
+        { sets:"5×10, + 2×AMRAP", rest:"45 sec", tag:null, note:"Week 5 SUPERSET · this lift stays on its own · 2 AMRAP burnout rounds" },
       ]},
       /* Ex 3 — TRI-SET A · anchor (3×10 every week) */
       { name: "Prone Incline DB Row (face down on incline bench)", w: [
@@ -368,7 +368,7 @@
         { sets:"12, 10, 8, 6, + Cluster 8/10/12", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 2 PYRAMID working sets + ascending cluster 8→10→12 · 15 sec between" },
         { sets:"4×8 @ 4-0-1, + Cluster 10/10/10", rest:"75 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 3 TEMPO · 4-0-1 working sets + 3 clusters of 10 · 15 sec micro-rest" },
         { sets:"4×15, + Cluster 15/15/20", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 4 HIGH-REP · ascending cluster 15→15→20 · shoulder pump peak" },
-        { sets:"4×12, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · superset the working sets · + 3 clusters of 12" },
+        { sets:"4×12, + Cluster 12/12/12", rest:"60 sec / 15 sec b/t clusters", tag:"CLUSTER", note:"Week 5 SUPERSET · this lift stays on its own · + 3 clusters of 12" },
       ]},
       /* Ex 9 — DROP · anchor (4×12 then strip to failure, every week) */
       { name: "DB Bent-Over Rear Delt Fly (seated on bench, torso horizontal)", w: [
