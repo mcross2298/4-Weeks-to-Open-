@@ -171,8 +171,7 @@
             "sets": 13,
             "min": 35,
             "muscles": [
-              "calves",
-              "legs"
+              "calves"
             ],
             "weeks": {
               "2": 12,
@@ -381,8 +380,7 @@
                 "sets": 10,
                 "min": 25,
                 "muscles": [
-                  "calves",
-                  "legs"
+                  "calves"
                 ],
                 "weeks": {
                   "2": 9,
