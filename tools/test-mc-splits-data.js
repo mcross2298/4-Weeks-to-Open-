@@ -110,8 +110,15 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
     check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' 5x5 rests 2 minutes', !five || e.rest === '120 sec', e.rest);
   });
 }));
-check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 39,
+check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 40,
   Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0));
+// No two workouts share every lift (flagship-titles-roadmap.md, phase 6).
+{ const seen = {};
+  Object.keys(S).forEach(id => WEEKS.forEach(w => {
+    const k = [...new Set(lifts(dayOf(id, w, true)).filter(l => !ruleCard(l)).map(l => l.name.toLowerCase()))].sort().join();
+    check('Revised ' + id + ' week ' + w + ' has its own lifts', !seen[k] || seen[k][0] === id, seen[k]);
+    seen[k] = seen[k] || [id, w];
+  })); }
 // ---- ironclad-roadmap.md ------------------------------------------------------
 // Fixes, so in both versions: no week of a split goes without direct rear delts,
 // and Split 3 week 1 trains calves.

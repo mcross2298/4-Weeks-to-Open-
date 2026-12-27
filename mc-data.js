@@ -630,12 +630,15 @@ const MC_SPLIT_UPDATES = (function () {
       3: {add:[CURL_ADD]},
       4: {add:[CURL_ADD]},
     },
+    // Week 2 had the lifts of Split 1's week 3.
     "s2-back": {
+      2: {swap:{'3B':{name:'DB Incline Row',sets:'4x15',b:['tb-highrep'],note:'Bench and DBs in front of the pulldown'}, '4':{name:'Single Arm DB Rows',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · hand and knee on the bench · pull to your hip'}}},
       3: {swap:{'3A':{name:'Wide Grip Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'2 sec pause at bottom'}, '3B':{name:'DB Incline Row',sets:'12,10,8,8',b:['tb-pyramid'],note:'Bench and DBs in front of the pulldown'}}},
       4: {swap:{'3A':{name:'Wide Grip Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'High rep · full stretch at top'}, '3B':{name:'DB Incline Row',sets:'4x12',b:['tb-midset'],note:'Bench and DBs in front of the pulldown'}}},
     },
+    // Week 2 had the lifts of Split 1's week 2; its squat and RDL are now this split's own.
     "s2-legs": {
-      2: {add:[CURL_ADD, CALF_ADD]},
+      2: {swap:{'1':{name:'Barbell Squat',sets:'5x12',b:['tb-highset'],note:'High sets · full depth · chest up'}, '4B':{name:'DB RDLs',sets:'4x12',b:['tb-midset'],note:'DBs beside the leg press · hips back · flat back'}}, add:[CURL_ADD, CALF_ADD]},
     },
     "s2-legs2": {
       2: {add:[CURL_ADD]},
@@ -659,15 +662,17 @@ const MC_SPLIT_UPDATES = (function () {
       3: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
       4: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
     },
+    // Week 2 had the lifts of Split 1's week 4; it now squats and extends like weeks 3 and 4.
     "s3-legs": {
-      2: {add:[CURL_ADD, CALF_ADD]},
+      2: {swap:{'1':{name:'Barbell Squat',sets:'5x12',b:['tb-highset'],note:'High sets · full depth · chest up'}, '2':{name:'Quad Extensions',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · squeeze at the top'}}, add:[CURL_ADD, CALF_ADD]},
       3: {add:[CURL_ADD, CALF_ADD]},
       4: {add:[CURL_ADD, CALF_ADD]},
     },
+    // Weeks 3 and 4 had the lifts of Split 3's.
     "s4-legs": {
       2: {add:[CURL_ADD, CALF_ADD]},
-      3: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'3 sec negative · on descent · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}}, add:[CURL_ADD, CALF_ADD]},
-      4: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'Heavy · 3 sec negative · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}}, add:[CURL_ADD, CALF_ADD]},
+      3: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'3 sec negative · on descent · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}, '5':{name:'Box Same Leg Step-Ups',sets:'4x15',b:['tb-highrep'],note:'Same leg all reps, then switch · step down slowly'}}, add:[CURL_ADD, CALF_ADD]},
+      4: {swap:{'1':{name:'Barbell Squat',sets:'5x5',b:['tb-lowrep'],note:'Heavy · 3 sec negative · both legs'}, '2':{name:'Leg Press (feet together)',sets:'4x15',b:['tb-highrep'],note:'Full ROM'}, '5':{name:'Box Same Leg Step-Ups',sets:'3xfailure',b:['tb-amrap'],note:'Same leg all reps, then switch · stop when a rep gets sloppy'}}, add:[CURL_ADD, CALF_ADD]},
     },
     "s5-legs": {
       2: {add:[CURL_ADD, CALF_ADD]},

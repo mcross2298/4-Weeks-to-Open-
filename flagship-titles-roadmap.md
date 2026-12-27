@@ -201,7 +201,11 @@ curls on the strength program's Power / Posterior day.
 **Twin workouts (Revised only).** Eight pairs matched, sets and all. Splits 2, 3 and 6 of
 Kitchen Sink now have their own leg lifts at the same stations with the same sets, and Mike
 Cross Split 3's Back week 2 rows a barbell, as its other weeks do. Every main lift in
-Kitchen Sink is unchanged. `ownLegDay()` in `ks-revision.js` holds them.
+Kitchen Sink is unchanged. Three more Mike Cross pairs had the same lifts with different sets;
+the owner asked for those too (2026-12-27). In week 2, Split 2's Back takes a DB incline row and
+a single arm DB row, Split 2's Legs a barbell squat and DB RDL, and Split 3's Legs a barbell
+squat and quad extension, sets as before. The new test found a fourth, which only a
+back-off set had hidden: Split 4's Legs weeks 3 and 4 now do box step-ups, not walking lunges. `ownLegDay()` in `ks-revision.js` holds them.
 
 **Menu labels.** Strength & Supersets Legs, two Project Muscle Confusion leg days and one Mike
 Cross subtitle named a muscle some weeks skip. Five leg days that train calves every
