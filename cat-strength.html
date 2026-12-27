@@ -371,7 +371,7 @@ const PMC_SPLITS = {
     {type:'single',num:3,name:'Hip Thrust',sets:'6×4',badges:['tb-lowrep'],note:'Heavy · full lockout · squeeze glutes at top'},
     {type:'superset',num:4,
      a:{name:'Quad Extension',sets:'15,12,10,10',badges:['tb-superset','tb-pyramid'],note:'⚡ Superset 1 A · pyramid (reps ↓ / weight ↑) · squeeze at top'},
-     b:{name:'DB Walking Lunges',sets:'4×20',badges:['tb-superset','tb-highrep20'],note:'⚡ Superset 1 B · high volume · 20 total steps · long stride'}},
+     b:{name:'DB Walking Lunges',sets:'4×20',badges:['tb-superset','tb-highrep20'],note:'⚡ Superset 1 B · high volume · 20 steps a set · long stride'}},
     {type:'superset',num:5,
      a:{name:'Inner Thigh (Adductor)',sets:'8,12,15,20',badges:['tb-superset','tb-highrep20'],note:'⚡ Superset 2 A · reverse pyramid (reps ↑ / weight ↓) · squeeze · 1 sec pause'},
      b:{name:'Outer Thigh (Abductor)',sets:'4×20',badges:['tb-superset','tb-highrep20'],note:'⚡ Superset 2 B · high volume · controlled · full ROM'}},
@@ -784,7 +784,7 @@ const SS_UPDATES = (function(){
       2:{swap:{'6':{name:'100-Rep Machine Chest Press'}}, hold:'5B'},
       3:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':FLAT}, move:{1:3}, hold:'1'},
       4:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':INCL}, move:{1:3}, hold:'1'},
-      5:{swap:{'1':{name:'Slight Incline DB Press',note:'Heavy · controlled · squeeze at top'}, '3':FLAT}, move:{3:0}, hold:'5B'},
+      5:{swap:{'1':{name:'Slight Incline DB Press',badges:['tb-lowrep'],note:'Heavy · controlled · squeeze at top'}, '3':FLAT}, move:{3:0}, hold:'5B'},
       6:{swap:{'1':INCL}}
     },
     back_shoulders:{

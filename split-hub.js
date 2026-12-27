@@ -4,7 +4,7 @@
   var NOVICE={
     's5-push':'Chest press, shoulder press, incline press, lateral raises × pushdowns, push-ups on a bench',
     's5-pull':'Lat pulldown, supported row, cable row, straight arm pulldowns × face pulls, curls',
-    's5-legs':'Goblet squat, leg press, dumbbell RDLs, hamstring curls × calf raises, plank'
+    's5-legs':'Goblet squat, leg press, dumbbell RDLs, hamstring curls × calf raises, glute bridge'
   };
   var w=parseInt(new URLSearchParams(location.search).get('w'))||1;
   document.addEventListener('DOMContentLoaded',function(){

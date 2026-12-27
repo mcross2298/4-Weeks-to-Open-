@@ -128,11 +128,11 @@ let currentWeek = 0;
 
 const WEEK_META = [
   { tag: "W1", label: "Week 1 · Compound Dominant", icon: "🏋️",
-    text: "Single body-part days, 2-On / 1-Off. 6 exercises/day: 3 pyramids (12–25 reps, ascending & reverse) + 1 static 5×20 + 1 low-volume drop set (6–8 reps) + 1 low-volume cluster set (6–8 reps). Rest: 90 sec standalone/drop/cluster · 120 sec superset." },
+    text: "Single body-part days, 2-On / 1-Off. 6 exercises/day: 3 pyramids (8–25 reps, ascending & reverse) + 1 static lift (5×15 to 5×20) + 1 low-volume drop set (6–8 reps) + 1 low-volume cluster set (6–8 reps). Rest: 90 sec standalone/drop/cluster · 120 sec superset." },
   { tag: "W2", label: "Week 2 · Fully Supersetted", icon: "⚡",
-    text: "Multi-body-part days, 8 exercises run as 4 station-anchored supersets. 3 supersets lead with a pyramid (12–25 reps) paired with a static 5×20; one superset's 2nd exercise is a low-volume drop set, one's 2nd exercise is a low-volume cluster set. Rest: 120 sec for every superset, all week." },
+    text: "Multi-body-part days, 8 exercises run as 4 station-anchored supersets. 3 supersets lead with a pyramid (12–25 reps): 2 pair it with a static 5×20 and 1 with a low-volume drop set. The 4th pairs a static 5×20 with a low-volume cluster set. Rest: 120 sec for every superset, all week." },
   { tag: "W3", label: "Week 3 · High-Volume Pyramids", icon: "📈",
-    text: "3-On / 2-Off. 8 exercises/day: 4 standalone ascending/descending pyramids (12–25 reps) + 1 station-anchored superset + 1 low-volume drop set (6–10 reps) + 1 low-volume cluster set (6–10 reps). Rest: 90 sec standalone/drop/cluster · 120 sec superset." },
+    text: "5 training days, rest on Days 3 and 7. 8 exercises/day: 4 standalone ascending/descending pyramids (12–25 reps) + 1 station-anchored superset + 1 low-volume drop set (6–10 reps) + 1 low-volume cluster set (6–10 reps). Rest: 90 sec standalone/drop/cluster · 120 sec superset." },
   { tag: "W4", label: "Week 4 · Bodyweight & Accessory", icon: "🔁",
     text: "Full Body & Core days run as one continuous 8-exercise circuit. Calves & Forearms days run 3 pyramids (12–25 reps) + 1 static standalone + 2 station-anchored supersets. Rest: circuits 2 min after each full round · everything else 60 sec." },
 ];
@@ -157,7 +157,7 @@ const WEEKS = [
         { name: "Dip Machine", tag: "CLUSTER", sets: "4×6, + Cluster 6/6/6", rest: "90 sec", note: "CLUSTER · single-station machine · 3 mini-clusters of 6, ~15 sec between" },
       ]},
       { type: "training", label: "Day 2", session: "Arms", icon: "💪", color: "#8b5cf6", exCount: 6, meta: "3 Pyramids · 1 Static · 1 Drop · 1 Cluster", exercises: [
-        { name: "Barbell Curl", tag: null, sets: "25, 25, 20, 20, 15, 15", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · strict, no swing" },
+        { name: "Barbell Curl", tag: null, sets: "25, 25, 20, 20, 15, 15", rest: "90 sec", note: "Standalone · ascending-weight pyramid · strict, no swing" },
         { name: "Close-Grip Bench Press", tag: null, sets: "15, 15, 15, 12, 12, 12", rest: "90 sec", note: "Standalone compound · ascending-weight pyramid · elbows tucked, tricep drive" },
         { name: "Skull Crushers (EZ bar)", tag: "SUPERSET", sets: "12, 12, 15, 20, 25", rest: "120 sec after superset", note: "SUPERSET · Archetype B (EZ-Bar + DB, same bench) · reverse pyramid, paired with the static hammer curl · elbows stacked, controlled lower" },
         { name: "2 Arm DB Hammer Curl", tag: "SUPERSET", sets: "5×15", rest: "120 sec after superset", note: "SUPERSET · Archetype B · static 5×15 · seated at the same bench right after the skull crushers" },
@@ -335,7 +335,7 @@ const WEEKS = [
       { type: "training", label: "Day 3", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest", exercises: [
         { name: "Standing Calf Raise (feet neutral)", tag: null, sets: "25, 20, 20, 15, 12", rest: "60 sec", note: "Standalone · single-station machine · ascending-weight pyramid" },
         { name: "Seated Calf Raise (feet neutral)", tag: null, sets: "15, 15, 20, 20, 25", rest: "60 sec", note: "Standalone · single-station machine · reverse pyramid" },
-        { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C — bodyweight calf raises right on the same platform" },
+        { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C · toes on the edge of the platform, with weight" },
         { name: "Calf Raises", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C · bodyweight, same leg press platform" },
         { name: "Barbell Wrist Curl", tag: null, sets: "20, 20, 15, 15", rest: "60 sec", note: "Standalone · ascending-weight pyramid" },
         { name: "Wrist Rolls", tag: null, sets: "5×20", rest: "60 sec", note: "Standalone · static 5×20" },
@@ -366,7 +366,7 @@ const WEEKS = [
       { type: "training", label: "Day 7", session: "Calves & Forearms", icon: "🦶", color: "#0891b2", exCount: 8, meta: "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest", exercises: [
         { name: "Standing Calf Raise (feet neutral)", tag: null, sets: "25, 20, 20, 15, 12", rest: "60 sec", note: "Standalone · single-station machine · ascending-weight pyramid" },
         { name: "Seated Calf Raise (feet neutral)", tag: null, sets: "15, 15, 20, 20, 25", rest: "60 sec", note: "Standalone · single-station machine · reverse pyramid" },
-        { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C — bodyweight calf raises right on the same platform" },
+        { name: "Leg Press Calf Raise", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C · toes on the edge of the platform, with weight" },
         { name: "Calf Raises", tag: "SUPERSET", sets: "5×20", rest: "60 sec", note: "SUPERSET · Archetype C · bodyweight, same leg press platform" },
         { name: "Barbell Wrist Curl", tag: null, sets: "20, 20, 15, 15", rest: "60 sec", note: "Standalone · ascending-weight pyramid" },
         { name: "Wrist Rolls", tag: null, sets: "5×20", rest: "60 sec", note: "Standalone · static 5×20" },

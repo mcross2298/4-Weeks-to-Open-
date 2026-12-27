@@ -597,7 +597,7 @@
        a:{name:'Box Same Leg Step-Ups',sets:'4x12 each leg',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset A · 12-15 reps each leg · drive through heel'},
        b:{name:'Weighted Walking Lunges',sets:'4x15',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset B · 12-15 reps · loaded · torso upright'}},
       {type:'single',num:5,name:'Smith Machine Split Squats',sets:'12,10,8,8 drop 12',badges:['tb-pyramid','tb-drop'],note:'Pyramid up · drop set on final set'},
-      {type:'single',num:6,name:'Quad Extension Finisher',sets:'5x20',rest:'20 sec',badges:['tb-highrep20','tb-minrest'],note:'20 reps · AMRAP style · 5-6 sets · 20 sec rest'},
+      {type:'single',num:6,name:'Quad Extension Finisher',sets:'5x20',rest:'20 sec',badges:['tb-highrep20','tb-minrest'],note:'20 reps · 20 sec rest'},
       {type:'single',num:7,name:'Calf Raises',sets:'4x15',badges:['tb-highrep12'],note:'12-15 reps · 2 sec pause at top · 1:0:1:2'},
     ],
     2:[
@@ -1144,7 +1144,11 @@
   function rotationNote(badges, name) {
     var from = (badges || []).filter(function (b) { return isBase(b) || isModifier(b); });
     if (!from.some(isBase)) return null;
-    var to = from.map(function (b) { return isBase(b) ? nextBase(b, name) : b; });
+    var to = rotateBadges(from, name);
+    // Two styles can rotate together, and only the first in BASE_PRIORITY sets
+    // the reps. An AMRAP that is not first is not in the sets, so don't name it.
+    var first = BASE_PRIORITY.filter(function (b) { return to.indexOf(b) >= 0; })[0];
+    if (first !== 'tb-amrap') to = to.filter(function (b) { return b !== 'tb-amrap'; });
     function label(list) {
       return list.map(function (b) { return labelOf(b, name); }).join(' + ');
     }
