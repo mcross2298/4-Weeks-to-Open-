@@ -237,6 +237,7 @@ html[data-theme="light"] .mps-strip .mps-arrow{color:#4338ca;}
   <!-- F1b: Overview | Program list. -->
   <div id="progTabs"></div>
 
+  <div id="condBlock">
   <div class="section-label">Conditioning Block</div>
   <a href="dashboard.html?tab=conditioning" class="cond-card">
     <div class="cond-icon">⚡</div>
@@ -246,6 +247,7 @@ html[data-theme="light"] .mps-strip .mps-arrow{color:#4338ca;}
     </div>
     <div class="cond-arrow">→</div>
   </a>
+  </div>
 
 </div>
 <!-- F1b: the Program list's rows replaced the .phase-card links. -->
@@ -255,8 +257,14 @@ html[data-theme="light"] .mps-strip .mps-arrow{color:#4338ca;}
 <!-- Volume II Phase 5 / Initiative 07 -- mc-resume.js's own header says it
      belongs on every cat-*.html page; was only on 3 of 13. -->
 <script src="mc-resume.js"></script>
+<script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="mc-level.js"></script>
 <script>
+// The level question comes before Start.
+var NOVICE = MC_LEVEL.get('mm') === 'novice';
+MC_LEVEL.mount('mm', document.getElementById('programHero'));
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: 'The Modality Matrix',
   accent: '#6366f1',
@@ -270,7 +278,6 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
 </script>
 <script src="conditioning-data.js"></script>
 <script src="mc-input-sheet.js"></script>
-<script src="mc-log-read.js"></script>
 <script src="mc-cond.js"></script>
 <script src="mc-cond-suggest.js"></script>
 <script src="mc-sw-update.js"></script>
@@ -288,6 +295,9 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
     'mm-p2': { title: 'Barbell & Smith Machine', icon: '\u{1F529}',          meta: 'Phase 2 \u00B7 Load \u00B7 Weeks 6\u201310' },
     'mm-p3': { title: 'Cable & Plate-Loaded',    icon: '\u{26A1}',           meta: 'Phase 3 \u00B7 Finish \u00B7 Weeks 11\u201315' }
   };
+  if (NOVICE) ['1\u20134', '5\u20138', '9\u201312'].forEach(function (w, i) {
+    var d = DAYS['mm-p' + (i + 1)]; d.meta = d.meta.replace(/Weeks .*/, 'Weeks ' + w);
+  });
   // One group: the three phases run in SEQUENCE. They are not parallel splits
   // to choose between, so a drill-in level would misdescribe the program.
   var CFG = {
@@ -295,7 +305,7 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
     programName: p.name || 'The Modality Matrix',
     desc: p.desc || '', forWho: p.forWho || '',
     guide: { href: 'mm-instructions.html', label: 'Modality Matrix guide' },
-    groups: [{ id: 'block', name: 'The 15-Week Block', days: ['mm-p1','mm-p2','mm-p3'] }],
+    groups: [{ id: 'block', name: NOVICE ? 'The 12-Week Block' : 'The 15-Week Block', days: ['mm-p1','mm-p2','mm-p3'] }],
     dayMeta: function (id) { return DAYS[id] || null; },
     onOpen: function (id) { if (DAYS[id]) location.href = id + '.html'; }
   };
@@ -304,9 +314,14 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
 })();
 </script>
 <script src="mc-program-progress.js"></script>
-<script src="mc-program-version.js"></script>
 <script src="mm-matrix.js"></script>
-<script>MC_MM_MATRIX.mount(document.getElementById('mmMatrix'));</script>
+<script>
+// A novice week has no conditioning days.
+if (NOVICE) {
+  document.getElementById('condBlock').style.display = 'none';
+  document.querySelector('.program-meta').innerHTML = ['12 Weeks', '3 Phases · 4 Weeks Each', '3 Days a Week'].map(function (t) { return '<span class="meta-badge">' + t + '</span>'; }).join('');
+}
+MC_MM_MATRIX.mount(document.getElementById('mmMatrix'));</script>
 <script src="mc-program-hero.js"></script>
 <script>
 MCProgramHero.mount(document.getElementById('programHero'), {
@@ -325,7 +340,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
     if (t) t.click();
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
-  whatsInside: [
+  whatsInside: NOVICE ? [
+    { icon: 'chevron', title: 'Three full-body days a week. The movements stay, the equipment changes.' },
+    { icon: 'bars', title: 'A 12-week grid that fills as you finish each week.' }
+  ] : [
     { icon: 'chevron', title: 'Three modalities, three phases' },
     { icon: 'bars', title: 'A 15-week grid that fills as you finish each week.' }
   ],

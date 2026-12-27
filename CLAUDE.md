@@ -121,7 +121,7 @@ node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys n
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
 node tools/test-mc-easy-week.js http://localhost:8080          # the optional easy week between two splits, and Split 4's Revised-only back workout (cross-program-roadmap.md)
-node tools/test-mc-level.js http://localhost:8080             # Mike Cross, Strength & Supersets and Kitchen Sink, Novice / Advanced / Expert: asked once, never if already training; sets per level; Home follows the level's week (levels-roadmap.md)
+node tools/test-mc-level.js http://localhost:8080             # Mike Cross, Strength & Supersets, Kitchen Sink and Modality Matrix, Novice / Advanced / Expert: asked once, never if already training; sets per level; Home follows the level's week (levels-roadmap.md)
 node tools/test-mc-reorder-done.js http://localhost:8080       # reordering a half-finished week keeps every finished day's workout: arrows, drag, Reset (value stream row 21)
 node tools/test-mc-rehearsal.js http://localhost:8080         # a made-up athlete's week against a stand-in cloud (tools/fake-cloud.js): undo, bad signal, killed app, two phones, discard, Start, reorder (value stream rows 22-32)
 node tools/check-readable.js http://localhost:8080            # screens with training data on them, dark and light: WCAG AA, 13px on what data or a tap brings up (value stream row 33)
@@ -1407,6 +1407,10 @@ keeps a barbell phase barbell-dominant (it extends Archetype B).
 > Load, Finish. `mm-revision.js` shifts the reps and rests of Phases 2 and 3; the
 > positions, tags and set counts below hold in all three. In week 5 of Phase 2, Pos 2
 > is a barbell lift that never pairs, so it carries no AMRAP.
+
+> **Levels** (owner, 2026-12-27, `levels-roadmap.md`): this rule and the set counts
+> below describe Expert. Advanced keeps all ten positions with one fewer set, and
+> Novice does not follow the rule.
 
 **Each training day = 10 exercises** on a fixed position → intensifier blueprint
 (the 10-exercise table above). The intensifier TYPE per position never changes
