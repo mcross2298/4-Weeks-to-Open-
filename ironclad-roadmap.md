@@ -31,8 +31,8 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 | 1 | Strength & Supersets | B1 anchors, C1 stretch finish | Shipped, PR #586 |
 | 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Shipped, PR #587 |
 | 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Shipped, PR #588 |
-| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Built |
-| 4 | High-Volume | E1 building drops, C1 stretch finish | |
+| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Shipped, PR #590 |
+| 4 | High-Volume | E1 building drops, C1 stretch finish | Built |
 
 ## Phase 1: Strength & Supersets
 
@@ -119,3 +119,15 @@ calves.
   have no lift that suits it and get none. Novice has none.
 
 By working sets, Split 6 week 1 now has 52 for chest and 43 for back.
+
+## Phase 4: High-Volume
+
+**Updates, rules in `hv-revision.js`, so in Revised only:**
+
+- Drops that build: the drop set on every day of weeks 1 to 3 has one drop, then two,
+  then three, each about 30% lighter with no rest between. Advanced keeps them all.
+- Stretch finish: one machine, cable or dumbbell isolation lift holds the stretch for
+  10 seconds on its last set, in 14 of 21 workouts. Week 1 Arms, week 1 Legs, week 3
+  Chest & Shoulders and week 4's circuits have no lift that suits it.
+
+Weekly sets are 161, 212, 200, 238. `tools/test-hv-data.js` holds all of it.

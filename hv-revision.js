@@ -28,6 +28,17 @@
     SWAP[d + '|8'] = { name: 'DB Lateral Raise', sets: '5×15', note: 'CIRCUIT · finisher · light dumbbells · rest 2 min, then start the next round' };
   });
 
+  // The stretch finish (ironclad-roadmap.md, C1): one lift a workout holds its
+  // stretch on the last set. A machine, cable or dumbbell isolation lift, never a
+  // barbell, press, squat, drop or cluster, so three workouts and the circuits have none.
+  var HOLD = ['1|1|3', '1|5|2', '1|7|2', '2|1|1', '2|2|4', '2|3|2', '2|4|3', '2|5|3', '3|2|3', '3|4|2', '3|5|4', '3|6|4', '4|3|2', '4|7|2'];
+  // Drops that build (E1): one in week 1, two in week 2, three in week 3.
+  function build(e, week) {
+    if (e.tag !== 'DROP' || week < 2 || week > 3) return;
+    e.sets = e.sets.replace('Drop AMRAP', week + '× Drop AMRAP');
+    e.note = e.note.replace(/ (·|—) strip (the pin )?~30% · AMRAP$/, '') + ' · ' + week + ' drops: strip ~30%, AMRAP, then ' + (week === 2 ? 'once more' : 'twice more') + ', no rest between';
+  }
+
   // Drop a set from a pyramid, keeping both ends of it.
   var FIVE = { '15, 15, 15, 12, 12, 12': '15, 15, 12, 12, 12', '25, 25, 20, 20, 15, 15': '25, 20, 20, 15, 15' };
   var FOUR = {
@@ -46,6 +57,8 @@
     if (week === 2 || (week === 3 && slot <= 2)) e.sets = FIVE[e.sets] || e.sets;
     if (week === 3 && slot > 2) e.sets = FOUR[e.sets] || e.sets;
     if (week === 3 && e.note) e.note = e.note.replace('6-set pyramid · hold reps in pairs, add load every 2 sets', '5-set pyramid · add load as reps drop').replace('6-set pyramid', '5-set pyramid');
+    build(e, week);
+    if (HOLD.indexOf(week + '|' + day + '|' + slot) >= 0) e.note = 'Last set: hold the stretch 10 sec. ' + e.note;
     if (week === 4) return;                       // already 60 sec, and circuits rest once a round
     if (/superset/.test(e.rest)) e.rest = '75 sec after superset';
     else if (week === 2) e.rest = '75 sec';
@@ -87,6 +100,8 @@
     (meta || []).forEach(function (m, i) {
       if (i === 0 || i === 2) m.text = m.text.replace(/Rest: .*$/, rest).replace('(12–25 reps', '(8–25 reps');
       if (i === 1) m.text = m.text.replace(/Rest: .*$/, 'Rest: 10 sec between lifts, 75 sec after every superset, all week.');
+      if (i === 1) m.text = m.text.replace('low-volume drop set', 'low-volume drop set (2 drops)');
+      if (i === 2) m.text = m.text.replace('low-volume drop set (6–10 reps)', 'low-volume drop set (6–10 reps, 3 drops)');
       if (level === 'advanced') m.text = fewerText(m.text);
     });
     return true;

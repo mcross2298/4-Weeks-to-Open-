@@ -1446,7 +1446,7 @@
               "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 41,
+            "sets": 42,
             "muscles": [
               "biceps",
               "chest"
@@ -1461,7 +1461,7 @@
               "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 42,
+            "sets": 43,
             "muscles": [
               "shoulders",
               "triceps"
@@ -1476,7 +1476,7 @@
               "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 41,
+            "sets": 42,
             "muscles": [
               "calves",
               "legs"
@@ -1491,7 +1491,7 @@
               "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 42,
+            "sets": 43,
             "muscles": [
               "back"
             ],
@@ -1505,7 +1505,7 @@
               "3 Pyramids · 4 Supersets · 75 sec Rest"
             ],
             "ex": 8,
-            "sets": 41,
+            "sets": 42,
             "muscles": [
               "back",
               "shoulders"
@@ -1520,7 +1520,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 38,
+            "sets": 40,
             "muscles": [
               "chest",
               "shoulders"
@@ -1535,7 +1535,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 38,
+            "sets": 40,
             "muscles": [
               "biceps",
               "triceps"
@@ -1550,7 +1550,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 38,
+            "sets": 40,
             "muscles": [
               "back",
               "shoulders"
@@ -1565,7 +1565,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 38,
+            "sets": 40,
             "muscles": [
               "legs"
             ],
@@ -1579,7 +1579,7 @@
               "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
             ],
             "ex": 8,
-            "sets": 38,
+            "sets": 40,
             "muscles": [
               "back",
               "biceps",
