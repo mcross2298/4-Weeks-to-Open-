@@ -405,7 +405,12 @@
     },
     { id: 'pmc',  tier: 'flagship', icon: '⚡', name: 'Project Muscle Confusion',   meta: '7 Splits · 4 Weeks Each', facts: ['7 splits', '4 weeks each', 'Variety'], color: '#8b7ff0', tagTint: '#c4bdfa', tagTintLight: '#5b4fc7', desc: 'Chaos with an anchor: one heavy lift per workout stays for 4 weeks so you can beat it, while supersets, pyramids, drop sets, AMRAP and tempo keep changing around it.', forWho: 'Lifters who get bored easily and want constant variety, with one lift per workout to measure themselves by.', href: 'cat-pmc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5', 'Split 6', 'Split 7'] },
     { id: 'mc',   tier: 'flagship', icon: '👑', name: "Mike Cross' Favorite Splits", meta: '5 Splits · 24 Workouts', facts: ['5 splits', '24 workouts'], color: '#d8b463', tagTint: 'var(--o-gold)', desc: "How I actually train: exact reps, 5x5s, high volume and failure finishers. Hit every rep, then add weight.", forWho: "Lifters who want to train the way Mike does, with steady lifts and a clear number to hit.", href: 'cat-mc.html', splits: ['Split 1', 'Split 2', 'Split 3', 'Split 4', 'Split 5'] },
-    { id: 'ks',   tier: 'flagship', icon: '🔥', name: 'Everything Under the Kitchen Sink', meta: '6 Splits · Station-Anchored', facts: ['6 splits', 'Station-anchored'], color: '#e0a03c', tagTint: '#f0c078', tagTintLight: '#a3701f', desc: 'Every intensifier, every day: heavy lifts, tri-set, superset, cluster, drop set and finisher in every workout, whichever split you pick.', forWho: 'Commercial-gym lifters who want maximum split variety without hogging equipment — everything station-anchored.', href: 'cat-ks.html', pages: ['kitchen-sink', 'iron-engine', 'kitchen-sink-s3', 'kitchen-sink-s4', 'kitchen-sink-s5', 'kitchen-sink-s6'], splits: ['Everything Under the Kitchen Sink', 'Iron Engine', 'Split 3', 'Split 4', 'Split 5', 'Split 6'] },
+    { id: 'ks',   tier: 'flagship', icon: '🔥', name: 'Everything Under the Kitchen Sink', meta: '6 Splits · Station-Anchored', facts: ['6 splits', 'Station-anchored'],
+      color: '#e0a03c', tagTint: '#f0c078', tagTintLight: '#a3701f', desc: 'Every intensifier, every day: heavy lifts, tri-set, superset, cluster, drop set and finisher in every workout, whichever split you pick.', forWho: 'Commercial-gym lifters who want maximum split variety without hogging equipment — everything station-anchored.', href: 'cat-ks.html', pages: ['kitchen-sink', 'iron-engine', 'kitchen-sink-s3', 'kitchen-sink-s4', 'kitchen-sink-s5', 'kitchen-sink-s6'], splits: ['Everything Under the Kitchen Sink', 'Iron Engine', 'Split 3', 'Split 4', 'Split 5', 'Split 6'],
+      // What a novice reads in place of these fields (levels-roadmap.md).
+      novice: { meta: '8 Weeks · 3 Days', facts: ['8 weeks', '3 days/wk', 'Upper / Lower / Full'],
+                desc: 'Learn every training style safely: a superset first, then a tri-set, a cluster and a drop set, one new style every two weeks.',
+                forWho: 'New lifters: three days a week, the same lifts, each at one station.' } },
     { id: 'mm',   tier: 'flagship', icon: '⬡',  name: 'The Modality Matrix',            meta: '15 Weeks · 3 Phases · 4 Lift + 2 Conditioning Days', facts: ['15 weeks', '6 days/wk', '3 phases'],   color: '#6f77e0', tagTint: '#a3a8f2', tagTintLight: '#454dc4', desc: 'Build with dumbbells, load with barbells, finish with cables. Three phases, one complete system.', forWho: 'Lifters committing to a longer block who want to master every major equipment modality in sequence.', href: 'cat-mm.html', splits: ['Phase 1 · Dumbbell', 'Phase 2 · Barbell', 'Phase 3 · Cable'],
       /* GEN:schedule:mm */
       schedule: {
@@ -1464,13 +1469,13 @@
   }
 
   // A program whose week changes with the athlete's level (levels-roadmap.md)
-  // carries a schedule per level, and every reader of program(id) gets the one
-  // in use. The owner's Original has no levels. Read each time, not cached: Home
+  // carries a schedule per level, or a `novice` description, and every reader of
+  // program(id) gets the one in use. The owner's Original has no levels. Read each time, not cached: Home
   // can be restored from the back button after the level changed on another page.
   var atLevels = {};
   function atLevel(p) {
     var by = p && p.schedule && p.schedule.levels, lv = '';
-    if (!by) return p;
+    if (!by && !(p && p.novice)) return p;
     try {
       lv = (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {})[p.id];
       if (lv && localStorage.getItem('mc_pm_owner_seen') === '1' &&
@@ -1478,7 +1483,7 @@
     } catch (e) { lv = ''; }
     if (lv !== 'novice' && lv !== 'advanced') return p;
     var k = p.id + '|' + lv;
-    return atLevels[k] || (atLevels[k] = Object.assign({}, p, p[lv], { schedule: by[lv] }));
+    return atLevels[k] || (atLevels[k] = Object.assign({}, p, p[lv], by && { schedule: by[lv] }));
   }
 
   window.MC_PM_DATA = {

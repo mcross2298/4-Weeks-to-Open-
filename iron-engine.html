@@ -400,9 +400,9 @@ function groupBanner(tag){
   const labels={
     'TRI-SET':['triset','TRI-SET · Complete all 3 exercises before resting · Rest 2 min after each full round'],
     'SUPERSET':['superset','SUPERSET · '+REST_TEXT.superset],
-    'CLUSTER':['cluster','CLUSTER SET · Base pyramid sets, then 3 micro-sets with 15 sec intra-rest'],
-    'DROP SET':['dropset','DROP SET · Base pyramid sets, then 2 immediate drops to AMRAP'],
-    'FINISHER':['finisher','FINISHER · 3×AMRAP · 45 sec rest between rounds · Leave nothing behind']
+    'CLUSTER':['cluster',REST_TEXT.cluster],
+    'DROP SET':['dropset',REST_TEXT.drop],
+    'FINISHER':['finisher',REST_TEXT.finisher]
   };
   if(!labels[tag])return'';
   const[cls,text]=labels[tag];
@@ -421,7 +421,7 @@ let openDayIdx = null;
 function dayChrome(day){
   if(day.type==='conditioning') return {session:day.session||'Conditioning Day', sub:'Select Workout', icon:'\u26A1', color:'#d97706', rgb:'217,119,6'};
   if(day.type==='rest')         return {session:day.session||'Rest Day',         sub:'Full Rest',     icon:'\uD83D\uDE34', color:'#334155', rgb:'51,65,85'};
-  return {session:day.session, sub:'10 exercises', icon:day.icon, color:day.color, rgb:hexToRgb(day.color)};
+  return {session:day.session, sub:day.exercises.length+' exercises', icon:day.icon, color:day.color, rgb:hexToRgb(day.color)};
 }
 
 // A day ROW -- the list level. Reuses this page's existing .day-card CSS; the
@@ -534,14 +534,14 @@ function render(){
     </div>
     <div class="tabs-bar"><div class="tabs">${tabs}</div></div>
     <div class="content">
-      <div class="phase-note"><strong>${week.label}${REVISED?'':' · Original'}:</strong> ${week.note}</div>
-      ${openDayIdx===null?'':`<div class="structure-legend">
+      <div class="phase-note"><strong>${week.label}${REVISED?REST_TEXT.level:' · Original'}:</strong> ${week.note}</div>
+      ${openDayIdx===null||!REST_TEXT.legend?'':`<div class="structure-legend">
         <span class="sl-item">①② <b>Compounds</b> — ${REST_TEXT.compounds}</span>
         <span class="sl-item">③–⑤ <b>Tri-Set</b> — no rest between, 2 min after</span>
         <span class="sl-item">⑥⑦ <b>Superset</b> — ${REST_TEXT.supersetAfter}</span>
         <span class="sl-item">⑧ <b>Cluster</b> — base sets + 3×micro (15 sec intra)</span>
-        <span class="sl-item">⑨ <b>Drop Set</b> — base + 2×AMRAP drops</span>
-        <span class="sl-item">⑩ <b>Finisher</b> — 3×AMRAP</span>
+        <span class="sl-item">⑨ <b>Drop Set</b> — ${REST_TEXT.dropShort}</span>
+        <span class="sl-item">⑩ <b>Finisher</b> — ${REST_TEXT.finisherShort}</span>
       </div>`}
       <div class="hint">${openDayIdx===null?'Pick a session to start training':'Tap field to edit \u00B7 Back returns to the session list'}</div>
       ${days}

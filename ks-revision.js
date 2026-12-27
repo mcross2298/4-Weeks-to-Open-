@@ -8,7 +8,10 @@
 
      MC_KS_REVISION.apply(DATA, split)     // changes DATA in place; false on Original
      MC_KS_REVISION.restText()             // banner and legend wording
-     MC_KS_REVISION.warmCard(day)          // '' on Original */
+     MC_KS_REVISION.warmCard(day)          // '' on Original
+
+   The levels are here too (levels-roadmap.md). Expert is the program above.
+   Advanced is a rule over it; Novice is its own eight weeks on Split 5. */
 (function () {
   'use strict';
   var on = !window.MC_PROGRAM_VERSION || window.MC_PROGRAM_VERSION.isRevised('ks');
@@ -79,13 +82,117 @@
     if (slot === 8) e.rest = '75 sec';
   }
 
+  // ---- levels ---------------------------------------------------------------
+  function levelNow() {
+    if (!on) return 'expert';
+    try { var v = (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).ks; return v === 'novice' || v === 'advanced' ? v : 'expert'; }
+    catch (e) { return 'expert'; }
+  }
+  var level = 'expert';     // of the split on this page, set by apply()
+
+  // What the finisher's first round stops at, when only the last goes to failure.
+  function rounds(name) {
+    return /Wall Sit|Climber/.test(name) ? '30 sec' : /Crawl/.test(name) ? '20 m' : /Pull-Up|Chin-Up/.test(name) ? '8'
+      : /Lunge/.test(name) ? '10 each' : /Donkey/.test(name) ? '15 each' : /Dip|Pike|Diamond|Archer|Inverted|Close-Grip/.test(name) ? '10'
+      : /Push-Up/.test(name) ? '12' : '15';
+  }
+  function keep(note, drop) { return note.split(/(?<=\.)\s+/).filter(function (t) { return !drop.test(t); }).join(' '); }
+  // Advanced: all ten slots with one fewer set. One drop and the last finisher
+  // round go to failure; nothing else does.
+  function advanced(e, slot) {
+    var add = '', first = rounds(e.name);
+    if (slot === 10) {
+      e.sets = first + ', AMRAP';
+      e.note = keep(e.note, /round|rest between|failure|maximum|spike|Peak|Final|Leave nothing|Hold until/i);
+      add = '2 rounds: ' + first + (/^\d+$/.test(first) ? ' reps' : '') + ', then one ' + (/Wall Sit|Climber|Crawl/.test(e.name) ? 'as long as you can.' : 'to failure.');
+    } else if (slot === 9) {
+      e.sets = e.sets.replace(/, \d+ → AMRAP, AMRAP$/, ' → AMRAP');
+      e.note = keep(e.note, /base sets|Total:|drop|AMRAP|failure|spike|Peak|Final|Leave nothing/i);
+      add = '3 base sets. After the last one, drop 25% once and go to failure.';
+    } else if (slot === 8) {
+      var mini = /3×(\d+)$/.exec(e.sets)[1];
+      e.sets = e.sets.replace(/, \d+ → /, ' → ');
+      e.note = keep(e.note, /\d base|micro-set|mini-set|Total:|spike|Peak|Final|Max /i);
+      add = '2 base sets, then 3 mini-sets of ' + mini + ' with 15 sec rest between. Lower the weight enough to get every rep on the mini-sets.';
+    } else {
+      e.sets = e.sets.replace(/, \d+\+?$/, '');
+      if (/failure|Leave everything|push reps/i.test(e.note)) { e.note = keep(e.note, /failure|Leave everything|push reps/i); add = 'Stop 2 reps short of failure.'; }
+    }
+    e.note = (e.note + ' ' + add).trim();
+  }
+
+  // Novice: the same three workouts for eight weeks, with one new style every two.
+  // Lift 5 grows into a tri-set at one station, lift 4 ends with a cluster, then
+  // lift 5 ends with a drop, on a weight stack so changing it is a pin.
+  function novice(data) {
+    var STYLE = [
+      ['Straight sets and one superset. Learn the lifts and hit every rep, then add weight.', 'Same workouts. Add a little weight wherever you hit every rep.'],
+      ['New this week: the tri-set. The last lift becomes three in a row at one station, then rest.', 'Second week of tri-sets. Move from lift to lift without rushing the reps.'],
+      ['New this week: the cluster. Lift 5 ends with two short mini-sets at a lighter weight, 15 seconds apart.', 'Second week of clusters. The mini-sets should feel smooth, not all-out.'],
+      ['New this week: the drop set. After the last round, lower the weight and do 10 more. Stop 2 reps short of failure.', 'Last week. You have now done every style the full workouts use.']
+    ];
+    function ex(name, sets, rest, note, tag) { return { name: name, sets: sets, rest: rest, tempo: '', tag: tag || '', note: note }; }
+    // l: two main lifts, the superset pair, the cluster lift, the drop lift, the
+    // two lifts that join it in week 3. Each is [name, note, sets].
+    function day(w, d, session, color, icon, l) {
+      var tri = w >= 3, c = ex(l[4][0], l[4][2], '60 sec', l[4][1]), z = ex(l[5][0], '12, 12', tri ? '2 min' : '60 sec', l[5][1], tri ? 'TRI-SET' : '');
+      if (w >= 5) { c.sets += ' → 2×6'; c.tag = 'CLUSTER'; c.note += ' After the last set, 2 mini-sets of 6 at a lighter weight, 15 sec apart.'; }
+      if (w >= 7) { z.sets += ' → 10'; z.note += ' After the last round, take 25% off and do 10 more. Stop 2 reps short of failure.'; }
+      return { type: 'training', label: 'Day ' + d, session: session, color: color, icon: icon, exercises: [
+        ex(l[0][0], '8, 8, 8', '120 sec', l[0][1]), ex(l[1][0], '8, 8, 8', '120 sec', l[1][1]),
+        ex(l[2][0], '12, 12', '—', l[2][1], 'SUPERSET'), ex(l[3][0], '12, 12', '120 sec', l[3][1], 'SUPERSET'), c
+      ].concat(tri ? [l[6], l[7]].map(function (x) { return ex(x[0], x[2], '—', x[1], 'TRI-SET'); }) : [], z) };
+    }
+    data.schedule = '8 Weeks · 3 Days a Week · Station-Anchored';
+    if (window.KS_CFG) { window.KS_CFG.eyebrow = '3 Days a Week · 8 Weeks · One New Style Every Two Weeks'; window.KS_CFG.schedRevised = '3 days a week'; }
+    data.weeks = [1, 2, 3, 4, 5, 6, 7, 8].map(function (w) {
+      return { id: 'w' + w, label: 'Week ' + w, note: STYLE[Math.ceil(w / 2) - 1][(w + 1) % 2], days: [
+        day(w, 1, 'Upper Body', '#e11d48', '💪', [
+          ['Machine Chest Press', 'Shoulder blades back, handles level with mid chest.'], ['Wide-Grip Lat Pulldown', 'Pull your elbows to your ribs.'],
+          ['DB Incline Press', 'Low incline. Slow on the way down.'], ['DB Chest-Supported Row', 'Same incline bench, chest on the pad.'],
+          ['DB Lateral Raise', 'Light weight. Stop at shoulder height.', '15, 15'], ['Cable Rope Pushdown', 'Pulley at the top. Elbows at your sides.'],
+          ['Cable Rope Face Pull', 'Pull to your forehead, elbows high.', '15, 15'], ['Cable Rope Curl', 'Same column, pulley at the bottom. Elbows still.', '12, 12']]),
+        { type: 'rest', label: 'Day 2', session: 'Rest Day', color: '#334155' },
+        day(w, 3, 'Lower Body', '#16a34a', '🦵', [
+          ['Leg Press', 'Feet shoulder width. Lower back stays on the pad.'], ['Seated Leg Curl Machine', 'Slow on the way back up.'],
+          ['DB Goblet Squat', 'Sit back to a bench, touch, then stand.'], ['DB Romanian Deadlift', 'Same spot. Push your hips back, flat back.'],
+          ['DB Calf Raise', 'Pause for 2 seconds at the bottom.', '15, 15'], ['Leg Extension', 'Squeeze for a second at the top.'],
+          ['Glute Bridge', 'On the floor beside the leg extension. Squeeze at the top.', '15, 15'], ['Dead Bug', 'Same spot, per side. Lower back stays on the floor.', '10, 10']]),
+        { type: 'rest', label: 'Day 4', session: 'Rest Day', color: '#334155' },
+        day(w, 5, 'Full Body', '#7c3aed', '⚡', [
+          ['Leg Press', 'Feet shoulder width. Slow on the way down.'], ['Cable Seated Row', 'Sit tall. Squeeze for a second.'],
+          ['DB Seated Shoulder Press', 'Back against the pad. Lower to ear height.'], ['DB Romanian Deadlift', 'Next to the bench. Push your hips back, flat back.'],
+          ['DB Hammer Curl', 'Thumbs up, elbows still.', '12, 12'], ['Cable Rope Pushdown', 'Pulley at the top. Elbows at your sides.'],
+          ['Cable Rope Face Pull', 'Pull to your forehead, elbows high.', '15, 15'], ['Cable Crunch', 'Same column, kneeling. Curl your ribs to your hips.', '12, 12']]),
+        { type: 'activerest', label: 'Day 6', session: 'Active Rest Day', color: '#0d9488' },
+        { type: 'rest', label: 'Day 7', session: 'Rest Day', color: '#334155' }
+      ] };
+    });
+  }
+  // The session totals under the workouts are written for Expert.
+  function totals() {
+    var box = document.querySelector('.sum-section'); if (!box) return;
+    if (level === 'novice') { box.style.display = 'none'; return; }
+    var v = box.querySelectorAll('.sum-tv'), now = ['~25 sets/day', '~260-300 reps', '~55 min'];
+    for (var i = 0; i < v.length && i < 3; i++) v[i].textContent = now[i];
+  }
+
   function apply(data, split) {
     if (!on) return false;
+    // A novice trains Split 5 only, so another split opens at Advanced.
+    level = levelNow();
+    if (level === 'novice' && split !== 5) level = 'advanced';
+    if (level !== 'expert' && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', totals);
+    if (level === 'novice') { novice(data); return true; }
     data.weeks.forEach(function (w) {
       if (split >= 5) w.note = weekNote(w.note);
       w.days.forEach(function (d) {
-        (d.exercises || []).forEach(function (e, i) { revise(e, i + 1, split, d.session); });
+        (d.exercises || []).forEach(function (e, i) {
+          revise(e, i + 1, split, d.session);
+          if (level === 'advanced') advanced(e, i + 1);
+        });
       });
+      if (level === 'advanced') w.note = keep(w.note.replace('Max effort on all compounds — ', 'On compounds, '), /failure|Leave nothing|on both|each drop|pace yourself|max effort/i);
       if (split === 5) {
         // A rest day between the Romanian deadlifts and the deadlifts.
         var d = w.days;
@@ -98,6 +205,17 @@
   }
 
   function restText() {
+    var t = rests(), adv = level === 'advanced', nov = level === 'novice';
+    t.level = { novice: ' · Novice', advanced: ' · Advanced', expert: '' }[level];
+    t.legend = !nov;          // it numbers the ten slots
+    t.cluster = nov ? 'CLUSTER SET · 2 sets, then 2 lighter mini-sets, 15 sec apart' : 'CLUSTER SET · Base pyramid sets, then 3 micro-sets with 15 sec intra-rest';
+    t.drop = nov ? '' : adv ? 'DROP SET · Base pyramid sets, then 1 immediate drop to AMRAP' : 'DROP SET · Base pyramid sets, then 2 immediate drops to AMRAP';
+    t.finisher = adv ? 'FINISHER · 2 rounds, the last one to failure · 45 sec rest between' : 'FINISHER · 3×AMRAP · 45 sec rest between rounds · Leave nothing behind';
+    t.dropShort = adv ? 'base + 1 AMRAP drop' : 'base + 2×AMRAP drops';
+    t.finisherShort = adv ? '2 rounds, last one AMRAP' : '3×AMRAP';
+    return t;
+  }
+  function rests() {
     return on ? {
       superset: '10 sec between A & B · Rest 2 min after both',
       compounds: '90 sec rest, 2 min when heavy', supersetAfter: '10 sec between, 2 min after'

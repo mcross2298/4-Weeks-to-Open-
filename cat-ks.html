@@ -229,7 +229,12 @@ html[data-theme="light"] .mps-strip .mps-arrow,html[data-theme="light"] .mc-surp
 <script src="mc-resume.js"></script>
 <script src="mc-log-read.js"></script>
 <script src="mc-program-status.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="mc-level.js"></script>
 <script>
+// The level question comes before Start. A novice trains Split 5 only.
+var NOVICE = MC_LEVEL.get('ks') === 'novice';
+MC_LEVEL.mount('ks', document.getElementById('programHero'));
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: 'Everything Under the Kitchen Sink',
   accent: '#f59e0b',
@@ -240,8 +245,8 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
     { title: 'Split 4', href: 'kitchen-sink-s4.html' },
     { title: 'Split 5', href: 'kitchen-sink-s5.html' },
     { title: 'Split 6', href: 'kitchen-sink-s6.html' }
-  ],
-  startHref: 'kitchen-sink.html'
+  ].filter(function (s) { return !NOVICE || s.href === 'kitchen-sink-s5.html'; }),
+  startHref: NOVICE ? 'kitchen-sink-s5.html' : 'kitchen-sink.html'
 });
 </script>
 <script src="mc-sw-update.js"></script>
@@ -265,13 +270,14 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
     'kitchen-sink-s5': { title: 'Split 5 \u2014 2-On 1-Off 1-On 1-Off', icon: '\u{26A1}',  meta: 'Upper / Lower / Full Body' },
     'kitchen-sink-s6': { title: 'Split 6 \u2014 4-On 1-Off 2-On',    icon: '\u{26A1}',  meta: '10 exercises/session' }
   };
+  if (NOVICE) DAYS['kitchen-sink-s5'] = { title: 'Upper / Lower / Full Body', icon: '\u{26A1}', meta: '3 days a week \u00B7 8 weeks' };
   var CFG = {
     progId: 'ks', accent: '#e0a03c',
     programName: p.name || 'Everything Under the Kitchen Sink',
     desc: p.desc || '', forWho: p.forWho || '',
     guide: { href: 'ks-instructions.html', label: 'Kitchen Sink guide' },
     groups: [{ id: 'splits', name: 'Splits',
-      days: ['kitchen-sink','cat-ie','kitchen-sink-s3','kitchen-sink-s4','kitchen-sink-s5','kitchen-sink-s6'] }],
+      days: NOVICE ? ['kitchen-sink-s5'] : ['kitchen-sink','cat-ie','kitchen-sink-s3','kitchen-sink-s4','kitchen-sink-s5','kitchen-sink-s6'] }],
     dayMeta: function (id) { return DAYS[id] || null; },
     onOpen: function (id) { if (DAYS[id]) location.href = id + '.html'; }
   };
@@ -288,7 +294,7 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   iconKey: 'ks',
   tierLabel: 'Flagship',
   name: 'Everything Under the Kitchen Sink',
-  tagline: 'Every intensifier, every day — six splits, each block at one station',
+  tagline: NOVICE ? 'One new training style every two weeks, each block at one station' : 'Every intensifier, every day — six splits, each block at one station',
   ctaLabel: 'Browse workouts',
   onStart: function () {
     var el = document.getElementById('progTabs');
@@ -297,7 +303,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
     if (t) t.click();
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
-  whatsInside: [
+  whatsInside: NOVICE ? [
+    { icon: 'chevron', title: 'Upper, Lower and Full Body, 3 days a week' },
+    { icon: 'bars', title: 'A superset first, then a tri-set, a cluster and a drop set. Nothing to failure.' }
+  ] : [
     { icon: 'chevron', title: 'Six splits, one station-anchored system' },
     { icon: 'bars', title: 'Every pairing keeps you at one spot on the floor — no equipment hogging.' }
   ],

@@ -133,6 +133,42 @@ check('some main lifts are heavy', count.heavy > 0);
 check('Split 1 week 3 keeps three pushdowns', rows(pageData('kitchen-sink')).filter(x => x.week === 3 && /Shoulders/.test(x.day) && /Pushdown/.test(x.e.name)).length === 3);
 check('Split 4 keeps the behind-neck press', rows(pageData('kitchen-sink-s4')).some(x => /Behind-Neck/.test(x.e.name)));
 
+// ---- levels (levels-roadmap.md) ----
+const sets = s => s.split('→')[0].split(',').length + (/AMRAP × 3/.test(s) ? 2 : 0);
+const leveled = (lv, f) => { const D = pageData(f); revision({ mc_program_level_v1: JSON.stringify({ ks: lv }) }).apply(D, PAGES.indexOf(f) + 1); return D; };
+PAGES.forEach(f => {
+  const E = rows(leveled('expert', f)), A = rows(leveled('advanced', f)), plain = pageData(f);
+  REV.apply(plain, PAGES.indexOf(f) + 1);
+  check(f + ' Expert is the program as written', JSON.stringify(E) === JSON.stringify(rows(plain)));
+  check(f + ' Advanced keeps every lift, in order', A.map(x => x.e.name + x.e.rest + x.e.tag).join() === E.map(x => x.e.name + x.e.rest + x.e.tag).join());
+  A.forEach((x, i) => {
+    const at = 'Advanced ' + f + ' week ' + x.week + ' ' + x.day + ' ' + x.slot + ' ' + x.e.name, s = x.e.sets, all = s + ' ' + x.e.note;
+    check(at + ' has one set fewer', sets(s) === sets(E[i].e.sets) - 1, [E[i].e.sets, s]);
+    check(at + ' fails where it should', (s.match(/AMRAP/g) || []).length === (x.slot >= 9 ? 1 : 0), s);
+    if (x.slot < 9) check(at + ' never says to fail', !/AMRAP|failure/i.test(all.replace('short of failure', '')), all);
+    if (x.slot === 8) check(at + ' keeps its mini-sets', s.split('→')[1] === E[i].e.sets.split('→')[1] && /2 base sets, then 3 mini-sets/.test(x.e.note), all);
+    if (x.slot >= 8) check(at + ' note gives no old count', !/twice|3 rounds|each drop|each round|both|Total|4 base|3 base sets? ?[+(]/i.test(x.e.note), x.e.note);
+    check(at + ' note reads clean', x.e.note === x.e.note.trim() && !/\s{2}|\.\s*[.,—]|^[.,—]/.test(x.e.note), x.e.note);
+  });
+});
+const N = leveled('novice', 'kitchen-sink-s5'), nr = rows(N);
+check('Novice is eight weeks of three days with a day off after each', N.weeks.length === 8 && N.weeks.every(w =>
+  w.days.map(d => d.type === 'training' ? 'T' : '-').join('') === 'T-T-T--' && w.days.every((d, i) => d.label === 'Day ' + (i + 1))));
+N.weeks.forEach((w, i) => w.days.filter(d => d.exercises).forEach(d => {
+  const at = 'Novice week ' + (i + 1) + ' ' + d.session, x = d.exercises, tag = t => x.filter(e => e.tag === t).length, last = x[x.length - 1];
+  check(at + ' sets', x.reduce((n, e) => n + sets(e.sets), 0) === (i < 2 ? 14 : 18));
+  check(at + ' styles arrive two weeks apart', tag('SUPERSET') === 2 && tag('TRI-SET') === (i < 2 ? 0 : 3) && tag('CLUSTER') === (i < 4 ? 0 : 1) && / → 10$/.test(last.sets) === (i >= 6), x.map(e => e.tag + e.sets));
+  check(at + ' keeps the week 1 lifts', N.weeks[0].days.find(y => y.session === d.session).exercises.every(e => x.some(z => z.name === e.name)));
+}));
+nr.forEach(x => {
+  check('Novice ' + x.e.name + ' is no barbell lift', !/^(BB|Barbell|EZ|Smith)|Pull-Up|Dip/.test(x.e.name));
+  check('Novice ' + x.e.name + ' has exact reps, short of failure', /^[\d, ]+( → (2×6|10))?$/.test(x.e.sets) && !/AMRAP|failure/i.test(x.e.note.replace('short of failure', '')), x.e);
+});
+check('a novice on another split gets Advanced', JSON.stringify(leveled('novice', 'kitchen-sink')) === JSON.stringify(leveled('advanced', 'kitchen-sink')));
+{ const D = pageData('kitchen-sink-s5');
+  revision({ mc_program_level_v1: '{"ks":"novice"}', mc_program_version_v1: '{"ks":"original"}', mc_pm_owner_seen: '1' }).apply(D, 5);
+  check('the owner\'s Original has no level', JSON.stringify(D) === JSON.stringify(pageData('kitchen-sink-s5'))); }
+
 // Nothing an athlete reads may say there is a second version.
 PAGES.map(f => f + '.html').concat('cat-ks.html', 'cat-ie.html', 'ks-instructions.html').forEach(f => {
   const text = read(f).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
