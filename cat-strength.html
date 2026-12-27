@@ -744,7 +744,10 @@ const SS_UPDATES = (function(){
   const CURL = {after:5,name:'Seated Leg Curl',sets:'3×12',badges:['tb-highrep12'],note:'Slow on the way down · squeeze'};
   const PULL = {after:3,name:'Neutral-Grip Lat Pulldown',sets:'4×10',badges:['tb-highrep12'],note:'Drive elbows down · full stretch at top'};
   const CALF = {after:2,name:'Bodyweight Calf Raise',sets:'AMRAP (50–100 reps)',badges:['tb-finisher','tb-amrap'],note:'🏁 Finisher · AMRAP · target 50–100 reps · on a step'};
-  const sissy = sets => ({name:'Bodyweight Sissy Squats',sets:sets,badges:['tb-superset','tb-highrep20'],note:'⚡ Superset B · high volume · beside the calf machine · slow on the way down'});
+  // Bodyweight calf work beside the machine, so the pair is one station and the day
+  // trains only what its name says (tools/test-day-muscles.js).
+  const calfB = (name,sets,note) => ({name:name,sets:sets,badges:['tb-superset'],note:'⚡ Superset B · beside the calf machine · '+note});
+  const ONELEG = sets => calfB('Bodyweight Single-Leg Calf Raise',sets,'per leg · full stretch · pause at the top');
   const LOW=['tb-lowrep'], PYR=['tb-pyramid'];
   const FLAT = {name:'Barbell Flat Bench',note:'⛰ Heavy compound · pyramid up in weight · drive the bar'};
   const SQUAT = {name:'Barbell Squat (shoulder width)',sets:'5×5',badges:LOW,note:'Heavy · drive through heels · reset each rep'};
@@ -801,12 +804,12 @@ const SS_UPDATES = (function(){
       6:{swap:{'3':WCURL, '4':DIPS}, move:ARMS}
     },
     cardio_calves:{
-      1:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:0'}}, add:[CALF], hold:'2'},
-      2:{swap:{'1B':sissy('3×20'), '2':SEAT}, move:{2:0}, add:[CALF], hold:'1A'},
+      1:{swap:{'1B':ONELEG('4×12'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:0'}}, add:[CALF], hold:'2'},
+      2:{swap:{'1B':ONELEG('3×12'), '2':SEAT}, move:{2:0}, add:[CALF], hold:'1A'},
       3:{swap:{'2':STAND}, move:{2:0}, hold:'1B'},
-      4:{swap:{'1B':sissy('4×20')}, add:[CALF], hold:'1A'},
+      4:{swap:{'1B':calfB('Donkey Calf Raise','4×15','hips hinged, hands on the machine · long stretch')}, add:[CALF], hold:'1A'},
       5:{swap:{'2':STAND}, move:{2:0}, hold:'1A'},
-      6:{swap:{'1B':sissy('4×20'), '2':SEAT}, move:{2:0}, add:[CALF]}
+      6:{swap:{'1B':ONELEG('4×12'), '2':SEAT}, move:{2:0}, add:[CALF]}
     }
   };
 })();

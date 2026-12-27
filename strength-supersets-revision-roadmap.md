@@ -43,7 +43,7 @@ The program exactly as it was, errors included, is kept at
 | CI-SS-009 | Seated Leg Curl 3×10–12 before the finisher, legs weeks 2 to 4 |
 | CI-SS-006 | Neutral-Grip Lat Pulldown 4×8–10 after the heavy lifts, back weeks 1, 2, 3, 5 |
 | CI-SS-010 | Main lifts repeat. Replaced 2026-12-27 by the anchor rule in [`ironclad-roadmap.md`](ironclad-roadmap.md) |
-| CI-SS-012 | Calves weeks 1, 2, 4, 6: the second machine becomes Bodyweight Sissy Squats, and the day ends with a calf finisher, AMRAP (50–100 reps). Weeks 1 and 6 make the solo lift seated |
+| CI-SS-012 | Calves weeks 1, 2, 4, 6: the second machine becomes Bodyweight Sissy Squats (since 2026-12-27 a bodyweight calf raise, `ironclad-roadmap.md`), and the day ends with a calf finisher, AMRAP (50–100 reps). Weeks 1 and 6 make the solo lift seated |
 | found on recheck | Back week 6: the cable lateral raise beside the pulldown becomes a dumbbell one |
 | CI-SS-004 | Rest by the rule above |
 | CI-ALL-004 | The rep ranges above |

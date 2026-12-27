@@ -30,8 +30,8 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 |---|---|---|---|
 | 1 | Strength & Supersets | B1 anchors, C1 stretch finish | Shipped, PR #586 |
 | 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Shipped, PR #587 |
-| 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Built |
-| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Next |
+| 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Shipped, PR #588 |
+| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Built |
 | 4 | High-Volume | E1 building drops, C1 stretch finish | |
 
 ## Phase 1: Strength & Supersets
@@ -92,15 +92,15 @@ of all six programs, at every level and on Original, found these:
 | Mike Cross 4 Shoulders | Rope Pushdowns, Overhead Cable Extension | 2 to 4 | Cable Front Raise, Cable Upright Row |
 | Mike Cross 4 Shoulders | Supermans | 1 | Arnold Press |
 | Mike Cross Novice Legs | Plank | all | Glute Bridge |
-| Strength & Supersets Arms & Forearms | DB Twists | 1, 6 | a wrist curl |
-| Strength & Supersets Calves & Cardio | Bodyweight Sissy Squats | 1, 2, 4, 6 | Single-Leg Calf Raise |
+| Strength & Supersets Calves & Cardio | Bodyweight Sissy Squats (Revised only, CI-SS-012) | 1, 2, 4, 6 | Bodyweight Single-Leg Calf Raise, and Donkey Calf Raise in week 4, which already ends with a single-leg lift |
 | Project Muscle Confusion 4 Shoulders | Supermans | 1, 3 | DB Lateral Raise |
 
-High-Volume has none. The owner's two calls: rear delts and traps may be on back
+High-Volume has none. DB Twists on the Strength & Supersets arm day were listed to the
+owner as ab work; the card says pronation and supination, so they are forearm work and stay. The owner's two calls: rear delts and traps may be on back
 days and shoulder days, and close-grip presses and diamond push-ups may stay on
 Chest days. The burpees and broad jumps on the Kitchen Sink Original stay: they are
 whole-body conditioning, and Revised already swaps them. `tools/test-day-muscles.js`
-holds the rule; Phase 3b adds the other five programs to its list.
+holds the rule for all six programs.
 
 ## Phase 3: Kitchen Sink
 

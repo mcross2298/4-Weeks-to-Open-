@@ -67,7 +67,8 @@ const was = lifts(wasWin), ori = lifts(oriWin), rev = lifts(revWin), R = revWin.
     if (/each/.test((l[k.replace(/\|[34]\|/, m => '|' + (m[1] - 2) + '|')] || {}).sets || '')) check('one leg at a time survives the rotation ' + v + ' ' + k, /each/.test(x.sets), x.sets);
   });
 });
-same('fixes rename no lift', diff(was, ori, 'name'), []);
+// Supermans train the lower back, so they left the shoulder day (tools/test-day-muscles.js).
+same('fixes rename one lift', diff(was, ori, 'name'), ['split4_shoulders|1|2|b', 'split4_shoulders|3|2|b']);
 check('fixes leave weeks 1 and 2 alone but for one typo', diff(was, ori, 'sets').filter(k => /^\w+\|[12]\|/.test(k)).join() === 'split1_leghams|1|5|', diff(was, ori, 'sets').filter(k => /^\w+\|[12]\|/.test(k)));
 
 // ---- the anchors ----
