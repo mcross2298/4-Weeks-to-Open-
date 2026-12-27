@@ -34,8 +34,9 @@ const STATION = [
   [/adductor|abductor/i, 'thigh machine'], [/pec+k? deck|chest fly machine/i, 'pec deck'],
   [/seated calf raise(?!.*bench)|seated calf raises/i, 'seated calf'], [/standing calf raise \(machine\)/i, 'standing calf'],
   // A seated row needs its own low pulley and foot plate. A standing one does not.
-  [/^standing cable row|single-arm standing cable row/i, 'cable'],
-  [/seated cable row|cable seated row|cable rows?$|close-grip cable row/i, 'seated row'],
+  [/^standing cable row|kneeling cable row|single-arm standing cable row/i, 'cable'],
+  // A lying curl is done at the seated row, on its low pulley.
+  [/lying cable bicep curl|seated cable row|cable seated row|cable rows?$|close-grip cable row/i, 'seated row'],
   [/dumbbell|\bDBs?\b|goblet|kettlebell|plate (shoulder|press|front)|front plate/i, ''],
   [/cable|pulldown|pushdown|rope|\bface pulls?$|face pull \(rope\)|tricep kickbacks \(cable/i, 'cable'],
   [/machine|hammer strength|plate-loaded|t-bar/i, 'machine'],
@@ -45,12 +46,9 @@ const STATION = [
 const MOBILE = new RegExp(['push-?up', 'bodyweight', '\\bBW\\b', 'curl', 'skull', 'raise', 'fl(y|ies)', 'shrug', 'kickback', 'extension', 'twist', 'press', 'lunge', 'squat', 'glute bridge',
   'plank', 'sit-?up', 'v-sit', 'in & outs', 'ab wheel', 'dead bug', 'superman', 'incline face pull', '21s', '15s', 'dips?', 'step', 'row'].join('|'), 'i');
 const KNOWN = {
-  // Found by the 2026-12 audit (CI-ALL-008) and not changed: a seated row beside another
-  // cable. This list may only get shorter.
-  'mm | Seated Cable Row + Cable Straight-Arm Pulldown (same column) + Cable Face Pull (same column)': 1,
-  'ks | Cable Seated Row + Cable Bicep Curl': 1,
-  'hv | Straight Arm Pulldown + Seated Cable Row (Cable, Seated, Close)': 1,
-  'pmc | Wide Grip Lat Pulldowns + Reverse DB Flies + Close Grip Pulldowns + Wide Grip Cable Rows + Single Arm DB Row': 1
+  // A seated row beside another cable (audit ALL-008). The owner kept this one
+  // (2026-12-27); don't raise it again. This list may only get shorter.
+  'hv | Straight Arm Pulldown + Seated Cable Row (Cable, Seated, Close)': 1
 };
 const seen = {};
 function station(name) {

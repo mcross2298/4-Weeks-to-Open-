@@ -6964,11 +6964,11 @@ try {
       '.sshop-count{position:absolute;inset:0;display:flex;align-items:center;' +
         'justify-content:center;font-size:16px;font-weight:800;color:#e9d5ff;}',
       '.sshop-txt{flex:1;min-width:0;}',
-      '.sshop-lead{font-size:10.5px;font-weight:800;letter-spacing:0.09em;' +
-        'text-transform:uppercase;color:#c084fc;margin-bottom:3px;}',
+      '.sshop-lead{font-size:var(--fs-sm,13px);font-weight:800;letter-spacing:0.02em;' +
+        'color:#c084fc;margin-bottom:3px;}',
       '.sshop-next{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;' +
         'overflow:hidden;text-overflow:ellipsis;}',
-      '.sshop-skip{flex:0 0 auto;background:rgba(168,85,247,0.18);' +
+      '.sshop-skip{flex:0 0 auto;min-height:48px;min-width:48px;background:rgba(168,85,247,0.18);' +
         'border:1px solid rgba(168,85,247,0.5);color:#e9d5ff;font-weight:800;' +
         'font-size:13px;letter-spacing:0.04em;padding:11px 18px;border-radius:10px;' +
         'cursor:pointer;-webkit-tap-highlight-color:transparent;}',

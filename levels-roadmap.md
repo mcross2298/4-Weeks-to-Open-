@@ -189,8 +189,8 @@ Three checks cover all ten versions together (approved 2026-12-27):
 
 - `tools/test-level-rules.js` holds the rules every program shares. It reads each
   program through `tools/level-programs.js`; a new level or program is added there.
-  Four groups that put a seated row beside another cable are listed as known
-  exceptions (`KNOWN`), and that list may only get shorter.
+  One exception is left (`KNOWN`): High-Volume's straight-arm pulldown with a seated
+  row, which the owner kept (2026-12-27). That list may only get shorter.
 - `tools/test-mc-level-workout.js` trains a whole workout per version, on two phones
   with a gap in the signal, then again with the level changed half way.
 - `tools/check-level-screens.js` measures the level's own screens. Its first run found

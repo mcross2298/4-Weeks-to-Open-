@@ -70,6 +70,8 @@
   var V = window.MC_PROGRAM_VERSION;
   var ROUNDS = V && !V.isRevised('pmc') ? 5 : 3;
   try { if (ROUNDS === 3 && (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).pmc === 'advanced') ROUNDS = 2; } catch (e) {}
+  // The seated cable row was a second station (ALL-008); dumbbells are already there.
+  if (ROUNDS !== 5) GIANTS[2].exercises[3].name = 'Wide DB Row';
   var REST_NOTE = 'Rest: 90–120 sec after completing all {n} exercises. Zero rest between exercises.';
 
   function flip(reps) { return reps === '8–10' ? '12–15' : (reps === '12–15' ? '8–10' : reps); }

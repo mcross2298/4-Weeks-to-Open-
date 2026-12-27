@@ -139,6 +139,7 @@ Object.keys(ori).filter(k => /failure/.test(ori[k].sets)).forEach(k => {
 
 // ---- Split 7 ----
 same('three rounds, every lift', [revWin.PMC_S7.rounds, revWin.PMC_S7.giants.reduce((n, g) => n + g.exercises.length, 0)], [3, 24]);
+same('Split 7 rows with dumbbells, not at a second cable (ALL-008)', [oriWin, revWin].map(w => w.PMC_S7.giants[2].exercises[3].name), ['Wide Grip Cable Rows', 'Wide DB Row']);
 same('five on Original', oriWin.PMC_S7.rounds, 5);
 
 // ---- the Chaos card ----

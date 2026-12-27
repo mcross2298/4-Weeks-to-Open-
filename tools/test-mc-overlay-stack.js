@@ -96,6 +96,13 @@ async function reachable(page, sel) {
     await page.waitForTimeout(700);
     const hopShown = await page.evaluate(() => !!document.querySelector('.sshop-buffer.show'));
     check(hopShown, 'ticking a superset set shows the hop buffer (precondition)');
+    // The bar only exists mid-superset, so no gate that measures a page at rest sees it.
+    const bar = await page.evaluate(() => { const k = document.querySelector('.sshop-skip'), l = document.querySelector('.sshop-lead');
+      // Focus mode hides the bar; measure it as the plain page shows it.
+      const f = document.body.classList.contains('mcf-on'); document.body.classList.remove('mcf-on');
+      const m = k && l && [Math.round(k.getBoundingClientRect().height), parseFloat(getComputedStyle(l).fontSize)];
+      if (f) document.body.classList.add('mcf-on'); return m; });
+    check(bar && bar[0] >= 48 && bar[1] >= 13, `the hop buffer's Skip is 48px and its label 13px (${bar})`);
     await page.evaluate(() => window._FW && window._FW.open());
     await page.waitForSelector('#fwRecap.open, #fwModal.open', { timeout: 5000 });
     await page.waitForTimeout(500);

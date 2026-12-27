@@ -234,6 +234,13 @@
               x.note = x.note.replace('elbows drive high', 'row to the hip').replace('shoulder pump peak', 'back pump peak') + ' · every set each arm';
             });
           }
+          // One arm, kneeling, so the whole tri-set stays at one column (ALL-008).
+          if (id === 'p3' && pos === 2 && e.name === 'Seated Cable Row') {
+            e.name = 'Single-Arm Kneeling Cable Row (same column)';
+            e.w.forEach(function (x) {
+              x.note = x.note.replace('drive elbows back', 'drive the elbow back') + ' · every set each arm';
+            });
+          }
           if (/Jump Squat/.test(e.name)) {
             e.name = 'Bodyweight Squat (finisher)';
             e.w.forEach(function (x, i) { x.note = (i ? 'beat last week · ' : 'BW only · ') + 'max reps each set · full depth, steady pace'; });
