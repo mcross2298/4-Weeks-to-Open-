@@ -102,7 +102,7 @@
     }).join('');
     var cards = g.exercises.map(function (e, i) {
       return '' +
-        '<div class="ex-card" onclick="toggleCheck(this)">' +
+        '<div class="ex-card" data-sets="' + ROUNDS + '×' + repsFor(e, wk) + '" onclick="toggleCheck(this)">' +
           '<div class="ex-num">' + (i + 1) + '</div>' +
           '<div class="ex-info">' +
             '<div class="ex-name">' + e.name + '</div>' +

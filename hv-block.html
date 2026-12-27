@@ -559,13 +559,17 @@ let openDayIdx = null;
 // F3-converted family uses. It keeps the same inline onclick the header already
 // carried, so opening from the list and closing back to it are the SAME
 // function -- there is no second code path to drift.
+// The day the athlete trains it, which a reordered week can move.
+function dayNo(day, wIdx, dIdx){
+  return window.MC_PROGRAM_DAY ? MC_PROGRAM_DAY.slotHTML('hv', wIdx+1, dIdx+1) : '<span data-mc-slot="hv|'+(wIdx+1)+'|'+(dIdx+1)+'">'+esc(day.label)+'</span>';
+}
 function renderDayRow(day, wIdx, dIdx){
   return '<div class="day-card mc-day-row" data-w="'+wIdx+'" data-d="'+dIdx+'">' +
     '<div class="day-header" onclick="toggleDay(this.parentElement,\''+wIdx+'-'+dIdx+'\')">' +
       '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
       '<div class="day-info">' +
         '<div class="day-session">'+esc(day.session)+'</div>' +
-        '<div class="day-meta">'+esc(day.label)+' · '+day.exCount+' exercises</div>' +
+        '<div class="day-meta">'+dayNo(day, wIdx, dIdx)+' · '+day.exCount+' exercises</div>' +
       '</div>' +
       '<div class="day-toggle">\u203A</div>' +
     '</div>' +
@@ -592,7 +596,7 @@ function renderDay(day, wIdx, dIdx){
       '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
       '<div class="day-info">' +
         '<div class="day-session">'+esc(day.session)+'</div>' +
-        '<div class="day-meta">'+esc(day.label)+' · '+day.exCount+' exercises · '+esc(day.meta)+'</div>' +
+        '<div class="day-meta">'+dayNo(day, wIdx, dIdx)+' · '+day.exCount+' exercises · '+esc(day.meta)+'</div>' +
       '</div>' +
       '<div class="day-toggle" id="tog-'+wIdx+'-'+dIdx+'">▲</div>' +
     '</div>' +

@@ -64,7 +64,15 @@
   function keywords(name) {
     return ' ' + String(name || '').toLowerCase().replace(/\b(?:iso|bi|uni)[\s-]?lateral\b/g, ' ') + ' ';
   }
+  // The words in brackets are a cue, not the movement, so they are read only when
+  // the name itself says nothing: "Prone Incline DB Row (face down on incline
+  // bench)" is a row. They used to send rows and curls to the chest presses.
+  function plain(name) { return String(name || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' '); }
   function patternOf(name, muscle) {
+    var p = patternIn(plain(name), muscle);
+    return p === 'other' ? patternIn(name, muscle) : p;
+  }
+  function patternIn(name, muscle) {
     var s = keywords(name);
     var m = String(muscle || '').toLowerCase();
     // pulls
@@ -75,12 +83,12 @@
     // is unsafe on its own: unbounded, it matches inside ma-CHIN-e, the same
     // trap this repo's classifiers have hit repeatedly (audit H4b/Phase 2).
     if (/pulldown|pull-?down|pull[\s-]?ups?|chin[\s-]?ups?|\brack chins?\b|lat pull/.test(s)) return 'vertical-pull';
-    if (/face pull|rear delt|reverse fly|reverse pec|rear-delt/.test(s)) return 'rear-delt';
+    if (/face pull|rear[\s-]delt|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec)/.test(s)) return 'rear-delt';
     // shrug BEFORE the row rule: `row` matched first, so the `upright row`
     // half of this branch was unreachable and an upright row was filed as a
     // horizontal pull — a different movement at a different station, which is
     // what alternatives() then offered as a substitute for it.
-    if (/shrug|upright row/.test(s)) return 'shrug';
+    if (/shrug|upright row|trap raise/.test(s)) return 'shrug';
     if (/\brows?\b/.test(s)) return 'horizontal-pull';
     // presses / push
     if (/lateral|side raise|lat raise|side lateral/.test(s)) return 'lateral-raise';
@@ -90,12 +98,12 @@
     // mismatch strict matching exists to prevent. 13 catalog records spell
     // this "Front Raise (...)" with no other pattern keyword in the name at
     // all, and were 'other' with zero real alternatives.
-    if (/front raise/.test(s)) return 'front-raise';
+    if (/front (?:plate )?raise/.test(s)) return 'front-raise';
     // `overhead` alone claimed every overhead TRICEPS movement for the
     // shoulder press. "Overhead Dumbbell Extension" and "Overhead Rope
     // Extension" are elbow extension performed overhead, not a press.
-    if (/overhead|shoulder press|military|ohp|arnold press|push press/.test(s) &&
-        !/extension|skull|kickback|tricep/.test(s)) return 'vertical-push';
+    if (/overhead|shoulder press|military|ohp|arnold press|push press|behind-?neck|landmine press|pike push|seated (?:db |dumbbell )?press/.test(s) &&
+        !/extension|skull|kickback|tricep|curl/.test(s)) return 'vertical-push';
     if (/incline/.test(s) && /press|bench/.test(s)) return 'incline-push';
     if (/decline/.test(s) && /press|bench/.test(s)) return 'horizontal-push';
     if (/(bench|chest) press|chest press|\bpress\b/.test(s) && (m.indexOf('chest') >= 0 || /bench/.test(s))) return 'horizontal-push';
@@ -132,13 +140,13 @@
     // "21s" (and its DB/apostrophe spellings) is a bicep-curl rep protocol
     // named by its rep scheme rather than by "curl" — verified against the
     // whole catalog: no non-biceps record contains "21" anywhere in its name.
-    if (/\b21'?s?\b/.test(s)) return 'elbow-flexion';
+    if (/\b(?:21|15)'?s\b|\b21\b/.test(s)) return 'elbow-flexion';
     // `close grip` on its own is a grip modifier, not a triceps movement:
     // a close-grip BENCH is, a close-grip row is not. It is named explicitly
     // now instead of matching any lift that happens to carry the words.
     // `.*` between "grip" and "bench" (not just one optional char) so an
     // equipment word in between — "Close-Grip Barbell Bench" — still counts.
-    if (/pushdown|push-?down|tricep|skull|overhead[a-z\s-]*extension|kickback|\bdips?\b|close.?grip.*bench|jm press/.test(s)) return 'elbow-extension';
+    if (/pushdown|push-?down|tricep|skull|overhead[a-z\s-]*extension|cross.?chest extension|kickback|\bdips?\b|close.?grip.*bench|jm press/.test(s)) return 'elbow-extension';
     // legs
     if (/leg curl|ham curl|hamstring curl|nordic|glute-?ham|ghr/.test(s)) return 'knee-flexion';
     // "Quad Extension(s)" is how this app's own flagship and licensed
@@ -163,7 +171,7 @@
     if (/abduct/.test(s)) return 'hip-abduction';
     if (/adduct/.test(s)) return 'hip-adduction';
     // core
-    if (/crunch|sit-?up|plank|leg raise|knee raise|woodchop|pallof|rollout|ab wheel|hanging/.test(s)) return 'core';
+    if (/crunch|sit-?up|plank|leg raise|knee raise|woodchop|pallof|rollout|ab wheel|hanging|dead bug|mountain climber|in & outs|heels to heaven|(?:russian|usa|kettlebell) twist/.test(s)) return 'core';
     // generic presses that fell through (e.g. machine "press")
     if (/\bpress\b/.test(s)) return m.indexOf('shoulder') >= 0 ? 'vertical-push' : 'horizontal-push';
     return 'other';
@@ -172,14 +180,21 @@
   // Muscle inference when no muscle metadata is supplied (workout cards rarely
   // carry it). Keyword-first, then pattern-implied.
   function muscleOf(name, pattern) {
+    var m = muscleIn(plain(name), pattern);
+    return m === 'Other' ? muscleIn(name, pattern) : m;
+  }
+  function muscleIn(name, pattern) {
     var s = keywords(name);
+    if (/forearm|wrist|plate pinch/.test(s)) return 'Forearms';
+    if (/superman|pelican/.test(s)) return 'Back';
+    if (/\bcleans?\b|thruster|snatch/.test(s)) return 'Full Body';
     if (/kickback/.test(s) && /glute|hip|leg|donkey/.test(s)) return 'Glutes';
     if (/push press/.test(s)) return 'Shoulders';
     if (/rack pull/.test(s)) return 'Back';
     if (/bicep|preacher|spider|hammer curl/.test(s)) return 'Biceps';
     // `close grip` used to sit in this list and pulled every close-grip curl
     // and close-grip row into Triceps.
-    if (/tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|close.?grip bench|\bdip\b/.test(s)) return 'Triceps';
+    if (/tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|close.?grip.*bench|\bdips?\b|jm press|diamond push|cross.?chest extension/.test(s)) return 'Triceps';
     if (/calf|calve|tibialis/.test(s)) return 'Calves';
     // posterior chain & legs BEFORE the broad "Back" keyword check, so e.g.
     // "Romanian Deadlift" -> Hamstrings and "Smith Machine Squat" -> Quads
@@ -187,7 +202,15 @@
     if (/leg curl|ham\b|hamstring|rdl|romanian|stiff-?leg|glute-?ham/.test(s)) return 'Hamstrings';
     if (/hip thrust|hip-?thrust|\bglute/.test(s)) return 'Glutes';
     if (/squat|leg press|leg extension|knee extension|\blunge|hack|split squat|step-?up|goblet/.test(s)) return 'Quads';
-    if (/lateral|side raise|delt|shoulder|overhead|military|arnold|upright row/.test(s)) return 'Shoulders';
+    if (/sumo/.test(s)) return 'Glutes';
+    if (/donkey kick|frog pump/.test(s)) return 'Glutes';
+    if (/wall sit/.test(s)) return 'Quads';
+    if (pattern === 'elbow-flexion') return 'Biceps';
+    if (/lateral|side raise|delt|shoulder|overhead|military|arnold|upright row|face pull/.test(s)) return 'Shoulders';
+    // "Chest-Supported Row", "Bench-Supported Row": the pad is not the muscle.
+    if (/\brows?\b|shrug|trap raise/.test(s)) return 'Back';
+    if (pattern === 'vertical-push' || pattern === 'front-raise') return 'Shoulders';
+    if (/pullover/.test(s)) return /machine|lat/.test(s) ? 'Back' : 'Chest';
     // A reverse fly or reverse pec deck is rear delts, whatever the machine is called.
     if (pattern === 'rear-delt') return 'Shoulders';
     // `fly` missed the plural, and "Flies" is how this app's own programs
@@ -204,7 +227,7 @@
     // repository — flagship-immersive H4b fixed it in mc-muscle-map.js and
     // corrected 28 catalog classifications; nobody looked here.
     if (/row|pulldown|pull-?up|\bchins?\b|chin-?up|\blats?\b|back ext|deadlift|shrug/.test(s)) return 'Back';
-    if (/crunch|sit-?up|plank|ab |core|woodchop|pallof/.test(s)) return 'Core';
+    if (pattern === 'core' || /crunch|sit-?up|plank|ab |core|woodchop|pallof/.test(s)) return 'Core';
     var byPat = {
       'horizontal-push': 'Chest', 'incline-push': 'Chest', 'chest-fly': 'Chest',
       'vertical-push': 'Shoulders', 'lateral-raise': 'Shoulders', 'rear-delt': 'Shoulders',

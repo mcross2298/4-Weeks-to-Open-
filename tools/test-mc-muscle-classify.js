@@ -147,7 +147,16 @@ ok('an overhead barbell press is shoulders, not chest',
 // A name with no keyword in it at all: no regex can ever resolve this, and the
 // catalog answers it outright.
 ok('P2-14 "21s" resolves from the catalog', group('21s') === 'biceps', 'got ' + group('21s'));
-ok('P2-14 the regex layer alone still cannot', bare.MC_MUSCLES.classify('21s').id === 'other');
+// The words alone know the rep schemes too: programs write "21's" and "15s (...)".
+ok('21\'s and 15s are curls with no catalog', ["21's", '15s (5 double arm / 5 hammer)'].every(function (n) { return bare.MC_MUSCLES.classify(n).id === 'biceps'; }));
+// Flagship title audit, 2026-12-27: lifts Stats and recovery filed wrongly or not at all.
+[['Quad Extension', 'legs'], ['Quad Extensions (AMRAP)', 'legs'], ['Landmine Press', 'shoulders'], ['DB Seated Press', 'shoulders'],
+ ['BB Behind-Neck Press (Smith)', 'shoulders'], ['EZ-Bar JM Press (same EZ-bar)', 'triceps'], ['DB Holds', 'forearms'], ['DB Twists', 'forearms'],
+ ['DB Pullover (supine on flat bench)', 'chest'], ['Machine Pullover', 'back'], ['Smith Machine Rack Pull', 'back'], ['Cable Pull-Through (hinge)', 'legs'],
+ ['Dead Bug', 'core'], ['Diamond Push-Ups', 'triceps'], ['DB Shrug', 'back'], ['DB Shrugs', 'back'], ['Upright Row', 'shoulders'], ['Barbell Upright Row', 'shoulders'],
+ ['Face Pull (Rope)', 'shoulders'], ['EZ-Bar Close-Grip Bench Press', 'triceps'], ['Pelican Raises', 'back']].forEach(function (c) {
+  ok('"' + c[0] + '" is ' + c[1], group(c[0]) === c[1], 'got ' + group(c[0]));
+});
 
 // The 17 catalog entries corrected in this step. Each had its real target
 // stated in its own name while the record said otherwise: a GRIP MODIFIER was

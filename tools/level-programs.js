@@ -55,7 +55,7 @@ const LOAD = {
   ss(level) {
     const src = read('cat-strength.html'), lit = src.match(/const PMC_SPLITS\s*=\s*(\{[\s\S]*?\n\});/), up = src.match(/\/\* SS-UPDATES START[\s\S]*?SS-UPDATES END \*\//);
     const T = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] + ';return {S:PMC_SPLITS,ssTrained,NOV:SS_NOVICE};})()'), out = [];
-    Object.keys(level === 'novice' ? T.NOV : T.S).forEach((id) => range(6).forEach((w) => out.push({ week: w, id, day: id, groups: pairs(T.ssTrained(id, w, level)) })));
+    Object.keys(level === 'novice' ? T.NOV : T.S).forEach((id) => range(6).forEach((w) => out.push({ week: w, id, day: id, groups: pairs(original ? T.S[id].data[w] : T.ssTrained(id, w, level)) })));
     return out;
   },
   ks(level) {

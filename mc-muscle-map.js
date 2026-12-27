@@ -35,14 +35,14 @@
   //   (cross-program check XP-01).
   var GROUPS = [
     { id: 'calves',    label: 'Calves',    icon: '🦶', re: /calf|calves/i },
-    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull|push press|\bohp\b|pike push|front raise|seated (?:db|dumbbell|barbell|bb) press|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec deck)/i },
-    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad|adductor|abductor/i },
-    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|cross.?chest extension|\bdips?\b/i },
-    { id: 'back',      label: 'Back',      icon: '🪝', re: /back|\brows?\b|pull-?up|pull-?down|\bchins?\b|\blat\b|shrug|\btrap/i },
-    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /^(?!.*curl).*(?:bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press|cross.?over)/i },
-    { id: 'core',      label: 'Core',      icon: '🔥', re: /\babs?\b|core|crunch|plank|knee raise|sit-?up|leg raise|hollow|russian twist|woodchop/i },
-    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /^(?!.*(?:wrist|forearm)).*(?:bicep|curl|preacher|hammer)/i },
-    { id: 'forearms',  label: 'Forearms',  icon: '🤝', re: /forearm|wrist|grip strength|gripper|farmer|\bwrist roller\b/i }
+    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull|push press|\bohp\b|pike push|front raise|plate raise|side lateral|behind-?neck|landmine press|(?:db|bb) seated press|seated (?:db|dumbbell|barbell|bb) press|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec deck)/i },
+    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad|adductor|abductor|pull-?through|kettlebell swing|wall sit|donkey kick|frog pump|hyperextension/i },
+    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|cross.?chest extension|\bdips?\b|close.?grip.*bench|diamond push|\bjm press/i },
+    { id: 'back',      label: 'Back',      icon: '🪝', re: /back|\brows?\b|pull-?up|pull-?down|\bchins?\b|\blat\b|shrug|\btrap|rack pull|superman|pelican|(?:machine|lat).*pullover/i },
+    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /^(?!.*curl).*(?:bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press|cross.?over|pullover)/i },
+    { id: 'core',      label: 'Core',      icon: '🔥', re: /\babs?\b|core|crunch|plank|knee raise|sit-?up|leg raise|hollow|(?:russian|usa|kettlebell) twist|woodchop|dead bug|in & outs|heels to heaven|around the worlds|mountain climber/i },
+    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /^(?!.*(?:wrist|forearm)).*(?:bicep|curl|preacher|hammer|\b(?:21|15)'?s\b)/i },
+    { id: 'forearms',  label: 'Forearms',  icon: '🤝', re: /forearm|wrist|grip strength|gripper|farmer|\bwrist roller\b|plate pinch|\bDB (?:holds|twists)\b/i }
   ];
 
   // exercise-catalog.js's own muscle labels, projected onto the group ids

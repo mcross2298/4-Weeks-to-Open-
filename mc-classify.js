@@ -67,12 +67,15 @@
     var n = norm(name);
     return map[n] || map[n.replace(/ \((light|test|back-off)\)$/, '')] || null;
   }
+  // The name without its coaching cue: "DB Pullover (supine on flat bench)" is a
+  // pullover, and the bench in the brackets says nothing about the muscle.
+  function plainName(name) { return String(name == null ? '' : name).replace(/\([^)]*\)|\[[^\]]*\]|\*+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function catalogEquip(name) {
     var hit = entry(name);
     return (hit && hit.equipment) || '';
   }
   function catalogMuscle(name) {
-    var hit = entry(name);
+    var hit = entry(name) || entry(plainName(name));
     return (hit && hit.muscle) || '';
   }
 
@@ -124,6 +127,7 @@
     entry: entry,
     catalogEquip: catalogEquip,
     catalogMuscle: catalogMuscle,
+    plainName: plainName,
     keywordEquip: keywordEquip,
     usesBarbell: usesBarbell,
     isLeverageAssisted: isLeverageAssisted

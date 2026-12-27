@@ -177,7 +177,7 @@
       tauHours: Math.round(tau),
       freshInHours: Math.max(0, Math.round(toFresh - stim.hoursSince)),
       logId: stim.entry ? stim.entry.id : null,
-      workoutName: stim.entry ? stim.entry.workoutName : null,
+      workoutName: stim.entry ? stim.entry.split || stim.entry.workoutName : null,
       lifts: lifts
     };
   }

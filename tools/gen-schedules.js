@@ -316,7 +316,7 @@ function buildMM(level) {
 // Supersetted", …), and week 1 rests at [3,6] while week 2 rests at [6,7].
 // Each week is therefore its own phase of length 1 carrying its own rest,
 // using the same authored-phase mechanism mm needs for its 5-week blocks.
-function buildHV() {
+function buildHV(level) {
   const src = fs.readFileSync(path.join(ROOT, 'hv-block.html'), 'utf8');
   const m = src.match(/const WEEKS\s*=\s*(\[[\s\S]*?\n\];)/);
   if (!m) die('hv-block.html: could not find the WEEKS literal');
@@ -325,7 +325,7 @@ function buildHV() {
   const WEEKS = vm.runInContext('(' + m[1].replace(/;\s*$/, '') + ')', ctx);
   if (!Array.isArray(WEEKS) || !WEEKS.length) die('hv-block.html: WEEKS is not a non-empty array');
   // The record describes the program athletes train: WEEKS with its updates on.
-  const rev = { window: {} };
+  const rev = { window: {}, localStorage: { getItem: function (k) { return k === 'mc_program_level_v1' && level ? JSON.stringify({ hv: level }) : null; } } };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'hv-revision.js'), 'utf8'), rev);
   rev.window.MC_HV_REVISION.apply(WEEKS);
 
@@ -435,11 +435,19 @@ function buildSS(level) {
   const days = cycle.workouts.map(function (id) {
     const w = SPLITS[id], wk1 = lifts(ssDay(id, 1));
     const sets = wk1.reduce(function (n, e) { return n + setsOf(e.sets); }, 0);
-    return {
+    const out = {
       id: id, title: w.title, icon: w.icon, tags: (w.tags || []).slice(),
       ex: wk1.length, sets: sets, min: Math.round(sets * 2.5 / 5) * 5,
       muscles: musclesFor(wk1.map(function (e) { return e.name; }))
     };
+    // The lifts change by the week here, so the count and the muscles can too.
+    const own = {};
+    for (let k = 2; k <= weeks; k++) {
+      const wk = lifts(ssDay(id, k)), mus = musclesFor(wk.map(function (e) { return e.name; }));
+      if (wk.length !== out.ex || String(mus) !== String(out.muscles)) own[k] = { ex: wk.length, muscles: mus };
+    }
+    if (Object.keys(own).length) out.byWeek = own;
+    return out;
   });
 
   const weekSets = [];
@@ -517,9 +525,10 @@ if (require.main === module) {
   const recs = { ss: buildSS(), mm: buildMM(), hv: buildHV(), btl: buildBTL() };
   const problems = [];
   recs.ss.levels = { novice: buildSS('novice'), advanced: buildSS('advanced') };
+  recs.hv.levels = { advanced: buildHV('advanced') };
   recs.mm.levels = { novice: buildMM('novice'), advanced: buildMM('advanced') };
   recs.btl.levels = { advanced: buildBTL('advanced') };
-  ['ss', 'mm', 'btl'].forEach(function (id) {
+  ['ss', 'mm', 'hv', 'btl'].forEach(function (id) {
     Object.keys(recs[id].levels).forEach(function (lv) { problems.push.apply(problems, deloadProblems(id + ' ' + lv, recs[id].levels[lv])); });
   });
   Object.keys(recs).forEach(function (id) { problems.push.apply(problems, deloadProblems(id, recs[id])); });

@@ -135,20 +135,11 @@ ok('the pre-existing hyphenated form is unaffected: Pull-ups',
 ok('"Quad Extension(s)" resolves to knee-extension when correctly tagged Quads: Quad Extension Burnout',
    bio('Quad Extension Burnout', 'Legs - Quads').pattern === 'knee-extension',
    'got ' + bio('Quad Extension Burnout', 'Legs - Quads').pattern);
-// exercise-catalog.js also carries two "Quad Extension" records mistagged
-// muscle=Triceps — a real leg-extension machine, not a triceps movement.
-// That's a catalog DATA error, not this file's to silently fix by inventing
-// a muscle: the new keyword rule correctly gives it a real PATTERN even so
-// (the vocabulary gap this fix closes applies regardless of the muscle
-// tag), while its explicitly-supplied muscle stays exactly what the
-// catalog says — wrong, unchanged, and visible rather than papered over.
-var quadExt = byName('Quad Extension');
-ok('the mistagged Triceps "Quad Extension" still gets a real pattern now',
-   bio(quadExt.name, quadExt.muscle).pattern === 'knee-extension',
-   'got ' + bio(quadExt.name, quadExt.muscle).pattern);
-ok('…but its muscle is left exactly as the (wrong) catalog tag says — not silently corrected here',
-   bio(quadExt.name, quadExt.muscle).muscle === 'Triceps' && quadExt.muscle === 'Triceps',
-   'got classify()=' + bio(quadExt.name, quadExt.muscle).muscle + ', catalog=' + quadExt.muscle);
+// Both "Quad Extension" records were filed under Triceps until the flagship title
+// audit (2026-12-27), so a leg day offered kickbacks as a swap.
+['Quad Extension', 'Quad Extensions (AMRAP)'].forEach(function (n) {
+  ok(n + ' is a quad lift', bio(n).muscle === 'Quads' && bio(n).pattern === 'knee-extension', JSON.stringify(bio(n)));
+});
 
 ok('the master-less Hammer Strength single-arm incline resolves: Single Arm Hammer Strength Incline',
    bio('Single Arm Hammer Strength Incline').pattern === 'incline-push',
@@ -282,6 +273,19 @@ var expectFixed = [
 expectFixed.forEach(function (n) {
   ok('now resolves (no longer \'other\'): ' + n,
      stillOtherNames.indexOf(n) === -1, 'still \'other\'');
+});
+
+// ---- Replace never offers another day's muscle (flagship title audit, 2026-12-27) ----
+// A bench or a chest pad in the name sent rows, curls and presses to the chest list.
+[['DB Chest-Supported Row', 'Back'], ['DB Single-Arm Row (Bench)', 'Back'], ['Prone Incline DB Row (face down on incline bench)', 'Back'],
+ ['DB Chest-Supported Trap Raise', 'Back'], ['Machine Pullover', 'Back'], ['Landmine Press', 'Shoulders'], ['DB Seated Press', 'Shoulders'],
+ ['Pike Push-Ups', 'Shoulders'], ['Reverse DB Flies', 'Shoulders'], ['Incline Bench DB Front Raises', 'Shoulders'], ['BB Behind-Neck Press (Smith)', 'Shoulders'],
+ ['Incline DB Curl (bilateral, on incline bench)', 'Biceps'], ['DB Concentration Curl (seated on bench)', 'Biceps'], ['Overhead Cable Curl', 'Biceps'],
+ ['Bench Supported Kneeling Forearm Curl', 'Forearms'], ['Quad Extension', 'Quads'], ['DB Bulgarian Split Squat (rear foot on bench)', 'Quads'],
+ ['Incline DB Press', 'Chest'], ['Flat DB Press', 'Chest'], ['DB Pullover (supine on flat bench)', 'Chest']].forEach(function (c) {
+  var alts = MCBiomech.alternatives(c[0]).slice(0, 3);
+  ok('Replace on ' + c[0] + ' offers ' + c[1], alts.length === 3 && alts.every(function (a) { return a.muscle === c[1]; }),
+     JSON.stringify(alts.map(function (a) { return a.name + ' [' + a.muscle + ']'; })));
 });
 
 // ---- historyWeight(): the real set-log shape, and whole-name keys --------

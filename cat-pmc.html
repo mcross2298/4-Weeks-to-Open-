@@ -477,7 +477,7 @@ function initResumeBanner(){
 }
 function resumeLastWorkout(){
   const d = document.getElementById('resumeBanner')._data;
-  if(d){ currentWorkoutId = d.workoutId; activeWeek = d.week; showWorkout(d.workoutId); }
+  if(d) showWorkout(d.workoutId, parseInt(d.week,10));
 }
 
 // ══════════════════════════════════════════════════════════════

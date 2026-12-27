@@ -2922,7 +2922,8 @@
   /* MARKET:STRIP influencer-refs END */
   function setsOf(card) {
     var se = card.querySelector('.ex-sets, [data-field="sets"], .notes-row, .lift-meta');
-    return se ? se.textContent.trim() : '';
+    // A card that shows its sets as badges ("2 Rounds", "15 Reps") says them here.
+    return se ? se.textContent.trim() : (card.getAttribute('data-sets') || '');
   }
   // The ORIGINAL (HTML-authored) name of an exercise, never the painted one.
   // program-overrides.js stamps the immutable original on the card as

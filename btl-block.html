@@ -167,10 +167,15 @@ const OFF = {
   activerest: { icon: 'walk', sub: 'Recovery plan', html: '<div class="btl-row"><div><b>Low-intensity cardio</b>20 to 30 easy minutes. You can talk the whole time.</div></div><div class="btl-row"><div><b>Stretching</b>Hips, hamstrings, chest and shoulders.</div></div><div class="btl-row"><div><b>Mobility work</b>Ankles, hips and upper back.</div></div>' },
   rest: { icon: 'moon', sub: 'Full rest', html: '<div class="btl-row"><div><b>Full rest</b>No training today.</div></div><div class="btl-row"><div><b>Deep sleep</b>Go to bed on time. This is when the week pays off.</div></div><div class="btl-row"><div><b>Good food</b>Enough protein and enough food to train again tomorrow.</div></div>' }
 };
+// The day the athlete trains it, which a reordered week can move.
+function dayNo(day, d) {
+  const w = currentWeek + 1;
+  return window.MC_PROGRAM_DAY ? MC_PROGRAM_DAY.slotHTML('btl', w, d + 1) : '<span data-mc-slot="btl|' + w + '|' + (d + 1) + '">' + esc(day.label) + '</span>';
+}
 function header(day, d, glyph, meta, toggle) {
   return '<div class="day-header" role="button" tabindex="0" onclick="toggleDay(' + d + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();toggleDay(' + d + ')}">' +
     '<div class="day-icon" style="background:' + day.color + '">' + glyph + '</div>' +
-    '<div class="day-info"><div class="day-session">' + esc(day.session) + '</div><div class="day-meta">' + esc(day.label) + ' · ' + meta + '</div></div>' +
+    '<div class="day-info"><div class="day-session">' + esc(day.session) + '</div><div class="day-meta">' + dayNo(day, d) + ' · ' + meta + '</div></div>' +
     '<div class="day-toggle">' + toggle + '</div></div>';
 }
 function warm(day) {

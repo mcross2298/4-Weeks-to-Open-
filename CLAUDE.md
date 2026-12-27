@@ -123,6 +123,7 @@ node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on
 node tools/test-mc-easy-week.js http://localhost:8080          # the optional easy week between two splits, and Split 4's Revised-only back workout (cross-program-roadmap.md)
 node tools/test-mc-level.js http://localhost:8080             # Mike Cross, Strength & Supersets, Kitchen Sink and Modality Matrix, Novice / Advanced / Expert, and Project Muscle Confusion, High-Volume and Built to Last, Advanced / Expert: asked once, never if already training; sets per level; Home follows the level's week (levels-roadmap.md)
 node tools/test-mc-level-workout.js http://localhost:8080     # a whole workout at every Novice / Advanced version: every set logged with a gap in the signal, Finish, History, a second phone, next week's weight, and the level changed half way (levels-roadmap.md)
+node tools/test-mc-titles.js http://localhost:8080             # a workout says the same true thing everywhere: Resume's week, Split 7's rounds, moved days, Home's figures, workout detail (flagship-titles-roadmap.md)
 node tools/test-mc-btl.js http://localhost:8080                # Built to Last: one lift through all eight weeks on the real pages (built-to-last-roadmap.md)
 node tools/check-level-screens.js http://localhost:8080       # every Novice / Advanced screen at 320 and 390px, dark and light: set rows fit, WCAG AA, nothing smaller than at Expert (levels-roadmap.md)
 node tools/test-mc-reorder-done.js http://localhost:8080       # reordering a half-finished week keeps every finished day's workout: arrows, drag, Reset (value stream row 21)
@@ -588,6 +589,7 @@ copied below word for word, not summarized.
 | Conditioning revision | [`conditioning-revision-roadmap.md`](conditioning-revision-roadmap.md) |
 | Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
 | Ironclad flagships | [`ironclad-roadmap.md`](ironclad-roadmap.md) |
+| Flagship titles | [`flagship-titles-roadmap.md`](flagship-titles-roadmap.md) |
 | Built to Last | [`built-to-last-roadmap.md`](built-to-last-roadmap.md) |
 | Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
