@@ -382,7 +382,10 @@ function buildHV() {
 // the rest positions and the declared deload. The record keeps F0's shape:
 // ex/sets/min are WEEK 1 figures, and `min` is 2.5 minutes a set rounded to
 // 5, the ratio every one of F0's hand-typed durations already used.
-function buildSS() {
+// `level` is one of levels-roadmap.md's three; the record itself is Expert, and
+// carries the other two under `levels`.
+function buildSS(level) {
+  level = level || 'expert';
   const src = fs.readFileSync(path.join(ROOT, 'cat-strength.html'), 'utf8');
   const ms = src.match(/const PMC_SPLITS\s*=\s*(\{[\s\S]*?\n\});/);
   const mm = src.match(/const PMC_SPLIT_META\s*=\s*(\{[\s\S]*?\n\});/);
@@ -394,9 +397,15 @@ function buildSS() {
   const SPLITS = vm.runInContext('(' + ms[1].replace(/;\s*$/, '') + ')', ctx);
   // The record describes Revised, the default (strength-supersets-revision-roadmap.md).
   ctx.PMC_SPLITS = SPLITS;
-  const ssDay = vm.runInContext('(function(){' + up[0] + ';return ssDay;})()', ctx);
+  const L = vm.runInContext('(function(){' + up[0] + ';return { trained: ssTrained, novice: SS_NOVICE };})()', ctx);
+  const ssDay = function (id, week) { return L.trained(id, week, level); };
   const META = vm.runInContext('(' + mm[1].replace(/;\s*$/, '') + ')', ctx);
   const cycle = META.cycle;
+  if (level === 'novice') {
+    Object.assign(SPLITS, L.novice);
+    cycle.workouts = Object.keys(L.novice);
+    cycle.rest = cycle.noviceRest;
+  }
   if (!cycle || !Array.isArray(cycle.workouts) || !cycle.workouts.length) die('cat-strength.html: PMC_SPLIT_META.cycle names no workouts');
   if (!Array.isArray(cycle.rest)) die('cat-strength.html: PMC_SPLIT_META.cycle declares no rest positions');
 
@@ -419,7 +428,7 @@ function buildSS() {
   });
 
   const days = cycle.workouts.map(function (id) {
-    const w = SPLITS[id], wk1 = lifts(ssDay(id, 1, true));
+    const w = SPLITS[id], wk1 = lifts(ssDay(id, 1));
     const sets = wk1.reduce(function (n, e) { return n + setsOf(e.sets); }, 0);
     return {
       id: id, title: w.title, icon: w.icon, tags: (w.tags || []).slice(),
@@ -431,7 +440,7 @@ function buildSS() {
   const weekSets = [];
   for (let k = 1; k <= weeks; k++) {
     const sets = [];
-    cycle.workouts.forEach(function (id) { lifts(ssDay(id, k, true)).forEach(function (e) { sets.push(e.sets); }); });
+    cycle.workouts.forEach(function (id) { lifts(ssDay(id, k)).forEach(function (e) { sets.push(e.sets); }); });
     weekSets.push(sets);
   }
 
@@ -446,7 +455,7 @@ function buildSS() {
     days: days
   }, weekSets), function (id) {
     const out = {};
-    for (let k = 1; k <= weeks; k++) out[k] = lifts(ssDay(id, k, true)).map(function (e) { return e.sets; });
+    for (let k = 1; k <= weeks; k++) out[k] = lifts(ssDay(id, k)).map(function (e) { return e.sets; });
     return out;
   });
 }
@@ -480,6 +489,8 @@ if (require.main === module) {
   let after = before;
   const recs = { ss: buildSS(), mm: buildMM(), hv: buildHV() };
   const problems = [];
+  recs.ss.levels = { novice: buildSS('novice'), advanced: buildSS('advanced') };
+  Object.keys(recs.ss.levels).forEach(function (lv) { problems.push.apply(problems, deloadProblems('ss ' + lv, recs.ss.levels[lv])); });
   Object.keys(recs).forEach(function (id) { problems.push.apply(problems, deloadProblems(id, recs[id])); });
   if (problems.length) die('a declared deload week is not lighter than the rest of its block:\n  ' + problems.join('\n  '));
   Object.keys(recs).forEach(function (id) { after = splice(after, id, recs[id]); });

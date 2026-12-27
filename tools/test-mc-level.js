@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* test-mc-level.js: the Novice / Advanced / Expert level of Mike Cross'
-   Favorite Splits, on the real pages (levels-roadmap.md).
+   Favorite Splits and Strength & Supersets, on the real pages (levels-roadmap.md).
 
    Someone new is asked once and lands on the workouts of the level they pick.
    Someone who already trains the program is never asked and sees no change.
@@ -88,9 +88,68 @@ async function owner(browser) {
   check(!(await p.box()) && await p.evaluate(() => document.querySelectorAll('.mpt-row[data-mpt-day]').length) === 6, 'the owner\'s Original has no level');
 }
 
+// Strength & Supersets: a novice week is another week, so Home has to follow it.
+const ssLevel = (l) => ({ mc_program_level_v1: JSON.stringify({ ss: l }), mc_active_prog: JSON.stringify({ id: 'ss', name: 'Strength & Supersets' }) });
+const ssSets = async (p, q) => { await p.go('cat-strength.html?' + q); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+async function ssNew(browser) {
+  const p = await page(browser);
+  await p.go('cat-strength.html');
+  check(/Question 1 of 3/.test(await p.box()), 'ss: someone new is asked', await p.box());
+  for (const a of [0, 0, 0]) await p.click('[data-ans="' + a + '"]');
+  check(await small(p) === 0, 'ss: level buttons are 48px and on screen');
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="novice"]')]);
+  await p.waitForSelector('.mpt-row[data-mpt-day]', { state: 'attached' });
+  const rows = await p.evaluate(() => [...document.querySelectorAll('.mpt-row[data-mpt-day]')].map((r) => r.getAttribute('data-mpt-day')));
+  check(rows.length && rows.every((r) => /^full-/.test(r)), 'ss: a novice sees the three full-body days', rows);
+  check((await ssSets(p, 'day=full-a&week=2')).join() === '3,3,2,2,2,2', 'ss: a novice day has its sets', await lifts(p));
+  check(await p.evaluate(() => !document.getElementById('mcLevel').offsetHeight), 'ss: the level bar stays off a workout');
+  check(/Week 2 · Novice/.test(await p.evaluate(() => document.getElementById('workoutWeekBadge').textContent)), 'ss: the workout names the level');
+  check((await ssSets(p, 'day=full-a&week=6')).join() === '2,2,1,1,1,1', 'ss: week 6 is easier for a novice', await lifts(p));
+  // Home opens a workout directly, so someone new is asked there too.
+  const h = await page(browser);
+  await h.go('cat-strength.html?day=legs&week=1');
+  check(/Question 1 of 3/.test(await h.box()), 'ss: someone new is asked on a workout opened from Home', await h.box());
+  for (const a of [0, 0, 0]) await h.click('[data-ans="' + a + '"]');
+  await Promise.all([h.waitForNavigation(), h.click('[data-set="novice"]')]);
+  await h.waitForSelector('.mpt-row[data-mpt-day]', { state: 'attached' });
+  const seen = await h.evaluate(() => document.body.innerText);
+  check(/3 days\/wk/.test(seen) && !/5 days/.test(seen) && !/Intermediate/.test(seen), 'ss: choosing Novice there opens the novice program page');
+  check(!p.errs.length && !h.errs.length, 'ss: no page errors', p.errs.concat(h.errs));
+}
+async function ssHome(browser) {
+  // Trained on Expert, with day 1 done, then moved to Novice.
+  const p = await page(browser, Object.assign(ssLevel('expert'), { mc_program_progress_v1: JSON.stringify({ ss: { startedAt: '2026-12-01T12:00:00Z', weeks: 6, perWeek: 7,
+    order: ['legs', 'chest', 'back_shoulders', 'arms_forearms', 'cardio_calves'], rest: [6, 7], completed: { 1: { ts: 1764600000000, workoutId: 'legs', week: 1 } }, cursor: 2, ts: 1764600000000 } }) }));
+  await p.go('dashboard.html');
+  check(/Chest/.test(await p.evaluate(() => document.body.innerText)), 'ss: Home shows the Expert day');
+  await p.go('cat-strength.html');
+  await p.click('[data-lv="pick"]');
+  check(/starts the 6 weeks again/.test(await p.box()), 'ss: the picker says the weeks start again', await p.box());
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="novice"]')]);
+  await p.go('dashboard.html');
+  const txt = await p.evaluate(() => document.body.innerText);
+  check(/Full Body A/.test(txt), 'ss: Home opens on Full Body A');
+  const wk = await p.evaluate(() => { const P = MC_PROGRAM_PROGRESS, d = P.defFromSchedule(MC_PM_DATA.program('ss').schedule); return P.week('ss', 1, d).map((x) => x.workoutId || '-').join(); });
+  check(wk === 'full-a,-,full-b,-,full-c,-,-', 'ss: three days with a day off after each', wk);
+  check(!p.errs.length, 'ss: no page errors', p.errs);
+}
+async function ssAdvanced(browser) {
+  const p = await page(browser, { 'mc_setlog_v1': JSON.stringify({ 'cat-strength|x-barbell-squat-1': [{ d: '2026-12-01', sets: { 1: { w: '100', r: '5', ts: 1 } } }] }) });
+  await p.go('cat-strength.html');
+  check(/Level: Expert/.test(await p.box()), 'ss: someone already training is not asked', await p.box());
+  const full = await ssSets(p, 'day=legs&week=1'), q = await page(browser, ssLevel('advanced')), adv = await ssSets(q, 'day=legs&week=1');
+  check(adv.length === full.length && adv.every((n, i) => n === Math.max(1, full[i] - 1)), 'ss: Advanced logs one set fewer on every lift', [full, adv]);
+  check(/25–50 reps/.test(await q.evaluate(() => document.getElementById('workoutContent').textContent)), 'ss: the finisher is half');
+  // Another level's stored week opens the days of this one.
+  const o = await page(browser, Object.assign(ssLevel('expert'), { mc_program_progress_v1: JSON.stringify({ ss: { order: ['full-a', 'full-b', 'full-c'], rest: [2, 4, 6, 7], weekOrder: { 1: ['full-b', 'full-a', 'full-c'] }, completed: {}, ts: 1 } }) }));
+  await o.go('dashboard.html');
+  check(/Legs/.test(await o.evaluate(() => document.body.innerText)) && !/Full Body/.test(await o.evaluate(() => document.body.innerText)), 'ss: a stale week order is dropped');
+  check(!q.errs.length && !p.errs.length && !o.errs.length, 'ss: no page errors', p.errs.concat(q.errs, o.errs));
+}
+
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

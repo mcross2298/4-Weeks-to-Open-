@@ -28,6 +28,7 @@
 #view-workout.active{display:block;}
 #view-dashboard.hidden{display:none;}
 body:has(#view-dashboard.hidden) #programHero{display:none;}
+body:has(#view-workout.active) #mcLevel.mclv-row{display:none;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -328,6 +329,7 @@ window.MC_TEMPO_ENABLED = true;
 <script src="mc-biomech.js"></script>
 <script src="mc-program-tabs.js"></script>
 <script src="mc-program-version.js"></script>
+<script src="mc-level.js"></script>
 <script>
 
 // ══════════════════════════════════════════════════════════════
@@ -810,15 +812,66 @@ function ssDay(id, week, revised){
   });
   return cards;
 }
+// ---- levels (levels-roadmap.md) -------------------------------------------
+// Expert is ssDay() as it stands. Advanced is a rule over it, so an edit to the
+// program reaches Advanced by itself. Novice is its own three full-body days,
+// the same in all six weeks. Week 6 is the easy week at every level.
+const SS_NOVICE = (function(){
+  const one = (num,name,sets,rest,note) => ({type:'single',num:num,name:name,sets:sets,rest:rest,badges:[],note:note});
+  const two = (num,a,b) => ({type:'superset',num:num,a:{name:a[0],sets:a[1],badges:['tb-superset'],note:a[2]},b:{name:b[0],sets:b[1],badges:['tb-superset'],note:b[2]}});
+  const day = (id,title,tags,list) => ({id:id,split:'Strength & Supersets',title:title,icon:'🏋️',color:'#e11d48',bg:'#2a0710',tags:tags,data:{1:list,2:list,3:list,4:list,5:list,6:list}});
+  return {
+    'full-a': day('full-a','Full Body A',['Quads','Chest','Back','Arms'],[
+      one(1,'DB Goblet Squat','3×8','120 sec','Sit back to a bench, touch, then stand'),
+      one(2,'Machine Chest Press','3×8','120 sec','Shoulder blades back · handles level with mid chest'),
+      two(3,['Incline DB Press','2×12','Low incline · slow on the way down'],['Incline Chest-Supported DB Row','2×12','Same bench · chest stays on the pad']),
+      two(4,['Tricep Pushdown (Rope)','2×15','Pulley at the top · elbows at your sides'],['Bicep Cable Curl','2×15','Same column, pulley at the bottom · elbows still'])]),
+    'full-b': day('full-b','Full Body B',['Quads','Back','Shoulders','Hamstrings'],[
+      one(1,'Leg Press','3×8','120 sec','Feet shoulder width · lower back stays on the pad'),
+      one(2,'Wide-Grip Lat Pulldown','3×8','120 sec','Pull your elbows to your ribs'),
+      two(3,['Seated DB Press','2×12','Back against the pad · lower to ear height'],['DB Romanian Deadlift','2×12','Next to the bench · push your hips back · flat back']),
+      two(4,['Single-Arm Cable Lateral Raise','2×15','Per arm · light weight · stop at shoulder height'],['Face Pull (Rope)','2×15','Same column with the rope · pull to your forehead'])]),
+    'full-c': day('full-c','Full Body C',['Hamstrings','Back','Quads','Chest'],[
+      one(1,'DB Romanian Deadlift','3×8','120 sec','Push your hips back · flat back'),
+      one(2,'Seated Cable Row','3×8','120 sec','Sit tall · squeeze for a second'),
+      two(3,['Leg Press','2×12','Feet shoulder width · slow on the way down'],['Leg Press Calf Raise','2×15','Same machine · 2 sec stretch at the bottom']),
+      two(4,['Flat DB Press','2×12','Feet flat · slow on the way down'],['DB Curl','2×12','Seated on the same bench · no swinging'])])
+  };
+})();
+// Advanced: one fewer set on every lift, and half of a long finisher. In week 6
+// the 6×4s take off two, or the easy week would not be a third lighter.
+function ssAdvancedLift(l, week){
+  const half=t=>t.replace(/\b(50|100|200)\b/g,n=>n/2);
+  if(/^(AMRAP \(|\d+ reps)/.test(l.sets)) return Object.assign({},l,{name:l.name.replace('100-Rep','50-Rep'), sets:half(l.sets), note:half(l.note||'')});
+  // 1 to 18 is 171 push-ups; 1 to 12 is 78.
+  if(/ladder/.test(l.sets)) return Object.assign({},l,{name:l.name.replace('18','12'), sets:l.sets.replace('18','12'), note:l.note.replace('18','12')});
+  if(l.sets==='AMRAP') return l;
+  const sets=l.sets==='8×8' ? '4×8' : l.sets==='10,12,15,20,20,15,12,10' ? '10,12,15,20'
+    : week===6 && l.sets==='6×4' ? '4×4'
+    : /^\d+(,\d+)+$/.test(l.sets) ? l.sets.replace(/,\d+$/,'')
+    : l.sets.replace(/^\d+/,n=>Math.max(1,n-1));
+  return Object.assign({},l,{sets:sets, note:(l.note||'').replace('×4 sets','×3 sets').replace('all 8 sets','all 4 sets').replace('8×8','4×8')});
+}
+// One day as this level trains it. A Novice day is only ever its own.
+function ssTrained(id, week, level){
+  if(SS_NOVICE[id]) return SS_NOVICE[id].data[week]||SS_NOVICE[id].data[1];
+  const day=ssDay(id,week,true);
+  if(level==='expert') return day;
+  return day.map(ex=>ex.type==='superset'
+    ? Object.assign({},ex,{a:ssAdvancedLift(ex.a,week), b:ssAdvancedLift(ex.b,week)}) : ssAdvancedLift(ex,week));
+}
 /* SS-UPDATES END */
 function ssRevised(){ return !window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised('ss'); }
+function ssLevel(){ return window.MC_LEVEL ? MC_LEVEL.get('ss') : 'expert'; }
+Object.assign(PMC_SPLITS, SS_NOVICE);
 
 const PMC_SPLIT_META = {
   // rest + deloadWeeks are the block's own shape (5-on 2-off, week 6 is the
   // deload). tools/gen-schedules.js reads them from here, with the day data
   // above, to write mc-pm-data.js's `ss` schedule record.
   'cycle': { name:'The 6-Week Cycle', color:'#e11d48', workouts:['legs','chest','back_shoulders','arms_forearms','cardio_calves'],
-             rest:[6, 7], deloadWeeks:[6] },
+             rest:[6, 7], deloadWeeks:[6],
+             noviceRest:[2, 4, 6, 7] },   // three full-body days, a day off after each
 };
 
 // ══════════════════════════════════════════════════════════════
@@ -1106,7 +1159,7 @@ function getWeekData(workout, week){
 
   const wd = raw[week] || raw[1];
   const revised = ssRevised();
-  return { exercises: revised ? ssDay(workout.id, week, true) : getExercises(wd), warmup: revised || hasWarmup(wd) };
+  return { exercises: revised ? ssTrained(workout.id, week, ssLevel()) : getExercises(wd), warmup: revised || hasWarmup(wd) };
 }
 
 // ── APPLY THEME ───────────────────────────────────────────────────
@@ -1138,7 +1191,7 @@ function render(){
     document.getElementById('workoutEyebrow').textContent = `${_w.icon || '💪'} ${_w.split}`;
     document.getElementById('workoutEyebrow').style.color = _color;
     document.getElementById('workoutTitle').textContent   = _w.title;
-    document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}${ssRevised() ? '' : ' · Original'}`;
+    document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}${ssRevised() ? {novice:' · Novice',advanced:' · Advanced',expert:''}[ssLevel()] : ' · Original'}`;
     document.getElementById('workoutWeekBadge').style.background = _color+'22';
     document.getElementById('workoutWeekBadge').style.color = _color;
     document.getElementById('workoutWeekBadge').style.border = `1px solid ${_color}44`;
@@ -1226,7 +1279,7 @@ function render(){
 function renderNotFound(){
   // Fallback picker — list the cycle's day workouts.
   const meta = PMC_SPLIT_META['cycle'];
-  const workoutLinks = meta.workouts.map(wid => {
+  const workoutLinks = SS_DEF.order.map(wid => {
     const w = PMC_SPLITS[wid];
     if(!w) return '';
     const soon = !!w.comingSoon;
@@ -1350,8 +1403,8 @@ const SS_DAY_META = {};
 // week 1 is representative and reading all six would only add duplicates.
 function ssExerciseNames(){
   var out = [];
-  Object.keys(PMC_SPLITS).forEach(function (id) {
-    ssDay(id, 1, ssRevised()).forEach(function (ex) {
+  SS_DEF.order.forEach(function (id) {
+    (ssRevised() ? ssTrained(id, 1, ssLevel()) : ssDay(id, 1, false)).forEach(function (ex) {
       if (ex.type === 'superset') { if (ex.a) out.push(ex.a.name); if (ex.b) out.push(ex.b.name); }
       else if (ex.name) out.push(ex.name);
     });
@@ -1530,7 +1583,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
     ssTabs.showTab('list');
     document.getElementById('progTabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
-  whatsInside: [
+  whatsInside: ssLevel() === 'novice' ? [
+    { icon: 'chevron', title: 'Three full-body days, with a day off after each' },
+    { icon: 'bars', title: 'Two heavier lifts, then two supersets. Nothing to failure.' }
+  ] : [
     { icon: 'chevron', title: 'Heavy compound lifts every session' },
     { icon: 'bars', title: 'Supersets and AMRAP finishers push volume at the end, not the start.' }
   ],
@@ -1542,6 +1598,9 @@ MCProgramHero.mount(document.getElementById('programHero'), {
     else if (ssTabs) { ssTabs.showTab('list'); document.getElementById('progTabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 });
+// The level question comes before the workouts. It also shows on a workout, since
+// Home opens those directly; the label does not (see .mclv-row in the styles).
+if (window.MC_LEVEL) MC_LEVEL.mount('ss', document.getElementById('programHero'));
 </script>
 </body>
 </html>

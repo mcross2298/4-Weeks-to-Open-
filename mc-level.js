@@ -9,7 +9,8 @@
      MC_LEVEL.get('mc')                -> 'novice' | 'advanced' | 'expert'
      MC_LEVEL.mount('mc', afterEl)     the questions, or the label
 
-   Store: mc_program_level_v1 = { mc: 'novice' }, synced per program. The Mike
+   Store: mc_program_level_v1 = { mc: 'novice' }, synced per program. mc-pm-data.js
+   reads it to give Home a leveled program's own week (ss). The Mike
    Cross workout pages read it in mc-engine.js, which they load instead. */
 (function () {
   'use strict';
@@ -22,6 +23,14 @@
       novice: '3 days a week. 14 or 15 sets with machines, dumbbells and cables. Nothing to failure.',
       advanced: 'All five splits with one fewer set on each lift. Only the last failure set of a workout stays.',
       expert: 'The full program: high volume and failure finishers.'
+    },
+    ss: {
+      page: /^cat-strength\b/,
+      novice: '3 full-body days a week. 14 sets with machines, dumbbells and cables. Nothing to failure.',
+      advanced: 'All five days with one fewer set on each lift, and half the reps on the long finishers.',
+      expert: 'The full program: high volume and 50 to 100 rep finishers.',
+      // Novice is another week, so the days already ticked would not match it.
+      change: 'Moving to or from Novice starts the 6 weeks again. '
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.
@@ -51,6 +60,15 @@
     var json = JSON.stringify(all);
     if (window.MC_LOG && MC_LOG.writeStore) MC_LOG.writeStore(KEY, json);
     else try { localStorage.setItem(KEY, json); } catch (e) {}
+  }
+  function save(prog, level) {
+    var was = get(prog); set(prog, level);
+    var P = window.MC_PROGRAM_PROGRESS, D = window.MC_PM_DATA;
+    if (PROGRAMS[prog].change && (was === 'novice') !== (level === 'novice') && P && D && read('mc_program_progress_v1')[prog])
+      P.restart(prog, P.defFromSchedule(D.program(prog).schedule));
+    // The workout in the address belongs to the level just left.
+    if (PROGRAMS[prog].change && location.search) location.replace(location.pathname);
+    else location.reload();
   }
 
   var CSS =
@@ -87,19 +105,18 @@
     function pick(best) {
       var on = best || get(prog);
       paint('<h2>' + (best ? 'We suggest ' + NAME[best] : 'Choose your level') + '</h2><p>' +
-        (best ? 'Tap a level to start. ' : 'The sets you logged stay as they are. ') +
+        (best ? 'Tap a level to start. ' : 'The sets you logged stay as they are. ' + (PROGRAMS[prog].change || '')) +
         'Talk to a doctor first if you have a health condition, are pregnant, or are coming back from an injury or surgery.</p>' +
         ORDER.map(function (l) {
           return '<button type="button" class="mclv-b" data-set="' + l + '" aria-pressed="' + (l === on) + '">' + NAME[l] + '<span>' + PROGRAMS[prog][l] + '</span></button>';
         }).join('') +
         (best ? '' : '<button type="button" class="mclv-t" data-lv="ask">Help me choose</button><button type="button" class="mclv-t" data-lv="label">Cancel</button>'), false, true);
     }
-    function save(level) { set(prog, level); location.reload(); }
 
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       var lv = b.getAttribute('data-lv'), a = b.getAttribute('data-ans'), s = b.getAttribute('data-set');
-      if (s) return save(s);
+      if (s) return save(prog, s);
       if (a !== null) { answers.push(+a); return answers.length < ASK.length ? ask(true) : pick(ORDER[Math.min.apply(null, answers)]); }
       if (lv === 'skip') { if (!chosen(prog)) set(prog, 'expert'); label(true); }
       if (lv === 'pick') pick();

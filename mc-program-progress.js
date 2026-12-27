@@ -78,7 +78,13 @@
   function normalize(rec, def) {
     def = def || {};
     rec = rec || {};
-    var order = rec.order && rec.order.length ? rec.order : (def.order || []);
+    // A stored day the program no longer has (another level's week, a renamed
+    // day) would open nothing, so that order is dropped for the program's own.
+    var known = (def.phases || []).reduce(function (a, ph) { return a.concat(ph.order || []); }, def.order || []);
+    var mine = function (o) { return !!(o && o.length) && (!known.length || o.every(function (id) { return known.indexOf(id) >= 0; })); };
+    var order = mine(rec.order) ? rec.order : (def.order || []);
+    var weekOrder = {};
+    for (var wk in (rec.weekOrder || {})) if (mine(rec.weekOrder[wk])) weekOrder[wk] = rec.weekOrder[wk];
     // The program says how many rest days a week has; the athlete says which
     // days they are (weekRest). A stored pattern of another length, which the
     // old free switches allowed, dropped a workout or left a day with none.
@@ -124,7 +130,7 @@
       deloadWeeks: (def.deloadWeeks || []).slice().filter(function (w) {
         return w >= 1 && w <= intOr(rec.weeks, intOr(def.weeks, 1));
       }),
-      weekOrder: rec.weekOrder || {},
+      weekOrder: weekOrder,
       weekRest: rec.weekRest || {},
       completed: rec.completed || {},
       cursor: rec.cursor != null ? intOr(rec.cursor, null) : null,
