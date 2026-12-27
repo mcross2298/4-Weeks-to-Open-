@@ -59,6 +59,9 @@ function title(prog, d) {
   return d.day;
 }
 
+module.exports = { LIFTS, CORE };   // test-other-titles.js reads the other pages with the same list
+const main = require.main === module;
+
 let failed = 0, lifts = 0, days = 0;
 function fail(s) { failed++; console.log('  FAIL ' + s); }
 function hold(prog, version, list) {
@@ -85,9 +88,9 @@ function hold(prog, version, list) {
     }));
   });
 }
-(process.argv[2] ? [process.argv[2]] : PROGRAMS).forEach((prog) => {
+(!main ? [] : process.argv[2] ? [process.argv[2]] : PROGRAMS).forEach((prog) => {
   LEVELS[prog].forEach((level) => hold(prog, level, load(prog, level)));
   if (prog !== 'btl') hold(prog, 'original', loadOriginal(prog));   // Built to Last has one version
 });
 if (failed) { console.log('\n' + failed + ' lift(s) on the wrong day'); process.exit(1); }
-console.log('Day muscles: ' + lifts + ' lifts on ' + days + ' named days, each on a day that names it, and every muscle named is trained');
+if (main) console.log('Day muscles: ' + lifts + ' lifts on ' + days + ' named days, each on a day that names it, and every muscle named is trained');

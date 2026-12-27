@@ -174,3 +174,38 @@ lifts, and their history follows them. The ** the guide explains stays where a n
 tab title said 4 weeks; week 8's days said "heavy" and "light" when they hold one test and no
 light lift; and week 8's test said 5-8 reps while its text says as many good reps as you can,
 so it now says 5+. Every other name, day, set, note and guide line matched.
+
+## Phase 6: the other pages, twin workouts and menu labels
+
+Approved by the owner 2026-12-27, from a report on every workout page. A browser opened all
+1,016 flagship screens, at every level: each showed the lifts, title and count its data holds.
+
+**The 33 pages outside the flagships.** They have one version, so these change for everyone.
+Where a day does extra work, the title now says so; the lift stays.
+
+| Page | Was | Now |
+|---|---|---|
+| Bro split, day 6 | "& Abs", no ab lift | Shoulders & Calves |
+| Shoulders / biceps / forearms pump, W2 | "Forearms", none direct | Shoulders/Biceps, as W3 is named |
+| Legacy prep, day 6 | Hamstrings & Quads | Hamstrings & Calves |
+| Eleven days with abs or wrist work left out | not in the title | named in the title |
+| Split 3 leg pump | calves left out | Quads/Hams/Glutes/Calves |
+| Three shoulder days with a cable or bench row | a back lift | Cable Rear Delt Fly, Face Pulls, Incline Supported Barbell Face Pulls |
+| Back & traps, Reverse Pyramid | pull-ups under Traps | under Back |
+| Shoulders & light back, High Rep | supermans under Shoulders | under Back |
+| Chest / shoulders / triceps pump, W2 and W8 | one lift listed twice | Flat Bench Cable Fly, Flat Dumbbell Press |
+
+Kept: hammer and reverse curls on a "Legs & Forearms" day (both train the forearm), and the
+curls on the strength program's Power / Posterior day.
+
+**Twin workouts (Revised only).** Eight pairs matched, sets and all. Splits 2, 3 and 6 of
+Kitchen Sink now have their own leg lifts at the same stations with the same sets, and Mike
+Cross Split 3's Back week 2 rows a barbell, as its other weeks do. Every main lift in
+Kitchen Sink is unchanged. `ownLegDay()` in `ks-revision.js` holds them.
+
+**Menu labels.** Strength & Supersets Legs, two Project Muscle Confusion leg days and one Mike
+Cross subtitle named a muscle some weeks skip. Five leg days that train calves every
+week now say so. A muscle trained only in some weeks is not a label. Mike Cross Split 4's Chest & Triceps had
+one triceps lift in weeks 2-4; its last chest fly is now Rope Pushdowns, Revised only.
+
+`tools/test-other-titles.js` and `tools/test-menu-tags.js` hold all of this in CI.

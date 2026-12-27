@@ -339,7 +339,7 @@ const MC_SPLITS = {
   3:[{type:'single',num:1,name:'Barbell Squat',sets:'4x10',b:['tb-midset'],note:'Heavy · full depth'},{type:'single',num:2,name:'Pull-Ups',sets:'3xfailure',b:['tb-amrap'],note:'Failure · full hang'},{type:'single',num:3,name:'Hack Squat (low foot placement)',sets:'4x10',b:['tb-midset'],note:'Quad emphasis'},{type:'ss',num:4,a:{name:'Seated Cable Row',sets:'4x12',b:['tb-midset'],note:'Elbows tight · 2 sec pause'},b:{name:'DB Romanian Deadlifts',sets:'4x12',b:['tb-midset'],note:'DBs pre-staged at cable station · feel the hamstring stretch'}},{type:'single',num:5,name:'DB Walking Lunges',sets:'4x12 each leg',b:['tb-midset'],note:'Continuous · torso upright · required'}],
   4:[{type:'single',num:1,name:'Barbell Squat',sets:'4x10',b:['tb-midset'],note:'3 sec negative'},{type:'single',num:2,name:'Pull-Ups',sets:'3xfailure',b:['tb-amrap'],note:'3 sec negative · bilateral'},{type:'single',num:3,name:'Hack Squat (low foot placement)',sets:'4x10',b:['tb-midset'],note:'Heavy · full depth'},{type:'ss',num:4,a:{name:'Seated Cable Row',sets:'4x12',b:['tb-midset'],note:'Elbows tight'},b:{name:'DB Romanian Deadlifts',sets:'5x12',b:['tb-highset'],note:'DBs pre-staged at cable station · bilateral'}},{type:'single',num:5,name:'DB Walking Lunges',sets:'3xfailure',b:['tb-amrap'],note:'Walk to technical failure · required'}]
 },
-    summary: { subtitle: "Quads · Posterior Chain · Lats · Traps" },
+    summary: { subtitle: "Quads · Posterior Chain · Lats · Mid Back" },
     nextWorkout: null
   },
   "s3-legs": {
@@ -362,7 +362,7 @@ const MC_SPLITS = {
   3:[{type:'single',num:1,name:'Barbell Squat',sets:'4x10',b:['tb-midset'],note:'3 sec negative · on descent · both legs'},{type:'single',num:2,name:'Leg Press (feet together)',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · full ROM'},{type:'single',num:3,name:'Quad Extensions',sets:'4x12',b:['tb-midset'],note:'2 sec pause at top'},{type:'ss',num:4,a:{name:'Smith Machine Hip Thrust',sets:'4x15',b:['tb-highrep'],note:'Heavy · bilateral'},b:{name:'DB Romanian Deadlifts',sets:'4x12',b:['tb-midset'],note:'DBs pre-staged near Smith Machine · bilateral · hip hinge · feel the stretch'}},{type:'single',num:5,name:'DB Walking Lunges',sets:'4x15',b:['tb-highrep'],note:'Continuous · drive through front heel · required'}],
   4:[{type:'single',num:1,name:'Barbell Squat',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · 3 sec negative · both legs'},{type:'single',num:2,name:'Leg Press (feet together)',sets:'4x10',b:['tb-midset'],note:'Heavy · slow controlled descent'},{type:'single',num:3,name:'Quad Extensions',sets:'5x12',b:['tb-highset'],note:'High sets · squeeze at top'},{type:'ss',num:4,a:{name:'Smith Machine Hip Thrust',sets:'4x15',b:['tb-highrep'],note:'Full extension · pause'},b:{name:'DB Romanian Deadlifts',sets:'4x12',b:['tb-midset'],note:'DBs pre-staged near Smith Machine · bilateral · feel the hamstring stretch'}},{type:'single',num:5,name:'DB Walking Lunges',sets:'3xfailure',b:['tb-amrap'],note:'Walk to technical failure · required'}]
 },
-    summary: { subtitle: "Quads · Hamstrings · Posterior Chain" },
+    summary: { subtitle: "Quads · Hamstrings · Posterior Chain · Calves" },
     nextWorkout: { href: "mc-s3-chest.html", label: "Up Next in this Split", dotColor: "#34d399", name: "Chest" }
   },
   "s3-shoulders-tris": {
@@ -642,7 +642,15 @@ const MC_SPLIT_UPDATES = (function () {
       3: {add:[CURL_ADD]},
       4: {add:[CURL_ADD]},
     },
+    // Diamond push-ups were the only triceps lift from week 2 on.
+    "s4-chest-tris": {
+      2: {swap:{'5':{name:'Rope Pushdowns',sets:'4x15',b:['tb-highrep'],note:'Spread the rope at the bottom'}}},
+      3: {swap:{'5':{name:'Rope Pushdowns',sets:'5x12',b:['tb-highset'],note:'High sets · spread the rope at the bottom'}}},
+      4: {swap:{'5':{name:'Rope Pushdowns',sets:'4x15',b:['tb-highrep'],note:'Spread the rope and squeeze'}}},
+    },
+    // Week 2 was Split 1's week 2, lift for lift.
     "s3-back": {
+      2: {swap:{'3':{name:'Barbell Row',sets:'5x5',b:['tb-lowrep'],note:'Heavy · hip hinge'}, '4A':{name:'Reverse Grip Pulldowns',sets:'4x12',b:['tb-midset'],note:'Underhand grip · squeeze at bottom'}, '4B':{name:'Straight Arm Lat Pulldowns',sets:'4x10',b:['tb-midset'],note:'Same cable station · feel the lat stretch'}}},
       3: {swap:{'4A':{name:'Single-Arm Standing Cable Row',sets:'4x15 each',b:['tb-highrep'],note:'Same column as the straight-arm pulldown'}}},
       4: {swap:{'4A':{name:'Single-Arm Standing Cable Row',sets:'4x12 each',b:['tb-midset'],note:'Same column as the straight-arm pulldown'}}},
     },

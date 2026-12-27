@@ -76,7 +76,7 @@
             "tags": [
               "Quads",
               "Hamstrings",
-              "Calves"
+              "Glutes"
             ],
             "ex": 8,
             "sets": 30,
@@ -409,7 +409,7 @@
                 "tags": [
                   "Quads",
                   "Hamstrings",
-                  "Calves"
+                  "Glutes"
                 ],
                 "ex": 8,
                 "sets": 23,

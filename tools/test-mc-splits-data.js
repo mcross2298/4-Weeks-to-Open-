@@ -110,7 +110,7 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
     check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' 5x5 rests 2 minutes', !five || e.rest === '120 sec', e.rest);
   });
 }));
-check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 35,
+check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 39,
   Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0));
 // ---- ironclad-roadmap.md ------------------------------------------------------
 // Fixes, so in both versions: no week of a split goes without direct rear delts,
