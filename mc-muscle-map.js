@@ -28,15 +28,20 @@
   //
   //   `\bfly\b|flye` missed the plural. "Cable Flies" came back "other", and
   //   "Flies" is how this app's own programs spell it.
+  //
+  //   `incline`, `press` and the fly words in CHEST caught lifts that are not
+  //   chest work: every incline curl, every reverse fly and reverse pec deck,
+  //   push presses. A BENCH ANGLE or a machine is not the muscle
+  //   (cross-program check XP-01).
   var GROUPS = [
     { id: 'calves',    label: 'Calves',    icon: '🦶', re: /calf|calves/i },
-    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull/i },
-    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad/i },
-    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|\bdip\b/i },
+    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull|push press|\bohp\b|pike push|front raise|seated (?:db|dumbbell|barbell|bb) press|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec deck)/i },
+    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad|adductor|abductor/i },
+    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|cross.?chest extension|\bdips?\b/i },
     { id: 'back',      label: 'Back',      icon: '🪝', re: /back|\brows?\b|pull-?up|pull-?down|\bchins?\b|\blat\b|shrug|\btrap/i },
-    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press/i },
+    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /^(?!.*curl).*(?:bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press|cross.?over)/i },
     { id: 'core',      label: 'Core',      icon: '🔥', re: /\babs?\b|core|crunch|plank|knee raise|sit-?up|leg raise|hollow|russian twist|woodchop/i },
-    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /bicep|curl|preacher|hammer/i },
+    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /^(?!.*(?:wrist|forearm)).*(?:bicep|curl|preacher|hammer)/i },
     { id: 'forearms',  label: 'Forearms',  icon: '🤝', re: /forearm|wrist|grip strength|gripper|farmer|\bwrist roller\b/i }
   ];
 

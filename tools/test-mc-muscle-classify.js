@@ -130,6 +130,18 @@ ok('an overhead barbell press is shoulders, not chest',
   ok('a wrist/forearm curl is forearms: ' + n, group(n) === 'forearms', 'got ' + group(n));
 });
 
+// `incline`, `press` and the fly words filed curls, rear delts and overhead
+// presses under chest, so Stats over-counted it (cross-program check XP-01).
+[['Incline DB Curl', 'biceps'], ['Alternating Incline DB Curl', 'biceps'], ['DB Incline Bicep Curl', 'biceps'],
+ ['Reverse Pec Deck Flies', 'shoulders'], ['Reverse DB Flies', 'shoulders'], ['Reverse Cable Fly', 'shoulders'], ['DB Reverse Fly', 'shoulders'],
+ ['Barbell Push Press', 'shoulders'], ['Seated DB Press', 'shoulders'], ['Smith Machine OHP', 'shoulders'],
+ ['Barbell Wrist Curl', 'forearms'], ['Bodyweight Dips', 'triceps'], ['Hip Adductor Machine', 'legs'],
+ // and what must not move
+ ['Reverse Grip Bench Press', 'chest'], ['Incline DB Press', 'chest'], ['Pec Deck Fly', 'chest'], ['Incline Cable Fly', 'chest'],
+ ['Seated Leg Curl', 'legs'], ['Cable Crossover (Mid)', 'chest'], ['Machine Chest Press', 'chest']].forEach(function (c) {
+  ok('XP-01 "' + c[0] + '" is ' + c[1], group(c[0]) === c[1], 'got ' + group(c[0]));
+});
+
 /* ---- the catalog is authoritative --------------------------------------- */
 
 // A name with no keyword in it at all: no regex can ever resolve this, and the

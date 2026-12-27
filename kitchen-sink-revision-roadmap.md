@@ -33,7 +33,7 @@ The six splits exactly as they were, errors included, are kept at
 | CI-KS-010, found on recheck | Seven workouts repeated a lift outside a cluster or drop set. One of the two is now a close match |
 | found for the mockup | Splits 5 and 6 week 2: a box step-up on the leg press platform becomes Leg Press Calf Raise |
 | CI-KS-014 | 47 tri-sets said "2-3 min" and counted 180 s; all 113 are 2 min |
-| CI-KS-015 | Session totals on the six pages: 85–90 min, about 35 sets, 340–400 reps before drops and finishers |
+| CI-KS-015 | Session totals on the six pages: about 75 min by the shared estimate (first published as 85–90; `cross-program-roadmap.md` XP-05), about 35 sets, 340–400 reps before drops and finishers |
 
 ## Updates, in Revised only
 
