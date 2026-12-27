@@ -76,7 +76,6 @@ const PAGES = [
   'mc-s1-back.html',
   // pmc-s* split-index + day-detail families
   'pmc-split1.html',
-  'pmc-back.html',
   // Daily-pump family
   'chest-tri-pump.html',
   // Conditioning workout family

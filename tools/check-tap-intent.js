@@ -61,7 +61,7 @@ if (!baseUrl) { console.error('usage: node tools/check-tap-intent.js <baseUrl>')
 
 // One page per tap-to-check handler family.
 const FAMILIES = [
-  { page: 'pmc-back.html?day=1',       family: 'mc-pmc-engine.js' },
+  { page: 'pmc-workout.html#split1_back-w1', family: 'inline PMC handler' },
   { page: 'mc-s1-back.html?day=1',     family: 'mc-engine.js' },
   { page: 'mc-s1-bis-tris.html?day=1', family: 'mc-group-split.js' },
   { page: 'chest-tri-pump.html?day=1', family: 'inline pump page handler' },
@@ -176,7 +176,7 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
   // the header closes. Taps are 500ms apart: mc-sheet.js swallows a second
   // touch on a different control inside 450ms (GHOST, below).
   console.log('CLOSE — a tap on an open card\'s header, or Hide, folds it to its strip');
-  for (const page of ['mm-p1.html?day=1', 'pmc-back.html?day=1', '2on-1off.html?day=1']) {
+  for (const page of ['mm-p1.html?day=1', 'pmc-workout.html#split1_back-w1', '2on-1off.html?day=1']) {
     const { ctx, p } = await open(page);
     const U = '.ex-card:not(.ss-ex),.ex-item';
     const state = () => p.evaluate(U => {

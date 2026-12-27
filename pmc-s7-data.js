@@ -65,7 +65,10 @@
       label: 'Week 4 — Rep ranges flipped. <span>Replace 2 exercises per lift using the Exercise Library.</span>' }
   ];
 
-  var ROUNDS = 5;
+  // Three rounds; five only for the owner training the program as first written
+  // (project-muscle-confusion-revision-roadmap.md).
+  var V = window.MC_PROGRAM_VERSION;
+  var ROUNDS = V && !V.isRevised('pmc') ? 5 : 3;
   var REST_NOTE = 'Rest: 90–120 sec after completing all {n} exercises. Zero rest between exercises.';
 
   function flip(reps) { return reps === '8–10' ? '12–15' : (reps === '12–15' ? '8–10' : reps); }

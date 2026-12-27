@@ -45,7 +45,7 @@ body{background:#0a0a0a;min-height:100vh;color:#fff;padding-bottom:60px;}
 .ratio-desc{font-size:11px;color:#a8a297;line-height:1.5;}
 .lift-types{display:flex;flex-direction:column;gap:8px;}
 .lift-row{display:flex;align-items:flex-start;gap:10px;background:#130826;border:1px solid rgba(139,92,246,0.18);border-radius:10px;padding:12px 14px;}
-.lift-badge{background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.35);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:900;color:#c084fc;white-space:nowrap;letter-spacing:0.06em;flex-shrink:0;margin-top:1px;}
+.lift-badge{background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.35);border-radius:6px;padding:3px 8px;font-size:13px;font-weight:900;color:#c084fc;white-space:nowrap;letter-spacing:0.06em;flex-shrink:0;margin-top:1px;}
 .lift-detail{font-size:12px;color:#a8a297;line-height:1.5;}
 .lift-detail strong{color:#ede7d9;}
 .exec-steps{display:flex;flex-direction:column;gap:6px;}
@@ -107,9 +107,9 @@ html[data-theme="light"] .duration-label{color:#6b6459;}
   <div class="hero-inner">
     <div class="hero-label">📋 Program Guide</div>
     <h1 class="hero-title">Project <span>Muscle</span> Confusion</h1>
-    <p class="hero-sub">A 2-week rotating split combining every training style — tempo, pyramids, drop sets, AMRAP, and superset chaos.</p>
+    <p class="hero-sub">Chaos with an anchor. One heavy lift per workout stays the same for 4 weeks so you can beat it. Everything around it keeps changing.</p>
     <div class="hero-pills">
-      <span class="pill">2-WEEK SPLIT</span>
+      <span class="pill">4 WEEKS PER SPLIT</span>
       <span class="pill">OPTION 5 — FULL CHAOS</span>
       <span class="pill">5 WORKOUTS/WEEK</span>
     </div>
@@ -118,12 +118,26 @@ html[data-theme="light"] .duration-label{color:#6b6459;}
 
 <div class="max-w">
   <div class="duration-banner">
-    <div class="duration-num">2</div>
-    <div class="duration-label">Weeks Per Split · Then Repeat or Advance</div>
+    <div class="duration-num">4</div>
+    <div class="duration-label">Weeks Per Split · Then Move to the Next</div>
   </div>
 
   <div class="section">
-    <div class="card"><div class="card-head">💡 Tip</div><div class="card-body">Tap the "FLAGSHIP" badge at the top of the program page to jump straight back into your last in-progress workout — no need to scroll through the split list.</div></div>
+    <div class="card"><div class="card-head">💡 Tip</div><div class="card-body">Tap "Resume last workout" at the top of the program page to jump straight back into it — no need to scroll through the split list.</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Your Anchor Lift</div>
+    <div class="highlight-card">
+      <div class="card-head"><span class="card-icon">⚓</span>One lift to beat</div>
+      <div class="card-body">Every workout has one anchor: the same heavy lift, in the same split, all 4 weeks. It is a 5-set pyramid. Add weight each set and each week. The card shows the best set you logged in an earlier week.</div>
+    </div>
+    <div class="lift-types">
+      <div class="lift-row"><span class="lift-badge">WEEK 1</span><div class="lift-detail"><strong>10, 8, 8, 6, 6</strong> · arms 12, 10, 10, 8, 8</div></div>
+      <div class="lift-row"><span class="lift-badge">WEEK 2</span><div class="lift-detail"><strong>8, 8, 6, 6, 5</strong> · arms 10, 10, 8, 8, 6</div></div>
+      <div class="lift-row"><span class="lift-badge">WEEK 3</span><div class="lift-detail"><strong>8, 6, 5, 5, 4</strong> · arms 10, 8, 8, 6, 6</div></div>
+      <div class="lift-row"><span class="lift-badge">WEEK 4</span><div class="lift-detail"><strong>6, 5, 4, 3, 3</strong> · arms 8, 8, 6, 6, 6</div></div>
+    </div>
   </div>
 
   <div class="section">
@@ -204,12 +218,12 @@ html[data-theme="light"] .duration-label{color:#6b6459;}
     <div class="section-title">How Each Workout Day Is Executed</div>
     <div class="highlight-card">
       <div class="card-head"><span class="card-icon">⚡</span>Option 5 — Daily Execution Pattern</div>
-      <div class="card-body">Every workout follows this structure — one of each lift type per session:</div>
+      <div class="card-body">Every workout follows this structure — an anchor lift with a mix of the other styles around it:</div>
     </div>
     <div class="exec-steps">
-      <div class="exec-step"><div class="step-num">1</div><div class="step-text">Superset — two exercises back to back, no rest</div></div>
+      <div class="exec-step"><div class="step-num">1</div><div class="step-text">Superset — two exercises back to back, 10 seconds between</div></div>
       <div class="exec-step"><div class="step-num">2</div><div class="step-text">Pyramid Lift — with drop set finishing (e.g. 12, 10, 8, 8 drop 12)</div></div>
-      <div class="exec-step"><div class="step-num">3</div><div class="step-text">Low Rep Lift — heavy, 4–6 reps per set</div></div>
+      <div class="exec-step"><div class="step-num">3</div><div class="step-text">Anchor Lift — your heavy pyramid, the same lift all 4 weeks</div></div>
       <div class="exec-step"><div class="step-num">4</div><div class="step-text">Tempo / Ratio Lift — 4 sec negatives or 2 sec pauses</div></div>
       <div class="exec-step"><div class="step-num">5</div><div class="step-text">High Reps / High Sets — 5×20 or 6×15 pump finisher</div></div>
     </div>
@@ -223,15 +237,31 @@ html[data-theme="light"] .duration-label{color:#6b6459;}
     </div>
     <div class="card">
       <div class="card-head"><span class="card-icon">🚶</span>Optional Walking Lunges</div>
-      <div class="card-body">Leg days include an optional 100–200 walking lunges as a finisher. Highly recommended for glute/quad development.</div>
+      <div class="card-body">Leg days end with an optional 100–200 walking lunges. Bodyweight only. Skip them on any day you need to.</div>
     </div>
     <div class="card">
       <div class="card-head"><span class="card-icon">🔄</span>Week 1 vs Week 2</div>
-      <div class="card-body">Each muscle group has a Week 1 and Week 2 variation. Week 2 increases intensity — heavier drops, longer negatives, or reverse exercise order.</div>
+      <div class="card-body">The anchor lift stays. Most lifts around it change in Week 2, or keep their place and change style.</div>
     </div>
     <div class="card">
       <div class="card-head"><span class="card-icon">🔀</span>Weeks 3 &amp; 4 — the rotation</div>
-      <div class="card-body">Week 3 re-runs Week 1 and Week 4 re-runs Week 2, with the <strong>same exercises at the same stations</strong> and the same number of working sets — only the lift type moves on one step: low rep → tempo → AMRAP → pyramid → 20–30 reps → 12–15 reps → back to low rep. A drop set stays a drop set; the scheme underneath it is what rotates. Supersets stay supersets. Look for the 🔀 tag on a card to see what it was and what it became.</div>
+      <div class="card-body">Week 3 re-runs Week 1 and Week 4 re-runs Week 2, with the <strong>same exercises at the same stations</strong> and the same number of working sets — only the lift type moves on one step: low rep → tempo → AMRAP → pyramid → 20–30 reps → 12–15 reps → back to low rep. Big barbell and Smith lifts skip AMRAP and 20–30 reps. Small lifts like curls and raises never go below 8 reps. 21s, 15s, 20-second-rest lifts and sets to failure keep their own style. Look for the 🔀 tag on a card to see what it was and what it became.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-icon">🎲</span>The Chaos card</div>
+      <div class="card-body">Tap <strong>Shuffle</strong> at the top of a workout to deal its styles again to the lifts around your anchor. It lasts for today only, and <strong>Put it back</strong> undoes it. The same safety rules hold, and your anchor never moves.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-icon">⏱️</span>Rest</div>
+      <div class="card-body">2 minutes on the anchor. 75 seconds on other lifts. In a superset, 10 seconds between the two lifts, then 90 seconds after the pair.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-icon">🔥</span>Warm-up</div>
+      <div class="card-body">5 easy minutes, then 2 or 3 lighter sets of your anchor lift.</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-icon">⚡</span>Split 7: giant sets</div>
+      <div class="card-body">Five body parts, 3 rounds each. Do every exercise in the list with no rest between them, then rest 90 to 120 seconds.</div>
     </div>
   </div>
 

@@ -170,6 +170,7 @@ node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes
 node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
 node tools/test-hv-data.js            # High-Volume: the approved fixes hold in both versions; updates in Revised only; no workout over 90 minutes (high-volume-revision-roadmap.md)
 node tools/test-mm-data.js            # The Modality Matrix: the approved fixes hold in both versions; phase reps and rests in Revised only; the grid; no workout over 90 minutes (modality-matrix-revision-roadmap.md)
+node tools/test-pmc-data.js           # Project Muscle Confusion: the approved fixes hold in both versions; anchors, safe rotation, superset swaps and the Chaos card in Revised only (project-muscle-confusion-revision-roadmap.md)
 node tools/check-program-data.js       # note-field + day-type vocabulary, fleet-wide
 node tools/check-one-timer.js          # no orphan/duplicate/missing rest-timer implementation
 node tools/check-single-impl.js        # declared shared functions exist exactly once tree-wide
@@ -574,6 +575,7 @@ copied below word for word, not summarized.
 | Kitchen Sink revision | [`kitchen-sink-revision-roadmap.md`](kitchen-sink-revision-roadmap.md) |
 | High-Volume revision | [`high-volume-revision-roadmap.md`](high-volume-revision-roadmap.md) |
 | Modality Matrix revision | [`modality-matrix-revision-roadmap.md`](modality-matrix-revision-roadmap.md) |
+| Project Muscle Confusion revision | [`project-muscle-confusion-revision-roadmap.md`](project-muscle-confusion-revision-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)

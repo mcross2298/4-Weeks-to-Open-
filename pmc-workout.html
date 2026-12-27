@@ -39,6 +39,12 @@ html[data-theme="light"] .header{background:linear-gradient(135deg,rgba(192,132,
 .picker-arrow{font-size:var(--fs-lg);font-weight:800;}
 html[data-theme="light"] .picker-header{background:linear-gradient(135deg,rgba(168,85,247,0.14),#faf7f0);}
 html[data-theme="light"] .picker-title,html[data-theme="light"] .picker-name{color:#1c1a17;}
+/* The workout's neon accent is a dark-mode colour: as text on the cream ground
+   it measured about 1.5:1. Inline styles set it, hence !important. */
+html[data-theme="light"] .eyebrow,html[data-theme="light"] .week-badge,html[data-theme="light"] .wtab.active,
+html[data-theme="light"] .tap-hint,html[data-theme="light"] .wu-text,html[data-theme="light"] .wu-sub{color:#1c1a17 !important}
+html[data-theme="light"] .ex-note{color:#5a5348 !important}
+.wu-sub{font-size:13px !important}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-card-actions.css"/>
@@ -51,12 +57,14 @@ html[data-theme="light"] .picker-title,html[data-theme="light"] .picker-name{col
 <div class="prog-bar-wrap"><div class="prog-bar-fill" id="progFill"></div></div>
 <div id="app"></div>
 
+<script src="mc-program-version.js"></script>
 <script src="pmc-s7-data.js"></script>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
 <script src="mc-reps.js"></script>
 <script src="mc-pm-data.js"></script>
 <script src="pmc-data.js"></script>
+<script src="pmc-revision.js"></script>
 <script>
 buildTimerFloat();
 
@@ -88,6 +96,7 @@ function renderSingle(ex, wk){
     <div class="a-head"><div class="ex-name a-name">${ex.name}</div></div>${ex.note?`<button type="button" class="a-info" aria-expanded="false" aria-label="Show coaching note">ⓘ</button>`:''}<div class="a-hdr-meta">${bh.trim()?`<div class="a-badges">${bh}</div>`:''}<div class="a-reps">${aReps(ex.sets)}</div></div></div>
     <div class="a-strip"><div class="a-cell"><span class="k">Sets</span><span class="v"><span data-field="sets">${ex.sets}</span></span></div>
     <div class="a-cell"><span class="k">Rest</span><span class="v">${rest}</span></div></div>
+    ${MC_PMC_REVISION.anchorLine(ex,wk)}
     <div class="a-timerbar">${makeRestTimer(rest,ex.name)}</div>
     ${ex.note?`<div class="a-notes">📝 ${ex.note}</div>`:''}
     </div></div>`;
@@ -98,7 +107,7 @@ function renderSS(ex, wk){
   const leg=(side,who,idv,ckv)=>{
     const tempo=who.tempo?`<div class="ex-note a-ss-tempo">⏱ ${who.tempo}</div>`:'';
     const note=who.note?`<div class="ex-note">${who.note}</div>`:'';
-    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer('120 sec',who.name)}</div>`:'';
+    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer(ex.rest||'120 sec',who.name)}</div>`:'';
     const bh=badges(who.badges);
     return `<div class="ss-ex ${ckv}" data-id="${idv}" data-type="ssex">
       <div class="ss-num">${side}</div><div class="ss-content">
@@ -106,7 +115,7 @@ function renderSS(ex, wk){
       <div class="a-ss-reps">${aReps(who.sets)}</div>
       <span class="ex-sets a-ss-sets-hidden">${who.sets}</span>
       ${bh?`<div class="a-badges">${bh}</div>`:''}
-      ${tempo}${note}${rest}</div></div>`;
+      ${tempo}${note}${MC_PMC_REVISION.anchorLine(who,wk)}${rest}</div></div>`;
   };
   return `<div class="ss-card a-ss">
     <div class="ss-header"><span class="ss-label">⚡ Superset #${ex.num}</span></div>
@@ -161,7 +170,7 @@ function toggleRound(btn, rid){
 function confusionBanner(wk){
   // Which weeks are rotated is data (MC_PMC_DATA.weeks), not `wk<=2`.
   if(!MC_PMC_DATA.isRotatedWeek(wk)) return '';
-  return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · your muscles won't see it coming</span></div>`;
+  return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · ${MC_PMC_REVISION.revised?'your anchor lift stays put':'your muscles won\'t see it coming'}</span></div>`;
 }
 
 
@@ -202,7 +211,7 @@ function render(){
     const blocks = (workout.s7 && window.PMC_S7) ? PMC_S7.blocksForWeek(activeWeek) : workout.data;
     // Core and Abs are plain lists of lifts, each with its own sets to log.
     const flat = Array.isArray(blocks) && !blocks.some(b=>b && Array.isArray(b.exercises));
-    contentHtml = flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid);
+    contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + (flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid));
     const nRounds = (Array.isArray(blocks) && blocks[0] && Array.isArray(blocks[0].exercises)) ? (blocks[0].rounds || 5) : 3;
     const blockWeekTabs = workout.s7 ? `<div class="week-tabs" style="border-bottom:1px solid ${workout.color}1a;"><div class="wtabs">${tabs}</div></div>` : '';
     document.getElementById('app').innerHTML = `
@@ -211,7 +220,7 @@ function render(){
         <div class="header-inner">
           <div class="eyebrow">${workout.icon} PMC · ${workout.split}</div>
           <div class="title">${workout.title}</div>
-          <span class="week-badge">Week ${activeWeek} · complete ${nRounds} rounds per lift</span>
+          <span class="week-badge">Week ${activeWeek} · complete ${nRounds} rounds per body part</span>
         </div>
       </div>
       ${blockWeekTabs}
@@ -231,7 +240,7 @@ function render(){
         <div class="wu-sub" style="color:${workout.color}cc">max reps · full hang · no kipping</div></div>
       </div>` : '';
 
-    contentHtml = warmupHtml + confusionBanner(activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
+    contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + warmupHtml + confusionBanner(activeWeek) + MC_PMC_REVISION.chaosCard(currentWorkoutId,activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
 
     document.getElementById('app').innerHTML = `
       <div class="header">

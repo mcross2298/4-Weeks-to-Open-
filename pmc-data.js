@@ -33,7 +33,7 @@
 
   const PMC_SPLITS = {
     'split1_legs': {
-      id: 'split1_legs', file: 'pmc-legs-quad.html', split: 'Split 1',
+      id: 'split1_legs', split: 'Split 1',
       title: 'Leg Day — Quad Focus', icon: '🦵', color: '#4ade80', bg: '#052e16',
       backUrl: 'pmc-split1.html', type: 'standard',
       data: {
@@ -45,7 +45,7 @@
       {type:'single',num:3,name:'Quad Extensions',sets:'12,10,8,8 drop 15',badges:['tb-pyramid','tb-drop'],note:'Pyramid up in weight · drop set on final set'},
       {type:'single',num:4,name:'Smith Machine Split Squats',sets:'4×10',badges:['tb-tempo'],note:'4 sec negative on descent · 4:0:1:0'},
       {type:'single',num:5,name:'Leg Press (feet shoulder width)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · moderate weight · full ROM · not a compound primary'},
-      {type:'single',num:6,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20+ reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:6,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:7,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-optional'],note:'⭐ Optional finisher'},
     ],
     2:[
@@ -56,14 +56,14 @@
       {type:'single',num:3,name:'Cannonball Hack Squat or Leg Press (feet touching, heels elevated)**',sets:'4×6',badges:['tb-lowrep'],note:'Low rep · heavy · feet touching · heels elevated'},
       {type:'single',num:4,name:'Seated Leg Extension',sets:'4×12',badges:['tb-tempo'],note:'4 sec negatives · 4:0:1:0 · slow and controlled'},
       {type:'single',num:5,name:'Seated Hamstring Curl',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · 2 sec pause at peak · 1:0:1:2'},
-      {type:'single',num:6,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20+ reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:6,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:7,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-optional'],note:'⭐ Optional finisher'},
     ]
   },
     },
 
     'split1_back': {
-      id: 'split1_back', file: 'pmc-back.html', split: 'Split 1',
+      id: 'split1_back', split: 'Split 1',
       title: 'Back', icon: '🔙', color: '#22d3ee', bg: '#042f2e',
       backUrl: 'pmc-split1.html', type: 'standard',
       data: {
@@ -93,7 +93,7 @@
     },
 
     'split1_chest': {
-      id: 'split1_chest', file: 'pmc-chest-shoulders.html', split: 'Split 1',
+      id: 'split1_chest', split: 'Split 1',
       title: 'Chest & Shoulders', icon: '💪', color: '#c084fc', bg: '#1e1040',
       backUrl: 'pmc-split1.html', type: 'standard',
       data: {
@@ -123,7 +123,7 @@
     },
 
     'split1_bistris': {
-      id: 'split1_bistris', file: 'pmc-bis-tris.html', split: 'Split 1',
+      id: 'split1_bistris', split: 'Split 1',
       title: 'Bis & Tris', icon: '💪', color: '#f472b6', bg: '#2d0a1e',
       backUrl: 'pmc-split1.html', type: 'standard',
       data: {
@@ -136,7 +136,7 @@
       {type:'single',num:4,name:'Skull Crushers (Barbell or EZ-Bar)',sets:'4×10',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0'},
       {type:'single',num:5,name:'Tricep Rope Pushdowns',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · bilateral rope · constant tension · squeeze at bottom'},
       {type:'single',num:6,name:'Cable Curl (bilateral W-bar)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · W-bar · both arms · constant tension'},
-      {type:'single',num:7,name:'Preacher Curl Machine',sets:'5×12',badges:['tb-minrest'],note:'5 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Preacher Curl Machine',sets:'5×12',rest:'20 sec',badges:['tb-minrest'],note:'5 sets · 20 sec rest between sets'},
     ],
     2:[
       {type:'superset',num:1,
@@ -147,13 +147,13 @@
       {type:'single',num:4,name:'Machine Preacher Curl',sets:'4×10',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0'},
       {type:'single',num:5,name:'Tricep V-Bar Pushdowns',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · bilateral · squeeze fully at bottom'},
       {type:'single',num:6,name:'Cable Curl (bilateral EZ-bar)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · EZ-bar · both arms together'},
-      {type:'single',num:7,name:'Skull Crushers',sets:'5×10',badges:['tb-minrest'],note:'5 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Skull Crushers',sets:'5×10',rest:'20 sec',badges:['tb-minrest'],note:'5 sets · 20 sec rest between sets'},
     ]
   },
     },
 
     'split1_leghams': {
-      id: 'split1_leghams', file: 'pmc-legs-hams.html', split: 'Split 1',
+      id: 'split1_leghams', split: 'Split 1',
       title: 'Leg Day — Ham Focus', icon: '🦵', color: '#34d399', bg: '#052e1a',
       backUrl: 'pmc-split1.html', type: 'standard',
       data: {
@@ -165,7 +165,7 @@
       {type:'single',num:3,name:'Seated Hamstring Curl',sets:'12,10,8,8 drop 15',badges:['tb-pyramid','tb-drop'],note:'Pyramid up · drop set on final set'},
       {type:'single',num:4,name:'Barbell Good Mornings',sets:'4×10',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0 · hip hinge focus'},
       {type:'single',num:5,name:'Glute Bridge Machine or Hip Thrust Machine',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · machine variation · not barbell compound · squeeze glutes'},
-      {type:'single',num:6,name:'Leg Press (feet high and wide)',sets:'4×20',badges:['tb-highrep12'],note:'12-15 reps · high/wide position · glute/ham emphasis'},
+      {type:'single',num:6,name:'Leg Press (feet high and wide)',sets:'4×15',badges:['tb-highrep12'],note:'12-15 reps · high/wide position · glute/ham emphasis'},
       {type:'single',num:7,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-optional'],note:'⭐ Optional finisher'},
     ],
     2:[
@@ -196,7 +196,7 @@
       {type:'single',num:4,name:'Smith Machine Split Squat',sets:'4×10',badges:['tb-tempo'],note:'3 sec negative on descent · 4:0:1:0'},
       {type:'single',num:5,name:'Leg Press (feet shoulder width)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · full ROM · not a primary compound position'},
       {type:'single',num:6,name:'Seated Hamstring Curl',sets:'4×15',badges:['tb-highrep12'],note:'12–15 reps · 2 sec pause at peak · 1:0:1:2'},
-      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20 reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:8,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-optional'],note:'⭐ Optional finisher'},
     ],
     2:[
@@ -208,7 +208,7 @@
       {type:'single',num:4,name:'Goblet Squat (heels elevated)',sets:'4×12',badges:['tb-tempo'],note:'4 sec negative · 4:0:1:0 · heels elevated · upright torso'},
       {type:'single',num:5,name:'Leg Extension',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · 3 sec negative · constant tension'},
       {type:'single',num:6,name:'Lying Hamstring Curl',sets:'4×15',badges:['tb-highrep12'],note:'12–15 reps · 2 sec pause at peak · 1:0:1:2'},
-      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20 reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:8,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-optional'],note:'⭐ Optional finisher'},
     ]
   },
@@ -228,7 +228,7 @@
       {type:'single',num:4,name:'High Incline DB Press',sets:'4×12',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0 · 12–15 rep range'},
       {type:'single',num:5,name:'Pec Deck Fly Machine',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · 2 sec pause at peak · machine not compound'},
       {type:'single',num:6,name:'Cable Curl (bilateral W-bar)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · W-bar · both arms · constant tension'},
-      {type:'single',num:7,name:'Machine Preacher Curl',sets:'5×12',badges:['tb-highrep12','tb-minrest'],note:'12 reps · 5 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Machine Preacher Curl',sets:'5×12',rest:'20 sec',badges:['tb-highrep12','tb-minrest'],note:'12 reps · 5 sets · 20 sec rest between sets'},
     ],
     2:[
       {type:'superset',num:1,
@@ -239,7 +239,7 @@
       {type:'single',num:4,name:'Slight Incline DB Press',sets:'4×10',badges:['tb-tempo'],note:'4 sec negatives · 4:0:1:0 · controlled descent'},
       {type:'single',num:5,name:'Pec Deck Fly Machine',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · machine · 2 sec pause at squeeze'},
       {type:'single',num:6,name:'Cable Curl (bilateral EZ-bar)',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · EZ-bar · both arms · constant tension'},
-      {type:'single',num:7,name:'Barbell Curls',sets:'5×12',badges:['tb-highrep12','tb-minrest'],note:'12 reps · 5 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Barbell Curls',sets:'5×12',rest:'20 sec',badges:['tb-highrep12','tb-minrest'],note:'12 reps · 5 sets · 20 sec rest between sets'},
     ]
   },
     },
@@ -276,7 +276,7 @@
 
     'split2_cst': {
       id: 'split2_cst', split: 'Split 2',
-      title: 'Calves, Shoulders & Tris', icon: '💪', color: '#fb923c', bg: '#2d1500',
+      title: 'Chest, Shoulders & Tris', icon: '💪', color: '#fb923c', bg: '#2d1500',
       backUrl: 'pmc-split2.html', type: 'standard',
       data: {
     1:[
@@ -318,7 +318,7 @@
       {type:'single',num:4,name:'Barbell Good Mornings',sets:'4×10',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0 · hip hinge focus'},
       {type:'single',num:5,name:'Seated Hamstring Curl',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · 2 sec pause at peak · not single leg'},
       {type:'single',num:6,name:'Leg Press (bilateral, feet shoulder width)',sets:'4×15',badges:['tb-highrep12'],note:'12–15 reps · bilateral · full ROM'},
-      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20 reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:8,name:'Walking Lunges',sets:'200 reps',badges:['tb-finisher'],note:'🏁 Finisher'},
     ],
     2:[
@@ -330,7 +330,7 @@
       {type:'single',num:4,name:'Barbell Good Mornings',sets:'4×10',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0'},
       {type:'single',num:5,name:'Lying Hamstring Curl',sets:'4×20',badges:['tb-highrep20'],note:'20 reps · 2 sec pause at peak · bilateral machine'},
       {type:'single',num:6,name:'Leg Extension',sets:'4×15',badges:['tb-highrep12'],note:'12–15 reps · 3 sec negative · bilateral'},
-      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'20 reps · 2 sec pause at top · 1:0:1:2'},
+      {type:'single',num:7,name:'Calf Raises',sets:'5×15',badges:['tb-highrep12'],note:'15 reps · 2 sec pause at top · 1:0:1:2'},
       {type:'single',num:8,name:'Walking Lunges',sets:'100–200 reps',badges:['tb-finisher'],note:'🏁 Finisher'},
     ]
   },
@@ -350,7 +350,7 @@
       {type:'single',num:4,name:'Reverse Grip Pulldowns',sets:'4x12',badges:['tb-tempo'],note:'4 sec negatives · 4:0:1:0'},
       {type:'single',num:5,name:'Straight Arm Lat Pulldown',sets:'4x25',badges:['tb-highrep20'],note:'20-30 rep range · constant tension · bilateral cable'},
       {type:'single',num:6,name:'High Incline DB Row',sets:'12,10,8,8 drop 15',badges:['tb-pyramid','tb-drop'],note:'Pyramid up · drop set on final set'},
-      {type:'single',num:7,name:'Seated Cable Row (wide grip)',sets:'5x12',badges:['tb-minrest'],note:'5-6 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Seated Cable Row (wide grip)',sets:'5x12',rest:'20 sec',badges:['tb-minrest'],note:'5-6 sets · 20 sec rest between sets'},
     ]},
     2:{warmup:true,exercises:[
       {type:'single',num:1,name:'Pendlay Rows (wide grip)',sets:'5x5',badges:['tb-lowrep'],note:'Low rep · heavy · explosive pull · reset each rep'},
@@ -380,7 +380,7 @@
       {type:'single',num:4,name:'Leg Press',sets:'12,10,8,8 drop 15',badges:['tb-pyramid','tb-drop'],note:'Pyramid up · drop set on final set'},
       {type:'single',num:5,name:'Barbell Good Mornings',sets:'4x12',badges:['tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0'},
       {type:'single',num:6,name:'Weighted Walking Lunges',sets:'5x12 drop 15BW',badges:['tb-highrep12'],note:'12-15 reps weighted · drop set: 15 bodyweight lunges after each set'},
-      {type:'single',num:7,name:'Quad Extension Finisher',sets:'5x20',badges:['tb-highrep20','tb-minrest'],note:'20-30 reps · 5-6 sets · 20 sec rest between sets'},
+      {type:'single',num:7,name:'Quad Extension Finisher',sets:'5x20',rest:'20 sec',badges:['tb-highrep20','tb-minrest'],note:'20-30 reps · 5-6 sets · 20 sec rest between sets'},
     ],
     2:[
       {type:'single',num:1,name:'Goblet Squats (shoulder width, 1.5 reps)',sets:'4x12',badges:['tb-highrep12'],note:'12-15 reps · full rep + half rep = 1 · heels elevated'},
@@ -597,7 +597,7 @@
        a:{name:'Box Same Leg Step-Ups',sets:'4x12 each leg',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset A · 12-15 reps each leg · drive through heel'},
        b:{name:'Weighted Walking Lunges',sets:'4x15',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset B · 12-15 reps · loaded · torso upright'}},
       {type:'single',num:5,name:'Smith Machine Split Squats',sets:'12,10,8,8 drop 12',badges:['tb-pyramid','tb-drop'],note:'Pyramid up · drop set on final set'},
-      {type:'single',num:6,name:'Quad Extension Finisher',sets:'5x20',badges:['tb-highrep20','tb-minrest'],note:'20 reps · AMRAP style · 5-6 sets · 20 sec rest'},
+      {type:'single',num:6,name:'Quad Extension Finisher',sets:'5x20',rest:'20 sec',badges:['tb-highrep20','tb-minrest'],note:'20 reps · AMRAP style · 5-6 sets · 20 sec rest'},
       {type:'single',num:7,name:'Calf Raises',sets:'4x15',badges:['tb-highrep12'],note:'12-15 reps · 2 sec pause at top · 1:0:1:2'},
     ],
     2:[
@@ -914,7 +914,7 @@
         {type:'single',num:2,name:'Romanian Deadlifts (Barbell or DB)**',sets:'4×6',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was superset/high rep → low rep heavy'},
         {type:'single',num:3,name:'Close Stance Barbell Squats or Goblet Squats**',sets:'12,10,8,8 drop 15',rest:'90 sec',badges:['tb-pyramid','tb-drop'],note:'🔀 was low rep → pyramid + drop set'},
         {type:'single',num:4,name:'Quad Extensions',sets:'4×20',rest:'60 sec',badges:['tb-highrep20'],note:'🔀 was pyramid/drop → high rep constant tension'},
-        {type:'single',num:5,name:'Smith Machine Split Squats',sets:'AMRAP',rest:'90 sec',badges:['tb-amrap'],note:'🔀 was tempo → AMRAP · push to failure'},
+        {type:'single',num:5,name:'Smith Machine Split Squats',sets:'12,10,8,8',rest:'90 sec',badges:['tb-pyramid'],note:'🔀 was tempo → pyramid'},
         {type:'single',num:6,name:'Leg Press (feet shoulder width)',sets:'4×6',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was high rep → low rep heavy'},
         {type:'single',num:7,name:'Calf Raises',sets:'4×12',rest:'60 sec',badges:['tb-tempo'],note:'🔀 was high rep → tempo · 2:2:1:0'},
         {type:'single',num:8,name:'Walking Lunges',sets:'100–200 reps',rest:'60 sec',badges:['tb-optional'],note:'⭐ Optional finisher'},
@@ -922,10 +922,10 @@
       4: [
         {type:'single',num:1,name:'Leg Press (feet shoulder width)',sets:'4×6',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was superset/high rep → low rep heavy'},
         {type:'single',num:2,name:'Lying Hamstring Curl',sets:'4×6',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was superset/high rep → low rep heavy'},
-        {type:'single',num:3,name:'Neutral Stance Barbell or Goblet Squats**',sets:'4×20',rest:'75 sec',badges:['tb-highrep20'],note:'🔀 was pyramid/drop → high rep'},
+        {type:'single',num:3,name:'Neutral Stance Barbell or Goblet Squats**',sets:'4×12',rest:'75 sec',badges:['tb-highrep12'],note:'🔀 was pyramid/drop → 12-15 reps'},
         {type:'single',num:4,name:'Cannonball Hack Squat or Leg Press (heels elevated)**',sets:'4×8',rest:'90 sec',badges:['tb-tempo'],note:'🔀 was low rep → tempo · 3:0:1:0'},
         {type:'single',num:5,name:'Seated Leg Extension',sets:'12,10,8 drop 15',rest:'75 sec',badges:['tb-pyramid','tb-drop'],note:'🔀 was high rep → pyramid + drop'},
-        {type:'single',num:6,name:'Seated Hamstring Curl',sets:'AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP · push to failure'},
+        {type:'single',num:6,name:'Seated Hamstring Curl',sets:'4×AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP · push to failure'},
         {type:'single',num:7,name:'Calf Raises',sets:'4×12',rest:'60 sec',badges:['tb-tempo'],note:'🔀 was high rep → tempo · 2:2:1:0'},
         {type:'single',num:8,name:'Walking Lunges',sets:'100–200 reps',rest:'60 sec',badges:['tb-optional'],note:'⭐ Optional finisher'},
       ],
@@ -938,7 +938,7 @@
         {type:'single',num:4,name:'Machine Low Row',sets:'4×20',rest:'60 sec',badges:['tb-highrep20'],note:'🔀 was pyramid/drop → high rep'},
         {type:'single',num:5,name:'Incline DB Row (bilateral)',sets:'4×5',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was tempo → low rep heavy'},
         {type:'single',num:6,name:'Straight Arm Lat Pulldown (cable)',sets:'4×12 drop 20',rest:'60 sec',badges:['tb-drop'],note:'🔀 was high rep → drop set'},
-        {type:'single',num:7,name:'Machine High Row',sets:'AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP'},
+        {type:'single',num:7,name:'Machine High Row',sets:'4×AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP'},
         {type:'single',num:8,name:'Cable Shrug (bilateral)',sets:'15,12,10,8',rest:'60 sec',badges:['tb-pyramid'],note:'🔀 was high rep → pyramid'},
       ],
       4: [
@@ -948,7 +948,7 @@
         {type:'single',num:4,name:'Wide Grip Lat Pulldown',sets:'4×20',rest:'60 sec',badges:['tb-highrep20'],note:'🔀 was pyramid/drop → high rep'},
         {type:'single',num:5,name:'V Grip Lat Pulldown',sets:'4×5',rest:'120 sec',badges:['tb-lowrep'],note:'🔀 was tempo → low rep heavy'},
         {type:'single',num:6,name:'Straight Arm Lat Pulldown (cable)',sets:'5×12 drop 20',rest:'60 sec',badges:['tb-drop'],note:'🔀 was high rep → drop set'},
-        {type:'single',num:7,name:'Machine Mid Row',sets:'AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP'},
+        {type:'single',num:7,name:'Machine Mid Row',sets:'4×AMRAP',rest:'75 sec',badges:['tb-amrap'],note:'🔀 was high rep → AMRAP'},
         {type:'single',num:8,name:'Barbell Shrug (wide grip)',sets:'15,12,10,8',rest:'60 sec',badges:['tb-pyramid'],note:'🔀 was high rep → pyramid'},
       ],
     },
@@ -1012,6 +1012,20 @@
   };
   var MODIFIERS = ['tb-drop'];
 
+  // The rotation knows the lift (project-muscle-confusion-revision-roadmap.md).
+  // A big barbell or Smith lift never lands on max reps or 20s: it steps over
+  // both. A named method (21s, 15s) keeps its own reps and never rotates.
+  // RULES.floor is an update, switched on by pmc-revision.js: a single-joint
+  // lift never drops below 8 reps, and 20-seconds-rest and to-failure lifts stay put.
+  var BIG_NEXT = { 'tb-tempo': 'tb-pyramid', 'tb-pyramid': 'tb-highrep12' };
+  var RULES = { floor: false };
+  function isNamed(name) { return /^(21s|15s)\b/.test(name || ''); }
+  function isSmall(name) {
+    return /curl|extension|kickback|\bfl(y|ies)\b|raise|lateral|push ?down|tricep pulldown|straight arm|shrug|pec deck|skull|french press|face pull|upright|21s|15s|crossover|superman/i.test(name || '');
+  }
+  function isBig(name) { return !isSmall(name) && /barbell|smith|pendlay|deadlift|good morning/i.test(name || ''); }
+  function nextBase(b, name) { return (isBig(name) && BIG_NEXT[b]) || BASE_CYCLE[b]; }
+
   // Which base writes the set string when a rotated card carries more than one
   // (the authored data does this too — "pyramid performed at tempo"). A
   // numeric scheme always beats AMRAP, because "AMRAP @ 4-0-1" is not a
@@ -1055,8 +1069,9 @@
     return 25;
   }
 
-  function schemeFor(base, n) {
-    if (base === 'tb-lowrep')    return { str: n + '×6',  top: 6 };
+  function schemeFor(base, n, name) {
+    var low = RULES.floor && isSmall(name) ? 8 : 6;
+    if (base === 'tb-lowrep')    return { str: n + '×' + low, top: low };
     if (base === 'tb-highrep12') return { str: n + '×12', top: 12 };
     if (base === 'tb-highrep20') return { str: n + '×20', top: 20 };
     if (base === 'tb-tempo')     return { str: n + '×8 @ 4-0-1', top: 8 };
@@ -1077,21 +1092,24 @@
   // cycle, every modifier and every non-structural badge is carried through in
   // its original position. Order is preserved so the rendered badge row keeps
   // the shape the author gave it.
-  function rotateBadges(badges) {
+  function rotateBadges(badges, name) {
     if (!badges || !badges.length) return badges ? badges.slice() : [];
-    return badges.map(function (b) { return isBase(b) ? BASE_CYCLE[b] : b; });
+    return badges.map(function (b) { return isBase(b) ? nextBase(b, name) : b; });
   }
 
   // Build the rotated prescription from the ROTATED badge set, so the string
   // and the badges can never disagree. Returns the authored string unchanged
   // when nothing structural rotated.
-  function rotateSets(sets, badges) {
-    var rot = rotateBadges(badges);
+  function rotateSets(sets, badges, name) {
+    return buildSets(sets, rotateBadges(badges, name), name);
+  }
+  // The set string for a badge list, at the lift's own set count.
+  function buildSets(sets, rot, name) {
     var bases = BASE_PRIORITY.filter(function (b) { return rot.indexOf(b) >= 0; });
     var hasDrop = rot.indexOf('tb-drop') >= 0;
     var n = workSetCount(sets);
 
-    var scheme = bases.length ? schemeFor(bases[0], n) : null;
+    var scheme = bases.length ? schemeFor(bases[0], n, name) : null;
     if (!scheme) {
       // Modifier-only or nothing structural at all. A card whose only
       // structural badge is tb-drop keeps its own working scheme and its own
@@ -1099,6 +1117,9 @@
       return sets;
     }
     var out = scheme.str;
+    // A one-leg-at-a-time lift stays one: "4x12 each leg" used to lose it.
+    var each = /\beach( leg| side)?/.exec(String(sets));
+    if (each) out += ' ' + each[0];
     // tb-tempo present but not the chosen base decorates the scheme instead of
     // replacing it ("12,10,8,8 @ 4-0-1"), which is how mm-data.js writes its
     // own tempo week.
@@ -1109,25 +1130,30 @@
     return out;
   }
 
-  function rotationNote(badges) {
+  function labelOf(b, name) {
+    return b === 'tb-lowrep' && RULES.floor && isSmall(name) ? '8 reps, heavier' : SHORT[b] || b;
+  }
+  function rotationNote(badges, name) {
     var from = (badges || []).filter(function (b) { return isBase(b) || isModifier(b); });
-    if (!from.length) return null;
-    var to = from.map(function (b) { return isBase(b) ? BASE_CYCLE[b] : b; });
+    if (!from.some(isBase)) return null;
+    var to = from.map(function (b) { return isBase(b) ? nextBase(b, name) : b; });
     function label(list) {
-      return list.map(function (b) { return SHORT[b] || b; }).join(' + ');
+      return list.map(function (b) { return labelOf(b, name); }).join(' + ');
     }
     return '🔀 was ' + label(from) + ' → ' + label(to);
   }
 
   function rotateExercise(ex) {
-    var note = rotationNote(ex.badges);
+    if (isNamed(ex.name)) return Object.assign({}, ex);
+    if (RULES.floor && ((ex.badges || []).indexOf('tb-minrest') >= 0 || /failure/i.test(ex.sets))) return Object.assign({}, ex);
+    var note = rotationNote(ex.badges, ex.name);
     // No structural intensifier (a bodyweight finisher, an optional extra):
     // there is nothing to rotate, so the authored card passes through whole
     // rather than being re-badged or having its coaching note truncated.
     if (!note) return Object.assign({}, ex);
     return Object.assign({}, ex, {
-      sets: rotateSets(ex.sets, ex.badges),
-      badges: rotateBadges(ex.badges),
+      sets: rotateSets(ex.sets, ex.badges, ex.name),
+      badges: rotateBadges(ex.badges, ex.name),
       note: note
     });
   }
@@ -1219,6 +1245,9 @@
     autoConfusion: autoConfusion,
     rotateSets: rotateSets,
     rotateBadges: rotateBadges,
-    rotateExercise: rotateExercise
+    rotateExercise: rotateExercise,
+    buildSets: buildSets,
+    isBase: isBase, isSmall: isSmall, isBig: isBig, isNamed: isNamed,
+    rules: RULES, labelOf: labelOf
   };
 })();

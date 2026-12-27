@@ -4,7 +4,7 @@
    MC_PMC_SPLIT_HUB.mount(WORKOUTS, opts) from an inline script after the
    #content element.
 
-   opts.dash  text between the focus and "Week 2" (default ' — ')
+   opts.dash  text between the focus and the week, after week 1 (default ' — ')
    opts.tab   { on, off }: colours for tabs styled inline (pmc-split5/6);
               leave it out for tabs styled by class (pmc-split1..4)
 
@@ -26,7 +26,7 @@
           return '<a href="' + w.href + (w.href.indexOf('#') < 0 ? '?w=' + week : '-w' + week) + '" class="workout-card' + (w.cls ? ' ' + w.cls : '') + '">' +
             '<div class="wc-tag">' + w.tag + '</div>' +
             '<div class="wc-name">' + w.name + '</div>' +
-            '<div class="wc-focus">' + w.focus + (week === 2 ? dash + 'Week 2' : '') + '</div>' +
+            '<div class="wc-focus">' + w.focus + (week > 1 ? dash + 'Week ' + week : '') + '</div>' +
             '<div class="wc-criteria">' +
             w.criteria.map(function (c) { return '<span class="crit">' + c + '</span>'; }).join('') +
             '</div>' +

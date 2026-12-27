@@ -1,7 +1,8 @@
 /* mc-program-version.js: which version of a program this account trains
    (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md,
    kitchen-sink-revision-roadmap.md, high-volume-revision-roadmap.md,
-   modality-matrix-revision-roadmap.md).
+   modality-matrix-revision-roadmap.md,
+   project-muscle-confusion-revision-roadmap.md).
    --------------------------------------------------------------------------
    Every athlete gets the current program, and nothing in the app says there is
    another. The owner can train a program as it was first written, with its
@@ -26,7 +27,8 @@
     { id: 'ss', name: 'Strength & Supersets' },
     { id: 'ks', name: 'Everything Under the Kitchen Sink' },
     { id: 'hv', name: 'High-Volume Training Template' },
-    { id: 'mm', name: 'The Modality Matrix' }
+    { id: 'mm', name: 'The Modality Matrix' },
+    { id: 'pmc', name: 'Project Muscle Confusion' }
   ];
 
   function read() {
