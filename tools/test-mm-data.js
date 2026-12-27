@@ -55,7 +55,8 @@ check('Superman counts reps', ori['p1|4|10|1'].sets === '3×AMRAP' && /2 sec/.te
 [oriWin, revWin].forEach(w => Object.values(w.MM_DATA.PROGRAMS).forEach(p => check('stated time ' + p.id, !/^60/.test(p.estPerSession))));
 
 // ---- updates ----
-same('two names change in Revised', lifts(diff(ori, rev, 'name')), ['p1|4|8', 'p2|1|10']);
+same('three names change in Revised', lifts(diff(ori, rev, 'name')), ['p1|4|8', 'p2|1|10', 'p3|2|3']);
+check('the Phase 3 tri-set stays at one column (ALL-008)', [1, 2, 3, 4, 5].every(w => rev['p3|2|3|' + w].name === 'Single-Arm Kneeling Cable Row (same column)' && /each arm/.test(rev['p3|2|3|' + w].note)));
 check('Phase 1 rows instead of the upright row (XP-08)', [1, 2, 3, 4, 5].every(w => /^Single-Arm DB Row/.test(rev['p1|4|8|' + w].name) && !/elbows drive high|shoulder pump/.test(rev['p1|4|8|' + w].note)));
 check('no jump squats', rev['p2|1|10|1'].name === 'Bodyweight Squat (finisher)');
 same('tags never change', diff(was, rev, 'tag'), []);

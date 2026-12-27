@@ -35,7 +35,7 @@
       .replace(/ (?:Push to technical|True) failure on final sets[^.]*\./, '');
   }
 
-  function revise(e, slot, split, day) {
+  function revise(e, slot, split, day, prev) {
     var n = e.name, bar = BAR.test(n);
     // Exact reps on a bar, and no failure wording on the heavy barbell lifts.
     if (bar && /\d\+$/.test(e.sets)) {
@@ -50,6 +50,9 @@
         'Stay on the ' + (hack ? 'hack squat' : 'leg press') + ', with weight. Toes on the edge, pause at the top.');
     }
     if (/Clap Push-Up/.test(n)) set(e, 'BW Push-Up', 'Full range, chest to floor.');
+    // The curl moves to the row's own low pulley, so the pair is one station (ALL-008).
+    if (slot === 7 && split === 5 && day === 'Full Body' && n === 'Cable Bicep Curl' && /seated row/.test(prev))
+      set(e, 'Lying Cable Bicep Curl', 'Stay at the row and lie on your back, feet on the plate. Straight bar on the low pulley. Elbows at your sides, curl to your chest.');
     if (slot === 8 && split === 5 && day === 'Full Body')
       set(e, 'Leg Press', e.sets.split('→')[0].trim() + ', then 3 mini-sets with 15 sec rest between.');
     if (slot === 9 && ((split === 5 && day === 'Full Body') || (split === 4 && /Quad/.test(day))) && /Romanian/.test(n))
@@ -188,7 +191,7 @@
       if (split >= 5) w.note = weekNote(w.note);
       w.days.forEach(function (d) {
         (d.exercises || []).forEach(function (e, i) {
-          revise(e, i + 1, split, d.session);
+          revise(e, i + 1, split, d.session, i ? d.exercises[i - 1].name.toLowerCase() : '');
           if (level === 'advanced') advanced(e, i + 1);
         });
       });

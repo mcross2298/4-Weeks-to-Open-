@@ -57,7 +57,7 @@ const FIXED = {
   'kitchen-sink-s6': ['2 Legs 4 Leg Press Calf Raise']
 };
 const base = n => n.replace(/ \(.*?\)| Machine/g, '');
-const count = { workouts: 0, triset: 0, finisher: 0, clap: 0, hinge: 0, calf: 0, press: 0, swap6: 0, back6: 0, offbar: 0, heavy: 0 };
+const count = { workouts: 0, triset: 0, finisher: 0, clap: 0, hinge: 0, calf: 0, press: 0, swap6: 0, back6: 0, offbar: 0, lying: 0, heavy: 0 };
 
 PAGES.forEach((f, p) => {
   const split = p + 1, O = pageData(f), R = pageData(f);
@@ -107,12 +107,13 @@ PAGES.forEach((f, p) => {
     check(at + ' has no jumps', !/Jump|Burpee|Sprawl|Clap|Plyometric/.test(x.e.name));
     if (x.e.name === b.name) return;
     const second = split === 6 && x.day === 'Chest & Triceps';
-    const k = second && (x.slot === 4 || x.slot === 5) ? 'back6' : x.slot === 9 && /^BB (Close|Upright)/.test(b.name) ? 'offbar' : x.slot === 10 ? 'finisher' : /Clap/.test(b.name) ? 'clap' : x.slot === 4 ? 'calf'
+    const k = x.e.name === 'Lying Cable Bicep Curl' ? 'lying' : second && (x.slot === 4 || x.slot === 5) ? 'back6' : x.slot === 9 && /^BB (Close|Upright)/.test(b.name) ? 'offbar' : x.slot === 10 ? 'finisher' : /Clap/.test(b.name) ? 'clap' : x.slot === 4 ? 'calf'
       : split === 6 ? 'swap6' : x.slot === 8 ? 'press' : 'hinge';
     count[k]++;
     if (k === 'calf') check(at + ' is loaded', /^(Leg Press|Hack Squat) Calf Raise$/.test(x.e.name) && /^BW /.test(b.name));
     if (k === 'press') check(at, x.e.name === 'Leg Press' && x.day === 'Full Body');
     if (k === 'hinge') check(at, x.e.name === 'Seated Leg Curl' && x.slot === 9 && /Romanian/.test(b.name));
+    if (k === 'lying') check(at + ' shares the row', b.name === 'Cable Bicep Curl' && before[[x.week, x.day, 6].join('|')].name === 'Cable Seated Row');
     if (k === 'back6') check(at, x.e.name === { 4: 'Cable Straight-Arm Pulldown', 5: 'Standing Cable Row' }[x.slot]);
     if (k === 'offbar') check(at, x.e.name === (/Close/.test(b.name) ? 'Close-Grip DB Press' : 'Cable Upright Row') && /AMRAP/.test(x.e.sets));
     if (k === 'swap6') check(at, x.day === 'Chest & Triceps' && x.e.name === { 8: 'Machine Rear Delt Fly', 9: 'DB Lateral Raise' }[x.slot]);
@@ -125,7 +126,7 @@ PAGES.forEach((f, p) => {
   });
   if (split === 4) check('Split 4 Glutes keeps its deadlift drop set', r.filter(x => /Glutes/.test(x.day) && x.slot === 9 && /Deadlift/.test(x.e.name)).length === 4);
 });
-const expect = { workouts: 113, triset: 113, finisher: 25, clap: 2, hinge: 8, calf: 26, press: 5, swap6: 10, back6: 10, offbar: 3 };
+const expect = { workouts: 113, triset: 113, finisher: 25, clap: 2, hinge: 8, calf: 26, press: 5, swap6: 10, back6: 10, offbar: 3, lying: 1 };
 Object.keys(expect).forEach(k => check('count of ' + k, count[k] === expect[k], count[k]));
 check('some main lifts are heavy', count.heavy > 0);
 
