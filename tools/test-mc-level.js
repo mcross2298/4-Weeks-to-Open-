@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* test-mc-level.js: the Novice / Advanced / Expert level of Mike Cross'
-   Favorite Splits and Strength & Supersets, on the real pages (levels-roadmap.md).
+   Favorite Splits, Strength & Supersets and Kitchen Sink, on the real pages (levels-roadmap.md).
 
    Someone new is asked once and lands on the workouts of the level they pick.
    Someone who already trains the program is never asked and sees no change.
@@ -147,9 +147,44 @@ async function ssAdvanced(browser) {
   check(!q.errs.length && !p.errs.length && !o.errs.length, 'ss: no page errors', p.errs.concat(q.errs, o.errs));
 }
 
+// Kitchen Sink: a novice trains the Split 5 page only, with its own eight weeks.
+const ksLevel = (l) => ({ mc_program_level_v1: JSON.stringify({ ks: l }) });
+const ksSets = async (p, u) => { await p.go(u); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+async function ksNew(browser) {
+  const p = await page(browser);
+  await p.go('cat-ks.html');
+  check(/Question 1 of 3/.test(await p.box()), 'ks: someone new is asked', await p.box());
+  for (const a of [0, 1, 1]) await p.click('[data-ans="' + a + '"]');
+  check(await small(p) === 0, 'ks: level buttons are 48px and on screen');
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="novice"]')]);
+  await p.waitForSelector('.mpt-row[data-mpt-day]', { state: 'attached' });
+  const rows = await p.evaluate(() => [...document.querySelectorAll('.mpt-row[data-mpt-day]')].map((r) => r.getAttribute('data-mpt-day')));
+  check(rows.join() === 'kitchen-sink-s5', 'ks: a novice sees one split', rows);
+  const seen = await p.evaluate(() => document.body.innerText);
+  check(!/Every intensifier|six splits/i.test(seen) && /3 days a week/i.test(seen), 'ks: the page describes the novice program');
+  check((await ksSets(p, 'kitchen-sink-s5.html?week=1&day=1')).join() === '3,3,2,2,2,2', 'ks: week 1 has its sets', await lifts(p));
+  check(/Week 1 · Novice/.test(await p.evaluate(() => document.querySelector('.phase-note').textContent)), 'ks: the workout names the level');
+  check(!(await p.evaluate(() => /~35 sets|3×AMRAP/.test(document.body.innerText))), 'ks: no Expert totals on a novice workout');
+  check((await ksSets(p, 'kitchen-sink-s5.html?week=8&day=3')).join() === '3,3,2,2,4,2,2,3', 'ks: week 8 has its sets, two mini-sets and a drop', await lifts(p));
+  check(await p.evaluate(() => document.querySelectorAll('.tab').length === 8 && document.documentElement.scrollWidth <= innerWidth), 'ks: eight weeks, nothing off the side');
+  check(!p.errs.length, 'ks: no page errors', p.errs);
+}
+async function ksAdvanced(browser) {
+  const p = await page(browser, { mc_setlog_v1: JSON.stringify({ 'iron-engine|x-bb-bench-press-1': [{ d: '2026-12-01', sets: { 1: { w: '100', r: '5', ts: 1 } } }] }) });
+  await p.go('cat-ks.html');
+  check(/Level: Expert/.test(await p.box()), 'ks: someone already training is not asked', await p.box());
+  const q = await page(browser, ksLevel('advanced'));
+  for (const u of ['kitchen-sink.html', 'iron-engine.html']) {
+    const full = await ksSets(p, u + '?week=1&day=1'), adv = await ksSets(q, u + '?week=1&day=1');
+    check(adv.length === 10 && adv.every((n, i) => n === full[i] - (i === 8 ? 2 : 1)), 'ks: Advanced logs one set fewer on every lift, and one drop, in ' + u, [full, adv]);
+    check(await q.evaluate(() => /~25 sets/.test(document.querySelector('.sum-section').textContent) && /1 immediate drop/.test(document.getElementById('app').textContent)), 'ks: ' + u + ' states the Advanced totals');
+  }
+  check(!q.errs.length && !p.errs.length, 'ks: no page errors', p.errs.concat(q.errs));
+}
+
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

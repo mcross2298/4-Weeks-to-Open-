@@ -61,6 +61,33 @@ Judgment calls made while building:
 - Moving to or from Novice starts the 6 weeks again, because the days do not match.
   The picker says so. Logged workouts stay in History.
 
+## Kitchen Sink
+
+| Level | What it is |
+|---|---|
+| Novice | Upper, Lower and Full Body, 3 days a week for 8 weeks, on the Split 5 page. Same lifts throughout; one new training style every two weeks. 14 sets, then 18. No barbell, no failure, exact reps |
+| Advanced | All six splits and all ten slots, one fewer set on every lift: 25 sets plus the mini-sets and the drop. Two all-out sets a workout |
+| Expert | The program as written |
+
+Owner's answers, 2026-12-27: learn one style at a time; keep all ten slots with one
+fewer set; two all-out sets; all six splits.
+
+The novice order: a superset from week 1, a tri-set from week 3 (the last lift gains
+two partners at its station), a cluster on lift 5 from week 5, and one drop on the
+last lift from week 7. Each style stays once it is learned.
+
+Judgment calls made while building:
+
+- The two all-out sets in Advanced are the drop and the last finisher round. The first
+  round gets a number: 8 for pull-ups, 10 for dips and close push-ups, 12 for push-ups,
+  15 for squats and rear delts, 30 seconds for holds. Where a card asked for "true
+  failure" on another lift, Advanced says to stop 2 reps short.
+- The novice drop is on a cable or machine stack, so lowering the weight is a pin.
+- A novice who opens another split from a link gets it at Advanced, since only Split 5
+  has a novice version.
+- The question is asked on the Kitchen Sink page, not on each split.
+- "~55 min" in Advanced is an estimate by the method used for Expert's 75.
+
 ## How it is built
 
 - `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
@@ -78,12 +105,16 @@ Judgment calls made while building:
   a program's schedule through `program(id)`, never from `programs`.
 - `mc-program-progress.js` drops a stored day order that names days the program no
   longer has, so another level's week cannot open nothing.
+- Kitchen Sink: `ks-revision.js` holds both levels, after the approved updates, for all
+  six pages. It has no schedule record, so Home needs nothing; the `novice` field on
+  its `mc-pm-data.js` entry carries the novice description.
 - The owner's Original has no levels.
 
-`tools/test-mc-splits-data.js` and `tools/test-ss-splits-data.js` hold every workout at every level;
+`tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js` and
+`tools/test-ks-splits-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
 
 ## Next
 
-Kitchen Sink, then Modality Matrix; then Advanced for
-Project Muscle Confusion and High-Volume. Each starts with questions to the owner.
+Modality Matrix; then Advanced for Project
+Muscle Confusion and High-Volume. Each starts with questions to the owner.

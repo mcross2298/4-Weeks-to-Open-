@@ -10,8 +10,9 @@
      MC_LEVEL.mount('mc', afterEl)     the questions, or the label
 
    Store: mc_program_level_v1 = { mc: 'novice' }, synced per program. mc-pm-data.js
-   reads it to give Home a leveled program's own week (ss). The Mike
-   Cross workout pages read it in mc-engine.js, which they load instead. */
+   reads it to give Home a leveled program's own week (ss), or
+   its own description (ks). The Mike Cross workout pages read it in mc-engine.js
+   and the Kitchen Sink pages in ks-revision.js, which they load instead. */
 (function () {
   'use strict';
   if (window.MC_LEVEL) return;
@@ -31,6 +32,12 @@
       expert: 'The full program: high volume and 50 to 100 rep finishers.',
       // Novice is another week, so the days already ticked would not match it.
       change: 'Moving to or from Novice starts the 6 weeks again. '
+    },
+    ks: {
+      page: /^(kitchen-sink|iron-engine)/,
+      novice: '3 days a week for 8 weeks. 14 to 18 sets, one new training style every two weeks. Nothing to failure.',
+      advanced: 'All six splits and all ten slots, with one fewer set on each lift. Two all-out sets a workout.',
+      expert: 'The full program: 35 sets a workout, plus clusters, drops and finishers to failure.'
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.
