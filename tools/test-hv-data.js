@@ -90,7 +90,7 @@ R.forEach((w, i) => w.days.filter(d => d.exercises).forEach(d => {
 // ---- the owner's limit: 90 minutes ----
 function reps(e) {
   const m = /^(\d+)×(\d+)?/.exec(e.sets);
-  const list = m ? Array(+m[1]).fill(+m[2] || 20) : e.sets.split(',').filter(x => !/Drop|Cluster/.test(x)).map(x => parseInt(x, 10));
+  const list = m ? Array(+m[1]).fill(+m[2] || 20) : e.sets.split(',').filter(x => !/Drop|Cluster/.test(x)).map(x => parseInt(x, 10) || 20);
   return list.map(r => (/sec/.test(e.sets) ? (/each/.test(e.sets) ? r * 2 : r) / 3 : /each$/.test(e.sets) ? r * 2 : r));
 }
 const extra = e => { const c = /Cluster (\d+)/.exec(e.sets); return c ? 3 * (c[1] * 3 + 15) : /Drop/.test(e.sets) ? 46 : 0; };
@@ -110,6 +110,30 @@ function minutes(d) {
 const mins = R.map(w => w.days.filter(d => d.exercises).map(d => Math.round(minutes(d))));
 mins.forEach((w, i) => w.forEach(m => check('week ' + (i + 1) + ' is under 90 minutes', m <= 90, m)));
 
+// ---- Advanced (levels-roadmap.md): one set fewer, the drop and the cluster stay ----
+const at = l => { const W = lit('WEEKS'), M = lit('WEEK_META'), V = revision({ mc_program_level_v1: JSON.stringify({ hv: l }) }); V.apply(W, M); return { W: W, M: M, V: V, rows: rows(W) }; };
+const A = at('advanced'), adv = A.rows;
+check('Expert is the program as written', JSON.stringify([at('expert').W, at('expert').M]) === JSON.stringify([R, meta]));
+check('a novice level changes nothing here', JSON.stringify(at('novice').W) === JSON.stringify(R));
+check('the owner\'s Original has no level', revision({ mc_program_version_v1: '{"hv":"original"}', mc_pm_owner_seen: '1', mc_program_level_v1: '{"hv":"advanced"}' }).level === 'expert');
+['name', 'rest', 'tag'].forEach(f => same('Advanced keeps every ' + f, diff(rev, adv, f), []));
+const SL = require('../mc-setlog.js'), logged = s => SL.setCount(SL.stripDrop(s));
+Object.keys(adv).forEach(k => {
+  const e = adv[k], old = rev[k], was = old.sets, note = String(e.note || '');
+  check('Advanced has one set fewer ' + k + ' ' + e.name, logged(e.sets) === logged(was) - 1, [was, e.sets]);
+  check('the drop and the cluster stay ' + k, (/, (Drop|\+ Cluster).*$/.exec(e.sets) || [''])[0] === (/, (Drop|\+ Cluster).*$/.exec(was) || [''])[0], e.sets);
+  if (/^\d+, /.test(was)) check('a pyramid keeps both ends ' + k, e.sets.split(', ')[0] === was.split(', ')[0] && e.sets.split(', ').pop() === was.split(', ').pop(), [was, e.sets]);
+  if (HEAVY.test(e.name) && was === '15, 12, 10, 10, 8') check('the approved barbell sets ' + k, e.sets === '15, 12, 10, 8', e.sets);
+  check('the note agrees with the sets ' + k, !/5×\d|\b5-set|\b4 low-volume/.test(note), note);
+});
+check('sit-ups go all out once', ['4|2|5', '4|6|5'].every(k => adv[k].sets === '15, 15, 15, AMRAP' && /last round only/.test(adv[k].note)));
+check('four circuit rounds, no old sets in the week text', A.V.rounds === 4 && REV.rounds === 5 && !/5×/.test(JSON.stringify(A.M)));
+// Drop sets count one and clusters three, as the owner was shown.
+const total = w => w.days.reduce((n, d) => n + (d.exercises || []).reduce((a, e) => a + logged(e.sets) + (/Cluster/.test(e.sets) ? 3 : /Drop/.test(e.sets) ? 1 : 0), 0), 0);
+check('weekly sets, Expert then Advanced', JSON.stringify([R.map(total), A.W.map(total)]) === '[[161,207,190,238],[131,167,150,190]]', [R.map(total), A.W.map(total)]);
+const advMins = A.W.map(w => w.days.filter(d => d.exercises).map(d => Math.round(minutes(d))));
+advMins.forEach((w, i) => w.forEach((m, j) => check('Advanced is shorter, week ' + (i + 1), m < mins[i][j], [m, mins[i][j]])));
+
 // Nothing an athlete reads may say there is a second version.
 ['hv-block.html', 'cat-hv.html', 'hv-instructions.html'].forEach(f => {
   const text = read(f).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
@@ -118,4 +142,4 @@ mins.forEach((w, i) => w.forEach(m => check('week ' + (i + 1) + ' is under 90 mi
 
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
 console.log('High-Volume: every approved fix holds in both versions, updates in Revised only; estimated minutes ' +
-  mins.map(w => Math.min.apply(null, w) + '–' + Math.max.apply(null, w)).join(' / '));
+  [mins, advMins].map(x => x.map(w => Math.min.apply(null, w) + '–' + Math.max.apply(null, w)).join(' / ')).join(', Advanced '));
