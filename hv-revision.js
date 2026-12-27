@@ -7,7 +7,8 @@
    this file too: Home and the program tabs show the program athletes train.
 
      MC_HV_REVISION.apply(WEEKS, WEEK_META)   // in place; false on Original
-     MC_HV_REVISION.warmCard(day)             // '' on Original */
+     MC_HV_REVISION.warmCard(day)             // '' on Original
+     MC_HV_REVISION.level, .tag, .rounds      // 'advanced' is one set fewer (levels-roadmap.md) */
 (function () {
   'use strict';
   var on = !window.MC_PROGRAM_VERSION || window.MC_PROGRAM_VERSION.isRevised('hv');
@@ -51,11 +52,34 @@
     else e.rest = BAR.test(e.name) ? '90 sec' : '60 sec';
   }
 
+  // ── Advanced: every lift, one set fewer. The drop and the cluster stay ──
+  var level = 'expert';
+  try { if (on && (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).hv === 'advanced') level = 'advanced'; } catch (e) {}
+  // Both ends of a pyramid stay: a repeated set near the middle goes, or the
+  // second one when no two are alike.
+  function oneFewer(sets) {
+    if (sets === '5×AMRAP') return '15, 15, 15, AMRAP';
+    if (/^\d+×/.test(sets)) return (parseInt(sets, 10) - 1) + sets.replace(/^\d+/, '');
+    var s = sets.split(', '), cut = 1, best = Infinity;
+    for (var i = 1; i < s.length; i++) {
+      var off = Math.abs(i - s.length / 2);
+      if (s[i] === s[i - 1] && off < best) { best = off; cut = i; }
+    }
+    s.splice(cut, 1);
+    return s.join(', ');
+  }
+  function fewerText(t) { return t.replace(/5×(?=\d)/g, '4×').replace(/\b4 low-volume sets/, '3 low-volume sets').replace(/\b5-set pyramid/, '4-set pyramid'); }
+  function ease(e) {
+    if (e.sets === '5×AMRAP') e.note = 'CIRCUIT · all out in the last round only';
+    else if (e.note) e.note = fewerText(e.note);
+    e.sets = oneFewer(e.sets);
+  }
+
   function apply(weeks, meta) {
     if (!on) return false;
     weeks.forEach(function (w, wi) {
       w.days.forEach(function (d, di) {
-        (d.exercises || []).forEach(function (e, i) { revise(e, wi + 1, di + 1, i + 1); });
+        (d.exercises || []).forEach(function (e, i) { revise(e, wi + 1, di + 1, i + 1); if (level === 'advanced') ease(e); });
         if (d.meta) d.meta = d.meta.replace('120 sec Rest', '75 sec Rest');
       });
     });
@@ -63,6 +87,7 @@
     (meta || []).forEach(function (m, i) {
       if (i === 0 || i === 2) m.text = m.text.replace(/Rest: .*$/, rest).replace('(12–25 reps', '(8–25 reps');
       if (i === 1) m.text = m.text.replace(/Rest: .*$/, 'Rest: 10 sec between lifts, 75 sec after every superset, all week.');
+      if (level === 'advanced') m.text = fewerText(m.text);
     });
     return true;
   }
@@ -76,5 +101,8 @@
       (e.tag === 'CIRCUIT' ? '' : '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:3px;">Then 2 or 3 lighter sets of ' + name + '</div>') + '</div>';
   }
 
-  window.MC_HV_REVISION = { revised: on, apply: apply, warmCard: warmCard };
+  window.MC_HV_REVISION = {
+    revised: on, apply: apply, warmCard: warmCard,
+    level: level, tag: level === 'advanced' ? ' · Advanced' : '', rounds: level === 'advanced' ? 4 : 5
+  };
 })();

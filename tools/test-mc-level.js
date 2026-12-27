@@ -2,7 +2,7 @@
 'use strict';
 /* test-mc-level.js: the Novice / Advanced / Expert level of Mike Cross'
    Favorite Splits, Strength & Supersets, Kitchen Sink,
-   The Modality Matrix and Project Muscle Confusion, on the real pages (levels-roadmap.md).
+   The Modality Matrix, Project Muscle Confusion and High-Volume, on the real pages (levels-roadmap.md).
 
    Someone new is asked once and lands on the workouts of the level they pick.
    Someone who already trains the program is never asked and sees no change.
@@ -284,9 +284,38 @@ async function pmcAdvanced(browser) {
   check(!p.errs.length && !q.errs.length, 'pmc: no page errors', p.errs.concat(q.errs));
 }
 
+// High-Volume: no Novice either.
+const hvSets = async (p, w, d) => { await p.go('hv-block.html?week=' + w + '&day=' + d); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+async function hvNew(browser) {
+  const p = await page(browser);
+  await p.go('cat-hv.html');
+  check(/Question 1 of 3/.test(await p.box()), 'hv: someone new is asked', await p.box());
+  for (const a of [0, 0, 2]) await p.click('[data-ans="' + a + '"]');
+  check(/not built for beginners/.test(await p.box()) && /Open Mike Cross/.test(await p.box()), 'hv: a beginner is pointed to Mike Cross', await p.box());
+  check(await small(p) === 0, 'hv: buttons are 48px and on screen');
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="advanced"]')]);
+  check(/Level: Advanced/.test(await p.box()), 'hv: or can train Advanced here', await p.box());
+  check(await p.evaluate(() => /4×20/.test(document.body.textContent) && !/5×20/.test([...document.querySelectorAll('.week-overview')].map(e => e.textContent).join())), 'hv: the program page shows the level\'s sets');
+  check(!p.errs.length, 'hv: no page errors', p.errs);
+}
+async function hvAdvanced(browser) {
+  const p = await page(browser, { mc_setlog_v1: JSON.stringify({ 'hv-block|x-barbell-bench-press': [{ d: '2026-12-01', sets: { 1: { w: '100', r: '5', ts: 1 } } }] }) });
+  const q = await page(browser, { mc_program_level_v1: JSON.stringify({ hv: 'advanced' }) });
+  await p.go('cat-hv.html');
+  check(/Level: Expert/.test(await p.box()), 'hv: someone already training is not asked', await p.box());
+  for (const [w, d] of [[1, 1], [2, 1], [3, 1], [4, 2]]) {
+    const full = await hvSets(p, w, d), adv = await hvSets(q, w, d);
+    check(full.length >= 6 && adv.length === full.length && adv.every((n, i) => n === full[i] - 1), 'hv: Advanced logs one set fewer on every lift, week ' + w + ' day ' + d, [full, adv]);
+  }
+  check(await q.evaluate(() => /Circuit · 4 rounds/i.test(document.body.textContent) && /Template · Advanced/.test(document.body.textContent)), 'hv: the circuit says 4 rounds and the page names the level');
+  check(await p.evaluate(() => /Circuit · 5 rounds/i.test(document.body.textContent) && !/· Advanced/.test(document.body.textContent)), 'hv: Expert keeps 5');
+  check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'hv: nothing off the side');
+  check(!p.errs.length && !q.errs.length, 'hv: no page errors', p.errs.concat(q.errs));
+}
+
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced, pmcNew, pmcAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced, pmcNew, pmcAdvanced, hvNew, hvAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

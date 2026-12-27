@@ -202,7 +202,7 @@ html,body{overscroll-behavior-y:contain;}
   <div class="week-body collapsed" id="weekBody">
   <div class="week-overview">
     <div class="week-overview-label">Week 1 · Compound Dominant</div>
-    <div class="week-overview-sub">2-On / 1-Off · 6 exercises/day · 3 pyramids (8–25 reps) + 1 static 5×20 + 1 drop set + 1 cluster set per workout</div>
+    <div class="week-overview-sub">2-On / 1-Off · 6 exercises/day · 3 pyramids (8–25 reps) + 1 static <span class="hv-static">5×20</span> + 1 drop set + 1 cluster set per workout</div>
     <div class="week-row"><span class="week-day">DAY 1</span><span class="week-dot" style="background:#ef4444;"></span><span class="week-name">Chest</span><span class="week-tag">6 Exercises</span></div>
     <div class="week-row"><span class="week-day">DAY 2</span><span class="week-dot" style="background:#8b5cf6;"></span><span class="week-name">Arms</span><span class="week-tag">6 Exercises</span></div>
     <div class="week-row"><span class="week-day">DAY 3</span><span class="week-dot" style="background:#334155;"></span><span class="week-name" style="color:#a8a196;">Rest Day</span><span class="week-tag">Full Recovery</span></div>
@@ -214,7 +214,7 @@ html,body{overscroll-behavior-y:contain;}
 
   <div class="week-overview">
     <div class="week-overview-label">Week 2 · Fully Supersetted</div>
-    <div class="week-overview-sub">5 straight training days + 2 rest days · 8 exercises/day as 4 station-anchored supersets · 3 pyramids (12–25 reps) paired with static 5×20 · 75 sec rest after each superset</div>
+    <div class="week-overview-sub">5 straight training days + 2 rest days · 8 exercises/day as 4 station-anchored supersets · 3 pyramids (12–25 reps) paired with static <span class="hv-static">5×20</span> · 75 sec rest after each superset</div>
     <div class="week-row"><span class="week-day">DAY 1</span><span class="week-dot" style="background:#ef4444;"></span><span class="week-name">Chest &amp; Biceps</span><span class="week-tag">8 Exercises</span></div>
     <div class="week-row"><span class="week-day">DAY 2</span><span class="week-dot" style="background:#eab308;"></span><span class="week-name">Shoulders &amp; Triceps</span><span class="week-tag">8 Exercises</span></div>
     <div class="week-row"><span class="week-day">DAY 3</span><span class="week-dot" style="background:#22c55e;"></span><span class="week-name">Legs</span><span class="week-tag">8 Exercises</span></div>
@@ -345,6 +345,13 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   ],
   backHref: 'dashboard.html'
 });
+</script>
+<script src="mc-log-read.js"></script>
+<script src="mc-program-version.js"></script>
+<script src="mc-level.js"></script>
+<script>
+MC_LEVEL.mount('hv', document.getElementById('programHero'));
+if (MC_LEVEL.get('hv') === 'advanced') document.querySelectorAll('.hv-static').forEach(function (el) { el.textContent = '4×20'; });
 </script>
 </body>
 </html>

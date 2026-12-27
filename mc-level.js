@@ -14,8 +14,8 @@
    reads it to give Home a leveled program's own week (ss, mm), or
    its own description (ks). The Mike Cross workout pages read it in mc-engine.js
    and the Kitchen Sink pages in ks-revision.js, which they load instead;
-   the Modality Matrix reads it in mm-revision.js and
-   Project Muscle Confusion in pmc-revision.js. */
+   the Modality Matrix reads it in mm-revision.js,
+   Project Muscle Confusion in pmc-revision.js and High-Volume in hv-revision.js. */
 (function () {
   'use strict';
   if (window.MC_LEVEL) return;
@@ -54,6 +54,11 @@
       page: /^(cat-)?pmc\b/,
       advanced: 'All seven splits and every lift, with one fewer set on each. Two all-out sets a workout at most.',
       expert: 'The full program: about 30 to 35 sets a workout, with drop sets, max reps and sets to failure.'
+    },
+    hv: {
+      page: /^hv-block\b/,
+      advanced: 'All four weeks and every lift, with one fewer set on each. One drop set and one cluster set a workout.',
+      expert: 'The full program: 27 to 40 sets a workout with short rest, plus drop sets and clusters.'
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.

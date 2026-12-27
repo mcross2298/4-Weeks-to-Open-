@@ -135,6 +135,24 @@ Judgment calls made while building:
   answers decide that.
 - The Chaos card deals the Expert styles first, so the limits hold after a shuffle.
 
+## High-Volume Training Template
+
+| Level | What it is |
+|---|---|
+| Novice | None. A beginner is pointed to Mike Cross, or can use Advanced here |
+| Advanced | All four weeks, every lift, one fewer set on each. 131, 167, 150 and 190 sets a week, drop and cluster sets counted |
+| Expert | The program as written: 161, 207, 190 and 238 |
+
+Owner's answers, 2026-12-27: one fewer set per lift; a barbell pyramid loses a middle
+set and keeps its heavy finish; the drop set and the cluster both stay; week 4 is
+4 rounds on the same six days.
+
+Judgment calls made while building:
+
+- Every pyramid follows the barbell answer: a repeated set near the middle goes, so
+  the first and last sets stay. Where no two sets are alike, the second one goes.
+- Sit-ups in the core circuit are 15, 15, 15, then all out in the last round.
+
 ## How it is built
 
 - `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
@@ -160,12 +178,13 @@ Judgment calls made while building:
 - Project Muscle Confusion: `advanced()` in `pmc-revision.js` is a rule over the finished
   week, after the rotation and the shuffle. `pmc-s7-data.js` reads the level for its
   rounds. In `mc-level.js` a program with no `novice` text has no Novice.
+- High-Volume: `ease()` in `hv-revision.js` runs on each lift after the updates.
 - The owner's Original has no levels.
 
 `tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js`,
-`tools/test-ks-splits-data.js`, `tools/test-mm-data.js` and `tools/test-pmc-data.js` hold every workout at every level;
+`tools/test-ks-splits-data.js`, `tools/test-mm-data.js`, `tools/test-pmc-data.js` and `tools/test-hv-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
 
 ## Next
 
-Advanced for High-Volume. It starts with questions to the owner.
+Every flagship program has its levels.

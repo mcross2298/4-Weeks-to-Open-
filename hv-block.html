@@ -522,7 +522,7 @@ function renderSSCard(members, wIdx, dIdx, startEIdx, circuit){
     return renderSSMember(ex, wIdx, dIdx, eIdx, letter(i), isLast) + divider;
   }).join("");
   return '<div class="ss-card a-ss">' +
-    '<div class="ss-header"><span class="ss-label">'+(circuit?'🔁 Circuit · 5 rounds':'⚡ Superset')+'</span></div>' +
+    '<div class="ss-header"><span class="ss-label">'+(circuit?'🔁 Circuit · '+MC_HV_REVISION.rounds+' rounds':'⚡ Superset')+'</span></div>' +
     rowsHtml +
   '</div>';
 }
@@ -676,7 +676,7 @@ function render(){
   document.getElementById("app").innerHTML =
     '<div class="header"><a href="cat-hv.html" class="back-link">← High-Volume Training Template</a>' +
     '<div class="header-inner">' +
-      '<div class="eyebrow">💥 High-Volume Training Template</div>' +
+      '<div class="eyebrow">💥 High-Volume Training Template'+MC_HV_REVISION.tag+'</div>' +
       '<div class="title">4-Week Program Block</div>' +
       '<span class="schedule">Mostly 15–25 Reps · Trisets Banned</span>' +
       '<div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:8px;">✍️ Designed by Mike Cross</div>' +
