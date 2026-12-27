@@ -174,6 +174,7 @@
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase',
+    'mc_program_level_v1':      'dictBase',   // { progId: 'novice' | 'advanced' | 'expert' }
     'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 

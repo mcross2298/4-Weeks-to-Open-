@@ -242,6 +242,8 @@ shard_flagship() {
   gate test-mc-pr-scope tools/test-mc-pr-scope.js "$URL"
   gate test-mc-trained-days tools/test-mc-trained-days.js "$URL"
   gate test-mc-easy-week tools/test-mc-easy-week.js "$URL"
+  # Novice / Advanced / Expert (levels-roadmap.md): asked once, never if already training.
+  gate test-mc-level tools/test-mc-level.js "$URL"
   gate test-mc-reorder-done tools/test-mc-reorder-done.js "$URL"
   # Restore fidelity (GO LIVE clean-room run, DEF-CR-01). A restored set
   # must show what the athlete PERFORMED, not what the program

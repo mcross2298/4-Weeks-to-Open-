@@ -13,7 +13,9 @@
    d is the day of the answer; on is false for a skip or an ended week. */
 (function () {
   'use strict';
-  var KEY = 'mc_easy_week_v1', DAYS = 7, RECENT = 14, LAST_WEEK = '4';
+  var KEY = 'mc_easy_week_v1', DAYS = 7, RECENT = 14;
+  // A novice's three workouts run eight weeks (mc-level.js).
+  function novice(at) { return at.prog === 'mc' && !!window.MC_LEVEL && MC_LEVEL.get('mc') === 'novice'; }
 
   function read(key) {
     try { var v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
@@ -35,9 +37,9 @@
     return last ? { prog: m[1], k: m[1] === 'mc' ? 'mc-s' + m[2] : 'pmc-split' + m[2], last: last } : null;
   }
 
-  // The day that workout was last trained in week 4, easy sets aside.
+  // The day that workout was last trained in its last week, easy sets aside.
   function endedOn(at) {
-    var log = read('mc_setlog_v1'), day = '';
+    var LAST_WEEK = novice(at) ? '8' : '4', log = read('mc_setlog_v1'), day = '';
     Object.keys(log).forEach(function (key) {
       var page = key.split('|')[0];
       if (at.prog === 'mc' ? page !== at.last : page !== 'pmc-workout' && page !== 'cat-pmc') return;
@@ -72,7 +74,8 @@
     } else {
       var day = endedOn(at);
       if (!day || daysSince(day) > RECENT || (mine && v.d >= day)) return;
-      text = ['Split done. Want an easy week?', 'Seven days of these same workouts with about two-thirds of the sets and nothing to failure. Then start your next split fresh.'];
+      text = novice(at) ? ['Eight weeks done. Want an easy week?', 'Seven days of these same workouts with fewer sets. Then start again at week 1 with the weights you built.']
+        : ['Split done. Want an easy week?', 'Seven days of these same workouts with about two-thirds of the sets and nothing to failure. Then start your next split fresh.'];
       buttons = [['on', 'Take it'], ['off', 'Skip it']];
     }
     var box = document.createElement('section');

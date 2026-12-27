@@ -27,7 +27,7 @@ const ctx = vm.createContext({
   localStorage: { getItem: k => (k in store ? store[k] : null) }
 });
 vm.runInContext(read('mc-data.js') + read('mc-engine.js').replace("'use strict';", '') +
-  '\n;globalThis.T = { S: MC_SPLITS, U: MC_SPLIT_UPDATES, setCount, dayOf, isRevised };', ctx);
+  '\n;globalThis.T = { S: MC_SPLITS, U: MC_SPLIT_UPDATES, setCount, dayOf, isRevised, trainedDay, warmupOf, levelNow, NOV: MC_SPLIT_NOVICE, week(w) { activeWeek = w; } };', ctx);
 const { S, U, setCount, dayOf, isRevised } = ctx.T;
 
 const WEEKS = [1, 2, 3, 4];
@@ -131,6 +131,46 @@ Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e
   store.mc_pm_owner_seen = '1';
   check('switch ' + v, isRevised() === want);
 });
+
+// ---- the levels (levels-roadmap.md) ----------------------------------------
+{
+  const { trainedDay, warmupOf, levelNow, NOV, week } = ctx.T;
+  const logger = require('../mc-setlog.js');
+  const lv = v => { Object.keys(store).forEach(k => delete store[k]); if (v) store.mc_program_level_v1 = JSON.stringify({ mc: v }); };
+  Object.keys(S).forEach(id => { S[id].id = id; });
+  const fails = d => lifts(d).filter(l => /failure|AMRAP/i.test(l.sets));
+
+  lv(''); check('no choice is Expert', levelNow() === 'expert');
+  lv('x'); check('a bad value is Expert', levelNow() === 'expert');
+  Object.keys(S).forEach(id => WEEKS.forEach(w => {
+    week(w); const at = id + ' week ' + w;
+    lv('expert'); const full = trainedDay(S[id]);
+    check('Expert ' + at + ' is the program as written', JSON.stringify(full) === JSON.stringify(dayOf(id, w, true)));
+    lv('advanced'); const adv = trainedDay(S[id]), a = lifts(adv), f = lifts(full);
+    check('Advanced ' + at + ' keeps every lift', a.length === f.length && a.every((l, i) => f[i].name.indexOf(l.name) === 0));
+    a.forEach((l, i) => {
+      check('Advanced ' + at + ' ' + l.name + ' is one set fewer', setCount(l.sets) === setCount(f[i].sets) - 1, f[i].sets + ' -> ' + l.sets);
+      if (/failure/.test(l.sets)) check('Advanced ' + at + ' ' + l.name + ' has a row per set', logger.setCount(l.sets) === setCount(l.sets), l.sets);
+      check('Advanced ' + at + ' ' + l.name + ' note fits the sets', !/undefined|2 sets (each|out)|each set to|failure (each|set)/i.test(l.sets + l.note), l.note);
+    });
+    check('Advanced ' + at + ' rests as Expert does', adv.every((e, i) => e.rest === full[i].rest));
+    check('Advanced ' + at + ' keeps one failure set', fails(adv).length === Math.min(1, fails(full).length), fails(adv));
+    fails(adv).forEach(l => check('Advanced ' + at + ' ends on it', /^\d.*, failure$/.test(l.sets), l.sets));
+    check('Advanced ' + at + ' warm-up is easy', !/AMRAP|max/i.test(JSON.stringify(warmupOf(S[id]) || '')));
+  }));
+  lv('novice');
+  check('Novice is Split 5', Object.keys(NOV).join() === 's5-push,s5-pull,s5-legs');
+  Object.keys(NOV).forEach(id => [1, 8].forEach(w => {
+    week(w); const d = trainedDay(S[id]), n = lifts(d).reduce((t, l) => t + setCount(l.sets), 0);
+    check('Novice ' + id + ' is 14 or 15 sets, 6 lifts', (n === 14 || n === 15) && lifts(d).length === 6, n);
+    check('Novice ' + id + ' has no barbell, failure or drop', lifts(d).every(l => !/barbell|smith|failure|AMRAP|drop/i.test(l.name + l.sets)));
+    check('Novice ' + id + ' has one superset', d.filter(e => e.type === 'ss').length === 1);
+    check('Novice ' + id + ' has no max pull-ups', warmupOf(S[id]) === null);
+  }));
+  store.mc_pm_owner_seen = '1'; store.mc_program_version_v1 = '{"mc":"original"}';
+  check('the owner\'s Original has no level', levelNow() === 'expert');
+  lv('');
+}
 
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
 console.log('Mike Cross splits: every approved fix holds in both versions, updates in Revised only');

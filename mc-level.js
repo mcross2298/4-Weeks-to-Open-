@@ -1,0 +1,113 @@
+/* mc-level.js: which level of a program this account trains (levels-roadmap.md).
+   --------------------------------------------------------------------------
+   Expert is the program as written and is what everyone gets until they say
+   otherwise. Someone who has never trained the program is asked three short
+   questions once, on its page. Anyone with a set or workout logged in it is not
+   asked. A label on the same page changes the level at any time. The app never
+   suggests moving up (owner, 2026-12-27).
+
+     MC_LEVEL.get('mc')                -> 'novice' | 'advanced' | 'expert'
+     MC_LEVEL.mount('mc', afterEl)     the questions, or the label
+
+   Store: mc_program_level_v1 = { mc: 'novice' }, synced per program. The Mike
+   Cross workout pages read it in mc-engine.js, which they load instead. */
+(function () {
+  'use strict';
+  if (window.MC_LEVEL) return;
+  var KEY = 'mc_program_level_v1', ORDER = ['novice', 'advanced', 'expert'];
+  var NAME = { novice: 'Novice', advanced: 'Advanced', expert: 'Expert' };
+  var PROGRAMS = {
+    mc: {
+      page: /^mc-s\d-/,
+      novice: '3 days a week. 14 or 15 sets with machines, dumbbells and cables. Nothing to failure.',
+      advanced: 'All five splits with one fewer set on each lift. Only the last failure set of a workout stays.',
+      expert: 'The full program: high volume and failure finishers.'
+    }
+  };
+  // Each answer is worth a level; the lowest of the three is the level.
+  var ASK = [
+    ['How long have you lifted weights regularly?', 'Less than 6 months', '6 months to 3 years', 'More than 3 years'],
+    ['What can you do with good form, without a coach?', 'Machines and light dumbbells', 'Barbell squats, benches and rows', 'All of that, and safe sets to failure'],
+    ['How many days can you lift in most weeks?', '3 or fewer', '4', '5 or more']
+  ];
+
+  function read(key) {
+    try { var v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' ? v : {}; }
+    catch (e) { return {}; }
+  }
+  // The owner's Original has one level: the program as first written.
+  function applies(prog) { return !!PROGRAMS[prog] && (!window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised(prog)); }
+  function chosen(prog) { var v = read(KEY)[prog]; return ORDER.indexOf(v) >= 0 ? v : ''; }
+  function get(prog) { return applies(prog) && chosen(prog) || 'expert'; }
+  function trained(prog) {
+    var page = PROGRAMS[prog].page;
+    if (Object.keys(read('mc_setlog_v1')).some(function (k) { return page.test(k); })) return true;
+    var all = window.MC_LOG && MC_LOG.readAllWorkouts ? MC_LOG.readAllWorkouts() : [];
+    return (Array.isArray(all) ? all : []).some(function (w) { return w && page.test(String(w.pageId || w.page || w.href || '')); });
+  }
+  function set(prog, level) {
+    var all = read(KEY); if (Array.isArray(all)) all = {};
+    all[prog] = level;
+    var json = JSON.stringify(all);
+    if (window.MC_LOG && MC_LOG.writeStore) MC_LOG.writeStore(KEY, json);
+    else try { localStorage.setItem(KEY, json); } catch (e) {}
+  }
+
+  var CSS =
+    '.mclv{width:calc(100% - 32px);max-width:680px;margin:16px auto;padding:16px;box-sizing:border-box;border:1px solid var(--border-dim);border-radius:var(--r-md);color:var(--text);}' +
+    '.page-wrap .mclv{width:100%;}' +
+    '.mclv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 4px 16px;}' +
+    '.mclv h2{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--text);}' +
+    '.mclv p{margin:6px 0 12px;font-size:var(--fs-md);line-height:1.5;color:var(--text);}' +
+    '.mclv-b{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;box-sizing:border-box;border:1px solid var(--ink-6);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:600;line-height:1.4;text-align:left;cursor:pointer;}' +
+    '.mclv-b span{display:block;font-size:var(--fs-md);font-weight:400;}' +
+    '.mclv-b[aria-pressed="true"]{border:2px solid var(--accent);font-weight:700;}' +
+    '.mclv-t{min-height:48px;min-width:48px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}' +
+    '.mclv button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}';
+
+  function mount(prog, after) {
+    if (!after || !applies(prog) || document.getElementById('mcLevel')) return;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    var box = document.createElement('section'), answers = [];
+    box.id = 'mcLevel'; box.setAttribute('aria-label', 'Your level');
+    after.after(box);
+
+    function paint(html, row, move) {
+      box.className = 'mclv' + (row ? ' mclv-row' : '');
+      box.innerHTML = html;
+      if (move) { var h = box.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); } }
+    }
+    function label(move) { paint('<h2>Level: ' + NAME[get(prog)] + '</h2><button type="button" class="mclv-t" data-lv="pick" aria-label="Change your level">Change</button>', true, move); }
+    function ask(move) {
+      var q = ASK[answers.length];
+      paint('<h2>' + q[0] + '</h2><p>Question ' + (answers.length + 1) + ' of ' + ASK.length + ', to set your level. You can change it any time.</p>' +
+        q.slice(1).map(function (t, i) { return '<button type="button" class="mclv-b" data-ans="' + i + '">' + t + '</button>'; }).join('') +
+        '<button type="button" class="mclv-t" data-lv="skip">Skip, use the full program</button>', false, move);
+    }
+    function pick(best) {
+      var on = best || get(prog);
+      paint('<h2>' + (best ? 'We suggest ' + NAME[best] : 'Choose your level') + '</h2><p>' +
+        (best ? 'Tap a level to start. ' : 'The sets you logged stay as they are. ') +
+        'Talk to a doctor first if you have a health condition, are pregnant, or are coming back from an injury or surgery.</p>' +
+        ORDER.map(function (l) {
+          return '<button type="button" class="mclv-b" data-set="' + l + '" aria-pressed="' + (l === on) + '">' + NAME[l] + '<span>' + PROGRAMS[prog][l] + '</span></button>';
+        }).join('') +
+        (best ? '' : '<button type="button" class="mclv-t" data-lv="ask">Help me choose</button><button type="button" class="mclv-t" data-lv="label">Cancel</button>'), false, true);
+    }
+    function save(level) { set(prog, level); location.reload(); }
+
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var lv = b.getAttribute('data-lv'), a = b.getAttribute('data-ans'), s = b.getAttribute('data-set');
+      if (s) return save(s);
+      if (a !== null) { answers.push(+a); return answers.length < ASK.length ? ask(true) : pick(ORDER[Math.min.apply(null, answers)]); }
+      if (lv === 'skip') { if (!chosen(prog)) set(prog, 'expert'); label(true); }
+      if (lv === 'pick') pick();
+      if (lv === 'ask') { answers = []; ask(true); }
+      if (lv === 'label') label(true);
+    });
+    if (chosen(prog) || trained(prog)) label(); else ask();
+  }
+
+  window.MC_LEVEL = { get: get, mount: mount };
+})();

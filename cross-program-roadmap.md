@@ -48,3 +48,12 @@ of Project Muscle Confusion has no offer: nothing follows it.
 
 **Left alone, on record:** Modality Matrix has no calf work in Phases 2 and 3
 (XP-12); the owner had already kept those leg days.
+
+## Guide items (2026-12-27)
+
+Owner approval: "Yes, write the guide items, then start levels". Every flagship
+guide opens with **Before You Start**: who should see a doctor first
+(CI-ALL-006), how many reps to leave in a set (CI-ALL-003), how to pick a first
+weight and what to swap to (CI-ALL-005), and what to do about pain. Sets marked
+failure or AMRAP stay all-out. No workout changed. Swaps name only lifts the app
+has. `tools/check-docs-currency.js` fails if a guide loses one of the five.
