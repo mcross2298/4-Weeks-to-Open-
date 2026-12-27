@@ -59,7 +59,77 @@ function loggerPages() {
     .sort();
 }
 
-(async () => {
+// Runs in the page. tools/check-level-screens.js measures leveled workouts with it.
+function PROBE({ W, MIN_INPUT }) {
+  const shown = (e) => {
+    for (let a = e; a; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return false;
+    }
+    const b = e.getBoundingClientRect();
+    return b.width > 0 && b.height > 0;
+  };
+  const inScroller = (e) => {
+    for (let a = e.parentElement; a; a = a.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
+    }
+    return false;
+  };
+  const rows = [...document.querySelectorAll('.mcl-row')].filter(shown);
+  if (!rows.length) return { rows: 0, bad: [] };
+  const bad = [];
+  const nameOf = (e) => {
+    const c = e.closest('.ex-card,.ss-card,.ss-ex,.ex-item');
+    const n = c && c.querySelector('.ex-name,.ss-name');
+    return n ? n.textContent.trim().slice(0, 40) : '?';
+  };
+  for (const i of [...document.querySelectorAll('.mcl-inp')].filter(shown)) {
+    const w = i.getBoundingClientRect().width;
+    if (w < MIN_INPUT) bad.push('input ' + Math.round(w) + 'px wide (< ' + MIN_INPUT + ') on "' + nameOf(i) + '"');
+  }
+  for (const c of [...document.querySelectorAll('.mcl-ck,.mcl-inp,.mcl-act')].filter(shown)) {
+    if (inScroller(c)) continue;
+    const b = c.getBoundingClientRect();
+    if (b.left < -1 || b.right > W + 1) {
+      bad.push(c.className.split(' ')[0] + ' off screen [' + Math.round(b.left) + ',' + Math.round(b.right) + '] on "' + nameOf(c) + '"');
+    }
+  }
+  // 3. (B-03) No exercise name is broken mid-word for want of room.
+  //    The name column must be at least as wide as the name's longest
+  //    word. Measured in the element's own computed font, so it is a
+  //    comparison inside one render, not a stored width. A word wider
+  //    than half the screen is left alone: that one cannot fit a phone
+  //    whatever the layout does.
+  //    Covers the shared .a-hdr card header (all five card engines and
+  //    the hand-written pages S4b migrated) and, since #476, the
+  //    frequency family's .ex-item rows. Those put checkbox, name, sets,
+  //    a rest block and the meatball on one flex line and crushed long
+  //    names to 20-45px (audit B-12); the owner chose to give the name
+  //    its own line (mc-setlog.css), and this holds it there.
+  //    The list view keeps every frequency row but one collapsed, which
+  //    hides its name, so each is opened just long enough to measure it
+  //    (collapsing is only the class) and closed again.
+  const ctx2 = document.createElement('canvas').getContext('2d');
+  const opened = [...document.querySelectorAll('.ex-item.mcl-host.mcl-collapsed')].filter((e) => e.getClientRects().length);
+  opened.forEach((e) => e.classList.remove('mcl-collapsed'));
+  const names = [...document.querySelectorAll('.a-hdr .ex-name,.a-hdr .ss-name,.ex-item.mcl-host > .ex-name')].filter(shown);
+  for (const n of names) {
+    const s = getComputedStyle(n);
+    ctx2.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+    const words = n.textContent.trim().split(/\s+|(?<=[-\/])/).filter(Boolean);
+    if (!words.length) continue;
+    const widest = Math.max(...words.map((w) => ctx2.measureText(w).width));
+    const room = n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    if (widest <= W / 2 && room + 1 < widest) {
+      bad.push('name column ' + Math.round(room) + 'px < its longest word ' + Math.round(widest) + 'px on "' + n.textContent.trim().slice(0, 40) + '"');
+    }
+  }
+  opened.forEach((e) => e.classList.add('mcl-collapsed'));
+  return { rows: rows.length, bad };
+}
+module.exports = { PROBE, MIN_INPUT };
+
+if (require.main === module) (async () => {
   const pages = loggerPages();
   if (!pages.length) { console.error('TOOL FAULT: found no page that loads the set logger'); process.exit(2); }
   const browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});
@@ -99,73 +169,7 @@ function loggerPages() {
       try {
         await p.goto(BASE + '/' + pg + q, { waitUntil: 'load', timeout: 20000 });
         await p.waitForTimeout(900);
-        const r = await p.evaluate(({ W, MIN_INPUT }) => {
-          const shown = (e) => {
-            for (let a = e; a; a = a.parentElement) {
-              const s = getComputedStyle(a);
-              if (s.display === 'none' || s.visibility === 'hidden' || s.opacity === '0') return false;
-            }
-            const b = e.getBoundingClientRect();
-            return b.width > 0 && b.height > 0;
-          };
-          const inScroller = (e) => {
-            for (let a = e.parentElement; a; a = a.parentElement) {
-              if (/auto|scroll/.test(getComputedStyle(a).overflowX)) return true;
-            }
-            return false;
-          };
-          const rows = [...document.querySelectorAll('.mcl-row')].filter(shown);
-          if (!rows.length) return { rows: 0, bad: [] };
-          const bad = [];
-          const nameOf = (e) => {
-            const c = e.closest('.ex-card,.ss-card,.ss-ex,.ex-item');
-            const n = c && c.querySelector('.ex-name,.ss-name');
-            return n ? n.textContent.trim().slice(0, 40) : '?';
-          };
-          for (const i of [...document.querySelectorAll('.mcl-inp')].filter(shown)) {
-            const w = i.getBoundingClientRect().width;
-            if (w < MIN_INPUT) bad.push('input ' + Math.round(w) + 'px wide (< ' + MIN_INPUT + ') on "' + nameOf(i) + '"');
-          }
-          for (const c of [...document.querySelectorAll('.mcl-ck,.mcl-inp,.mcl-act')].filter(shown)) {
-            if (inScroller(c)) continue;
-            const b = c.getBoundingClientRect();
-            if (b.left < -1 || b.right > W + 1) {
-              bad.push(c.className.split(' ')[0] + ' off screen [' + Math.round(b.left) + ',' + Math.round(b.right) + '] on "' + nameOf(c) + '"');
-            }
-          }
-          // 3. (B-03) No exercise name is broken mid-word for want of room.
-          //    The name column must be at least as wide as the name's longest
-          //    word. Measured in the element's own computed font, so it is a
-          //    comparison inside one render, not a stored width. A word wider
-          //    than half the screen is left alone: that one cannot fit a phone
-          //    whatever the layout does.
-          //    Covers the shared .a-hdr card header (all five card engines and
-          //    the hand-written pages S4b migrated) and, since #476, the
-          //    frequency family's .ex-item rows. Those put checkbox, name, sets,
-          //    a rest block and the meatball on one flex line and crushed long
-          //    names to 20-45px (audit B-12); the owner chose to give the name
-          //    its own line (mc-setlog.css), and this holds it there.
-          //    The list view keeps every frequency row but one collapsed, which
-          //    hides its name, so each is opened just long enough to measure it
-          //    (collapsing is only the class) and closed again.
-          const ctx2 = document.createElement('canvas').getContext('2d');
-          const opened = [...document.querySelectorAll('.ex-item.mcl-host.mcl-collapsed')].filter((e) => e.getClientRects().length);
-          opened.forEach((e) => e.classList.remove('mcl-collapsed'));
-          const names = [...document.querySelectorAll('.a-hdr .ex-name,.a-hdr .ss-name,.ex-item.mcl-host > .ex-name')].filter(shown);
-          for (const n of names) {
-            const s = getComputedStyle(n);
-            ctx2.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
-            const words = n.textContent.trim().split(/\s+|(?<=[-\/])/).filter(Boolean);
-            if (!words.length) continue;
-            const widest = Math.max(...words.map((w) => ctx2.measureText(w).width));
-            const room = n.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
-            if (widest <= W / 2 && room + 1 < widest) {
-              bad.push('name column ' + Math.round(room) + 'px < its longest word ' + Math.round(widest) + 'px on "' + n.textContent.trim().slice(0, 40) + '"');
-            }
-          }
-          opened.forEach((e) => e.classList.add('mcl-collapsed'));
-          return { rows: rows.length, bad };
-        }, { W, MIN_INPUT });
+        const r = await p.evaluate(PROBE, { W, MIN_INPUT });
         out.rows = r.rows;
         // One line per distinct problem, so a page with 30 identical rows
         // reports the shape once and stays readable in a CI log.

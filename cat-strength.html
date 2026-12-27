@@ -1168,17 +1168,21 @@ function applyTheme(workout){
   const bg = workout.bg || '#1a0040';
   document.getElementById('workoutViewHeader').style.background = `linear-gradient(135deg,${bg},#0d0618)`;
   document.getElementById('workoutViewHeader').style.borderBottomColor = c+'33';
-  document.getElementById('workoutEyebrow').style.color = c;
-  document.getElementById('workoutWeekBadge').style.color = c;
+  const ink = inkOf(c);
+  document.getElementById('workoutEyebrow').style.color = ink;
+  document.getElementById('workoutWeekBadge').style.color = ink;
   document.getElementById('workoutWeekBadge').style.background = c+'22';
   document.getElementById('workoutWeekBadge').style.borderColor = c+'55';
   document.getElementById('weekTabsWrap').style.borderBottomColor = c+'1a';
-  document.querySelectorAll('.wtab.active').forEach(t=>{t.style.color=c;t.style.borderBottomColor=c;});
+  document.querySelectorAll('.wtab.active').forEach(t=>{t.style.color=ink;t.style.borderBottomColor=c;});
   document.querySelectorAll('.ex-num').forEach(n=>{n.style.background=c+'2e';n.style.color=c;n.style.borderColor=c+'44';});
   document.querySelectorAll('.ex-sets').forEach(s=>{s.style.background=c+'1a';s.style.borderColor=c+'33';});
   document.querySelectorAll('.ex-note').forEach(n=>{n.style.color=c+'cc';});
-  document.querySelector('.tap-hint').style.color = c;
+  document.querySelector('.tap-hint').style.color = ink;
 }
+
+// The program's red is under 4.5:1 as small text on this page's dark red.
+function inkOf(c){ return c==='#e11d48' ? '#fb7185' : c; }
 
 // ── MAIN RENDER ───────────────────────────────────────────────────
 function render(){
@@ -1189,18 +1193,18 @@ function render(){
     const _color = _w.color || (_split ? _split.color : '#c084fc');
     const _bg    = _w.bg    || (_split ? _split.bg    : '#1a0040');
     document.getElementById('workoutEyebrow').textContent = `${_w.icon || '💪'} ${_w.split}`;
-    document.getElementById('workoutEyebrow').style.color = _color;
+    document.getElementById('workoutEyebrow').style.color = inkOf(_color);
     document.getElementById('workoutTitle').textContent   = _w.title;
     document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}${ssRevised() ? {novice:' · Novice',advanced:' · Advanced',expert:''}[ssLevel()] : ' · Original'}`;
     document.getElementById('workoutWeekBadge').style.background = _color+'22';
-    document.getElementById('workoutWeekBadge').style.color = _color;
+    document.getElementById('workoutWeekBadge').style.color = inkOf(_color);
     document.getElementById('workoutWeekBadge').style.border = `1px solid ${_color}44`;
     document.getElementById('workoutViewHeader').style.background = `linear-gradient(135deg,${_bg},#0d0618)`;
     document.getElementById('workoutViewHeader').style.borderBottom = `1px solid ${_color}22`;
     const _back = document.querySelector('#view-workout .workout-back-btn');
     if(_back){
       _back.textContent = '← All Workouts';
-      _back.style.color = _color;
+      _back.style.color = inkOf(_color);
       _back.style.background = _color+'18';
       _back.style.borderColor = _color+'44';
     }
