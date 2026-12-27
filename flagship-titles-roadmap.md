@@ -89,7 +89,7 @@ Wording only, in Original and Revised, with the two exceptions named below.
   not have (dips, preacher curls, a pull-up warm-up).
 - **Schedules and guides.** High-Volume weeks 1 to 3, Kitchen Sink Split 4's rest
   days, the Modality Matrix's week 5, Project Muscle Confusion's split descriptions,
-  and a Strength & Supersets tip about a badge that is not on the page.
+  and a Strength & Supersets tip that called the "Resume last workout" button by its old name.
 - **Kitchen Sink at Advanced** no longer says "leave nothing" or "all-out" on lifts
   that stop two reps short of failure.
 
