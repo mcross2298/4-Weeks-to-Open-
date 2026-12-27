@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /* test-mc-level.js: the Novice / Advanced / Expert level of Mike Cross'
-   Favorite Splits, Strength & Supersets and Kitchen Sink, on the real pages (levels-roadmap.md).
+   Favorite Splits, Strength & Supersets, Kitchen Sink and
+   The Modality Matrix, on the real pages (levels-roadmap.md).
 
    Someone new is asked once and lands on the workouts of the level they pick.
    Someone who already trains the program is never asked and sees no change.
@@ -147,6 +148,62 @@ async function ssAdvanced(browser) {
   check(!q.errs.length && !p.errs.length && !o.errs.length, 'ss: no page errors', p.errs.concat(q.errs, o.errs));
 }
 
+// The Modality Matrix: another week and another length, so Home follows it too.
+const mmLevel = (l) => ({ mc_program_level_v1: JSON.stringify({ mm: l }), mc_active_prog: JSON.stringify({ id: 'mm', name: 'The Modality Matrix' }) });
+const mmSets = async (p, u) => { await p.go(u); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+async function mmNew(browser) {
+  const p = await page(browser);
+  await p.go('cat-mm.html');
+  check(/Question 1 of 3/.test(await p.box()), 'mm: someone new is asked', await p.box());
+  for (const a of [0, 0, 0]) await p.click('[data-ans="' + a + '"]');
+  check(await small(p) === 0, 'mm: level buttons are 48px and on screen');
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="novice"]')]);
+  await p.waitForSelector('.mmx-c', { state: 'attached' });
+  const seen = await p.evaluate(() => document.body.innerText);
+  check(/12 weeks/i.test(seen) && !/15[ -]week|Conditioning Corner|Weeks 11/i.test(seen), 'mm: the page describes the novice program', (seen.match(/.*(15[ -]week|Conditioning Corner|Weeks 11).*/i) || [])[0]);
+  check(await p.evaluate(() => document.querySelectorAll('.mmx-c').length) === 12, 'mm: twelve squares');
+  check((await mmSets(p, 'mm-p2.html?week=1&day=3')).join() === '3,3,3,3,2,2', 'mm: a novice day has its sets', await lifts(p));
+  const day = await p.evaluate(() => document.getElementById('app').textContent + document.getElementById('programSummary').textContent);
+  check(/Load · Novice/.test(day) && /3 days a week/.test(day) && !/4-on|5-week|undefined|AMRAP/i.test(day), 'mm: the workout names the level');
+  check(await p.evaluate(() => document.querySelectorAll('.wtab').length === 4 && document.documentElement.scrollWidth <= innerWidth && !document.getElementById('mcLevel')), 'mm: four weeks, nothing off the side, no question');
+  check(await p.evaluate(() => MC_PROGRAM_DAY.current().week) === 5, 'mm: phase 2 week 1 is week 5 for a novice');
+  // Home opens a workout directly, so someone new is asked there too.
+  const h = await page(browser);
+  await h.go('mm-p1.html?day=1');
+  check(/Question 1 of 3/.test(await h.box()), 'mm: someone new is asked on a workout opened from Home', await h.box());
+  await h.evaluate(() => MM.showDayList());
+  check(/Question 1 of 3/.test(await h.box()), 'mm: the question stays while they look around');
+  for (const a of [0, 0, 0]) await h.click('[data-ans="' + a + '"]');
+  await Promise.all([h.waitForNavigation(), h.click('[data-set="novice"]')]);
+  await h.waitForSelector('.mc-day-row', { state: 'attached' });
+  check(await h.evaluate(() => document.querySelectorAll('.mc-day-row').length) === 3, 'mm: choosing Novice there shows three days');
+  check(!p.errs.length && !h.errs.length, 'mm: no page errors', p.errs.concat(h.errs));
+}
+async function mmAdvanced(browser) {
+  // Trained on Expert with day 1 done, then moved to Novice.
+  const p = await page(browser, Object.assign(mmLevel('expert'), { mc_program_progress_v1: JSON.stringify({ mm: { startedAt: '2026-12-01T12:00:00Z', weeks: 15, perWeek: 7,
+    rest: [5], completed: { 1: { ts: 1764600000000, workoutId: 'p1-1', week: 1 } }, cursor: 2, ts: 1764600000000 } }) }));
+  await p.go('dashboard.html');
+  check(/Arms/.test(await p.evaluate(() => document.body.innerText)), 'mm: Home shows the Expert day');
+  const full = await mmSets(p, 'mm-p1.html?week=1&day=1');
+  await p.go('cat-mm.html');
+  await p.click('[data-lv="pick"]');
+  check(/again at week 1/.test(await p.box()), 'mm: the picker says the program starts again', await p.box());
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="novice"]')]);
+  await p.go('dashboard.html');
+  check(/Full Body A/.test(await p.evaluate(() => document.body.innerText)), 'mm: Home opens on Full Body A');
+  const wk = await p.evaluate(() => MC_PROGRAM_PROGRESS.week('mm', 5, MC_PROGRAM_PROGRESS.defFromSchedule(MC_PM_DATA.program('mm').schedule)).map((x) => x.workoutId || '-').join());
+  check(wk === 'p2-1,-,p2-3,-,p2-5,-,-', 'mm: week 5 is the first barbell week', wk);
+  const q = await page(browser, mmLevel('advanced')), adv = await mmSets(q, 'mm-p1.html?week=1&day=1');
+  // The burnouts on lifts 6 and 7 go too.
+  check(adv.length === 10 && adv.every((n, i) => n === full[i] - (i === 5 || i === 6 ? 3 : 1)), 'mm: Advanced logs one set fewer on every lift', [full, adv]);
+  check(/Build · Advanced/.test(await q.evaluate(() => document.querySelector('.eyebrow').textContent)), 'mm: the workout names the level');
+  const s = await page(browser, { mc_setlog_v1: JSON.stringify({ 'mm-p1|x-flat-db-press': [{ d: '2026-12-01', sets: { 1: { w: '50', r: '5', ts: 1 } } }] }) });
+  await s.go('mm-p1.html?day=1');
+  check(await s.evaluate(() => !document.getElementById('mcLevel')), 'mm: someone already training is not asked');
+  check(!p.errs.length && !q.errs.length && !s.errs.length, 'mm: no page errors', p.errs.concat(q.errs, s.errs));
+}
+
 // Kitchen Sink: a novice trains the Split 5 page only, with its own eight weeks.
 const ksLevel = (l) => ({ mc_program_level_v1: JSON.stringify({ ks: l }) });
 const ksSets = async (p, u) => { await p.go(u); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
@@ -184,7 +241,7 @@ async function ksAdvanced(browser) {
 
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

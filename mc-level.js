@@ -8,11 +8,13 @@
 
      MC_LEVEL.get('mc')                -> 'novice' | 'advanced' | 'expert'
      MC_LEVEL.mount('mc', afterEl)     the questions, or the label
+     MC_LEVEL.isNew('mm')              true when the questions would be asked
 
    Store: mc_program_level_v1 = { mc: 'novice' }, synced per program. mc-pm-data.js
-   reads it to give Home a leveled program's own week (ss), or
+   reads it to give Home a leveled program's own week (ss, mm), or
    its own description (ks). The Mike Cross workout pages read it in mc-engine.js
-   and the Kitchen Sink pages in ks-revision.js, which they load instead. */
+   and the Kitchen Sink pages in ks-revision.js, which they load instead;
+   the Modality Matrix reads it in mm-revision.js. */
 (function () {
   'use strict';
   if (window.MC_LEVEL) return;
@@ -38,6 +40,13 @@
       novice: '3 days a week for 8 weeks. 14 to 18 sets, one new training style every two weeks. Nothing to failure.',
       advanced: 'All six splits and all ten slots, with one fewer set on each lift. Two all-out sets a workout.',
       expert: 'The full program: 35 sets a workout, plus clusters, drops and finishers to failure.'
+    },
+    mm: {
+      page: /^mm-p\d/,
+      novice: '3 full-body days a week for 12 weeks: dumbbells, then barbells, then cables. 16 sets. Nothing to failure.',
+      advanced: 'All 15 weeks and all ten lifts, with one fewer set on each. Two all-out sets a workout.',
+      expert: 'The full program: 38 sets a workout, plus burnouts, clusters, drops and finishers to failure.',
+      change: 'Moving to or from Novice starts the program again at week 1. '
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.
@@ -79,12 +88,12 @@
   }
 
   var CSS =
-    '.mclv{width:calc(100% - 32px);max-width:680px;margin:16px auto;padding:16px;box-sizing:border-box;border:1px solid var(--border-dim);border-radius:var(--r-md);color:var(--text);}' +
+    '.mclv{width:calc(100% - 32px);max-width:680px;margin:16px auto;padding:16px;box-sizing:border-box;border:1px solid var(--border-dim,var(--border));border-radius:var(--r-md,12px);color:var(--text);}' +
     '.page-wrap .mclv{width:100%;}' +
     '.mclv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 4px 16px;}' +
     '.mclv h2{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--text);}' +
     '.mclv p{margin:6px 0 12px;font-size:var(--fs-md);line-height:1.5;color:var(--text);}' +
-    '.mclv-b{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;box-sizing:border-box;border:1px solid var(--ink-6);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:600;line-height:1.4;text-align:left;cursor:pointer;}' +
+    '.mclv-b{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;box-sizing:border-box;border:1px solid var(--ink-6,var(--muted));border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:600;line-height:1.4;text-align:left;cursor:pointer;}' +
     '.mclv-b span{display:block;font-size:var(--fs-md);font-weight:400;}' +
     '.mclv-b[aria-pressed="true"]{border:2px solid var(--accent);font-weight:700;}' +
     '.mclv-t{min-height:48px;min-width:48px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}' +
@@ -133,5 +142,7 @@
     if (chosen(prog) || trained(prog)) label(); else ask();
   }
 
-  window.MC_LEVEL = { get: get, mount: mount };
+  function isNew(prog) { return applies(prog) && !chosen(prog) && !trained(prog); }
+
+  window.MC_LEVEL = { get: get, mount: mount, isNew: isNew };
 })();

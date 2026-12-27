@@ -412,6 +412,10 @@
                 desc: 'Learn every training style safely: a superset first, then a tri-set, a cluster and a drop set, one new style every two weeks.',
                 forWho: 'New lifters: three days a week, the same lifts, each at one station.' } },
     { id: 'mm',   tier: 'flagship', icon: '⬡',  name: 'The Modality Matrix',            meta: '15 Weeks · 3 Phases · 4 Lift + 2 Conditioning Days', facts: ['15 weeks', '6 days/wk', '3 phases'],   color: '#6f77e0', tagTint: '#a3a8f2', tagTintLight: '#454dc4', desc: 'Build with dumbbells, load with barbells, finish with cables. Three phases, one complete system.', forWho: 'Lifters committing to a longer block who want to master every major equipment modality in sequence.', href: 'cat-mm.html', splits: ['Phase 1 · Dumbbell', 'Phase 2 · Barbell', 'Phase 3 · Cable'],
+      // What a novice reads in place of these fields (levels-roadmap.md).
+      novice: { meta: '12 Weeks · 3 Phases · 3 Days', facts: ['12 weeks', '3 days/wk', '3 phases'],
+                desc: 'The same movements three ways: dumbbells, then barbells, then cables and machines. Four weeks on each.',
+                forWho: 'New lifters who want to feel at home with every kind of equipment: three full-body days a week.' },
       /* GEN:schedule:mm */
       schedule: {
         "weeks": 15,
@@ -755,7 +759,549 @@
             "muscles": [],
             "href": "mm-p3.html?day=7"
           }
-        ]
+        ],
+        "levels": {
+          "novice": {
+            "weeks": 12,
+            "perWeek": 7,
+            "rest": [
+              2,
+              4,
+              6,
+              7
+            ],
+            "deloadWeeks": [],
+            "phases": [
+              {
+                "weeks": 4,
+                "days": [
+                  "p1-1",
+                  "p1-3",
+                  "p1-5"
+                ]
+              },
+              {
+                "weeks": 4,
+                "days": [
+                  "p2-1",
+                  "p2-3",
+                  "p2-5"
+                ]
+              },
+              {
+                "weeks": 4,
+                "days": [
+                  "p3-1",
+                  "p3-3",
+                  "p3-5"
+                ]
+              }
+            ],
+            "days": [
+              {
+                "id": "p1-1",
+                "title": "Full Body A",
+                "icon": "🏋️",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p1.html?day=1"
+              },
+              {
+                "id": "p1-3",
+                "title": "Full Body B",
+                "icon": "🏋️",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "calves",
+                  "chest",
+                  "legs",
+                  "triceps"
+                ],
+                "href": "mm-p1.html?day=3"
+              },
+              {
+                "id": "p1-5",
+                "title": "Full Body C",
+                "icon": "🏋️",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p1.html?day=5"
+              },
+              {
+                "id": "p2-1",
+                "title": "Full Body A",
+                "icon": "🏋️",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p2.html?day=1"
+              },
+              {
+                "id": "p2-3",
+                "title": "Full Body B",
+                "icon": "🏋️",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "calves",
+                  "chest",
+                  "legs",
+                  "triceps"
+                ],
+                "href": "mm-p2.html?day=3"
+              },
+              {
+                "id": "p2-5",
+                "title": "Full Body C",
+                "icon": "🏋️",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p2.html?day=5"
+              },
+              {
+                "id": "p3-1",
+                "title": "Full Body A",
+                "icon": "🏋️",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p3.html?day=1"
+              },
+              {
+                "id": "p3-3",
+                "title": "Full Body B",
+                "icon": "🏋️",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "calves",
+                  "chest",
+                  "legs",
+                  "triceps"
+                ],
+                "href": "mm-p3.html?day=3"
+              },
+              {
+                "id": "p3-5",
+                "title": "Full Body C",
+                "icon": "🏋️",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 6,
+                "sets": 16,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "core",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "mm-p3.html?day=5"
+              }
+            ]
+          },
+          "advanced": {
+            "weeks": 15,
+            "perWeek": 7,
+            "rest": [
+              5
+            ],
+            "deloadWeeks": [
+              15
+            ],
+            "phases": [
+              {
+                "weeks": 5,
+                "days": [
+                  "p1-1",
+                  "p1-2",
+                  "p1-3",
+                  "p1-4",
+                  "p1-6",
+                  "p1-7"
+                ]
+              },
+              {
+                "weeks": 5,
+                "days": [
+                  "p2-1",
+                  "p2-2",
+                  "p2-3",
+                  "p2-4",
+                  "p2-6",
+                  "p2-7"
+                ]
+              },
+              {
+                "weeks": 5,
+                "days": [
+                  "p3-1",
+                  "p3-2",
+                  "p3-3",
+                  "p3-4",
+                  "p3-6",
+                  "p3-7"
+                ]
+              }
+            ],
+            "days": [
+              {
+                "id": "p1-1",
+                "title": "Chest",
+                "icon": "🏋️",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "chest"
+                ],
+                "href": "mm-p1.html?day=1"
+              },
+              {
+                "id": "p1-2",
+                "title": "Arms",
+                "icon": "💪",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "biceps",
+                  "chest",
+                  "triceps"
+                ],
+                "href": "mm-p1.html?day=2"
+              },
+              {
+                "id": "p1-3",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ],
+                "href": "mm-p1.html?day=3"
+              },
+              {
+                "id": "p1-4",
+                "title": "Back & Shoulders",
+                "icon": "🔙",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "back",
+                  "shoulders"
+                ],
+                "href": "mm-p1.html?day=4"
+              },
+              {
+                "id": "p1-6",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p1.html?day=6"
+              },
+              {
+                "id": "p1-7",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Dumbbell Split",
+                  "Phase 1"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p1.html?day=7"
+              },
+              {
+                "id": "p2-1",
+                "title": "Squat",
+                "icon": "🦵",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "legs"
+                ],
+                "href": "mm-p2.html?day=1"
+              },
+              {
+                "id": "p2-2",
+                "title": "Bench",
+                "icon": "🏋️",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "chest",
+                  "triceps"
+                ],
+                "href": "mm-p2.html?day=2"
+              },
+              {
+                "id": "p2-3",
+                "title": "Deadlift / Pull",
+                "icon": "🔙",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "shoulders"
+                ],
+                "href": "mm-p2.html?day=3"
+              },
+              {
+                "id": "p2-4",
+                "title": "Overhead Press",
+                "icon": "🏋️",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "mm-p2.html?day=4"
+              },
+              {
+                "id": "p2-6",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p2.html?day=6"
+              },
+              {
+                "id": "p2-7",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Barbell & Smith",
+                  "Phase 2"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p2.html?day=7"
+              },
+              {
+                "id": "p3-1",
+                "title": "Push",
+                "icon": "🏋️",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "chest",
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "mm-p3.html?day=1",
+                "weeks": {
+                  "15": 16
+                }
+              },
+              {
+                "id": "p3-2",
+                "title": "Pull",
+                "icon": "🔙",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "shoulders"
+                ],
+                "href": "mm-p3.html?day=2",
+                "weeks": {
+                  "15": 16
+                }
+              },
+              {
+                "id": "p3-3",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "legs"
+                ],
+                "href": "mm-p3.html?day=3",
+                "weeks": {
+                  "15": 16
+                }
+              },
+              {
+                "id": "p3-4",
+                "title": "Delts & Arms",
+                "icon": "💪",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 10,
+                "sets": 32,
+                "muscles": [
+                  "biceps",
+                  "chest",
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "mm-p3.html?day=4",
+                "weeks": {
+                  "15": 16
+                }
+              },
+              {
+                "id": "p3-6",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p3.html?day=6"
+              },
+              {
+                "id": "p3-7",
+                "title": "Conditioning Corner",
+                "icon": "⚡",
+                "tags": [
+                  "Cable & Plate-Loaded",
+                  "Phase 3"
+                ],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "mm-p3.html?day=7"
+              }
+            ]
+          }
+        }
       },
       /* /GEN:schedule:mm */
     },

@@ -88,6 +88,30 @@ Judgment calls made while building:
 - The question is asked on the Kitchen Sink page, not on each split.
 - "~55 min" in Advanced is an estimate by the method used for Expert's 75.
 
+## The Modality Matrix
+
+| Level | What it is |
+|---|---|
+| Novice | Three full-body days a week (rest on 2, 4, 6 and 7) for 12 weeks, four on each kind of equipment: dumbbells, barbells, then cables and machines. Six lifts, 16 sets. No tri-sets, clusters or drops, no failure, exact reps |
+| Advanced | All 15 weeks, all ten lifts and all seven intensifiers, one fewer set on every lift: 28 sets plus the mini-sets and the drop. Two all-out sets a workout |
+| Expert | The program as written |
+
+Owner's answers, 2026-12-27: one tool at a time; 12 weeks; keep all ten lifts with one
+fewer set (tri-sets go from 3 rounds to 2); two all-out sets.
+
+Judgment calls made while building:
+
+- The owner approved Full Body A as shown. B and C follow the same rule: one movement a
+  row, only the equipment changes. The barbell deadlift is on B. Calf raises, dead bugs
+  and cable crunches are the only lifts from outside the program.
+- A novice's 12 weeks have no lighter week. The first week of each phase starts light.
+- The AMRAP burnouts come off in Advanced. The first finisher round gets a number: 10
+  for pike and diamond push-ups and rows, 10 each for lunges, 12 for push-ups, 15 for
+  squats.
+- Home opens a workout directly, so someone new is asked there too.
+- Moving to or from Novice starts the program again at week 1. The picker says so.
+- The times stated per level use the same estimate as Expert's. A model, not a measurement.
+
 ## How it is built
 
 - `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
@@ -108,13 +132,15 @@ Judgment calls made while building:
 - Kitchen Sink: `ks-revision.js` holds both levels, after the approved updates, for all
   six pages. It has no schedule record, so Home needs nothing; the `novice` field on
   its `mc-pm-data.js` entry carries the novice description.
+- The Modality Matrix: `mm-revision.js` holds both levels, after the approved updates.
+  Its schedules per level come from `gen-schedules.js`, as for Strength & Supersets.
 - The owner's Original has no levels.
 
-`tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js` and
-`tools/test-ks-splits-data.js` hold every workout at every level;
+`tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js`,
+`tools/test-ks-splits-data.js` and `tools/test-mm-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
 
 ## Next
 
-Modality Matrix; then Advanced for Project
+Advanced for Project
 Muscle Confusion and High-Volume. Each starts with questions to the owner.

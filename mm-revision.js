@@ -8,7 +8,10 @@
 
      MC_MM_REVISION.apply(MM_DATA)            // in place; false on Original
      MC_MM_REVISION.warmCard(day)             // '' on Original
-     MC_MM_REVISION.signature('p2', 0, 1)     // a signature lift's line, or '' */
+     MC_MM_REVISION.signature('p2', 0, 1)     // a signature lift's line, or ''
+
+   The levels are here too (levels-roadmap.md). Expert is the program above.
+   Advanced is a rule over it; Novice is its own twelve weeks. */
 (function () {
   'use strict';
   var on = !window.MC_PROGRAM_VERSION || window.MC_PROGRAM_VERSION.isRevised('mm');
@@ -106,12 +109,117 @@
     });
   }
 
+  // ---- levels ---------------------------------------------------------------
+  function levelNow() {
+    if (!on) return 'expert';
+    try { var v = (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).mm; return v === 'novice' || v === 'advanced' ? v : 'expert'; }
+    catch (e) { return 'expert'; }
+  }
+
+  // What the finisher's first round stops at, when only the last goes to failure.
+  function first(name) {
+    return /Lunge/.test(name) ? '10 each' : /Diamond|Pike|Inverted/.test(name) ? '10' : /Squat/.test(name) ? '15' : '12';
+  }
+  var ALL_OUT = /AMRAP|failure|double-drop|strip|max (?:reps|steps)|working sets|minimal rest|beat (?:W1|last)|chase|burn|metabolic|\d clusters|ascending cluster|15 sec|shorter rest|lower the weight enough|home week|immediate drop|^heavy \d/i;
+  // Advanced: all ten lifts and all seven styles with one fewer set. The drop and
+  // the last finisher round go to failure; nothing else does.
+  function advanced(e, slot) {
+    e.w.forEach(function (x) {
+      var s = x.sets.replace(/, \+ 2×AMRAP$/, ''), tip = slot > 1 && slot !== 3 && slot !== 4;
+      if (slot === 10) s = first(e.name) + ', AMRAP';
+      else if (/^\d×/.test(s)) s = (+s[0] - 1) + s.slice(1);
+      else s = s.replace(/, \d+( each)?(?=$|, \+)/, '$1');
+      x.sets = s;
+      var parts = x.note.replace(/([345])×(?=\d)/g, function (m, n) { return (n - 1) + '×'; }).replace('across the 3 sets', 'across the sets')
+        .replace(/ (?:working sets )?\+ (?:2 AMRAP|3 clusters|ascending)[^·]*?(?= ·|$)/g, '').replace(/ working sets(?= ·|$)/, '').replace(/ ·$/, '')
+        .split(' · ').filter(function (t) { return t.trim() && !(tip && ALL_OUT.test(t)); });
+      if (slot === 8) parts.push('15 sec between mini-sets', 'lower the weight enough to get every rep');
+      else if (slot === 9) parts.push('after the last set, take about 30% off and go to failure');
+      else if (slot === 10) parts.push('one round of ' + first(e.name) + ', then one to failure');
+      else if (tip) parts.push('stop 2 reps short of failure');
+      x.note = parts.join(' · ');
+    });
+  }
+  var ADV_P1 = [
+    'The heaviest week. Lifts 2, 5, 6 and 8 go as low as 4 to 6 reps.',
+    'Lifts 2, 5, 6 and 8 start as high as 15 reps and work down. Add weight each set.',
+    'Lifts 2, 5, 6 and 8 lower slowly for 3 or 4 seconds.',
+    'Lifts 2, 5, 6 and 8 go up to 15 or 20 reps.',
+    'Lifts 4 and 5 pair up, and so do 6 and 7. Lifts 2 and 8 stay on their own.'
+  ];
+
+  // Novice: three full-body days, four weeks on each kind of equipment. A row is
+  // one movement: its lift with dumbbells, with a barbell, then on cables and
+  // machines, each [name, cue]. The first four lifts get 3 sets, the last two 2.
+  var NOVICE = [
+    [
+      [['DB Goblet Squat', 'Hold it at your chest. Sit back, then stand tall.'], ['Barbell Back Squat', 'Set the safety bars just below your lowest point.'], ['Plate-Loaded Leg Press', 'Feet shoulder width. Lower back stays on the pad.']],
+      [['Flat DB Press', 'Shoulder blades back. Lower to chest height.'], ['Barbell Bench Press', 'Use the safety arms or a spotter. Touch the chest lightly.'], ['Plate-Loaded Chest Press (Hammer Strength)', 'Handles level with mid chest.']],
+      [['Single-Arm DB Row (one hand on bench)', 'Row to the hip. Every set each arm.'], ['Barbell Bent-Over Row', 'Flat back. Pull to your belly button.'], ['Lat Pulldown (cable)', 'Pull your elbows to your ribs.']],
+      [['DB Romanian Deadlift (bilateral)', 'Push your hips back, flat back.'], ['Barbell RDL', 'Bar close to your legs. Stop when your back would round.'], ['Cable Pull-Through (hinge)', 'Push your hips back, squeeze at the top.']],
+      [['Seated DB Shoulder Press', 'Back against the pad. Lower to ear height.'], ['Barbell Overhead Press (standing)', 'Squeeze your glutes. Press straight up.'], ['Plate-Loaded Shoulder Press (Hammer Strength)', 'Slow on the way down.']],
+      [['DB Hammer Curl', 'Thumbs up, elbows still.'], ['EZ-Bar Curl', 'Elbows at your sides, no swing.'], ['Cable Bicep Curl', 'Pulley at the bottom. Elbows still.']]
+    ], [
+      [['DB Romanian Deadlift (bilateral)', 'Push your hips back, flat back.'], ['Barbell Deadlift', 'Bar over mid foot. Set it down between reps and reset your back.'], ['Cable Romanian Deadlift', 'Push your hips back, flat back.']],
+      [['Incline DB Press', 'Low incline. Slow on the way down.'], ['Barbell Incline Bench Press', 'Use the safety arms or a spotter. Touch the upper chest lightly.'], ['Plate-Loaded Incline Press', 'Handles level with your upper chest.']],
+      [['Prone Incline DB Row (face down on incline bench)', 'Chest stays on the bench. Squeeze for a second.'], ['Inverted Row', 'Bar at waist height. Walk your feet in if you cannot get every rep.'], ['Seated Cable Row', 'Sit tall. Squeeze for a second.']],
+      [['DB Step-Up (to bench height)', 'Use a lower step if you wobble. Drive through the whole foot.'], ['Smith Machine Squat', 'Feet a little forward. Sit straight down.'], ['Plate-Loaded Hack Squat', 'Back flat on the pad. Slow on the way down.']],
+      [['Seated DB Overhead Tricep Extension (bilateral)', 'Elbows point forward.'], ['EZ-Bar Skull Crusher', 'Light bar. Lower to your forehead slowly.'], ['Cable Tricep Pushdown', 'Elbows at your sides.']],
+      [['Seated DB Calf Raise (seated on bench edge)', 'Pause for 2 seconds at the bottom.'], ['Smith Machine Calf Raise', 'Toes on a plate. Pause for 2 seconds at the bottom.'], ['Leg Press Calf Raise', 'Toes on the edge. Pause for 2 seconds at the bottom.']]
+    ], [
+      [['DB Goblet Squat', 'Hold it at your chest. Sit back, then stand tall.'], ['Barbell Back Squat', 'Set the safety bars just below your lowest point.'], ['Plate-Loaded Leg Press', 'Feet shoulder width. Lower back stays on the pad.']],
+      [['Seated DB Shoulder Press', 'Back against the pad. Lower to ear height.'], ['Smith Machine Shoulder Press', 'Bench upright. Lower to chin height.'], ['Plate-Loaded Shoulder Press (Hammer Strength)', 'Slow on the way down.']],
+      [['Single-Arm DB Row (one hand on bench)', 'Row to the hip. Every set each arm.'], ['Barbell Bent-Over Row', 'Flat back. Pull to your belly button.'], ['Plate-Loaded Row (Hammer Strength)', 'Chest on the pad. Squeeze for a second.']],
+      [['DB Hip Thrust (shoulders on bench)', 'Chin down. Squeeze at the top.'], ['Barbell Hip Thrust (bar on hips)', 'Use a pad on the bar. Squeeze at the top.'], ['Plate-Loaded Leg Curl', 'Slow on the way back up.']],
+      [['Flat DB Fly', 'Light weight. Elbows slightly bent.'], ['Smith Machine Bench Press', 'Set the stops above your chest.'], ['Cable Fly (high-to-low)', 'Elbows slightly bent. Hands meet at your waist.']],
+      [['Dead Bug', 'Per side. Lower back stays on the floor.'], ['Dead Bug', 'Per side. Lower back stays on the floor.'], ['Cable Crunch', 'Kneel. Curl your ribs to your hips.']]
+    ]
+  ];
+  var NOV_SETS = { p1: ['3×10', '2×10', '2×12'], p2: ['3×8', '2×8', '2×10'], p3: ['3×12', '2×12', '2×15'] };
+  var NOV_REST = { p1: ['90 sec', '60 sec'], p2: ['120 sec', '90 sec'], p3: ['75 sec', '60 sec'] };
+  var NOV_NEW = { p1: 'dumbbells', p2: 'the barbell', p3: 'cables and machines' };
+  function novice(data) {
+    var icon = data.WEEK_THEMES.map(function (t) { return t.icon; });
+    Object.keys(data.PROGRAMS).forEach(function (id, ph) {
+      var p = data.PROGRAMS[id], reps = NOV_SETS[id][0].slice(2);
+      function rest(n) { return { type: 'rest', label: 'Day ' + n, session: 'Rest Day', color: '#334155' }; }
+      p.days = [];
+      NOVICE.forEach(function (rows, d) {
+        p.days.push({ type: 'training', label: 'Day ' + (d * 2 + 1), session: 'Full Body ' + 'ABC'[d], color: ['#e11d48', '#16a34a', '#7c3aed'][d], icon: '🏋️',
+          exCount: rows.length, meta: p.modality, exercises: rows.map(function (row, i) {
+            var sets = NOV_SETS[id][i < 4 ? 0 : i - 3], lift = row[ph];
+            if (/Step-Up/.test(lift[0])) sets += ' each';
+            return { name: lift[0], w: [0, 1, 2, 3].map(function () { return { sets: sets, rest: NOV_REST[id][i < 4 ? 0 : 1], tag: null, note: lift[1] }; }) };
+          }) }, rest(d * 2 + 2));
+      });
+      p.days.push(rest(7));
+      p.block = '4-week block · 3 days a week';
+      p.estPerSession = '40–50 min';
+      p.themes = [
+        ['Start light', 'Your first week with ' + NOV_NEW[id] + '. Use a weight you could lift 5 more times and learn each lift.'],
+        ['Add weight', 'Do ' + reps + ' reps on the first four lifts. Where you hit every rep last week, add a little weight.'],
+        ['Add weight', 'Same lifts. Keep adding a little where you hit every rep, and stop 2 or 3 reps short of failure.'],
+        ['Last week', id === 'p3' ? 'The last week of the program. You have now trained with every kind of equipment.' : 'Your last week with ' + NOV_NEW[id] + '. Next phase keeps the movements and changes the equipment.']
+      ].map(function (t, i) { return { icon: icon[i], label: 'Week ' + (i + 1) + ' · ' + t[0], text: t[1] }; });
+    });
+    data.WEEK_THEMES = data.PROGRAMS.p1.themes;
+    SIGNATURE = {}; LIFTS = {};
+    Object.keys(NOV_SETS).forEach(function (id, ph) {
+      SIGNATURE[id] = { '0|0': 0, '0|1': 1, '0|2': 2, '0|4': 3 };
+      LIFTS[id] = [0, 1, 2, 4].map(function (i) { return NOVICE[0][i][ph][0]; });
+    });
+  }
+
   function apply(data) {
     if (!on || !data || data.revised) return !!(data && data.revised);
     data.revised = true;
+    var level = levelNow();
+    data.level = level;
     Object.keys(data.PROGRAMS).forEach(function (id) {
       var p = data.PROGRAMS[id];
       p.job = JOB[id];
+      p.level = { novice: 'Novice', advanced: 'Advanced' }[level] || '';
+      if (level === 'novice') return;
       if (SETS[id]) {
         revisePhase(id, p);
         p.themes = data.WEEK_THEMES.map(function (t, i) { return { icon: t.icon, label: t.label, text: THEMES[id][i] + RESTS[id] }; });
@@ -130,9 +238,16 @@
             e.name = 'Bodyweight Squat (finisher)';
             e.w.forEach(function (x, i) { x.note = (i ? 'beat last week · ' : 'BW only · ') + 'max reps each set · full depth, steady pace'; });
           }
+          if (level === 'advanced') advanced(e, pos + 1);
         });
       });
+      if (level !== 'advanced') return;
+      p.themes = (p.themes || data.WEEK_THEMES).map(function (t, i) {
+        return { icon: t.icon, label: t.label, text: id === 'p1' ? ADV_P1[i] : t.text.replace(' Finish with everything you have left.', '') };
+      });
+      p.estPerSession = id === 'p3' ? '50–60 min' : '55–70 min';
     });
+    if (level === 'novice') novice(data);
     return true;
   }
 
@@ -174,5 +289,5 @@
       '<b style="color:var(--text);">Signature lift</b> · ' + esc(text) + '</div>';
   }
 
-  window.MC_MM_REVISION = { revised: on, apply: apply, warmCard: warmCard, signature: signature, LIFTS: LIFTS, SIGNATURE: SIGNATURE };
+  window.MC_MM_REVISION = { revised: on, apply: apply, warmCard: warmCard, signature: signature, get LIFTS() { return LIFTS; }, get SIGNATURE() { return SIGNATURE; } };
 })();

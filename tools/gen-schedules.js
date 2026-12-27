@@ -199,8 +199,9 @@ function lastWeekMayDeload(weekVolumes) {
 }
 
 // ---- mm: three phases, read from mm-data.js -------------------------------
-function buildMM() {
-  const ctx = { window: {} };
+// `level` as for buildSS below.
+function buildMM(level) {
+  const ctx = { window: {}, localStorage: { getItem: function (k) { return k === 'mc_program_level_v1' ? JSON.stringify({ mm: level || 'expert' }) : null; } } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'mm-data.js'), 'utf8'), ctx);
   const D = ctx.window.MM_DATA;
@@ -290,7 +291,8 @@ function buildMM() {
     // lastWeekMayDeload() (audit F-03) gates it: this block's three phases
     // prescribe an identical 172 sets/week throughout, so week 15 ties every
     // other week rather than contradicting the block's own trend.
-    deloadWeeks: lastWeekMayDeload(weekVolumes) ? [weeks] : [],
+    // A novice's twelve weeks have none: every week is the same 16 easy sets a day.
+    deloadWeeks: level !== 'novice' && lastWeekMayDeload(weekVolumes) ? [weeks] : [],
     phases: phases,
     days: days
   }, weekSets), function (id) {
@@ -490,7 +492,10 @@ if (require.main === module) {
   const recs = { ss: buildSS(), mm: buildMM(), hv: buildHV() };
   const problems = [];
   recs.ss.levels = { novice: buildSS('novice'), advanced: buildSS('advanced') };
-  Object.keys(recs.ss.levels).forEach(function (lv) { problems.push.apply(problems, deloadProblems('ss ' + lv, recs.ss.levels[lv])); });
+  recs.mm.levels = { novice: buildMM('novice'), advanced: buildMM('advanced') };
+  ['ss', 'mm'].forEach(function (id) {
+    Object.keys(recs[id].levels).forEach(function (lv) { problems.push.apply(problems, deloadProblems(id + ' ' + lv, recs[id].levels[lv])); });
+  });
   Object.keys(recs).forEach(function (id) { problems.push.apply(problems, deloadProblems(id, recs[id])); });
   if (problems.length) die('a declared deload week is not lighter than the rest of its block:\n  ' + problems.join('\n  '));
   Object.keys(recs).forEach(function (id) { after = splice(after, id, recs[id]); });

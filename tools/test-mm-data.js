@@ -128,6 +128,54 @@ const range = Object.values(revWin.MM_DATA.PROGRAMS).map(p => {
   return Math.min.apply(null, m) + '–' + Math.max.apply(null, m);
 });
 
+// ---- levels (levels-roadmap.md) ----
+const at = (lv, more) => { const w = load(Object.assign({ mc_program_level_v1: JSON.stringify({ mm: lv }) }, more)); w.MC_MM_REVISION.apply(w.MM_DATA); return w; };
+const advWin = at('advanced'), adv = cells(advWin.MM_DATA), novWin = at('novice'), nov = cells(novWin.MM_DATA);
+check('Expert is the program as written', JSON.stringify(cells(at('expert').MM_DATA)) === JSON.stringify(rev));
+same('the owner\'s Original has no level', cells(at('novice', { mc_program_version_v1: V, mc_pm_owner_seen: '1' }).MM_DATA), ori);
+same('Advanced keeps every lift, rest and style', diff(rev, adv, 'name').concat(diff(rev, adv, 'rest'), diff(rev, adv, 'tag')), []);
+Object.keys(adv).forEach(k => {
+  const slot = +k.split('|')[2], s = adv[k].sets, note = adv[k].note, was = rev[k].sets;
+  check('Advanced has one set fewer ' + k, (slot === 10 ? s.split(',').length : setsOf(s)) === COUNT[slot - 1] - 1, [was, s]);
+  check('Advanced fails only on the drop and the last round ' + k, (s.match(/AMRAP/g) || []).length === (slot >= 9 ? 1 : 0), s);
+  if (slot < 9) check('Advanced never says to fail ' + k, !/AMRAP|(?<!short of )failure/.test(note), note);
+  if (slot === 8) check('Advanced keeps its mini-sets ' + k, /Cluster (.*)$/.exec(s)[1] === /Cluster (.*)$/.exec(was)[1], s);
+  if (/@/.test(was)) check('Advanced keeps the tempo ' + k, /@ (\S+?)(,|$)/.exec(s)[1] === /@ (\S+?)(,|$)/.exec(was)[1], s);
+  check('Advanced note reads clean ' + k, note === note.trim() && !/· ·|\S·|  |double-drop|strip|max reps|each set, /.test(note), note);
+  check('Advanced note gives no old count ' + k, !/\b(5×5|5×6|3×10|4×12|4 working|3 sets)/.test(note), note);
+});
+Object.values(advWin.MM_DATA.PROGRAMS).forEach(p => check('Advanced week notes ' + p.id, p.themes.length === 5 && p.themes.every(t => !/AMRAP|5×5|everything/.test(t.text))));
+const NP = novWin.MM_DATA.PROGRAMS;
+Object.values(NP).forEach(p => {
+  check('Novice ' + p.id + ' is three days with a day off after each', p.days.map(d => d.type === 'training' ? 'T' : '-').join('') === 'T-T-T--' && p.days.every((d, i) => d.label === 'Day ' + (i + 1)));
+  check('Novice ' + p.id + ' is four weeks', p.themes.length === 4 && p.days.every(d => (d.exercises || []).every(e => e.w.length === 4)));
+  p.days.filter(d => d.exercises).forEach(d => check('Novice ' + p.id + ' ' + d.session + ' is 16 sets', d.exercises.length === 6 && d.exercises.reduce((n, e) => n + setsOf(e.w[0].sets), 0) === 16));
+});
+Object.keys(nov).forEach(k => check('Novice has exact reps and no failure ' + k, /^[23]×\d+( each)?$/.test(nov[k].sets) && !nov[k].tag && !/AMRAP|failure/.test(nov[k].note), nov[k]));
+same('the approved novice Full Body A', ['p1', 'p2', 'p3'].map(id => NP[id].days[0].exercises.map(e => e.name.replace(/ \([^)]*\)$/, '') + ' ' + e.w[0].sets)), [
+  ['DB Goblet Squat 3×10', 'Flat DB Press 3×10', 'Single-Arm DB Row 3×10', 'DB Romanian Deadlift 3×10', 'Seated DB Shoulder Press 2×10', 'DB Hammer Curl 2×12'],
+  ['Barbell Back Squat 3×8', 'Barbell Bench Press 3×8', 'Barbell Bent-Over Row 3×8', 'Barbell RDL 3×8', 'Barbell Overhead Press 2×8', 'EZ-Bar Curl 2×10'],
+  ['Plate-Loaded Leg Press 3×12', 'Plate-Loaded Chest Press 3×12', 'Lat Pulldown 3×12', 'Cable Pull-Through 3×12', 'Plate-Loaded Shoulder Press 2×12', 'Cable Bicep Curl 2×15']]);
+Object.keys(NP).forEach(id => Object.keys(novWin.MC_MM_REVISION.SIGNATURE[id]).forEach(x => {
+  const [d, s] = x.split('|');
+  check('Novice signature lift ' + id + ' ' + x, NP[id].days[d].exercises[s].name === novWin.MC_MM_REVISION.LIFTS[id][novWin.MC_MM_REVISION.SIGNATURE[id][x]]);
+}));
+const novGrid = grid({ mc_program_level_v1: '{"mm":"novice"}' });
+check('a novice grid has 12 weeks', (novGrid.match(/class="mmx-c/g) || []).length === 12 && /Week 12, Cable, Week 4/.test(novGrid) && !/Pyramid/.test(novGrid));
+// The time each level states, by the same estimate as above.
+const stated = p => /(\d+)–(\d+)/.exec(p.estPerSession).slice(1).map(Number);
+const spans = {};
+Object.values(advWin.MM_DATA.PROGRAMS).forEach(p => p.days.forEach(d => { if (d.exercises) for (let w = 0; w < 5; w++) {
+  const m = Math.round(minutes(d, w)); (spans.advanced = spans.advanced || []).push(m);
+  check('Advanced ' + p.id + ' ' + d.session + ' takes the time it states', m >= stated(p)[0] - 2 && m <= stated(p)[1] + 2, m);
+} }));
+Object.values(NP).forEach(p => p.days.forEach(d => { if (d.exercises) {
+  const m = Math.round((7 * 60 + d.exercises.reduce((t, e) => { const x = work(e.w[0].sets).sets; return t + 120 + (x.length - 1) * parseInt(e.w[0].rest, 10) + x.reduce((a, b) => a + b, 0); }, 0)) / 60);
+  (spans.novice = spans.novice || []).push(m);
+  check('Novice ' + p.id + ' ' + d.session + ' takes the time it states', m >= stated(p)[0] - 2 && m <= stated(p)[1] + 2, m);
+} }));
+const span = l => Math.min.apply(null, spans[l]) + '–' + Math.max.apply(null, spans[l]);
+
 // Nothing an athlete reads may say there is a second version.
 ['mm-p1.html', 'cat-mm.html', 'mm-instructions.html'].forEach(f => {
   const text = read(f).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
@@ -135,4 +183,4 @@ const range = Object.values(revWin.MM_DATA.PROGRAMS).map(p => {
 });
 
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
-console.log('The Modality Matrix: every approved fix holds in both versions, updates in Revised only; estimated minutes by phase ' + range.join(' / '));
+console.log('The Modality Matrix: every approved fix holds in both versions, updates in Revised only; estimated minutes by phase ' + range.join(' / ') + ', Advanced ' + span('advanced') + ', Novice ' + span('novice'));

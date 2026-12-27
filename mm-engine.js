@@ -322,14 +322,15 @@
     document.getElementById("app").innerHTML =
       '<div class="header"><a href="'+p.backHref+'" class="back-link">← The Modality Matrix</a>' +
       '<div class="header-inner">' +
-        '<div class="eyebrow">The Modality Matrix · Phase '+p.phase+(p.job ? ' · '+esc(p.job) : '')+(REV && !REV.revised ? ' · Original' : '')+'</div>' +
+        '<div class="eyebrow">The Modality Matrix · Phase '+p.phase+(p.job ? ' · '+esc(p.job) : '')+(REV && !REV.revised ? ' · Original' : '')+(p.level ? ' · '+p.level : '')+'</div>' +
         '<div class="title">'+esc(p.title)+'</div>' +
-        '<span class="schedule">5-week block · 4-on / 1-off / 2-on · '+esc(p.modality)+'</span>' +
+        '<span class="schedule">'+(p.block || '5-week block · 4-on / 1-off / 2-on')+' · '+esc(p.modality)+'</span>' +
         '<div class="mm-byline">Designed by Mike Cross</div>' +
       '</div></div>' +
       '<div class="week-selector" id="weekSel">'+renderWeekTabs()+'</div>' +
       '<div class="content"><div class="hint">'+hintText()+'</div>'+daysHtml+'</div>';
 
+    askLevel();
     bindEditable();
     buildTimerFloat();
     // MC_REPLACE.apply() (mc-replace.js), not a local render()-wrap: this
@@ -337,6 +338,15 @@
     // "wrap window.render" trick can't find it — see mc-replace.js's own
     // comment on window.MC_REPLACE.
     if (window.MC_REPLACE) MC_REPLACE.apply();
+  }
+
+  // Home opens a workout directly, so someone new is asked their level here too
+  // (levels-roadmap.md). render() replaces #app, so the box is put back each time.
+  var levelBox = null;
+  function askLevel(){
+    var header = document.querySelector("#app .header");
+    if(levelBox) header.after(levelBox);
+    else if(window.MC_LEVEL && MC_LEVEL.isNew('mm')){ MC_LEVEL.mount('mm', header); levelBox = document.getElementById('mcLevel'); }
   }
 
   /* ─────────────────────────────────────────────────
@@ -425,7 +435,7 @@
           '<span style="flex:1;height:1px;background:linear-gradient(90deg,'+accent+'4d,transparent);display:block;margin-left:8px;"></span>' +
         '</div>' +
         '<div class="sum-card" style="background:#0f0f0f;border:1px solid '+accent+'33;">' +
-          '<div class="sum-sub" style="color:'+accent+';">Phase '+p.phase+' · '+esc(p.title)+' · 5-Week Block · 4-On / 1-Off / 2-On</div>' +
+          '<div class="sum-sub" style="color:'+accent+';">Phase '+p.phase+' · '+esc(p.title)+' · '+(p.block || '5-Week Block · 4-On / 1-Off / 2-On')+'</div>' +
           rows +
           '<div class="sum-div" style="background:'+accent+'26;"></div>' +
           '<div class="sum-grid">' +
