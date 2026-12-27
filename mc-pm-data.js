@@ -1786,7 +1786,7 @@
           },
           {
             "id": "btl-5",
-            "title": "Lower 2",
+            "title": "Lower 2 & Core",
             "icon": "⚡",
             "tags": [
               "Deadlift heavy, squat light"
@@ -1907,7 +1907,7 @@
               },
               {
                 "id": "btl-5",
-                "title": "Lower 2",
+                "title": "Lower 2 & Core",
                 "icon": "⚡",
                 "tags": [
                   "Deadlift heavy, squat light"

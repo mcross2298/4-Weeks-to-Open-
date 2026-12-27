@@ -455,6 +455,9 @@ jobs:
         # One station per group, nothing all-out for a novice, 90 minutes at
         # most, for all seven flagship programs. levels-roadmap.md.
         run: node tools/test-level-rules.js
+
+      - name: Day muscles (a day trains only the muscles in its name)
+        run: node tools/test-day-muscles.js
       - name: The Modality Matrix holds the approved revision
         # Fixes in both versions, updates in Revised only, no workout over 90
         # estimated minutes. modality-matrix-revision-roadmap.md.

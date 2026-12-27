@@ -29,7 +29,7 @@ for (const level of ['expert', 'advanced']) {
       ok(here + ': one drop set, except in weeks 7 and 8', ex.filter((e) => SL.parseDrop('', e.sets).is).length === (i > 5 ? 0 : 1));
       ok(here + ': pairs come in twos', ex.filter((e) => e.group === 'Superset').length === 2 && ex.filter((e) => e.group === 'Short-rest block').length === (prove ? 0 : 2));
       ex.forEach((e) => ok(here + ': ' + e.name + ' is in the catalog', !!catalog[e.name.replace(/ \((light|test)\)$/, '')]));
-      if (d.session === 'Lower 2' && !prove) ok(here + ': the block is abs', ex.slice(-2).every((e) => catalog[e.name].muscle === 'Core'), ex.slice(-2).map((e) => e.name));
+      if (d.session === 'Lower 2 & Core' && !prove) ok(here + ': the block is abs', ex.slice(-2).every((e) => catalog[e.name].muscle === 'Core'), ex.slice(-2).map((e) => e.name));
     });
   });
 }

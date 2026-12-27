@@ -57,16 +57,14 @@
       set(e, 'Leg Press', e.sets.split('→')[0].trim() + ', then 3 mini-sets with 15 sec rest between.');
     if (slot === 9 && ((split === 5 && day === 'Full Body') || (split === 4 && /Quad/.test(day))) && /Romanian/.test(n))
       set(e, 'Seated Leg Curl', '4 base sets. After the last one, drop 25% twice → AMRAP each drop. No rest between drops.');
+    // A day trains only the muscles in its name (tools/test-day-muscles.js).
     if (split === 6 && day === 'Chest & Triceps' && slot === 8)
-      set(e, 'Machine Rear Delt Fly', 'Rear delts. Same machine, facing the pad. 3 base sets, then 3 mini-sets with 15 sec rest between.');
+      set(e, 'Cable Rope Pushdown', 'Elbows at your sides, spread the rope at the bottom. 3 base sets, then 3 mini-sets with 15 sec rest between.');
     if (split === 6 && day === 'Chest & Triceps' && slot === 9)
-      set(e, 'DB Lateral Raise', 'Side delts. 4 base sets. After the last one, drop the weight twice → AMRAP each drop. No rest between drops.');
-    // Two of the second chest day's five chest lifts become back work, at the
-    // same cable column (cross-program-roadmap.md, XP-09).
-    if (split === 6 && day === 'Chest & Triceps' && slot === 4)
-      set(e, 'Cable Straight-Arm Pulldown', 'Back. High pulley, same cable column. Arms straight, bar to the thighs.');
-    if (split === 6 && day === 'Chest & Triceps' && slot === 5)
-      set(e, 'Standing Cable Row', 'Back. Same cable column, handle at chest height. Elbows back, squeeze for a second.');
+      set(e, 'Overhead Cable Rope Extension', 'Same column, facing away. 4 base sets. After the last one, drop the weight twice → AMRAP each drop. No rest between drops.');
+    // The second Romanian deadlift of the day becomes its third back lift.
+    if (split === 6 && day === 'Legs & Back' && slot === 7)
+      set(e, 'DB Chest-Supported Row', 'Set the same bench to an incline, chest on the pad. Elbows back, squeeze for a second.');
     // Drops to failure leave the barbell (XP-10).
     if (slot === 9 && n === 'BB Close-Grip Bench Press')
       set(e, 'Close-Grip DB Press', 'Flat bench, dumbbells touching. 4 base sets. After the last one, drop 20-25% twice → AMRAP each drop. No rest between drops.');
@@ -75,6 +73,7 @@
     if (slot === 10) {
       if (/Jump Lunge/.test(n)) set(e, 'BW Reverse Lunge', 'Alternate legs, step back softly. 3 rounds to failure.');
       else if (/Jump/.test(n)) set(e, 'BW Squat', 'Full depth, steady pace. 3 rounds to failure.');
+      else if (/Burpee/.test(n) && day === 'Legs & Back') set(e, 'BW Inverted Row', 'Bar at waist height, body straight, chest to the bar. 3 rounds to failure.');
       else if (/Burpee|Sprawl/.test(n)) set(e, 'BW Push-Up', 'Full range. 3 rounds to failure.');
     }
     if (slot === 8) e.note += ' Lower the weight enough to get every rep on the mini-sets.';
@@ -83,6 +82,18 @@
     if (slot <= 2 && heavy(e.sets)) e.rest = '120 sec';
     if (slot === 7) e.rest = '120 sec';
     if (slot === 8) e.rest = '75 sec';
+  }
+
+  // The stretch finish: one lift a workout holds its stretch on the last set
+  // (ironclad-roadmap.md, C1). Always a cable, machine or dumbbell isolation
+  // lift from the tri-set or superset, never a barbell, press, squat, cluster
+  // or drop. The first pattern with a match decides which.
+  var STRETCH = [/Fly|Crossover(?! Curl)/, /Overhead .*Extension/, /Incline .*Curl/, /Calf Raise/, /Leg Curl/, /Pulldown|Pullover/, /Preacher|Concentration/, /Lateral Raise/, /Curl/];
+  function stretch(list) {
+    for (var p = 0; p < STRETCH.length; p++) for (var i = 6; i >= 2; i--) {
+      var e = list[i];
+      if (e && STRETCH[p].test(e.name) && !BAR.test(e.name) && !/^BW|Rear|Reverse|Straight-Arm/.test(e.name)) { e.note = 'Last set: hold the stretch 10 sec. ' + e.note; return; }
+    }
   }
 
   // ---- levels ---------------------------------------------------------------
@@ -160,7 +171,7 @@
           ['Leg Press', 'Feet shoulder width. Lower back stays on the pad.'], ['Seated Leg Curl Machine', 'Slow on the way back up.'],
           ['DB Goblet Squat', 'Sit back to a bench, touch, then stand.'], ['DB Romanian Deadlift', 'Same spot. Push your hips back, flat back.'],
           ['DB Calf Raise', 'Pause for 2 seconds at the bottom.', '15, 15'], ['Leg Extension', 'Squeeze for a second at the top.'],
-          ['Glute Bridge', 'On the floor beside the leg extension. Squeeze at the top.', '15, 15'], ['Dead Bug', 'Same spot, per side. Lower back stays on the floor.', '10, 10']]),
+          ['Glute Bridge', 'On the floor beside the leg extension. Squeeze at the top.', '15, 15'], ['BW Reverse Lunge', 'Same spot, per side. Step back softly.', '10, 10']]),
         { type: 'rest', label: 'Day 4', session: 'Rest Day', color: '#334155' },
         day(w, 5, 'Full Body', '#7c3aed', '⚡', [
           ['Leg Press', 'Feet shoulder width. Slow on the way down.'], ['Cable Seated Row', 'Sit tall. Squeeze for a second.'],
@@ -192,8 +203,9 @@
       w.days.forEach(function (d) {
         (d.exercises || []).forEach(function (e, i) {
           revise(e, i + 1, split, d.session, i ? d.exercises[i - 1].name.toLowerCase() : '');
-          if (level === 'advanced') advanced(e, i + 1);
         });
+        if (d.exercises) stretch(d.exercises);
+        if (level === 'advanced') (d.exercises || []).forEach(function (e, i) { advanced(e, i + 1); });
       });
       if (level === 'advanced') w.note = keep(w.note.replace('Max effort on all compounds — ', 'On compounds, '), /failure|Leave nothing|on both|each drop|pace yourself|max effort/i);
       if (split === 5) {

@@ -28,9 +28,10 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 
 | Phase | Program | Changes | Status |
 |---|---|---|---|
-| 1 | Strength & Supersets | B1 anchors, C1 stretch finish | PR #586 |
-| 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Built |
-| 3 | Kitchen Sink | F2 calves, C1 stretch finish, F3 chest to back | Next |
+| 1 | Strength & Supersets | B1 anchors, C1 stretch finish | Shipped, PR #586 |
+| 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Shipped, PR #587 |
+| 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Built |
+| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Next |
 | 4 | High-Volume | E1 building drops, C1 stretch finish | |
 
 ## Phase 1: Strength & Supersets
@@ -71,3 +72,50 @@ on to the other lift. Advanced keeps the back-off set. Novice has no 5x5.
 
 The longest workout is about 78 minutes by the test's estimate.
 `tools/test-mc-splits-data.js` holds all of it.
+
+## A day trains only the muscles in its name (owner, 2026-12-27)
+
+Asked where F3's back work should go, the owner set a rule for every program: "No
+day should have muscle groups outside of their designee." It replaces F3. A review
+of all six programs, at every level and on Original, found these:
+
+| Program and day | Off its day | Weeks | Now |
+|---|---|---|---|
+| Kitchen Sink 6 Chest & Triceps | Straight-Arm Pulldown, Standing Cable Row (Revised only, XP-09) | all | the page's own chest lifts |
+| Kitchen Sink 6 Chest & Triceps | Rear Delt Fly, Lateral Raise (Revised only, CI-KS-006) | all | Cable Rope Pushdown, Overhead Cable Rope Extension |
+| Kitchen Sink 6 Legs & Back | Push-Up (Revised only) | 1, 3, 4, 5 | Inverted Row |
+| Kitchen Sink 6 Back | DB Incline or Hammer Curl | all | DB Chest-Supported Trap Raise |
+| Kitchen Sink 4 Chest | EZ-Bar Tricep Press, Skull Crusher | 2, 3, 5 | DB Fly |
+| Kitchen Sink 1 Shoulders & Triceps | Decline Push-Ups | 4 | Pike Push-Ups |
+| Kitchen Sink Novice Lower Body | Dead Bug | 3 to 8 | BW Reverse Lunge |
+| Mike Cross 1 Chest & Shoulders | Rope Pushdowns | 2 to 4 | Cable Upright Row |
+| Mike Cross 4 Shoulders | Rope Pushdowns, Overhead Cable Extension | 2 to 4 | Cable Front Raise, Cable Upright Row |
+| Mike Cross 4 Shoulders | Supermans | 1 | Arnold Press |
+| Mike Cross Novice Legs | Plank | all | Glute Bridge |
+| Strength & Supersets Arms & Forearms | DB Twists | 1, 6 | a wrist curl |
+| Strength & Supersets Calves & Cardio | Bodyweight Sissy Squats | 1, 2, 4, 6 | Single-Leg Calf Raise |
+| Project Muscle Confusion 4 Shoulders | Supermans | 1, 3 | DB Lateral Raise |
+
+High-Volume has none. The owner's two calls: rear delts and traps may be on back
+days and shoulder days, and close-grip presses and diamond push-ups may stay on
+Chest days. The burpees and broad jumps on the Kitchen Sink Original stay: they are
+whole-body conditioning, and Revised already swaps them. `tools/test-day-muscles.js`
+holds the rule; Phase 3b adds the other five programs to its list.
+
+## Phase 3: Kitchen Sink
+
+**Fixes, edits to the pages, so in both versions:** the Kitchen Sink rows above that
+are not marked Revised only, and a DB Calf Raise in place of the sissy squat in
+week 2 of Splits 1 to 4 and week 5 of Split 4, so every week of every split trains
+calves.
+
+**Updates, rules in `ks-revision.js`, so in Revised only:**
+
+- The Kitchen Sink rows marked Revised only.
+- Split 6 Legs & Back: the second Romanian Deadlift becomes a DB Chest-Supported Row,
+  so the day has four back lifts in weeks 1, 3, 4 and 5 and three in week 2.
+- Stretch finish: one lift from the tri-set or superset ends its last set with a
+  10-second hold. Always a cable, machine or dumbbell isolation lift. Two workouts
+  have no lift that suits it and get none. Novice has none.
+
+By working sets, Split 6 week 1 now has 52 for chest and 43 for back.

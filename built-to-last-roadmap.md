@@ -17,7 +17,9 @@ Purpose: get strong for eight weeks, then prove it on the same weight.
 - **Pick 2, abs.** Lower 2's short-rest block is Cable Crunch + Plank. This is an **exception
   to the same-day Ironclad decision** "no added ab work, in any flagship": the owner approved
   it for this program by name. It does not reopen the question for the other six. To take it
-  out, change the one `block` line of Lower 2 in `btl-data.js`.
+  out, change the one `block` line of Lower 2 in `btl-data.js`. The day is named "Lower 2 & Core"
+  so it keeps the owner's other rule of the same day: a day trains only the muscles in its name
+  (`tools/test-day-muscles.js`).
 - **Pick 3, the light deadlift** stays after heavy squats, at about 80% of the heavy weight.
 - **Levels:** Advanced and Expert. Advanced is one fewer set per lift, with the same test.
   A beginner is pointed to Mike Cross.

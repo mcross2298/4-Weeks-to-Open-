@@ -13,8 +13,10 @@ const LEVELS = { mc: ['novice', 'advanced', 'expert'], ss: ['novice', 'advanced'
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '' });
 
+let original = false;
 function world(prog, level, files, extra) {
-  const store = { mc_program_level_v1: JSON.stringify({ [prog]: level }) }, win = {};
+  const store = Object.assign({ mc_program_level_v1: JSON.stringify({ [prog]: level }) },
+    original ? { mc_pm_owner_seen: '1', mc_program_version_v1: JSON.stringify({ [prog]: 'original' }) } : {}), win = {};
   const ctx = vm.createContext(Object.assign({ window: win, console, location: { search: '' }, URLSearchParams, buildTimerFloat() {},
     document: { addEventListener() {}, querySelector: () => null }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem() {} } }, extra));
   (files || []).forEach((f) => vm.runInContext(read(f).replace("'use strict';", ''), ctx));
@@ -94,7 +96,9 @@ const LOAD = {
   }
 };
 const load = (prog, level) => LOAD[prog](level);
-module.exports = { load, LEVELS };
+// The owner's Original, for the programs that lay their updates over the page's data.
+function loadOriginal(prog) { original = true; try { return load(prog, 'expert'); } finally { original = false; } }
+module.exports = { load, loadOriginal, LEVELS };
 if (require.main === module) load(process.argv[2], process.argv[3]).forEach((d) => {
   console.log(d.id + ' w' + d.week + ' ' + d.day);
   d.groups.forEach((g) => console.log('  ' + g.kind + ' [' + g.rest + '] ' + g.lifts.map((l) => l.name + ' ' + l.sets).join(' + ')));

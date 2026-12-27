@@ -47,7 +47,7 @@
       pair: ['Lat Pulldown (neutral grip)', 'DB Lateral Raise', 'Bring the dumbbells to the cable'],
       drop: ['Seated Cable Row (Cable, Seated, Neutral)', 'Elbows to your hips, still body'],
       block: ['Cable Curl (Cable)', 'Overhead Tricep Extension (cable rope)', 'One cable column'] },
-    { session: 'Lower 2', focus: 'Deadlift heavy, squat light', icon: '⚡', color: '#f97316',
+    { session: 'Lower 2 & Core', focus: 'Deadlift heavy, squat light', icon: '⚡', color: '#f97316',
       power: ['Standing Long Jump', 3, 'Land softly and hold it. Step back, then jump again'],
       heavy: [DEAD, FLOOR], light: [SQUAT, 'Full depth, brace before every rep'],
       pair: ['Leg Curl (Lying)', 'DB Goblet Squat', 'Bring the dumbbell to the machine'],
