@@ -42,7 +42,8 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 - **Core and Abs** no longer talk about rounds and round buttons they do not have.
 - **Home** shows High-Volume's Advanced sets, and Strength & Supersets' lifts and
   muscles for the open week, not week 1's.
-- **A moved workout** says the day it is on in High-Volume and the Modality Matrix.
+- **A moved workout** says the day it is on in High-Volume, the Modality Matrix and
+  Built to Last.
 - **Workout detail**, the saved muscle card, recovery and the CSV name the workout,
   not only the program.
 - **The day-muscle gate** was reading Revised for Strength & Supersets' Original.

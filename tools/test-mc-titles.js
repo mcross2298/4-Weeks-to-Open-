@@ -48,7 +48,7 @@ function check(ok, name, why) { ok ? pass++ : fail++; console.log((ok ? '  ok   
   }
 
   // A reordered week renumbers the page, not only Home.
-  for (const [id, week, url, slot] of [['hv', 2, 'hv-block.html?week=2&day=5', 5], ['mm', 6, 'mm-p2.html?week=1&day=1', 1]]) {
+  for (const [id, week, url, slot] of [['hv', 2, 'hv-block.html?week=2&day=5', 5], ['mm', 6, 'mm-p2.html?week=1&day=1', 1], ['btl', 2, 'btl-block.html?week=2&day=1', 1]]) {
     p = await open(url);
     const want = await p.evaluate(([id, week, slot]) => {
       const P = MC_PROGRAM_PROGRESS, def = P.defFromSchedule(MC_PM_DATA.program(id).schedule);

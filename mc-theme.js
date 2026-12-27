@@ -39,6 +39,7 @@
     ks:    '#e0a03c',   // Everything Under the Kitchen Sink
     mm:    '#6f77e0',   // The Modality Matrix
     hv:    '#9fbf4a',   // High-Volume Training Template
+    btl:   '#35b3c4',   // Built to Last
     /* MARKET:STRIP influencer-theme START */
     stndr: '#1D9E75',   // STNDR
     pump:  '#D85A30',   // Daily Pump

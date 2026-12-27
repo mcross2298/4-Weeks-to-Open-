@@ -63,7 +63,9 @@
   function entry(name) {
     var map = catalog();
     if (!map) return null;
-    return map[norm(name)] || null;
+    // "Barbell Bench Press (light)" is that lift under its own history, not a new one.
+    var n = norm(name);
+    return map[n] || map[n.replace(/ \((light|test|back-off)\)$/, '')] || null;
   }
   // The name without its coaching cue: "DB Pullover (supine on flat bench)" is a
   // pullover, and the bench in the brackets says nothing about the muscle.

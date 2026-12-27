@@ -16,6 +16,7 @@
    SOURCES, each read as the program's own truth:
      mm  ->  mm-data.js         PROGRAMS.p1/p2/p3  (3 phases x 5 weeks = 15)
      hv  ->  hv-block.html      the WEEKS literal   (4 weeks)
+     btl ->  btl-data.js        (8 weeks)
      ss  ->  cat-strength.html  PMC_SPLITS + PMC_SPLIT_META.cycle (6 weeks)
 
    `ss` used to be hand-typed (F0) and was left out of this tool. Its day hero
@@ -107,14 +108,16 @@ function sizeByWeek(rec, prescribed) {
 // against a lightest week of 142, lighter but only by 13%.
 // Returns the problems, so the test file can assert them; main() dies on any.
 function deloadProblems(progId, rec) {
-  const out = [], ws = rec.weekSets || [], dl = rec.deloadWeeks || [];
+  // A declared test week is short because it is a test, so it is not the week a
+  // deload has to beat (built-to-last-roadmap.md).
+  const out = [], ws = rec.weekSets || [], dl = rec.deloadWeeks || [], tw = rec.testWeeks || [];
   dl.forEach(function (w) {
     const list = ws[w - 1];
     if (!list) { out.push(progId + ': deload week ' + w + ' has no prescription'); return; }
     const built = weekVolume(list, 'deload');
     let lightest = Infinity, lightestWeek = 0;
     ws.forEach(function (other, i) {
-      if (i === w - 1 || dl.indexOf(i + 1) !== -1) return;
+      if (i === w - 1 || dl.indexOf(i + 1) !== -1 || tw.indexOf(i + 1) !== -1) return;
       const raw = weekVolume(other);
       if (raw < lightest) { lightest = raw; lightestWeek = i + 1; }
     });
@@ -470,6 +473,28 @@ function buildSS(level) {
   });
 }
 
+// ---- btl: one week of seven days, eight weeks, read from btl-data.js -------
+function buildBTL(level) {
+  const B = require(path.join(ROOT, 'btl-data.js')), weeks = B.weeks(level || 'expert'), first = weeks[0].days;
+  const setsIn = function (w, i) { return (weeks[w].days[i].exercises || []).map(function (e) { return e.sets; }); };
+  const rest = [], days = [];
+  first.forEach(function (d, i) {
+    if (d.type === 'rest' || d.type === 'activerest') { rest.push(i + 1); return; }
+    const names = (d.exercises || []).map(function (e) { return e.name; });
+    days.push({
+      id: 'btl-' + (i + 1), title: d.session, icon: d.icon || '⚡', tags: d.focus ? [d.focus] : [],
+      ex: d.exCount || 0, sets: weekVolume(setsIn(0, i)), muscles: musclesFor(names), href: 'btl-block.html?day=' + (i + 1)
+    });
+  });
+  return sizeByWeek(withWeekSets({
+    weeks: weeks.length, perWeek: first.length, rest: rest, deloadWeeks: B.deloadWeeks, testWeeks: B.testWeeks, days: days
+  }, weeks.map(function (w, k) { return first.reduce(function (a, d, i) { return a.concat(setsIn(k, i)); }, []); })), function (id) {
+    const out = {};
+    weeks.forEach(function (w, k) { out[k + 1] = setsIn(k, id.split('-')[1] - 1); });
+    return out;
+  });
+}
+
 // ---- splice into mc-pm-data.js -------------------------------------------
 // Each generated block sits between per-program markers so the tool rewrites
 // exactly its own region and never touches hand-authored fields around it.
@@ -497,12 +522,13 @@ if (require.main === module) {
   const PM = path.join(ROOT, 'mc-pm-data.js');
   const before = fs.readFileSync(PM, 'utf8');
   let after = before;
-  const recs = { ss: buildSS(), mm: buildMM(), hv: buildHV() };
+  const recs = { ss: buildSS(), mm: buildMM(), hv: buildHV(), btl: buildBTL() };
   const problems = [];
   recs.ss.levels = { novice: buildSS('novice'), advanced: buildSS('advanced') };
   recs.hv.levels = { advanced: buildHV('advanced') };
   recs.mm.levels = { novice: buildMM('novice'), advanced: buildMM('advanced') };
-  ['ss', 'mm', 'hv'].forEach(function (id) {
+  recs.btl.levels = { advanced: buildBTL('advanced') };
+  ['ss', 'mm', 'hv', 'btl'].forEach(function (id) {
     Object.keys(recs[id].levels).forEach(function (lv) { problems.push.apply(problems, deloadProblems(id + ' ' + lv, recs[id].levels[lv])); });
   });
   Object.keys(recs).forEach(function (id) { problems.push.apply(problems, deloadProblems(id, recs[id])); });
@@ -513,12 +539,12 @@ if (require.main === module) {
     if (after !== before) {
       die('mc-pm-data.js schedule blocks are stale — regenerate with `node tools/gen-schedules.js`');
     }
-    console.log('gen-schedules: ss + mm + hv schedule blocks match their source data; every deload week builds lighter than the rest of its block');
+    console.log('gen-schedules: ss + mm + hv + btl schedule blocks match their source data; every deload week builds lighter than the rest of its block');
     process.exit(0);
   }
   fs.writeFileSync(PM, after);
-  console.log('gen-schedules: wrote ss + mm + hv schedule blocks to mc-pm-data.js');
+  console.log('gen-schedules: wrote ss + mm + hv + btl schedule blocks to mc-pm-data.js');
 }
 
-module.exports = { buildMM: buildMM, buildHV: buildHV, buildSS: buildSS, lastWeekMayDeload: lastWeekMayDeload,
+module.exports = { buildMM: buildMM, buildHV: buildHV, buildSS: buildSS, buildBTL: buildBTL, lastWeekMayDeload: lastWeekMayDeload,
                    deloadProblems: deloadProblems, weekVolume: weekVolume };

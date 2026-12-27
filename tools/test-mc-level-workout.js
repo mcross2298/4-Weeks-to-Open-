@@ -32,7 +32,8 @@ const VERSIONS = [
   ['ss', 'novice', 'cat-strength.html?day=full-a&week=1', 'full-a'], ['ss', 'advanced', 'cat-strength.html?day=legs&week=1', 'legs'],
   ['ks', 'novice', 'kitchen-sink-s5.html?week=1&day=1', 'kitchen-sink-s5'], ['ks', 'advanced', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink'],
   ['mm', 'novice', 'mm-p1.html?week=1&day=1', 'p1'], ['mm', 'advanced', 'mm-p1.html?week=1&day=1', 'p1'],
-  ['pmc', 'advanced', 'pmc-workout.html#split1_chest-w1', 'split1_chest'], ['hv', 'advanced', 'hv-block.html?week=1&day=1', 'hv']
+  ['pmc', 'advanced', 'pmc-workout.html#split1_chest-w1', 'split1_chest'], ['hv', 'advanced', 'hv-block.html?week=1&day=1', 'hv'],
+  ['btl', 'advanced', 'btl-block.html?week=1&day=1', 'btl']
 ];
 const ET = (d, t) => '2026-11-' + d + 'T' + (t || '18:00') + ':00-05:00';
 const phone = (cloud, when, seed) => cloud.device(browser, { base, at: when, seed: Object.assign({ mc_prefs_v1: JSON.stringify({ autoRest: false, autoMoveLog: false }) }, seed) });
@@ -109,7 +110,7 @@ async function change([prog, level, url]) {
   const who = prog + ' ' + level + ', changed half way', c = new FakeCloud();
   const a = await phone(c, ET('03'), { mc_program_level_v1: JSON.stringify({ [prog]: level }) });
   await open(a, url); await tick(a, 4); await push(a);
-  await a.open({ mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html' }[prog], 900);
+  await a.open({ mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html', btl: 'cat-btl.html' }[prog], 900);
   // This page reopens the workout you are in; its own way out comes first.
   if (prog === 'ss') await a.page.getByText('All Workouts').first().click();
   await a.page.click('[data-lv="pick"]');

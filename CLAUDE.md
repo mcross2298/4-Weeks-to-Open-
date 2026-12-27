@@ -40,8 +40,8 @@ Deliberately no framework and no build step:
   browser. Two committed, generated bundles (`workout-core.js`,
   `workout-logger.js`, from `tools/bundles.json` via
   `tools/build-bundles.js`) carry the 24 modules most workout pages load.
-- **Data:** `mc-pm-data.js` (11 programs — 6 flagship, 5 licensed-influencer)
-  and `exercise-catalog.js` (580 deduplicated exercises, each tagged
+- **Data:** `mc-pm-data.js` (12 programs — 7 flagship, 5 licensed-influencer)
+  and `exercise-catalog.js` (582 deduplicated exercises, each tagged
   `equipment` + `movement`) are the two catalog sources of truth.
 - **Browser storage:** `store-registry.json` declares every `mc_*` localStorage
   /sessionStorage key once — its owning module, whether it syncs (and with
@@ -121,9 +121,10 @@ node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys n
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
 node tools/test-mc-easy-week.js http://localhost:8080          # the optional easy week between two splits, and Split 4's Revised-only back workout (cross-program-roadmap.md)
-node tools/test-mc-level.js http://localhost:8080             # Mike Cross, Strength & Supersets, Kitchen Sink and Modality Matrix, Novice / Advanced / Expert, and Project Muscle Confusion and High-Volume, Advanced / Expert: asked once, never if already training; sets per level; Home follows the level's week (levels-roadmap.md)
+node tools/test-mc-level.js http://localhost:8080             # Mike Cross, Strength & Supersets, Kitchen Sink and Modality Matrix, Novice / Advanced / Expert, and Project Muscle Confusion, High-Volume and Built to Last, Advanced / Expert: asked once, never if already training; sets per level; Home follows the level's week (levels-roadmap.md)
 node tools/test-mc-level-workout.js http://localhost:8080     # a whole workout at every Novice / Advanced version: every set logged with a gap in the signal, Finish, History, a second phone, next week's weight, and the level changed half way (levels-roadmap.md)
 node tools/test-mc-titles.js http://localhost:8080             # a workout says the same true thing everywhere: Resume's week, Split 7's rounds, moved days, Home's figures, workout detail (flagship-titles-roadmap.md)
+node tools/test-mc-btl.js http://localhost:8080                # Built to Last: one lift through all eight weeks on the real pages (built-to-last-roadmap.md)
 node tools/check-level-screens.js http://localhost:8080       # every Novice / Advanced screen at 320 and 390px, dark and light: set rows fit, WCAG AA, nothing smaller than at Expert (levels-roadmap.md)
 node tools/test-mc-reorder-done.js http://localhost:8080       # reordering a half-finished week keeps every finished day's workout: arrows, drag, Reset (value stream row 21)
 node tools/test-mc-rehearsal.js http://localhost:8080         # a made-up athlete's week against a stand-in cloud (tools/fake-cloud.js): undo, bad signal, killed app, two phones, discard, Start, reorder (value stream rows 22-32)
@@ -174,9 +175,10 @@ node tools/check-exports.js            # global-namespace convention (MC_SNAKE /
 node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes hold in every week and both versions; updates in Revised only (mike-cross-revision-roadmap.md)
 node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes hold in both versions; updates in Revised only (strength-supersets-revision-roadmap.md)
 node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
-node tools/test-level-rules.js         # the shared rules, all six programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
+node tools/test-level-rules.js         # the shared rules, all seven programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
 node tools/test-day-muscles.js         # a day trains only the muscles in its name, at every level and on Original (owner, 2026-12-27, ironclad-roadmap.md)
 node tools/test-hv-data.js            # High-Volume: the approved fixes hold in both versions; updates in Revised only; no workout over 90 minutes (high-volume-revision-roadmap.md)
+node tools/test-btl-data.js           # Built to Last: sets, lifts and the week 1 / week 8 test at both levels; the weight suggested from the test (built-to-last-roadmap.md)
 node tools/test-mm-data.js            # The Modality Matrix: the approved fixes hold in both versions; phase reps and rests in Revised only; the grid; no workout over 90 minutes (modality-matrix-revision-roadmap.md)
 node tools/test-pmc-data.js           # Project Muscle Confusion: the approved fixes hold in both versions; anchors, safe rotation, superset swaps and the Chaos card in Revised only (project-muscle-confusion-revision-roadmap.md)
 node tools/check-program-data.js       # note-field + day-type vocabulary, fleet-wide
@@ -588,6 +590,7 @@ copied below word for word, not summarized.
 | Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
 | Ironclad flagships | [`ironclad-roadmap.md`](ironclad-roadmap.md) |
 | Flagship titles | [`flagship-titles-roadmap.md`](flagship-titles-roadmap.md) |
+| Built to Last | [`built-to-last-roadmap.md`](built-to-last-roadmap.md) |
 | Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 

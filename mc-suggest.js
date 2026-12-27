@@ -512,6 +512,8 @@
       });
       if (!cls) return;
       var card = tgl.closest('.ex-card, .ss-ex, .ex-item') || tgl.parentNode;
+      // Built to Last's main lifts get their weight from the week 1 test (btl-coach.js).
+      if (card.hasAttribute('data-mc-coach')) return;
       var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name');
       var seEl = card.querySelector('.ex-sets, [data-field="sets"], .lift-meta');
       // EN-1/EN-8: ask mc-setlog.js for the id it actually writes under.

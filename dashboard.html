@@ -952,6 +952,9 @@ html[data-motion="off"] #scr-programs .yp-card.is-current,html[data-motion="off"
 #scr-dashboard .rail-card.hv{background:linear-gradient(160deg,rgba(159,191,74,.16),rgba(21,20,19,.4));border:1px solid rgba(159,191,74,.28);border-top:2.5px solid #9fbf4a;--fs-rest:0 4px 18px rgba(159,191,74,.18);--fs-peak:0 6px 28px rgba(159,191,74,.4);--fs-ring:0 0 0 1px rgba(159,191,74,.22);}
 #scr-dashboard .rail-card.hv .rail-icon{background:rgba(159,191,74,.16);}
 #scr-dashboard .rail-card.hv:active{box-shadow:0 0 0 2px #9fbf4a,0 0 24px rgba(159,191,74,.55)!important;}
+#scr-dashboard .rail-card.btl{background:linear-gradient(160deg,rgba(53,179,196,.16),rgba(21,20,19,.4));border:1px solid rgba(53,179,196,.28);border-top:2.5px solid #35b3c4;--fs-rest:0 4px 18px rgba(53,179,196,.18);--fs-peak:0 6px 28px rgba(53,179,196,.4);--fs-ring:0 0 0 1px rgba(53,179,196,.22);}
+#scr-dashboard .rail-card.btl .rail-icon{background:rgba(53,179,196,.16);}
+#scr-dashboard .rail-card.btl:active{box-shadow:0 0 0 2px #35b3c4,0 0 24px rgba(53,179,196,.55)!important;}
 /* AUTOGEN:RAIL-CARDS-DARK END */
 
 /* Training tools */
@@ -1103,6 +1106,10 @@ html[data-theme="light"] #scr-programs .prog-tool svg{stroke:#8a6a1f;}
 #scr-programs .cat-card.hv{background:radial-gradient(130% 110% at 100% 0%,rgba(159,191,74,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(159,191,74,.22);border-top:1px solid #9fbf4a;--fs-rest:0 4px 20px rgba(159,191,74,.18);--fs-peak:0 6px 30px rgba(159,191,74,.4);--fs-ring:0 0 0 1px rgba(159,191,74,.22);}
 #scr-programs .cat-card.hv .cat-icon{background:rgba(159,191,74,.18);}
 #scr-programs .cat-card.hv:active{box-shadow:0 0 0 2px #9fbf4a,0 0 26px rgba(159,191,74,.55)!important;}
+
+#scr-programs .cat-card.btl{background:radial-gradient(130% 110% at 100% 0%,rgba(53,179,196,.34) 0%,transparent 58%),rgb(21,20,19);border:1px solid rgba(53,179,196,.22);border-top:1px solid #35b3c4;--fs-rest:0 4px 20px rgba(53,179,196,.18);--fs-peak:0 6px 30px rgba(53,179,196,.4);--fs-ring:0 0 0 1px rgba(53,179,196,.22);}
+#scr-programs .cat-card.btl .cat-icon{background:rgba(53,179,196,.18);}
+#scr-programs .cat-card.btl:active{box-shadow:0 0 0 2px #35b3c4,0 0 26px rgba(53,179,196,.55)!important;}
 /* AUTOGEN:PROGRAM-CARDS-DARK END */
 
 /* Per-program accent tokens — influencer */
@@ -1348,6 +1355,7 @@ html[data-theme="light"] #scr-dashboard .rail-card.mc{background:linear-gradient
 html[data-theme="light"] #scr-dashboard .rail-card.ks{background:linear-gradient(160deg,rgba(224,160,60,.14),rgba(245,242,236,.9));}
 html[data-theme="light"] #scr-dashboard .rail-card.mm{background:linear-gradient(160deg,rgba(111,119,224,.14),rgba(245,242,236,.9));}
 html[data-theme="light"] #scr-dashboard .rail-card.hv{background:linear-gradient(160deg,rgba(159,191,74,.14),rgba(245,242,236,.9));}
+html[data-theme="light"] #scr-dashboard .rail-card.btl{background:linear-gradient(160deg,rgba(53,179,196,.14),rgba(245,242,236,.9));}
 /* AUTOGEN:RAIL-CARDS-LIGHT END */
 /* Icon glyphs are inline SVG stroke/fill attributes tuned for a dark
    canvas (pale gray / pale gold); both read as near-invisible on the
@@ -1384,6 +1392,7 @@ html[data-theme="light"] #scr-programs .cat-card.mc{background:radial-gradient(1
 html[data-theme="light"] #scr-programs .cat-card.ks{background:radial-gradient(130% 110% at 100% 0%,rgba(224,160,60,.24) 0%,transparent 58%),rgb(255,253,248);}
 html[data-theme="light"] #scr-programs .cat-card.mm{background:radial-gradient(130% 110% at 100% 0%,rgba(111,119,224,.24) 0%,transparent 58%),rgb(255,253,248);}
 html[data-theme="light"] #scr-programs .cat-card.hv{background:radial-gradient(130% 110% at 100% 0%,rgba(159,191,74,.24) 0%,transparent 58%),rgb(255,253,248);}
+html[data-theme="light"] #scr-programs .cat-card.btl{background:radial-gradient(130% 110% at 100% 0%,rgba(53,179,196,.24) 0%,transparent 58%),rgb(255,253,248);}
 /* MARKET:STRIP influencer-css START */
 html[data-theme="light"] #scr-programs .cat-card.stndr{background:radial-gradient(130% 110% at 100% 0%,rgba(29,158,117,.24) 0%,transparent 58%),rgb(255,253,248);}
 html[data-theme="light"] #scr-programs .cat-card.pump{background:radial-gradient(130% 110% at 100% 0%,rgba(216,90,48,.24) 0%,transparent 58%),rgb(255,253,248);}
@@ -1952,7 +1961,8 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
     mc:    { stroke: '#e6c579', sw: 2, cap: 'round', join: 'round', path: 'M4 8l3.5 2.5L12 4l4.5 6.5L20 8l-1.5 10h-13z' },
     ks:    { pathFill: '#f0c078', path: 'M12 3c1.6 3 4 4.2 4 7.5A4 4 0 0 1 8 11c0-1 .3-1.7.8-2.4C8 9 7 10.3 7 12.5A5 5 0 0 0 17 12.5C17 8 13.5 6 12 3z' },
     mm:    { stroke: '#a3a8f2', sw: 2, join: 'round', path: 'M12 2.5 20 7v10l-8 4.5L4 17V7z' },
-    hv:    { stroke: '#c3dc8f', sw: 2, cap: 'round', path: 'M4 20V10M10 20V4M16 20v-7M22 20H2' }
+    hv:    { stroke: '#c3dc8f', sw: 2, cap: 'round', path: 'M4 20V10M10 20V4M16 20v-7M22 20H2' },
+    btl:   { stroke: '#8fdbe6', sw: 2, cap: 'round', join: 'round', path: 'M3 20h18M6 20v-5h12v5M8 15v-5h8v5M10 10V5h4v5' }
     /* MARKET:STRIP influencer-icons START */
     ,
     stndr: { stroke: '#6bd9b3', sw: 2, cap: 'round', path: 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11' },

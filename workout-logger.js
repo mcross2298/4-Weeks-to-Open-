@@ -7,13 +7,13 @@
      mc-setlog.js @ line 382
      mc-session.js @ line 4365
      mc-classify.js @ line 5055
-     mc-suggest.js @ line 5195
-     mc-chart.js @ line 5864
-     mc-exercise-trends.js @ line 6151
-     mc-cues-data.js @ line 6496
-     mc-cues.js @ line 6646
-     mc-rep-progress.js @ line 6736
-     mc-superset-hop.js @ line 6883
+     mc-suggest.js @ line 5197
+     mc-chart.js @ line 5868
+     mc-exercise-trends.js @ line 6155
+     mc-cues-data.js @ line 6500
+     mc-cues.js @ line 6650
+     mc-rep-progress.js @ line 6740
+     mc-superset-hop.js @ line 6887
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -5117,7 +5117,9 @@ try {
   function entry(name) {
     var map = catalog();
     if (!map) return null;
-    return map[norm(name)] || null;
+    // "Barbell Bench Press (light)" is that lift under its own history, not a new one.
+    var n = norm(name);
+    return map[n] || map[n.replace(/ \((light|test|back-off)\)$/, '')] || null;
   }
   // The name without its coaching cue: "DB Pullover (supine on flat bench)" is a
   // pullover, and the bench in the brackets says nothing about the muscle.
@@ -5706,6 +5708,8 @@ try {
       });
       if (!cls) return;
       var card = tgl.closest('.ex-card, .ss-ex, .ex-item') || tgl.parentNode;
+      // Built to Last's main lifts get their weight from the week 1 test (btl-coach.js).
+      if (card.hasAttribute('data-mc-coach')) return;
       var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name');
       var seEl = card.querySelector('.ex-sets, [data-field="sets"], .lift-meta');
       // EN-1/EN-8: ask mc-setlog.js for the id it actually writes under.

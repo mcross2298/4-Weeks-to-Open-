@@ -92,6 +92,7 @@ shard_journeys() {
   gate test-mc-level-workout tools/test-mc-level-workout.js "$URL"
   # A workout says the same true thing on every screen (flagship-titles-roadmap.md).
   gate test-mc-titles tools/test-mc-titles.js "$URL"
+  gate test-mc-btl tools/test-mc-btl.js "$URL"
 }
 
 shard_layout() {

@@ -20,7 +20,7 @@ const LIFTS = [
   [/plank|dead bug|crunch|usa twists?|v-sit|in & outs|woodchop|core rotation|sit-?up|leg raise|knee raise|ab wheel/i, 'core'],
   [/wrist|forearm|behind-the-back barbell curl|plate pinch|DB holds|DB twists/i, 'forearms'],
   [/shrug|upright row|trap raise|face pull|rear[- ]delt|reverse delt|reverse (incline )?(db |cable )?fl(y|ies)|reverse pec|pelican/i, 'rear delts and traps'],
-  [/leg press|leg curl|hamstring|leg extension|quad extension|squat|lunge|step-?up|glute|hip thrust|RDL|romanian|stiff-leg|good morning|abductor|adductor|(inner|outer) thigh|donkey kick|frog pump|hyperextension|wall sit|pull-through|sumo/i, 'legs'],
+  [/leg press|leg curl|hamstring|long jump|leg extension|quad extension|squat|lunge|step-?up|glute|hip thrust|RDL|romanian|stiff-leg|good morning|abductor|adductor|(inner|outer) thigh|donkey kick|frog pump|hyperextension|wall sit|pull-through|sumo/i, 'legs'],
   [/deadlift/i, 'back or legs'],
   [/(?<!iso-)\blateral|front raise|side raise|DB raises|overhead (barbell )?press|shoulder press|arnold|military|\bOHP\b|pike|push press|landmine|behind-neck|palms facing|seated (db )?press|standing barbell pin press|alternating press/i, 'shoulders'],
   [/close[- ]grip.*(press|bench|push)|diamond|\bdips?\b/i, 'chest or triceps'],
@@ -70,7 +70,7 @@ function hold(prog, version, list) {
 }
 (process.argv[2] ? [process.argv[2]] : PROGRAMS).forEach((prog) => {
   LEVELS[prog].forEach((level) => hold(prog, level, load(prog, level)));
-  hold(prog, 'original', loadOriginal(prog));
+  if (prog !== 'btl') hold(prog, 'original', loadOriginal(prog));   // Built to Last has one version
 });
 if (failed) { console.log('\n' + failed + ' lift(s) on the wrong day'); process.exit(1); }
 console.log('Day muscles: ' + lifts + ' lifts on ' + days + ' named days, each on a day that names it');

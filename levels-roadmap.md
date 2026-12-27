@@ -9,7 +9,7 @@ Favorite Splits first; one program at a time after that.
 - **Today's version of every program is Expert.** Nothing approved in the six
   revisions changes. Advanced and Novice are built below it.
 - **Novice versions:** Mike Cross, Strength & Supersets, Kitchen Sink and
-  Modality Matrix. Project Muscle Confusion and High-Volume get none; they point
+  Modality Matrix. Project Muscle Confusion, High-Volume and Built to Last get none; they point
   beginners to Mike Cross.
 - **Modality Matrix Novice may break the 10-exercise, 7-intensifier rule.** The
   rule holds for every other level.
