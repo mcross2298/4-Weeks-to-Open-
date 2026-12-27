@@ -191,7 +191,12 @@ setTimeout(() => { console.log('HARNESS TIMEOUT after 8 minutes'); process.exit(
     // before the dashboard has re-prefetched anything, the SW's carry-over
     // cache is all that stands between the athlete and the offline page.
     await down(); await ctx.setOffline(true);
-    const carried = await visit('mm-p2.html');
+    // When the note above printed, the new worker was still waiting. It can take
+    // over just as the server goes down, and the app's reload then cuts off this
+    // navigation (ERR_ABORTED; the #577 deploy). Same race and same single retry
+    // as gotoSettled; the page must still load with no network.
+    let carried = await visit('mm-p2.html');
+    if (carried === 'navigation error') { await sleep(1000); carried = await visit('mm-p2.html'); }
     report('S-08', 'right after a deploy, the carried copy loads offline', carried === 'loaded', 'mm-p2 loads', carried);
     await ctx.setOffline(false); await up();
     await gotoSettled(ORIGIN + 'dashboard.html'); await sleep(1500);
