@@ -87,6 +87,9 @@ shard_journeys() {
   gate test-mc-rehearsal tools/test-mc-rehearsal.js "$URL"
   # The same screens with training data on them, dark and light, at AA.
   gate check-readable tools/check-readable.js "$URL"
+  # A whole workout at every level: logged, finished, on a second phone, and with
+  # the level changed half way (levels-roadmap.md).
+  gate test-mc-level-workout tools/test-mc-level-workout.js "$URL"
 }
 
 shard_layout() {
@@ -244,6 +247,9 @@ shard_flagship() {
   gate test-mc-easy-week tools/test-mc-easy-week.js "$URL"
   # Novice / Advanced / Expert (levels-roadmap.md): asked once, never if already training.
   gate test-mc-level tools/test-mc-level.js "$URL"
+  # Every Novice and Advanced screen at 320 and 390px, dark and light. The other
+  # layout and contrast gates open pages with no level, which is Expert.
+  gate check-level-screens tools/check-level-screens.js "$URL"
   gate test-mc-reorder-done tools/test-mc-reorder-done.js "$URL"
   # Restore fidelity (GO LIVE clean-room run, DEF-CR-01). A restored set
   # must show what the athlete PERFORMED, not what the program

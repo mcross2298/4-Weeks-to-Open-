@@ -66,6 +66,7 @@
 .ss-card.a-ss .ss-content > .mcl-wrap{margin-right:-30px;}
 /* Roadmap Phase 4 step 3: why this exercise is a set short today. */
 .mcl-cut{font-size:var(--fs-sm);font-weight:800;color:#22d3ee;padding:6px 2px 0;}
+html[data-theme="light"] .mcl-cut{color:#0e7490;}
 
 /* The effort question: hidden until every set of the exercise is logged, then
    one row of three real buttons. Each clears the 44px touch floor, and each is

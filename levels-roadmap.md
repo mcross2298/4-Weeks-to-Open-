@@ -160,8 +160,8 @@ Judgment calls made while building:
 - `mc-engine.js`: `trainedDay()` picks the day. Expert is `dayOf()` unchanged;
   `advancedDay()` is a rule over it, so an edit to the program reaches Advanced
   by itself; Novice is authored in `MC_SPLIT_NOVICE` in `mc-data.js`.
-- A set to failure inside a mixed lift is written `12, 12, failure`, because the
-  logger gives that a row per set and "then AMRAP" does not.
+- A set to failure inside a mixed lift is written `12, 12, failure`, a numbered row
+  per set. The logger shows "then AMRAP" as an extra drop row instead.
 - Strength & Supersets: `ssTrained()` in `cat-strength.html` picks the day;
   `SS_NOVICE` and `ssAdvancedLift()` sit in the SS-UPDATES block, so the generator
   and the tests read them.
@@ -184,6 +184,18 @@ Judgment calls made while building:
 `tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js`,
 `tools/test-ks-splits-data.js`, `tools/test-mm-data.js`, `tools/test-pmc-data.js` and `tools/test-hv-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
+
+Three checks cover all ten versions together (approved 2026-12-27):
+
+- `tools/test-level-rules.js` holds the rules every program shares. It reads each
+  program through `tools/level-programs.js`; a new level or program is added there.
+  Four groups that put a seated row beside another cable are listed as known
+  exceptions (`KNOWN`), and that list may only get shorter.
+- `tools/test-mc-level-workout.js` trains a whole workout per version, on two phones
+  with a gap in the signal, then again with the level changed half way.
+- `tools/check-level-screens.js` measures the level's own screens. Its first run found
+  five things wrong at Expert too: small red text, week tabs too wide at 320px, the
+  easy-week note and Split 7's round count in light, and High-Volume's waiting reps.
 
 ## Next
 

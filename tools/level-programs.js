@@ -1,0 +1,96 @@
+'use strict';
+/* level-programs.js: every flagship workout at every level, in one shape, read from the
+   programs' own files (levels-roadmap.md). Each program stores its lifts differently, so
+   a rule meant for all of them needs one place that reads them.
+
+     load('mm', 'novice') -> [{ week, id, day, groups: [{ kind, rest, rounds, lifts: [{ name, sets, note }] }] }]
+
+   A group is what is done back to back before resting; a lift on its own is a group of one. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const LEVELS = { mc: ['novice', 'advanced', 'expert'], ss: ['novice', 'advanced', 'expert'], ks: ['novice', 'advanced', 'expert'],
+  mm: ['novice', 'advanced', 'expert'], pmc: ['advanced', 'expert'], hv: ['advanced', 'expert'] };
+const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
+const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '' });
+
+function world(prog, level, files, extra) {
+  const store = { mc_program_level_v1: JSON.stringify({ [prog]: level }) }, win = {};
+  const ctx = vm.createContext(Object.assign({ window: win, console, location: { search: '' }, URLSearchParams, buildTimerFloat() {},
+    document: { addEventListener() {}, querySelector: () => null }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem() {} } }, extra));
+  (files || []).forEach((f) => vm.runInContext(read(f).replace("'use strict';", ''), ctx));
+  return { win, ctx };
+}
+function literal(file, name, end) {
+  const src = read(file), at = src.search(new RegExp('(?:window\\.|const )' + name + '\\s*=\\s*[\\[{]'));
+  if (at < 0) throw new Error(file + ' has no ' + name);
+  const from = src.slice(at).search(/[\[{]/) + at;
+  return vm.runInNewContext('(' + src.slice(from, src.indexOf('\n' + end + ';', from) + 2) + ')');
+}
+// Lifts in a flat list are grouped by their tag; a tri-set is three, a superset two.
+function byTag(list) {
+  const out = [];
+  for (let i = 0; i < list.length;) {
+    const tag = list[i].tag || '', n = tag === 'CIRCUIT' ? list.length : tag === 'TRI-SET' ? 3 : tag === 'SUPERSET' ? 2 : 1, g = list.slice(i, i + n);
+    // A superset's second lift may carry its own style (High-Volume's drops).
+    if (g.length < n || (n > 2 && g.some((x) => x.tag !== tag))) throw new Error('a ' + tag + ' is not ' + n + ' lifts: ' + g.map((x) => x.name + ' ' + x.tag).join(', '));
+    out.push({ kind: n === 1 ? 'single' : tag.toLowerCase(), rest: g[n - 1].rest, lifts: g.map(pick) });
+    i += n;
+  }
+  return out;
+}
+const pairs = (list) => list.map((e) => ({ kind: e.type === 'single' || !e.a ? 'single' : 'superset', rest: e.rest || (e.b && e.b.rest) || (e.type === 'single' ? '' : '90 sec'), lifts: (e.a ? [e.a, e.b] : [e]).map(pick) }));
+
+const LOAD = {
+  mc(level) {
+    const { ctx } = world('mc', level);
+    vm.runInContext(read('mc-data.js') + read('mc-engine.js').replace("'use strict';", '') +
+      '\n;globalThis.T = { S: MC_SPLITS, NOV: MC_SPLIT_NOVICE, trainedDay, week(w) { activeWeek = w; } };', ctx);
+    const { S, NOV, trainedDay, week } = ctx.T, out = [];
+    Object.keys(S).forEach((id) => { S[id].id = id; });
+    Object.keys(level === 'novice' ? NOV : S).forEach((id) => range(4).forEach((w) => { week(w); out.push({ week: w, id, day: id, groups: pairs(trainedDay(S[id])) }); }));
+    return out;
+  },
+  ss(level) {
+    const src = read('cat-strength.html'), lit = src.match(/const PMC_SPLITS\s*=\s*(\{[\s\S]*?\n\});/), up = src.match(/\/\* SS-UPDATES START[\s\S]*?SS-UPDATES END \*\//);
+    const T = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] + ';return {S:PMC_SPLITS,ssTrained,NOV:SS_NOVICE};})()'), out = [];
+    Object.keys(level === 'novice' ? T.NOV : T.S).forEach((id) => range(6).forEach((w) => out.push({ week: w, id, day: id, groups: pairs(T.ssTrained(id, w, level)) })));
+    return out;
+  },
+  ks(level) {
+    const out = [];
+    [['kitchen-sink', 1], ['iron-engine', 2], ['kitchen-sink-s3', 3], ['kitchen-sink-s4', 4], ['kitchen-sink-s5', 5], ['kitchen-sink-s6', 6]].forEach(([f, n]) => {
+      if (level === 'novice' && n !== 5) return;
+      const D = literal(f + '.html', 'DATA', '}');
+      world('ks', level, ['mc-program-version.js', 'ks-revision.js']).win.MC_KS_REVISION.apply(D, n);
+      D.weeks.forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: f, day: d.session, groups: byTag(d.exercises) }); }));
+    });
+    return out;
+  },
+  mm(level) {
+    const { win } = world('mm', level, ['mc-program-version.js', 'mm-data.js', 'mc-log-read.js', 'mc-pm-data.js', 'mc-program-progress.js', 'mm-revision.js']), out = [];
+    win.MC_MM_REVISION.apply(win.MM_DATA);
+    Object.keys(win.MM_DATA.PROGRAMS).forEach((id) => win.MM_DATA.PROGRAMS[id].days.forEach((d) => { if (d.exercises) d.exercises[0].w.forEach((_, w) =>
+      out.push({ week: w + 1, id, day: d.session, groups: byTag(d.exercises.map((e) => Object.assign({ name: e.name }, e.w[w], { tag: /SET$/.test(e.w[w].tag || e.tag || '') && /TRI|SUPER/.test(e.w[w].tag || e.tag) ? e.w[w].tag || e.tag : '' }))) })); }));
+    return out;
+  },
+  pmc(level) {
+    const { win } = world('pmc', level, ['mc-program-version.js', 'pmc-s7-data.js', 'pmc-data.js', 'mc-log-read.js', 'pmc-revision.js']), D = win.MC_PMC_DATA, out = [];
+    Object.keys(D.splits).filter((id) => D.splits[id].type === 'standard').forEach((id) => range(4).forEach((w) =>
+      out.push({ week: w, id, day: id, groups: pairs(D.getWeekData(D.splits[id], w).exercises.filter((e) => e.name !== 'Walking Lunges')) })));   // lunges are optional
+    out.push({ week: 1, id: 'split7', day: 'giant sets', groups: win.PMC_S7.giants.map((g) => ({ kind: 'giant', rest: g.rest || '2 min', rounds: win.PMC_S7.rounds,
+      lifts: g.exercises.map((e) => ({ name: e.name, sets: e.sets || win.PMC_S7.rounds + '×' + (e.reps || '15'), note: e.note || '' })) })) });
+    return out;
+  },
+  hv(level) {
+    const W = literal('hv-block.html', 'WEEKS', ']'), M = literal('hv-block.html', 'WEEK_META', ']'), out = [];
+    world('hv', level, ['mc-program-version.js', 'hv-revision.js']).win.MC_HV_REVISION.apply(W, M);
+    W.forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', day: d.session, groups: byTag(d.exercises) }); }));
+    return out;
+  }
+};
+const load = (prog, level) => LOAD[prog](level);
+module.exports = { load, LEVELS };
+if (require.main === module) load(process.argv[2], process.argv[3]).forEach((d) => {
+  console.log(d.id + ' w' + d.week + ' ' + d.day);
+  d.groups.forEach((g) => console.log('  ' + g.kind + ' [' + g.rest + '] ' + g.lifts.map((l) => l.name + ' ' + l.sets).join(' + ')));
+});
