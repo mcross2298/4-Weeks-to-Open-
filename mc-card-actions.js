@@ -119,6 +119,7 @@
   // ORDER_TODAY_KEY: { d: 'YYYY-MM-DD' (local), pages: { pageId: { containerKey: [names] } } }
   var ORDER_TODAY_KEY = 'mc_ex_order_today_v1';
   function localDay() {
+    if (window.MC_LOG && MC_LOG.sessionDay) return MC_LOG.sessionDay();   // a late workout keeps its order past midnight
     var t = new Date();
     return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
   }

@@ -191,7 +191,7 @@
       // reports zero exercises trained for a session logged before the
       // upgrade, and the dashboard's progress ring reads empty mid-workout.
       var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
-      var today = (L && L.dayKey) ? L.dayKey()
+      var today = (L && L.sessionDay) ? L.sessionDay(pid)
         : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       var prefix = pid + '|';
       var n = 0;
@@ -244,7 +244,7 @@
     // Finished is not something to resume. Kept, not removed, so an older
     // pointer cannot come back from the other phone.
     if (window._FW && window._FW.finished) a.last.dismissed = true;
-    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, dayKey(), true);
+    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, MC_LOG.sessionDay ? MC_LOG.sessionDay() : dayKey(), true);
     else { a.days = a.days || {}; a.days[dayKey()] = true; }
     writeAct(a);
   }

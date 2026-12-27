@@ -33,9 +33,19 @@
   // a mismatch does not misgrade a suggestion, it banks a finished workout
   // with ZERO sets and discards nothing. Same two delegators as above, so
   // there is one implementation of the day key in the tree, not a second.
+  // The open workout's day, not the clock's: MC_LOG.sessionDay(). Held for the
+  // length of a finish or discard, because banking the sets is what ends it.
+  var _heldDay = null;
+  function holdDay(fn) {
+    return function () {
+      _heldDay = dayToday();
+      try { return fn.apply(this, arguments); } finally { _heldDay = null; }
+    };
+  }
   function dayToday() {
+    if (_heldDay) return _heldDay;
     var L = _mcLog();
-    return (L && L.dayKey) ? L.dayKey()
+    return (L && L.sessionDay) ? L.sessionDay(pageId)
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
   function datedSessions(arr) {
@@ -229,14 +239,10 @@
   // never goes away on its own. Clear today's entry for this page the
   // moment it's superseded by a real banked log.
   var DAILY_KEY='mc_daily_v1';
-  function todayKey(){
-    var d=new Date();
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  }
   function clearTodaysDailyEntry(){
     try{
       var store=JSON.parse(localStorage.getItem(DAILY_KEY)||'{}');
-      var k=todayKey()+'|'+pageId;
+      var k=dayToday()+'|'+pageId;
       if(k in store){ delete store[k]; putStore(DAILY_KEY,JSON.stringify(store)); }
     }catch(e){}
   }
@@ -281,7 +287,8 @@
   function saveWorkout(g,when,isLast){
     var sets=g?g.sets:[];
     var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
-    var iso=when.toISOString();
+    var L=_mcLog(), filed=(L&&L.filedAt)?L.filedAt(when,dayToday()):when;
+    var iso=filed.toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)
       pageId:pageId,
@@ -293,6 +300,7 @@
       prs:prs,
       setsChecked:g?sets.length:getCheckedSets()
     };
+    if(filed!==when)entry.endedAt=when.toISOString();
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).
@@ -925,7 +933,7 @@
       }
       _FW._discardNow();
     },
-    _discardNow:function(){
+    _discardNow:holdDay(function(){
       var removedSets={};
       try{
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
@@ -1040,7 +1048,7 @@
       Promise.resolve(_slWritten).catch(function(){}).then(function(){
         location.href='dashboard.html';
       });
-    },
+    }),
     // Another phone may have finished this workout while this one sat open, so
     // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
@@ -1052,7 +1060,7 @@
       setTimeout(go,2500);
       Promise.resolve(S.pull()).then(go,go);
     },
-    _confirmNow:function(){
+    _confirmNow:holdDay(function(){
       window._FW.finished=true;
       if(getCheckedSets()>0&&!getPendingSets()&&anyToday()){
         window._FW.close();
@@ -1112,7 +1120,7 @@
       setTimeout(function(){
         if(btn){btn.textContent='Finish / Exit';btn.style.background='';}
       },2000);
-    },
+    }),
     doneClose:function(){
       var ov=document.getElementById('fwDone');
       if(ov)ov.classList.remove('open');

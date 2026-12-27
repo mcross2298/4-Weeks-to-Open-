@@ -37,6 +37,7 @@
   // Anything from another day reads as empty.
   const TODAY_KEY = 'mc_swaps_today_v1';
   function localDay() {
+    if (window.MC_LOG && MC_LOG.sessionDay) return MC_LOG.sessionDay();   // a late workout keeps its swaps past midnight
     const t = new Date();
     return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   }

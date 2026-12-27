@@ -3,17 +3,17 @@
    Flagship readiness J (D-40): 12 shared modules in one request.
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
-     mc-log-read.js @ line 301
-     mc-strain.js @ line 1397
-     mc-finish.js @ line 1712
-     mc-supabase.js @ line 2844
-     mc-sync.js @ line 3964
-     mc-biometric.js @ line 5386
-     program-overrides.js @ line 5490
-     mc-hints.js @ line 6536
-     mc-card-actions.js @ line 6664
-     program-manager.js @ line 7916
-     mc-live-tracker.js @ line 9822
+     mc-log-read.js @ line 302
+     mc-strain.js @ line 1453
+     mc-finish.js @ line 1768
+     mc-supabase.js @ line 2908
+     mc-sync.js @ line 4028
+     mc-biometric.js @ line 5450
+     program-overrides.js @ line 5554
+     mc-hints.js @ line 6600
+     mc-card-actions.js @ line 6728
+     program-manager.js @ line 7981
+     mc-live-tracker.js @ line 9887
 */
 
 /* ---- mc-replace.js ---- */
@@ -57,6 +57,7 @@ try {
   // Anything from another day reads as empty.
   const TODAY_KEY = 'mc_swaps_today_v1';
   function localDay() {
+    if (window.MC_LOG && MC_LOG.sessionDay) return MC_LOG.sessionDay();   // a late workout keeps its swaps past midnight
     const t = new Date();
     return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   }
@@ -589,6 +590,58 @@ try {
     return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
   }
 
+  // The day a page's OPEN workout belongs to (#571). A workout that runs past
+  // midnight keeps the day it started on until it is finished: the logger,
+  // Finish and Discard each asked the clock, so at 00:05 the sets ticked at
+  // 23:55 belonged to another day. Finish banked only the ones after midnight,
+  // and Home's auto-finish banked the rest 12 hours later as a second workout.
+  //
+  // It is last night's while it is before 6am, that session has sets no
+  // finished workout holds, the newest is under 3 hours old, and nothing is
+  // logged on this page today. The next morning is a new day (value stream row
+  // 25). Outside those six hours this is dayKey() and reads no store.
+  var LATE_HOUR = 6, LATE_GAP_MS = 3 * 3600 * 1000, _late = {};
+  function sessionDay(pid) {
+    var now = new Date(), today = dayKey(now);
+    if (now.getHours() >= LATE_HOUR || typeof window === 'undefined' || typeof location === 'undefined') return today;
+    if (!pid) pid = window.MC_PID_OVERRIDE || location.pathname.split('/').pop();
+    pid = String(pid).replace(/\.html$/, '');
+    var c = _late[pid];
+    // Asked per card per pass, so the answer is kept for a second; a write
+    // through writeStore() (a tick, Finish) drops it.
+    if (!c || c.d !== today || Math.abs(now - c.at) > 1000) {
+      c = _late[pid] = { d: today, at: +now, day: '', last: 0 };
+      try {
+        var yday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12));
+        var all = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}, banked = null, hasToday = false;
+        Object.keys(all).forEach(function (k) {
+          if (hasToday || k.indexOf(pid + '|') !== 0 || !Array.isArray(all[k])) return;
+          normalizeSessions(all[k]).forEach(function (x) {
+            if (!x || !x.sets) return;
+            var sns = Object.keys(x.sets).filter(function (sn) { return x.sets[sn]; });
+            if (x.d === today && sns.length) hasToday = true;
+            if (x.d !== yday) return;
+            if (!banked) banked = bankedTest(pid, yday);
+            sns.forEach(function (sn) {
+              if (!banked(k.slice(pid.length + 1), sn, x.sets[sn])) c.last = Math.max(c.last, x.sets[sn].t || x.ts || 0);
+            });
+          });
+        });
+        if (!hasToday && c.last) c.day = yday;
+      } catch (e) {}
+    }
+    return c.day && now - c.last < LATE_GAP_MS ? c.day : today;
+  }
+  // When a workout is filed. One finished after midnight is dated in the last
+  // minute of the day it belongs to, so History, the calendar and the streak
+  // agree with its sets; `endedAt` keeps the real time. The seconds are real,
+  // so finishing again after an undo is not the deleted workout's id.
+  function filedAt(when, day) {
+    var m = ISO_DAY_RE.exec(String(day || ''));
+    if (!m || !(dayKey(when) > day)) return when;
+    return new Date(+m[1], +m[2] - 1, +m[3], 23, 59, when.getSeconds(), when.getMilliseconds());
+  }
+
   function dayLabel(d) {
     var m = ISO_DAY_RE.exec(String(d == null ? '' : d));
     if (!m) return String(d == null ? '' : d);   // a legacy label already reads right
@@ -737,6 +790,7 @@ try {
   // Returns true when the value actually reached disk. Callers that care can
   // act on false; callers that don't at least no longer report success.
   function writeStore(key, value) {
+    _late = {};
     try { localStorage.setItem(key, value); return true; }
     catch (e) {
       warnStorageFull(isQuotaError(e));
@@ -1122,7 +1176,7 @@ try {
     var by = {}, all = 0, any = false;
     readWorkoutLog().forEach(function (e) {
       if (!e || String(e.pageId || '').replace(/\.html$/, '') !== pageId || dayKey(e.date) !== day) return;
-      var at = Date.parse(e.date) || 0;
+      var at = Date.parse(e.endedAt || e.date) || 0;   // endedAt: finished after midnight, filed the day before
       var keyed = readSets(e).filter(function (s) { return s.key; });
       any = true;
       // An entry that names neither its workout nor its sets holds the page.
@@ -1347,6 +1401,8 @@ try {
     window.MC_LOG.EPLEY_REP_CAP = EPLEY_REP_CAP;
     window.MC_LOG.dayKey = dayKey;
     window.MC_LOG.dayLabel = dayLabel;
+    window.MC_LOG.sessionDay = sessionDay;
+    window.MC_LOG.filedAt = filedAt;
     window.MC_LOG.normalizeDay = normalizeDay;
     window.MC_LOG.normalizeSessions = normalizeSessions;
     window.MC_LOG.writeStore = writeStore;
@@ -1744,9 +1800,19 @@ try {
   // a mismatch does not misgrade a suggestion, it banks a finished workout
   // with ZERO sets and discards nothing. Same two delegators as above, so
   // there is one implementation of the day key in the tree, not a second.
+  // The open workout's day, not the clock's: MC_LOG.sessionDay(). Held for the
+  // length of a finish or discard, because banking the sets is what ends it.
+  var _heldDay = null;
+  function holdDay(fn) {
+    return function () {
+      _heldDay = dayToday();
+      try { return fn.apply(this, arguments); } finally { _heldDay = null; }
+    };
+  }
   function dayToday() {
+    if (_heldDay) return _heldDay;
     var L = _mcLog();
-    return (L && L.dayKey) ? L.dayKey()
+    return (L && L.sessionDay) ? L.sessionDay(pageId)
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   }
   function datedSessions(arr) {
@@ -1940,14 +2006,10 @@ try {
   // never goes away on its own. Clear today's entry for this page the
   // moment it's superseded by a real banked log.
   var DAILY_KEY='mc_daily_v1';
-  function todayKey(){
-    var d=new Date();
-    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  }
   function clearTodaysDailyEntry(){
     try{
       var store=JSON.parse(localStorage.getItem(DAILY_KEY)||'{}');
-      var k=todayKey()+'|'+pageId;
+      var k=dayToday()+'|'+pageId;
       if(k in store){ delete store[k]; putStore(DAILY_KEY,JSON.stringify(store)); }
     }catch(e){}
   }
@@ -1992,7 +2054,8 @@ try {
   function saveWorkout(g,when,isLast){
     var sets=g?g.sets:[];
     var prs=prSpotlight(sets).length;   // one per lift, however many sets beat the old best
-    var iso=when.toISOString();
+    var L=_mcLog(), filed=(L&&L.filedAt)?L.filedAt(when,dayToday()):when;
+    var iso=filed.toISOString();
     var entry={
       id:pageId+'|'+iso,   // dedupe key for cross-device sync (mc-sync.js)
       pageId:pageId,
@@ -2004,6 +2067,7 @@ try {
       prs:prs,
       setsChecked:g?sets.length:getCheckedSets()
     };
+    if(filed!==when)entry.endedAt=when.toISOString();
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).
@@ -2636,7 +2700,7 @@ try {
       }
       _FW._discardNow();
     },
-    _discardNow:function(){
+    _discardNow:holdDay(function(){
       var removedSets={};
       try{
         var sessAll=JSON.parse(localStorage.getItem('mc_session_v1')||'{}');
@@ -2751,7 +2815,7 @@ try {
       Promise.resolve(_slWritten).catch(function(){}).then(function(){
         location.href='dashboard.html';
       });
-    },
+    }),
     // Another phone may have finished this workout while this one sat open, so
     // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
@@ -2763,7 +2827,7 @@ try {
       setTimeout(go,2500);
       Promise.resolve(S.pull()).then(go,go);
     },
-    _confirmNow:function(){
+    _confirmNow:holdDay(function(){
       window._FW.finished=true;
       if(getCheckedSets()>0&&!getPendingSets()&&anyToday()){
         window._FW.close();
@@ -2823,7 +2887,7 @@ try {
       setTimeout(function(){
         if(btn){btn.textContent='Finish / Exit';btn.style.background='';}
       },2000);
-    },
+    }),
     doneClose:function(){
       var ov=document.getElementById('fwDone');
       if(ov)ov.classList.remove('open');
@@ -6782,6 +6846,7 @@ try {
   // ORDER_TODAY_KEY: { d: 'YYYY-MM-DD' (local), pages: { pageId: { containerKey: [names] } } }
   var ORDER_TODAY_KEY = 'mc_ex_order_today_v1';
   function localDay() {
+    if (window.MC_LOG && MC_LOG.sessionDay) return MC_LOG.sessionDay();   // a late workout keeps its order past midnight
     var t = new Date();
     return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
   }
@@ -10012,7 +10077,7 @@ try {
       // reports zero exercises trained for a session logged before the
       // upgrade, and the dashboard's progress ring reads empty mid-workout.
       var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
-      var today = (L && L.dayKey) ? L.dayKey()
+      var today = (L && L.sessionDay) ? L.sessionDay(pid)
         : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       var prefix = pid + '|';
       var n = 0;
@@ -10065,7 +10130,7 @@ try {
     // Finished is not something to resume. Kept, not removed, so an older
     // pointer cannot come back from the other phone.
     if (window._FW && window._FW.finished) a.last.dismissed = true;
-    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, dayKey(), true);
+    if (window.MC_LOG && MC_LOG.markDay) MC_LOG.markDay(a, MC_LOG.sessionDay ? MC_LOG.sessionDay() : dayKey(), true);
     else { a.days = a.days || {}; a.days[dayKey()] = true; }
     writeAct(a);
   }

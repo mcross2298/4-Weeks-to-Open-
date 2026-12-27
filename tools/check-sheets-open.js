@@ -17,7 +17,7 @@
     text      visible text under 13px
     contrast  text under WCAG AA (4.5:1, large text 3:1)
 
-  Measured in dark at 390 and light at 390, with the fixture athlete and the
+  Measured in dark, light and High contrast (#524) at 390, with the fixture athlete and the
   real webfonts, like check-touch-targets.js. A ratchet: budgets live in
   tools/sheet-budgets.json, a count may fall and never rise, and a scenario
   whose sheet does not open FAILS (a gate that silently measured nothing is
@@ -37,12 +37,14 @@ const BUDGETS = path.join(__dirname, 'sheet-budgets.json');
 const args = process.argv.slice(2);
 const base = (args.find(a => /^https?:/.test(a)) || 'http://localhost:8080').replace(/\/$/, '');
 const UPDATE = args.includes('--update');
+const ONLY = ((args.find(a => a.startsWith('--only=')) || '').split('=')[1] || '').split(',').filter(Boolean);   // scenario ids, for local work
+const POOL = 4;
 const VERBOSE = args.includes('--verbose');
 const METRICS = ['targets', 'icons', 'text', 'contrast'];
 
 // mc-sheet.js's SHEET_SEL, plus the overlays MC_SHEET builds for itself.
 const OVERLAY = '.mc-menu-overlay, .fw-modal-overlay, .fw-recap-overlay, .acct-overlay, .mct-overlay, ' +
-  '.mcgs-overlay, .mcq-overlay, .bc-overlay, .mcis-overlay, .mc-pm-overlay, .mcsh-overlay, [data-mc-sheet]';
+  '.mcgs-overlay, .mcq-overlay, .bc-overlay, .mcis-overlay, .mc-pm-overlay, .mcsh-overlay, .nt-overlay, .wl-overlay, [data-mc-sheet]';
 
 // Each opens one sheet the way the app does. Not awaited: confirm/prompt
 // return a promise that only settles when the sheet closes.
@@ -58,11 +60,26 @@ const SCENARIOS = [
   { id: 'week-sets', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="sets"]').click(); } },
   { id: 'week-tonnage', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="tonnage"]').click(); } },
   { id: 'week-prs', page: 'stats.html', open: () => { document.getElementById('weekPrev').click(); document.querySelector('[data-week-stat="prs"]').click(); } },
-  { id: 'cues', page: 'bro-split.html', open: () => { window.MCCues.open('Barbell Bench Press'); } }
+  { id: 'cues', page: 'bro-split.html', open: () => { window.MCCues.open('Barbell Bench Press'); } },
+  // #524: the sheets above were the ones the gate opened; these are the rest an athlete can reach.
+  { id: 'side-menu', page: 'dashboard.html', open: () => { window.MC_DRAWER.open(); } },
+  { id: 'report', page: 'dashboard.html', open: () => { window.MC_REPORT.open({}); } },
+  { id: 'recovery-muscle', page: 'dashboard.html', open: () => { window.MC_RECOVERY_SHEET.muscle('chest'); } },
+  // The recovery score's own sheet needs a vitals entry, which the fixture athlete has none of.
+  { id: 'done-for-you', page: 'workout-settings.html', open: () => { window.MC_AUTO.openLog(); } },
+  { id: 'exercise-trends', page: 'mm-p1.html?day=1', open: () => { window.MCTrends.open(document.querySelector('.ex-name').textContent.trim()); } },
+  { id: 'exercise-menu', page: 'mm-p1.html?day=1', open: () => { document.querySelector('.mc-meatball').click(); } },
+  { id: 'exercise-replace', page: 'mm-p1.html?day=1', open: () => { window.MC_CARD_ACTIONS.replace(document.querySelector('.ex-card')); } },
+  { id: 'exercise-notes', page: 'mm-p1.html?day=1', open: () => { document.querySelector('.mc-meatball').click(); document.querySelector('.mc-menu-overlay [data-act="notes"]').click(); } },
+  { id: 'exercise-tempo', page: 'mm-p1.html?day=1', open: () => { document.querySelector('.mc-meatball').click(); document.querySelector('.mc-menu-overlay [data-act="tempo"]').click(); } },
+  { id: 'nutrition-goals', page: 'dashboard.html?tab=macros', open: () => { window.MCMacros.openCalculator(); } },
+  { id: 'history-more', page: 'workout-logs.html', open: () => { document.querySelector('.log-more').click(); } }
 ];
 const VARIANTS = [
   { id: 'dark-390', theme: 'dark', width: 390, height: 844 },
-  { id: 'light-390', theme: 'light', width: 390, height: 844 }
+  { id: 'light-390', theme: 'light', width: 390, height: 844 },
+  // #524: the High contrast look, seeded the way check-contrast.js --look does.
+  { id: 'light-hc-390', theme: 'light', look: { mode: 'day', day: 'hc' }, width: 390, height: 844 }
 ];
 
 // Mark the topmost open overlay so both probes can scope to it.
@@ -83,6 +100,7 @@ async function measure(browser, fonts, v, sc) {
   // Pinned like check-touch-targets.js: a count ratchet must not move with the calendar.
   const ctx = await fixtureContext(browser, { width: v.width, height: v.height, today: '2026-12-14T12:00:00' });
   await ctx.addInitScript(t => { try { localStorage.setItem('mc_theme_mode', t); } catch (e) {} }, v.theme);
+  if (v.look) await ctx.addInitScript(l => { try { localStorage.setItem('mc_look_v1', JSON.stringify(l)); } catch (e) {} }, v.look);
   await fonts.install(ctx);   // last: Playwright matches the last-registered route first
   const p = await ctx.newPage();
   p.on('pageerror', () => {});
@@ -114,10 +132,15 @@ async function measure(browser, fonts, v, sc) {
   const fonts = await fontCache.prepare();
   if (!fonts.active) console.log('note: real webfonts unavailable (' + fonts.reason + '); text metrics use the fallback face');
   const next = {}, failures = [], improved = [];
-  for (const sc of SCENARIOS) {
-    for (const v of VARIANTS) {
+  const jobs = [];
+  for (const sc of SCENARIOS) if (!ONLY.length || ONLY.includes(sc.id)) for (const v of VARIANTS) jobs.push({ sc, v });
+  let at = 0;
+  await Promise.all(Array.from({ length: POOL }, async () => {
+    while (at < jobs.length) { const j = jobs[at++]; j.r = await measure(browser, fonts, j.v, j.sc); }
+  }));
+  for (const { sc, v, r } of jobs) {
+    {
       const key = sc.id + '@' + v.id;
-      const r = await measure(browser, fonts, v, sc);
       if (r.error) { failures.push(key + ': ' + r.error); continue; }
       next[key] = r.counts;
       const b = Object.assign({ targets: 0, icons: 0, text: 0, contrast: 0 }, budgets[key]);
@@ -133,6 +156,7 @@ async function measure(browser, fonts, v, sc) {
   await browser.close();
   const total = m => Object.values(next).reduce((s, c) => s + c[m], 0);
   console.log('sheets measured open: ' + Object.keys(next).length + ' · ' + METRICS.map(m => m + ' ' + total(m)).join(', '));
+  if (UPDATE && ONLY.length) { console.error('--only never writes the budgets'); process.exit(1); }
   if (UPDATE) {
     if (failures.length) { console.error('not written, scenarios failed:\n  ' + failures.join('\n  ')); process.exit(1); }
     fs.writeFileSync(BUDGETS, JSON.stringify(next, null, 2) + '\n');

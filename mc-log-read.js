@@ -289,6 +289,58 @@
     return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
   }
 
+  // The day a page's OPEN workout belongs to (#571). A workout that runs past
+  // midnight keeps the day it started on until it is finished: the logger,
+  // Finish and Discard each asked the clock, so at 00:05 the sets ticked at
+  // 23:55 belonged to another day. Finish banked only the ones after midnight,
+  // and Home's auto-finish banked the rest 12 hours later as a second workout.
+  //
+  // It is last night's while it is before 6am, that session has sets no
+  // finished workout holds, the newest is under 3 hours old, and nothing is
+  // logged on this page today. The next morning is a new day (value stream row
+  // 25). Outside those six hours this is dayKey() and reads no store.
+  var LATE_HOUR = 6, LATE_GAP_MS = 3 * 3600 * 1000, _late = {};
+  function sessionDay(pid) {
+    var now = new Date(), today = dayKey(now);
+    if (now.getHours() >= LATE_HOUR || typeof window === 'undefined' || typeof location === 'undefined') return today;
+    if (!pid) pid = window.MC_PID_OVERRIDE || location.pathname.split('/').pop();
+    pid = String(pid).replace(/\.html$/, '');
+    var c = _late[pid];
+    // Asked per card per pass, so the answer is kept for a second; a write
+    // through writeStore() (a tick, Finish) drops it.
+    if (!c || c.d !== today || Math.abs(now - c.at) > 1000) {
+      c = _late[pid] = { d: today, at: +now, day: '', last: 0 };
+      try {
+        var yday = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12));
+        var all = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}, banked = null, hasToday = false;
+        Object.keys(all).forEach(function (k) {
+          if (hasToday || k.indexOf(pid + '|') !== 0 || !Array.isArray(all[k])) return;
+          normalizeSessions(all[k]).forEach(function (x) {
+            if (!x || !x.sets) return;
+            var sns = Object.keys(x.sets).filter(function (sn) { return x.sets[sn]; });
+            if (x.d === today && sns.length) hasToday = true;
+            if (x.d !== yday) return;
+            if (!banked) banked = bankedTest(pid, yday);
+            sns.forEach(function (sn) {
+              if (!banked(k.slice(pid.length + 1), sn, x.sets[sn])) c.last = Math.max(c.last, x.sets[sn].t || x.ts || 0);
+            });
+          });
+        });
+        if (!hasToday && c.last) c.day = yday;
+      } catch (e) {}
+    }
+    return c.day && now - c.last < LATE_GAP_MS ? c.day : today;
+  }
+  // When a workout is filed. One finished after midnight is dated in the last
+  // minute of the day it belongs to, so History, the calendar and the streak
+  // agree with its sets; `endedAt` keeps the real time. The seconds are real,
+  // so finishing again after an undo is not the deleted workout's id.
+  function filedAt(when, day) {
+    var m = ISO_DAY_RE.exec(String(day || ''));
+    if (!m || !(dayKey(when) > day)) return when;
+    return new Date(+m[1], +m[2] - 1, +m[3], 23, 59, when.getSeconds(), when.getMilliseconds());
+  }
+
   function dayLabel(d) {
     var m = ISO_DAY_RE.exec(String(d == null ? '' : d));
     if (!m) return String(d == null ? '' : d);   // a legacy label already reads right
@@ -437,6 +489,7 @@
   // Returns true when the value actually reached disk. Callers that care can
   // act on false; callers that don't at least no longer report success.
   function writeStore(key, value) {
+    _late = {};
     try { localStorage.setItem(key, value); return true; }
     catch (e) {
       warnStorageFull(isQuotaError(e));
@@ -822,7 +875,7 @@
     var by = {}, all = 0, any = false;
     readWorkoutLog().forEach(function (e) {
       if (!e || String(e.pageId || '').replace(/\.html$/, '') !== pageId || dayKey(e.date) !== day) return;
-      var at = Date.parse(e.date) || 0;
+      var at = Date.parse(e.endedAt || e.date) || 0;   // endedAt: finished after midnight, filed the day before
       var keyed = readSets(e).filter(function (s) { return s.key; });
       any = true;
       // An entry that names neither its workout nor its sets holds the page.
@@ -1047,6 +1100,8 @@
     window.MC_LOG.EPLEY_REP_CAP = EPLEY_REP_CAP;
     window.MC_LOG.dayKey = dayKey;
     window.MC_LOG.dayLabel = dayLabel;
+    window.MC_LOG.sessionDay = sessionDay;
+    window.MC_LOG.filedAt = filedAt;
     window.MC_LOG.normalizeDay = normalizeDay;
     window.MC_LOG.normalizeSessions = normalizeSessions;
     window.MC_LOG.writeStore = writeStore;

@@ -181,7 +181,7 @@
     // every other page reads as dated. The local ISO format is one line and
     // deliberately not routed through check-single-impl.js — it is a format
     // of last resort, not a second implementation anyone calls.
-    if (L && L.dayKey) return L.dayKey();
+    if (L && L.sessionDay) return L.sessionDay(PID);   // past midnight, still last night's workout (#571)
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
            '-' + String(d.getDate()).padStart(2, '0');
@@ -521,7 +521,7 @@
           // Repaint what is already on screen; anything built later reads the
           // repaired store through the usual restore.
           todo.forEach(function (r) {
-            if (r.d !== today) return;                       // last night's: in the store, not on today's screen
+            if (r.d !== dayStamp()) return;                  // another day's: in the store, not on this screen
             var exId = r.k.slice(PID.length + 1);
             // A week slot ("2@3") is set 2's row, and only on week 3's screen.
             if (String(r.sn).indexOf('@') >= 0 && slotFor(lsess(exId) && lsess(exId).sets, baseSn(r.sn), weekTag()) !== String(r.sn)) return;
