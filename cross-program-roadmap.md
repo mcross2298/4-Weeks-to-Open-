@@ -41,7 +41,7 @@ of Project Muscle Confusion has no offer: nothing follows it.
 |---|---|
 | XP-07 | Mike Cross Split 4 gains a back workout. It had none in 4 weeks |
 | XP-08 | Modality Matrix Phase 1: the DB Upright Row becomes a single-arm row, same sets and cluster |
-| XP-09 | Kitchen Sink Split 6: one superset on the second chest day trades chest for back at the same station |
+| XP-09 | Kitchen Sink Split 6: one superset on the second chest day trades chest for back at the same station. Undone on 2026-12-27: a day trains only the muscles in its name (`ironclad-roadmap.md`) |
 | XP-10 | Three Kitchen Sink drop sets to failure leave the barbell for dumbbells or a cable |
 | XP-11 | Mike Cross and Project Muscle Confusion offer one optional easy week when a split ends |
 | XP-13 | The purposes above, on the program pages |

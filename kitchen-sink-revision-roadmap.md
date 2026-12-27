@@ -45,7 +45,7 @@ The six splits exactly as they were, errors included, are kept at
 | CI-KS-002 | Eight DB Romanian Deadlift drop sets (Split 4 Quad Focus, Split 5 Full Body) become Seated Leg Curl |
 | CI-KS-004 | Split 5 Full Body clusters on the Leg Press |
 | CI-KS-005 | Split 5 runs Upper, Lower, Rest, Full, Active Rest |
-| CI-KS-006 | Split 6 Chest & Triceps: the Pec Deck cluster becomes Machine Rear Delt Fly, the DB Fly drop set becomes DB Lateral Raise |
+| CI-KS-006 | Split 6 Chest & Triceps: the Pec Deck cluster becomes Machine Rear Delt Fly, the DB Fly drop set becomes DB Lateral Raise. Replaced by triceps lifts on 2026-12-27: a day trains only the muscles in its name (`ironclad-roadmap.md`) |
 | CI-KS-013 | All 26 bodyweight calf raises are loaded, on the same machine |
 | CI-KS-008 | Rest by the rule above; rest times come out of the notes so note and timer cannot disagree |
 | CI-ALL-001 | A warm-up on every training day |
