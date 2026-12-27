@@ -62,7 +62,7 @@ const day = (w) => new Date(Date.UTC(2026, 10, 2 + 7 * (w - 1), 23)).toISOString
   ok('and the card says what changed', /7 in week 1, 10 now\. 3 more reps/.test(c.says), c.says);
   await d.open('cat-btl.html', 1200);
   const row = await p.evaluate(() => [...document.querySelectorAll('.btl-res tbody tr')].map((t) => t.innerText.replace(/\s+/g, ' ')));
-  ok('the program page has all four lifts, week 1 beside week 8', row.length === 4 && /185 lb × 7 185 lb × 10/.test(row[0]) && /Not yet/.test(row[1]), row);
+  ok('the program page has all four lifts, week 1 beside week 8', row.length === 4 && /185 × 7 185 × 10/.test(row[0]) && /Not yet/.test(row[1]), row);
   // Another lift in its place: the bench numbers must not follow it.
   await go(2);
   await p.evaluate(() => { document.querySelector('[data-btl-coach="heavy"]').setAttribute('data-mc-swap-name', 'DB Bench Press'); MC_BTL_COACH.paint(); });

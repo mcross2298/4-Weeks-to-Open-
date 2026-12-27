@@ -56,8 +56,8 @@ global.window.MC_LOG = require(path.resolve(__dirname, '../mc-log-read.js'));
 const qp = require(path.resolve(__dirname, '../mc-quick-pump.js'));
 const EX = global.window.EXERCISES;
 
-ok('real catalog still has 580 records (no accidental drop/dup while retagging)',
-  EX.length === 580, 'got ' + EX.length);
+ok('real catalog still has 582 records (no accidental drop/dup while retagging)',
+  EX.length === 582, 'got ' + EX.length);
 
 /* ---- the specific records named in the audit ----------------------------- */
 

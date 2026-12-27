@@ -107,6 +107,7 @@ html,body{overscroll-behavior-y:contain;}
   .btl-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
   .btl-res { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 10px; }
   .btl-res th, .btl-res td { text-align: left; padding: 9px 6px 9px 0; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .btl-res td { white-space: nowrap; }
   .btl-res thead th { font-size: 13px; color: var(--muted); }
 
   /* ── Start card ── */
@@ -198,11 +199,11 @@ html,body{overscroll-behavior-y:contain;}
   var store = {}; try { store = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}') || {}; } catch (e) {}
   var res = MC_BTL_COACH.results(store, MC_BTL.LIFTS), box = document.getElementById('btlResults');
   if (!res.some(function (r) { return r.was; })) return;
-  function say(t) { return t ? t.w + ' lb × ' + t.r : 'Not yet'; }
+  function say(t) { return t ? t.w + ' × ' + t.r : 'Not yet'; }
   box.hidden = false;
   box.innerHTML = '<div class="section-label">Your Test</div><div class="week-overview"><table class="btl-res"><thead><tr><th scope="col">Lift</th><th scope="col">Week 1</th><th scope="col">Week 8</th></tr></thead><tbody>' +
     res.map(function (r) { return '<tr><th scope="row">' + r.name + '</th><td>' + say(r.was) + '</td><td>' + say(r.now) + '</td></tr>'; }).join('') +
-    '</tbody></table><p class="btl-sub">Same weight both times. One extra rep can be a good day; two or more is a clearer sign.</p></div>';
+    '</tbody></table><p class="btl-sub">Pounds × reps, same weight both times. One extra rep can be a good day; two or more is a clearer sign.</p></div>';
 })();
 </script>
 <script src="mc-nav.js"></script>

@@ -99,6 +99,21 @@
   "icons": 0,
   "text": 11
  },
+ "dark-390|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-390|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-390|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
+ },
  "dark-390|cat-hv.html": {
   "targets": 0,
   "icons": 0,
@@ -844,6 +859,21 @@
   "icons": 0,
   "text": 11
  },
+ "dark-430|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-430|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-430|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
+ },
  "dark-430|cat-hv.html": {
   "targets": 0,
   "icons": 0,
@@ -1588,6 +1618,21 @@
   "targets": 0,
   "icons": 0,
   "text": 11
+ },
+ "light-390|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "light-390|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "light-390|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
  },
  "light-390|cat-hv.html": {
   "targets": 0,
