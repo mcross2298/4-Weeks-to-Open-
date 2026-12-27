@@ -88,7 +88,7 @@
           " to see its splits."},
         {tx:"Pick a <b>split / day</b> to open that workout, ready to log."},
         {tx:"Can't decide? Most category pages have a <span class='tap'>🎲 Surprise Me</span> button near the top — tap it to jump straight into a random split or workout from that program."},
-        {tx:"New to <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Kitchen Sink</b> or <b>The Modality Matrix</b>? The program's page asks three short questions and sets your level: <b>Novice</b>, <b>Advanced</b> or <b>Expert</b>. Tap <span class='tap'>Change</span> there any time."}
+        {tx:"New to <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Kitchen Sink</b> or <b>The Modality Matrix</b>? The program's page asks three short questions and sets your level: <b>Novice</b>, <b>Advanced</b> or <b>Expert</b>. <b>Project Muscle Confusion</b> has Advanced and Expert. Tap <span class='tap'>Change</span> there any time."}
       ],
       cta:{ico:'🏋️',label:'Try it now',name:'Browse all the programs',href:'dashboard.html?tab=programs'}
     },

@@ -322,6 +322,14 @@
 
 </div>
 
+<script src="mc-program-version.js"></script>
+<script src="pmc-s7-data.js"></script>
+<script>
+// The round counts above are Expert's; the data knows this athlete's.
+if (PMC_S7.rounds !== 3) document.querySelectorAll('.subtitle, .card-meta, .footer-tag span, .how-it-works').forEach(function (e) {
+  e.innerHTML = e.innerHTML.replace(/\b3 (rounds)/gi, PMC_S7.rounds + ' $1');
+});
+</script>
 <script src="mc-supabase.js"></script>
 <script src="program-overrides.js"></script>
 <script src="mc-nav.js"></script>
