@@ -54,6 +54,9 @@
       // of 5 days. ex/sets/min are WEEK 1 figures; `muscles` is week 1's
       // exercise list through the real classifier. Edit the page, then run
       // `node tools/gen-schedules.js`; CI fails on drift (--check).
+      // What a novice reads in place of the fields above (levels-roadmap.md).
+      novice: { meta: '6-Week Cycle · 3 Days', facts: ['6 weeks', '3 days/wk', 'Full body'],
+                forWho: 'New lifters: three full-body days a week, the same lifts each week.' },
       /* GEN:schedule:ss */
       schedule: {
         "weeks": 6,
@@ -181,7 +184,222 @@
               "6": 8
             }
           }
-        ]
+        ],
+        "levels": {
+          "novice": {
+            "weeks": 6,
+            "perWeek": 7,
+            "rest": [
+              2,
+              4,
+              6,
+              7
+            ],
+            "deloadWeeks": [
+              6
+            ],
+            "days": [
+              {
+                "id": "full-a",
+                "title": "Full Body A",
+                "icon": "🏋️",
+                "tags": [
+                  "Quads",
+                  "Chest",
+                  "Back",
+                  "Arms"
+                ],
+                "ex": 6,
+                "sets": 14,
+                "min": 35,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "chest",
+                  "legs",
+                  "triceps"
+                ],
+                "weeks": {
+                  "6": 8
+                }
+              },
+              {
+                "id": "full-b",
+                "title": "Full Body B",
+                "icon": "🏋️",
+                "tags": [
+                  "Quads",
+                  "Back",
+                  "Shoulders",
+                  "Hamstrings"
+                ],
+                "ex": 6,
+                "sets": 14,
+                "min": 35,
+                "muscles": [
+                  "back",
+                  "legs",
+                  "shoulders"
+                ],
+                "weeks": {
+                  "6": 8
+                }
+              },
+              {
+                "id": "full-c",
+                "title": "Full Body C",
+                "icon": "🏋️",
+                "tags": [
+                  "Hamstrings",
+                  "Back",
+                  "Quads",
+                  "Chest"
+                ],
+                "ex": 6,
+                "sets": 14,
+                "min": 35,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "calves",
+                  "chest",
+                  "legs"
+                ],
+                "weeks": {
+                  "6": 8
+                }
+              }
+            ]
+          },
+          "advanced": {
+            "weeks": 6,
+            "perWeek": 7,
+            "rest": [
+              6,
+              7
+            ],
+            "deloadWeeks": [
+              6
+            ],
+            "days": [
+              {
+                "id": "legs",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "Quads",
+                  "Hamstrings",
+                  "Calves"
+                ],
+                "ex": 8,
+                "sets": 23,
+                "min": 60,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ],
+                "weeks": {
+                  "2": 27,
+                  "3": 27,
+                  "4": 27,
+                  "5": 24,
+                  "6": 15
+                }
+              },
+              {
+                "id": "chest",
+                "title": "Chest",
+                "icon": "💪",
+                "tags": [
+                  "Chest",
+                  "Push"
+                ],
+                "ex": 8,
+                "sets": 25,
+                "min": 65,
+                "muscles": [
+                  "chest"
+                ],
+                "weeks": {
+                  "3": 23,
+                  "4": 26,
+                  "5": 23,
+                  "6": 16
+                }
+              },
+              {
+                "id": "back_shoulders",
+                "title": "Back & Shoulders",
+                "icon": "🔙",
+                "tags": [
+                  "Back",
+                  "Delts",
+                  "Pull"
+                ],
+                "ex": 9,
+                "sets": 28,
+                "min": 70,
+                "muscles": [
+                  "back",
+                  "shoulders"
+                ],
+                "weeks": {
+                  "4": 25,
+                  "5": 27,
+                  "6": 15
+                }
+              },
+              {
+                "id": "arms_forearms",
+                "title": "Arms & Forearms",
+                "icon": "💥",
+                "tags": [
+                  "Biceps",
+                  "Triceps",
+                  "Forearms"
+                ],
+                "ex": 9,
+                "sets": 26,
+                "min": 65,
+                "muscles": [
+                  "biceps",
+                  "core",
+                  "forearms",
+                  "triceps"
+                ],
+                "weeks": {
+                  "2": 28,
+                  "3": 22,
+                  "4": 28,
+                  "5": 23,
+                  "6": 16
+                }
+              },
+              {
+                "id": "cardio_calves",
+                "title": "Calves & Cardio",
+                "icon": "🏃",
+                "tags": [
+                  "Calves",
+                  "Cardio"
+                ],
+                "ex": 4,
+                "sets": 10,
+                "min": 25,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ],
+                "weeks": {
+                  "2": 9,
+                  "4": 11,
+                  "5": 8,
+                  "6": 7
+                }
+              }
+            ]
+          }
+        }
       },
       /* /GEN:schedule:ss */
     },
@@ -1245,11 +1463,29 @@
     return { sets: n, min: d.min ? Math.round(n * 2.5 / 5) * 5 : d.min };
   }
 
+  // A program whose week changes with the athlete's level (levels-roadmap.md)
+  // carries a schedule per level, and every reader of program(id) gets the one
+  // in use. The owner's Original has no levels. Read each time, not cached: Home
+  // can be restored from the back button after the level changed on another page.
+  var atLevels = {};
+  function atLevel(p) {
+    var by = p && p.schedule && p.schedule.levels, lv = '';
+    if (!by) return p;
+    try {
+      lv = (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {})[p.id];
+      if (lv && localStorage.getItem('mc_pm_owner_seen') === '1' &&
+          (JSON.parse(localStorage.getItem('mc_program_version_v1') || '{}') || {})[p.id] === 'original') lv = '';
+    } catch (e) { lv = ''; }
+    if (lv !== 'novice' && lv !== 'advanced') return p;
+    var k = p.id + '|' + lv;
+    return atLevels[k] || (atLevels[k] = Object.assign({}, p, p[lv], { schedule: by[lv] }));
+  }
+
   window.MC_PM_DATA = {
     dayHref: dayHref,
     daySize: daySize,
     programs: programs,                                  // array, in display order
-    program: function (id) { return byId[id] || null; }, // id → full object | null
+    program: function (id) { return atLevel(byId[id]) || null; }, // id → full object | null
     programOrder: programs.map(function (p) { return p.id; }),
     badges: badges
   };

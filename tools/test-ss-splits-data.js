@@ -25,8 +25,8 @@ const lit = src.match(/const PMC_SPLITS\s*=\s*(\{[\s\S]*?\n\});/);
 if (!lit) { console.log('  FAIL cat-strength.html: no PMC_SPLITS'); process.exit(1); }
 const up = src.match(/\/\* SS-UPDATES START[\s\S]*?SS-UPDATES END \*\//);
 if (!up) { console.log('  FAIL cat-strength.html: no SS-UPDATES block'); process.exit(1); }
-const { S, U, ssDay } = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] +
-  ';return {S:PMC_SPLITS,U:SS_UPDATES,ssDay};})()');
+const { S, U, ssDay, ssTrained, NOV } = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] +
+  ';return {S:PMC_SPLITS,U:SS_UPDATES,ssDay,ssTrained,NOV:SS_NOVICE};})()');
 const WEEKS = [1, 2, 3, 4, 5, 6];
 const lifts = day => day.reduce((a, e) => a.concat(e.type === 'superset' ? [e.a, e.b] : [e]), []);
 
@@ -100,6 +100,34 @@ WEEKS.forEach(w => check('Revised legs week ' + w + ' has no barbell good mornin
 has('legs', 2, 'Outer Thigh (Abductor) 4×15–20');
 has('back_shoulders', 2, 'Barbell Upright Row 4×12–15');
 has('back_shoulders', 2, 'Smith Machine Bent-Over Row AMRAP (50–100 reps)');
+
+// ---- the levels (levels-roadmap.md) ----------------------------------------
+const logger = require('../mc-setlog.js');
+const long = l => /^(AMRAP|\d+ reps|1 set|8×8$|10,12,15,20,20)/.test(l.sets);
+Object.keys(S).forEach(id => WEEKS.forEach(w => {
+  const x = ssTrained(id, w, 'expert'), a = ssTrained(id, w, 'advanced'), where = id + ' week ' + w;
+  check('Expert ' + where + ' is the program', JSON.stringify(x) === JSON.stringify(ssDay(id, w, true)));
+  const X = lifts(x), A = lifts(a);
+  check('Advanced ' + where + ' keeps every lift', X.length === A.length && X.every((l, i) => l.name === A[i].name || long(l)), A.map(l => l.name));
+  X.forEach((l, i) => {
+    const got = logger.setCount(A[i].sets), was = logger.setCount(l.sets), off = w === 6 && l.sets === '6×4' ? 2 : 1;
+    if (!long(l)) check('Advanced ' + where + ' ' + l.name + ' is one set fewer', got === was - off, [l.sets, A[i].sets]);
+    else if (l.sets !== 'AMRAP') check('Advanced ' + where + ' ' + l.name + ' is a shorter finisher',
+      A[i].sets !== l.sets && !(l.sets.indexOf('100–200') < 0 ? /50–100/ : /100–200/).test(A[i].sets + A[i].note) && !/\b(200|8×8|8 sets|1→18)/.test(A[i].name + A[i].sets + A[i].note), A[i]);
+  });
+}));
+const adv = (id, w) => lifts(ssTrained(id, w, 'advanced')).map(l => l.name + ' ' + l.sets);
+[['legs', 1, 'Lying Hamstring Curls AMRAP (25–50 reps)'], ['legs', 4, 'Walking Lunges 100 reps'],
+  ['legs', 6, 'Bodyweight Walking Lunges AMRAP (target 50–100 reps)'], ['chest', 1, '1–12 Push-up Ladder 1 set · 1→12 ladder'],
+  ['chest', 2, '50-Rep Machine Chest Press 50 reps'], ['chest', 3, 'DB Pullover AMRAP (target 25 reps)'],
+  ['chest', 6, 'Decline Machine Press 4×8'], ['arms_forearms', 6, 'Spider Curl (gauntlet set) 10,12,15,20']
+].forEach(([id, w, want]) => check('Advanced ' + id + ' week ' + w + ' has ' + want, adv(id, w).indexOf(want) >= 0, adv(id, w)));
+check('three Novice days', Object.keys(NOV).join() === 'full-a,full-b,full-c', Object.keys(NOV));
+Object.keys(NOV).forEach(id => WEEKS.forEach(w => {
+  const L = lifts(ssTrained(id, w, 'novice'));
+  check(id + ' week ' + w + ' is 14 sets', L.reduce((n, l) => n + logger.setCount(l.sets), 0) === 14);
+  L.forEach(l => check(id + ' ' + l.name + ' is exact, with no barbell or failure', /^\d×\d+$/.test(l.sets) && !/barbell|smith|fail|amrap/i.test(l.name + l.sets + l.note), l));
+}));
 
 // The choice counts only on the owner's device; an athlete always gets Revised.
 // ---- the switch --------------------------------------------------------------

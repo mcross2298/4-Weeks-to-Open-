@@ -38,6 +38,29 @@ Judgment calls made while building:
 - Rest is the same in Advanced as in Expert (a 4x5 still rests 2 minutes).
 - The optional easy week comes after week 8 for a novice.
 
+## Strength & Supersets
+
+| Level | What it is |
+|---|---|
+| Novice | 3 full-body days a week (rest on 2, 4, 6 and 7), the same three workouts for 6 weeks. 14 sets: two heavier lifts, then two supersets, each at one station. No barbell, no failure, exact reps |
+| Advanced | All five days, one fewer set on every lift, and half of the long finishers |
+| Expert | The program as written |
+
+Owner's answers, 2026-12-27: full body over three of the program's own days; 6
+weeks, with week 6 as the easy week; half the reps on the finishers; 5 days.
+
+Judgment calls made while building:
+
+- "Half" covers every long finisher: 50–100 reps is 25–50, 100–200 lunges are
+  50–100, the 8×8s are 4×8 and the eight-set gauntlets stop at four. The 1–18
+  push-up ladder is 1–12 (78 push-ups in place of 171). Weighted push-ups have no
+  number to halve, so that card is the same.
+- **Week 6 in Advanced takes two sets off the 6×4s, not one.** With one, the easy
+  week was not a third lighter than the lightest week, which is the rule
+  `gen-schedules.js` holds every program to.
+- Moving to or from Novice starts the 6 weeks again, because the days do not match.
+  The picker says so. Logged workouts stay in History.
+
 ## How it is built
 
 - `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
@@ -47,12 +70,20 @@ Judgment calls made while building:
   by itself; Novice is authored in `MC_SPLIT_NOVICE` in `mc-data.js`.
 - A set to failure inside a mixed lift is written `12, 12, failure`, because the
   logger gives that a row per set and "then AMRAP" does not.
+- Strength & Supersets: `ssTrained()` in `cat-strength.html` picks the day;
+  `SS_NOVICE` and `ssAdvancedLift()` sit in the SS-UPDATES block, so the generator
+  and the tests read them.
+- **Home follows the level.** `gen-schedules.js` writes a schedule per level under
+  `schedule.levels`, and `MC_PM_DATA.program('ss')` hands back the one in use. Read
+  a program's schedule through `program(id)`, never from `programs`.
+- `mc-program-progress.js` drops a stored day order that names days the program no
+  longer has, so another level's week cannot open nothing.
 - The owner's Original has no levels.
 
-`tools/test-mc-splits-data.js` holds every workout at every level;
+`tools/test-mc-splits-data.js` and `tools/test-ss-splits-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
 
 ## Next
 
-Strength & Supersets, then Kitchen Sink, then Modality Matrix; then Advanced for
+Kitchen Sink, then Modality Matrix; then Advanced for
 Project Muscle Confusion and High-Volume. Each starts with questions to the owner.
