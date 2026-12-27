@@ -79,6 +79,9 @@ const LOAD = {
     const { win } = world('pmc', level, ['mc-program-version.js', 'pmc-s7-data.js', 'pmc-data.js', 'mc-log-read.js', 'pmc-revision.js']), D = win.MC_PMC_DATA, out = [];
     Object.keys(D.splits).filter((id) => D.splits[id].type === 'standard').forEach((id) => range(4).forEach((w) =>
       out.push({ week: w, id, day: id, groups: pairs(D.getWeekData(D.splits[id], w).exercises.filter((e) => e.name !== 'Walking Lunges')) })));   // lunges are optional
+    // Forearms & Core and Abs / Calves / Forearms are plain lists, the same every week.
+    Object.keys(D.splits).filter((id) => D.splits[id].type === 'blocks' && D.splits[id].data.length).forEach((id) =>
+      out.push({ week: 1, id, day: id, groups: D.splits[id].data.map((e) => ({ kind: 'single', rest: '', lifts: [pick(e)] })) }));
     out.push({ week: 1, id: 'split7', day: 'giant sets', groups: win.PMC_S7.giants.map((g) => ({ kind: 'giant', rest: g.rest || '2 min', rounds: win.PMC_S7.rounds,
       lifts: g.exercises.map((e) => ({ name: e.name, sets: e.sets || win.PMC_S7.rounds + '×' + (e.reps || '15'), note: e.note || '' })) })) });
     return out;

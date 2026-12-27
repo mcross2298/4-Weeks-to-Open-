@@ -54,7 +54,7 @@ const FIXED = {
   'kitchen-sink-s3': ['1 Legs 7 DB Sumo Deadlift', '5 Legs 7 DB Sumo Deadlift', '2 Legs 4 DB Calf Raise'],
   'kitchen-sink-s4': ['2 Legs — Quad Focus 5 DB Front Squat', '2 Legs — Glutes & Hamstrings 7 DB Stiff-Leg Deadlift',
     '2 Legs — Quad Focus 4 DB Calf Raise', '5 Legs — Quad Focus 4 DB Calf Raise', '2 Chest 7 DB Incline Fly', '3 Chest 7 DB Flat Fly', '5 Chest 7 DB Flat Fly'],
-  'kitchen-sink-s5': ['2 Lower Body 4 Leg Press Calf Raise'],
+  'kitchen-sink-s5': ['1 Upper Body 5 Cable Bicep Curl', '2 Lower Body 4 Leg Press Calf Raise'],
   'kitchen-sink-s6': ['2 Legs 4 Leg Press Calf Raise'].concat([1, 2, 3, 4, 5].map(w => w + ' Back 4 DB Chest-Supported Trap Raise'))
 };
 const D_WEEKS = o => [...new Set(o.map(x => x.week))];
