@@ -55,7 +55,9 @@ check('Superman counts reps', ori['p1|4|10|1'].sets === '3×AMRAP' && /2 sec/.te
 [oriWin, revWin].forEach(w => Object.values(w.MM_DATA.PROGRAMS).forEach(p => check('stated time ' + p.id, !/^60/.test(p.estPerSession))));
 
 // ---- updates ----
-same('three names change in Revised', lifts(diff(ori, rev, 'name')), ['p1|4|8', 'p2|1|10', 'p3|2|3']);
+same('eight names change in Revised', lifts(diff(ori, rev, 'name')), ['p1|1|7', 'p1|2|6', 'p1|4|3', 'p1|4|4', 'p1|4|5', 'p1|4|8', 'p2|1|10', 'p3|2|3']);
+same("the owner's names (flagship-titles-roadmap.md, phase 4)", ['p1|1|7', 'p1|2|6', 'p1|4|3', 'p1|4|4', 'p1|4|5'].map(k => rev[k + '|1'].name),
+  ['DB Pullover', 'DB Concentration Curls', 'Incline Supported High DB Row', 'Prone Incline Rear Delt Flies', 'Prone Incline DB Shrugs']);
 check('the Phase 3 tri-set stays at one column (ALL-008)', [1, 2, 3, 4, 5].every(w => rev['p3|2|3|' + w].name === 'Single-Arm Kneeling Cable Row (same column)' && /each arm/.test(rev['p3|2|3|' + w].note)));
 check('Phase 1 rows instead of the upright row (XP-08)', [1, 2, 3, 4, 5].every(w => /^Single-Arm DB Row/.test(rev['p1|4|8|' + w].name) && !/elbows drive high|shoulder pump/.test(rev['p1|4|8|' + w].note)));
 check('no jump squats', rev['p2|1|10|1'].name === 'Bodyweight Squat (finisher)');

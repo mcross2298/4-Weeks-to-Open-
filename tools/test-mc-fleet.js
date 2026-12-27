@@ -200,6 +200,7 @@ const CASES = {
       const pr = (w) => { const s = JSON.parse(localStorage.mc_setlog_v1); s['hv-block|x-leg-press-calf-raise'] = [{ d: '2026-11-02', sets: { 1: { w: String(w), r: '8', t: 2 } } }]; return MC_LOG.sessionSets(s, 'hv-block', '2026-11-02').map((x) => x.pr); };
       return [pr(210), pr(190)];
     }), [[true], [false]]);
+    ok('a renamed lift keeps its history, by name and by key', await b.page.evaluate(() => [['Floor Press', 'Barbell Floor Press'], ['Behind-the-Back Barbell Curls', 'Behind-the-Back Barbell Wrist Curls'], ['Seated Leg Extension', 'Quad Extensions'], ['DB Pullover (supine on flat bench)', 'DB Pullover'], ['Prone Incline DB Trap Shrug (face down on incline bench)', 'Prone Incline DB Shrugs']].filter(p => { const k = n => 'x-' + n.replace(/ /g, '-').toLowerCase(); return MC_LOG.liftKey(p[0]) !== MC_LOG.liftKey(p[1]) || MC_LOG.liftKey(k(p[0])) !== MC_LOG.liftKey(k(p[1])); })), []);
     ok('names that are different lifts stay apart', await b.page.evaluate(() => ['Leg Press', 'Triceps Dips', 'DB RDLs'].map(MC_LOG.liftKey)), ['leg press', 'tricep dip', 'db rdl']);
 
     // a deleted workout stops counting as a trained day

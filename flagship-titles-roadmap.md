@@ -26,8 +26,8 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 |---|---|---|
 | 1 | Saved edits removed; app bugs; gates | Shipped (#593) |
 | 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Shipped (#594) |
-| 3 | Notes, badges, card previews and guide text that describe another lift | Built (#595) |
-| 4 | The other saved edits: move the ones clearly meant into their own workout | Reviewed; waiting on the owner |
+| 3 | Notes, badges, card previews and guide text that describe another lift | Shipped (#595) |
+| 4 | The other saved edits: move the ones clearly meant into their own workout | Built |
 
 ## Phase 1
 
@@ -106,10 +106,10 @@ Original, and fails on a cue that belongs to another lift.
 
 ## Phase 4: review of the 54 remaining edits
 
-Reviewed 2026-12-27. These are recommendations; **the owner has not approved them**, and
-no saved edit is removed from the database without the owner's yes. An edit also replaces
-the set count of the lower levels, so none of them can stay as a page-wide edit.
-Anything built goes in Revised only; Original stays as written.
+Reviewed 2026-12-27 and approved by the owner the same day: build the 22 and the 10 in
+Revised only, then remove all 54 saved edits from the database once that version is live.
+An edit also replaced the set count of the lower levels, so none could stay page-wide.
+Original stays as written.
 
 - **Keep as written, in its own workout (22).** Strength & Supersets: 12-15 reps on the
   double-arm tricep extension, heels-elevated goblet squat, abductor, spider curl and
@@ -129,3 +129,9 @@ Anything built goes in Revised only; Original stays as written.
   tricep extension 4x15-20, hex press 3x12, high incline fly 3x12.
 - **Nothing to build (13).** 4 match no workout; 9 match Original only, on lifts Revised
   has already replaced.
+
+Four details settled while building. Push-ups in chest week 2 are 4 sets, not 3, to match
+the lift they pair with, and stop short of failure at Advanced, like the sissy squats. The
+week 1 lateral raise takes the name the program already uses, DB Lateral Raise. The seated
+leg extension in Project Muscle Confusion Split 1 is called Quad Extensions in weeks 2
+and 4. A renamed lift keeps what was logged under its old name (`RENAMED` in `mc-log-read.js`).
