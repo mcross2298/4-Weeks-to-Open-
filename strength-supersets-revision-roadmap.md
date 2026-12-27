@@ -42,7 +42,7 @@ The program exactly as it was, errors included, is kept at
 | CI-SS-007 | Weeks 3 and 4: flies move behind the presses at 4×10–12. Week 5: Fly to Press 5×5 becomes Slight Incline DB Press 5×5 |
 | CI-SS-009 | Seated Leg Curl 3×10–12 before the finisher, legs weeks 2 to 4 |
 | CI-SS-006 | Neutral-Grip Lat Pulldown 4×8–10 after the heavy lifts, back weeks 1, 2, 3, 5 |
-| CI-SS-010 | Main lifts repeat: Barbell Squat week 5, Flat Bench weeks 3 and 5, Pendlay Row week 3 |
+| CI-SS-010 | Main lifts repeat. Replaced 2026-12-27 by the anchor rule in [`ironclad-roadmap.md`](ironclad-roadmap.md) |
 | CI-SS-012 | Calves weeks 1, 2, 4, 6: the second machine becomes Bodyweight Sissy Squats, and the day ends with a calf finisher, AMRAP (50–100 reps). Weeks 1 and 6 make the solo lift seated |
 | found on recheck | Back week 6: the cable lateral raise beside the pulldown becomes a dumbbell one |
 | CI-SS-004 | Rest by the rule above |

@@ -584,6 +584,7 @@ copied below word for word, not summarized.
 | Project Muscle Confusion revision | [`project-muscle-confusion-revision-roadmap.md`](project-muscle-confusion-revision-roadmap.md) |
 | Conditioning revision | [`conditioning-revision-roadmap.md`](conditioning-revision-roadmap.md) |
 | Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
+| Ironclad flagships | [`ironclad-roadmap.md`](ironclad-roadmap.md) |
 | Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 

@@ -734,45 +734,79 @@ const PMC_SPLITS = {
 // The owner-approved UPDATES (strength-supersets-revision-roadmap.md, phase 2).
 // They lie over PMC_SPLITS on Revised, and only then. FIXES never go here: they
 // are edits to PMC_SPLITS itself, so Original keeps them. `swap` replaces one
-// lift by its card number and side, `move` puts a card after another one, and
-// `add` puts new cards after a card number.
+// lift by its card number and side, `move` puts a card after another one (0 is
+// the top), `add` puts new cards after a card number, and `hold` names the one
+// lift whose last set ends in a 10-second stretch (none in week 6, the easy week).
+// ANCHORS (ironclad-roadmap.md): one main lift per body part opens the day with
+// the same sets and reps each time. One set of anchors runs weeks 1, 3 and 5, the
+// other weeks 2, 4 and 6. Change an anchor in all three of its weeks or in none.
 const SS_UPDATES = (function(){
   const CURL = {after:5,name:'Seated Leg Curl',sets:'3×12',badges:['tb-highrep12'],note:'Slow on the way down · squeeze'};
   const PULL = {after:3,name:'Neutral-Grip Lat Pulldown',sets:'4×10',badges:['tb-highrep12'],note:'Drive elbows down · full stretch at top'};
   const CALF = {after:2,name:'Bodyweight Calf Raise',sets:'AMRAP (50–100 reps)',badges:['tb-finisher','tb-amrap'],note:'🏁 Finisher · AMRAP · target 50–100 reps · on a step'};
   const sissy = sets => ({name:'Bodyweight Sissy Squats',sets:sets,badges:['tb-superset','tb-highrep20'],note:'⚡ Superset B · high volume · beside the calf machine · slow on the way down'});
+  const LOW=['tb-lowrep'], PYR=['tb-pyramid'];
   const FLAT = {name:'Barbell Flat Bench',note:'⛰ Heavy compound · pyramid up in weight · drive the bar'};
+  const SQUAT = {name:'Barbell Squat (shoulder width)',sets:'5×5',badges:LOW,note:'Heavy · drive through heels · reset each rep'};
+  const PRESS = {name:'Leg Press (medium stance)',sets:'6×4',badges:LOW,note:'Heavy · medium stance · full depth'};
+  const INCL = {name:'Incline Barbell Bench',sets:'5×5',badges:LOW,note:'Heavy · upper chest · drive through mid-foot'};
+  const ROW = {name:'Barbell Pendlay Row',sets:'5×5',badges:LOW,note:'Heavy · explosive pull off the floor · reset each rep · flat back'};
+  const DBP = {name:'DB Shoulder Press',sets:'6×4',badges:LOW,note:'Heavy · full lockout overhead · controlled descent'};
+  const WIDE = {name:'Wide-Grip Lat Pulldown',sets:'5×5',badges:LOW,note:'Heavy · pull to upper chest · drive elbows down · controlled'};
+  const MIL = {name:'Barbell Military Press',sets:'8,6,4,4',badges:PYR,note:'⛰ Pyramid up in weight · strict standing press · brace core · full lockout'};
+  const CURL55 = {name:'Bicep Curl (hands touching)',sets:'5×5',badges:LOW,note:'Heavy bicep compound · narrow grip · strict'};
+  const CGB = {name:'Close-Grip Barbell Bench',sets:'8,6,4,4',badges:PYR,note:'⛰ Heavy tricep compound · pyramid up in weight · elbows tucked'};
+  const WCURL = {name:'Barbell Curl (wide grip)',sets:'8,6,4,4',badges:PYR,note:'⛰ Heavy bicep compound · pyramid up in weight'};
+  const DIPS = {name:'Weighted Dips',sets:'6×4',badges:LOW,note:'Heavy tricep compound · upright torso · full lockout'};
+  const STAND = {name:'Standing Calf Raise (Machine)',sets:'4×12',tempo:'3:2:1:0',badges:['tb-tempo'],note:'🦵 Solo · 3s lower · 2s pause at full stretch · 1s up'};
+  const SEAT = {name:'Seated Calf Raise',sets:'4×12',tempo:'4:1:1:0',badges:['tb-tempo'],note:'🦵 Solo · slow negative · pause at stretch'};
+  const PYR864 = note => ({sets:'8,6,4,4',badges:PYR,note:'⛰ Pyramid up in weight · '+note});
+  const ARMS = {3:0,4:0};   // the heavy curl and the heavy press open the arms day
   return {
     legs:{
-      2:{add:[CURL]},
-      3:{swap:{'5A':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 A · reverse pyramid (reps ↑ / weight ↓) · hinge · stretch'}}, add:[CURL]},
-      4:{swap:{'5B':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 B · high volume · hinge · flat back'}}, add:[CURL]},
-      5:{swap:{'1':{name:'Barbell Squat (shoulder width)',note:'Heavy · drive through heels · reset each rep'}}},
+      1:{hold:'5B'},
+      2:{swap:{'2':PRESS, '3':{sets:'5×5'}}, move:{2:0}, add:[CURL], hold:'Seated Leg Curl'},
+      3:{swap:{'1':SQUAT, '3':PYR864('feet low and together · knees over toes'), '5A':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 A · reverse pyramid (reps ↑ / weight ↓) · hinge · stretch'}}, add:[CURL], hold:'Seated Leg Curl'},
+      4:{swap:{'3':PRESS, '5B':{name:'DB Romanian Deadlift',note:'⚡ Superset 2 B · high volume · hinge · flat back'}}, move:{3:0}, add:[CURL], hold:'Seated Leg Curl'},
+      5:{swap:{'1':SQUAT}, hold:'4A'},
       6:{swap:{
         '1':{name:'Barbell Squat (sumo stance)',sets:'5×5',note:'Heavy · wide stance · toes out · upright'},
-        '2':{name:'Leg Press (medium stance)',sets:'6×4',note:'Heavy · medium stance · full depth'},
+        '2':PRESS,
         '4A':{name:'DB Romanian Deadlift',note:'⚡ Superset 1 A · pyramid (reps ↓ / weight ↑) · hinge · stretch'},
         '4B':{name:'DB Split Squat',note:'⚡ Superset 1 B · high volume · per leg · same DBs'},
-        '6':{name:'Bodyweight Walking Lunges',note:'🏁 Finisher · AMRAP · no weight · clear floor lane'}}}
+        '6':{name:'Bodyweight Walking Lunges',note:'🏁 Finisher · AMRAP · no weight · clear floor lane'}}, move:{2:0}}
     },
     chest:{
-      2:{swap:{'6':{name:'100-Rep Machine Chest Press'}}},
-      3:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':FLAT}, move:{1:3}},
-      4:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}}, move:{1:3}},
-      5:{swap:{'1':{name:'Slight Incline DB Press',note:'Heavy · controlled · squeeze at top'}, '3':FLAT}}
+      1:{hold:'4B'},
+      2:{swap:{'6':{name:'100-Rep Machine Chest Press'}}, hold:'5B'},
+      3:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':FLAT}, move:{1:3}, hold:'1'},
+      4:{swap:{'1':{sets:'4×12',badges:['tb-highrep12'],note:'Deep stretch · slight elbow bend · 2 sec at the bottom'}, '2':INCL}, move:{1:3}, hold:'1'},
+      5:{swap:{'1':{name:'Slight Incline DB Press',note:'Heavy · controlled · squeeze at top'}, '3':FLAT}, move:{3:0}, hold:'5B'},
+      6:{swap:{'1':INCL}}
     },
     back_shoulders:{
-      1:{add:[PULL]},
-      2:{add:[PULL]},
-      3:{swap:{'2':{name:'Barbell Pendlay Row',note:'⛰ Pyramid up in weight · pull off the floor · reset each rep'}}, add:[PULL]},
-      5:{add:[PULL]},
-      6:{swap:{'5B':{name:'Single-Arm DB Lateral Raise',note:'⚡ Superset 2 B · high volume · per arm · DB beside the pulldown'}}}
+      1:{add:[PULL], hold:'Neutral-Grip Lat Pulldown'},
+      2:{swap:{'1':MIL}, add:[Object.assign({after:0},WIDE)], hold:'5A'},
+      3:{swap:{'1':ROW, '2':DBP, '3':Object.assign({name:'Pull-Up'},PYR864('full dead hang to chin over bar'))}, add:[PULL], hold:'Neutral-Grip Lat Pulldown'},
+      4:{swap:{'2':MIL}, hold:'5B'},
+      5:{swap:{'1':ROW, '2':DBP, '3':PYR864('pull to upper chest · full stretch at top')}, add:[PULL], hold:'Neutral-Grip Lat Pulldown'},
+      6:{swap:{'2':WIDE, '3':MIL, '5B':{name:'Single-Arm DB Lateral Raise',note:'⚡ Superset 2 B · high volume · per arm · DB beside the pulldown'}}, move:{2:0,3:0}}
+    },
+    arms_forearms:{
+      1:{swap:{'4':CGB}, move:ARMS, hold:'1B'},
+      2:{move:ARMS, hold:'1B'},
+      3:{swap:{'3':CURL55, '4':CGB}, move:ARMS, hold:'1A'},
+      4:{swap:{'3':WCURL, '4':DIPS}, move:ARMS, hold:'2A'},
+      5:{swap:{'3':CURL55, '4':CGB}, move:ARMS, hold:'1A'},
+      6:{swap:{'3':WCURL, '4':DIPS}, move:ARMS}
     },
     cardio_calves:{
-      1:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:0'}}, add:[CALF]},
-      2:{swap:{'1B':sissy('3×20')}, add:[CALF]},
-      4:{swap:{'1B':sissy('4×20')}, add:[CALF]},
-      6:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:1'}}, add:[CALF]}
+      1:{swap:{'1B':sissy('4×20'), '2':{name:'Seated Calf Raise',tempo:'3:1:1:0'}}, add:[CALF], hold:'2'},
+      2:{swap:{'1B':sissy('3×20'), '2':SEAT}, move:{2:0}, add:[CALF], hold:'1A'},
+      3:{swap:{'2':STAND}, move:{2:0}, hold:'1B'},
+      4:{swap:{'1B':sissy('4×20')}, add:[CALF], hold:'1A'},
+      5:{swap:{'2':STAND}, move:{2:0}, hold:'1A'},
+      6:{swap:{'1B':sissy('4×20'), '2':SEAT}, move:{2:0}, add:[CALF]}
     }
   };
 })();
@@ -799,11 +833,12 @@ function ssDay(id, week, revised){
   if(!revised) return base;
   const u=(SS_UPDATES[id]||{})[week]||{}, swap=u.swap||{}, move=u.move||{};
   // A swapped lift is another lift: it never inherits the old one's tempo.
-  const lay=(l,k)=>{ const s=swap[k], o=Object.assign({},l,s||{}); if(s && s.name && !s.tempo) delete o.tempo; return o; };
+  const held=(o,k)=>{ if(u.hold===k) o.note='Last set: hold the stretch 10 sec'+(o.note?' · '+o.note:''); return o; };
+  const lay=(l,k)=>{ const s=swap[k], o=Object.assign({},l,s||{}); if(s && s.name && !s.tempo) delete o.tempo; return held(o,k); };
   const cards=base.map(ex=>ex.type==='superset'
     ? Object.assign({},ex,{at:ex.num, a:lay(ex.a,ex.num+'A'), b:lay(ex.b,ex.num+'B')})
-    : Object.assign(lay(ex,String(ex.num)),{at:move[ex.num]?move[ex.num]+0.5:ex.num}));
-  (u.add||[]).forEach(x=>cards.push(Object.assign({type:'single'},x,{at:x.after+0.5})));
+    : Object.assign(lay(ex,String(ex.num)),{at:ex.num in move?move[ex.num]+0.5:ex.num}));
+  (u.add||[]).forEach(x=>cards.push(held(Object.assign({type:'single'},x,{at:x.after+0.5}),x.name)));
   cards.sort((x,y)=>x.at-y.at);
   cards.forEach((ex,i)=>{
     ex.num=i+1; delete ex.at; delete ex.after;
