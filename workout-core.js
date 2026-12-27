@@ -8,12 +8,12 @@
      mc-finish.js @ line 1768
      mc-supabase.js @ line 2908
      mc-sync.js @ line 4028
-     mc-biometric.js @ line 5450
-     program-overrides.js @ line 5554
-     mc-hints.js @ line 6600
-     mc-card-actions.js @ line 6728
-     program-manager.js @ line 7981
-     mc-live-tracker.js @ line 9887
+     mc-biometric.js @ line 5451
+     program-overrides.js @ line 5555
+     mc-hints.js @ line 6601
+     mc-card-actions.js @ line 6729
+     program-manager.js @ line 7982
+     mc-live-tracker.js @ line 9888
 */
 
 /* ---- mc-replace.js ---- */
@@ -4201,6 +4201,7 @@ try {
     // Per key, so muting PRs on the phone and the check-in on the tablet both
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase',
+    'mc_program_level_v1':      'dictBase',   // { progId: 'novice' | 'advanced' | 'expert' }
     'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 

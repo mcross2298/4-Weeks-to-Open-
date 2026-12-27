@@ -121,6 +121,7 @@ node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys n
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
 node tools/test-mc-easy-week.js http://localhost:8080          # the optional easy week between two splits, and Split 4's Revised-only back workout (cross-program-roadmap.md)
+node tools/test-mc-level.js http://localhost:8080             # Mike Cross Novice / Advanced / Expert: asked once, never if already training; sets per level (levels-roadmap.md)
 node tools/test-mc-reorder-done.js http://localhost:8080       # reordering a half-finished week keeps every finished day's workout: arrows, drag, Reset (value stream row 21)
 node tools/test-mc-rehearsal.js http://localhost:8080         # a made-up athlete's week against a stand-in cloud (tools/fake-cloud.js): undo, bad signal, killed app, two phones, discard, Start, reorder (value stream rows 22-32)
 node tools/check-readable.js http://localhost:8080            # screens with training data on them, dark and light: WCAG AA, 13px on what data or a tap brings up (value stream row 33)
@@ -580,6 +581,7 @@ copied below word for word, not summarized.
 | Project Muscle Confusion revision | [`project-muscle-confusion-revision-roadmap.md`](project-muscle-confusion-revision-roadmap.md) |
 | Conditioning revision | [`conditioning-revision-roadmap.md`](conditioning-revision-roadmap.md) |
 | Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
+| Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)

@@ -39,3 +39,6 @@ html[data-theme="light"] .wcard-meta{color:#6b6459;}
 html[data-theme="light"] .wcard-arrow{color:#1c1a17;}
 html[data-theme="light"] .week-tab{background:rgba(28,26,23,0.05);color:#6b6459;}
 html[data-theme="light"] .week-tab.active{background:rgba(var(--sh-rgb),0.16);border-color:rgba(var(--sh-rgb),0.35);color:#f5c842;}
+
+/* A novice's eight weeks, two rows of four (mc-level.js). */
+.week-tabs.week-tabs-8{display:grid;grid-template-columns:repeat(4,1fr);}

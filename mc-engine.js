@@ -43,6 +43,60 @@ function restFor(name,sets){
   if(pyramid&&!/extension|tricep pulldown/.test(n)) return 90;
   return 75;
 }
+// ---- the level (levels-roadmap.md) ----------------------------------------
+// Expert is the program as written. mc-level.js asks, on the program's pages.
+function levelNow(){
+  if(!isRevised()) return 'expert';
+  try{ const v=(JSON.parse(localStorage.getItem('mc_program_level_v1')||'{}')||{}).mc; return v==='novice'||v==='advanced'?v:'expert'; }
+  catch(e){ return 'expert'; }
+}
+function lastWeek(){ return levelNow()==='novice'?8:4; }
+const FAILS=/failure|AMRAP/i;
+// Advanced: one fewer set on a lift. "5x5" is 4x5, "12,10,8,8" is 12,10,8.
+function oneFewer(sets){
+  const p=/^\d+(?:,\d+)+/.exec(sets);
+  if(p) return p[0].replace(/,\d+$/,'')+sets.slice(p[0].length);
+  return sets.replace(/(\d+)x(?=\d|f)/g,function(m,n){ return Math.max(1,n-1)+'x'; });
+}
+// What to stop at when a set is no longer taken to failure.
+function shortReps(name){
+  const n=name.toLowerCase();
+  return /pull-up/.test(n)?'8':/lunge/.test(n)?'10 each':/extension|sissy|rear delt/.test(n)?'15':/single arm/.test(n)?'12 each':/diamond/.test(n)?'10':'12';
+}
+// Only the workout's last failure set stays, as its own row ("12, 12, failure").
+function advancedLift(l,keep){
+  let sets=oneFewer(l.sets), note=(l.note||'').replace(/2 sets each grip/,'Change grip each set').replace(/2 sets out front · 2 sets to the side/,'Alternate out front and to the side')
+    .replace(/2 sets each angle · (.*) · change angle every 2/,'$1 · change angle every 2 sets'), b=l.b;
+  if(FAILS.test(l.sets)){
+    const only=/^(\d+)xfailure/.exec(sets), rep=shortReps(l.name);
+    let calm=only?only[1]+'x'+rep:sets.replace(/\s*then AMRAP/i,'');
+    if(keep){
+      const m=/^(\d+)x(.+)$/.exec(calm), list=m?Array(+m[1]-(only?1:0)).fill(m[2]):calm.split(',');
+      calm=list.concat('failure').join(', ');
+    }else b=(b||[]).map(x=>x==='tb-amrap'?'tb-midset':x).filter((x,i,a)=>a.indexOf(x)===i);
+    sets=calm;
+    note=note.split(' · ').filter(t=>!FAILS.test(t)&&!/beat week/i.test(t)).concat(keep?'Only the last set goes to failure':'Stop 2 reps short of failure').join(' · ');
+  }
+  return Object.assign({},l,{ sets:sets, note:note, b:b, name:l.name.replace(/ \(6 sets.*\)$/,'') });
+}
+function advancedDay(day){
+  const all=day.reduce((a,e)=>a.concat(e.type==='ss'?[e.a,e.b]:[e]),[]), last=all.filter(l=>FAILS.test(l.sets)).pop();
+  return day.map(e=>e.type==='ss'?Object.assign({},e,{ a:advancedLift(e.a,e.a===last), b:advancedLift(e.b,e.b===last) }):advancedLift(e,e===last));
+}
+// The day this athlete trains. A novice trains Split 5 only, so any other
+// workout reached by an old link opens at Advanced.
+function trainedDay(rec){
+  const lv=levelNow();
+  if(lv==='novice'&&MC_SPLIT_NOVICE[rec.id]) return MC_SPLIT_NOVICE[rec.id];
+  const day=dayOf(rec.id,activeWeek,isRevised());
+  return lv==='expert'?day:advancedDay(day);
+}
+// The max-rep pull-up warm-up is a set to failure: Expert only.
+function warmupOf(rec){
+  const lv=levelNow();
+  if(!rec.warmup||lv==='expert') return rec.warmup;
+  return lv==='novice'&&MC_SPLIT_NOVICE[rec.id]?null:{ icon:rec.warmup.icon, text:'Pull-Ups, easy', sub:'Warmup: stop 3 short of your most · full hang', reps:'Easy' };
+}
 // The Original skips a workout only the Revised split has.
 function nextOf(rec){ return isRevised()&&rec.nextRevised||rec.nextWorkout; }
 // One day as it is trained today: [{type,num,name,sets,rest,…}].
@@ -115,17 +169,17 @@ function attachEv(){
 
 function render(rec){
   var wm='';
-  const revised=isRevised(), ex=dayOf(rec.id,activeWeek,revised);
+  const revised=isRevised(), ex=trainedDay(rec), lv=levelNow(), wu=warmupOf(rec);
   if(revised){
     const first=(ex[0].a||ex[0]).name;
     wm+=warmCard('🔥','Warm-up: 5 easy minutes','Then 2 or 3 '+(/^pull-ups/i.test(first)?'easy':'lighter')+' sets of '+first);
   }
-  if(rec.warmup) wm+=warmCard(rec.warmup.icon,rec.warmup.text,rec.warmup.sub);
+  if(wu) wm+=warmCard(wu.icon,wu.text,wu.sub);
   document.getElementById('app').innerHTML=
     '<div class="header"><a href="'+withWeek(rec.backHref,activeWeek)+'" class="back-link">← Back</a>'+
     '<div class="header-inner"><div class="eyebrow">'+rec.eyebrow+'</div>'+
     '<div class="title">'+rec.pageTitle+'</div>'+
-    '<div><span class="week-badge">Week '+activeWeek+(revised?'':' · Original')+'</span></div></div></div>'+
+    '<div><span class="week-badge">Week '+activeWeek+(revised?{novice:' · Novice',advanced:' · Advanced'}[lv]||'':' · Original')+'</span></div></div></div>'+
 
     '<div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+wm+
     ex.map(e=>rEx(e,activeWeek)).join('')+'</div>';
@@ -145,9 +199,9 @@ function setCount(sets){
 // mc-summary.js ticks a row off by that name. It also rewrites the three
 // totals live; what is written here is only their first paint.
 function summaryRows(rec){
-  const rows=[];
-  if(rec.warmup) rows.push({ num:'•', name:rec.warmup.text+' warmup', sets:'', reps:'Max reps' });
-  dayOf(rec.id,activeWeek,isRevised()).forEach(function(ex){
+  const rows=[], wu=warmupOf(rec);
+  if(wu) rows.push({ num:'•', name:wu.text+' warmup', sets:'', reps:wu.reps||'Max reps' });
+  trainedDay(rec).forEach(function(ex){
     (ex.type==='ss'?[['A',ex.a],['B',ex.b]]:[['',ex]]).forEach(function(l){
       rows.push({ num:ex.num+l[0], name:l[1].name, sets:setCount(l[1].sets)+' sets', reps:l[1].sets.replace(/(\d)x(?=\d|f)/g,'$1×').replace('×failure',' × failure') });
     });
@@ -168,7 +222,7 @@ function renderSummary(rec){
       '</div>'+
     '</div>'
   ).join('');
-  const lifts=rows.length-(rec.warmup?1:0);
+  const lifts=rows.length-(warmupOf(rec)?1:0);
   const totalsHtml=[['0 / '+lifts,'Exercises'],['0','Sets Done'],['0','Reps Done']].map(t=>
     '<div class="sum-tot" style="background:rgba('+rgb+',0.08);border:1px solid rgba('+rgb+',0.15);">'+
       '<div class="sum-tv sum-total-val" style="color:'+accent+';">'+t[0]+'</div>'+
@@ -216,8 +270,8 @@ window.MC_NEXT_WORKOUT=function(){
   if(nw) return {t:tag+' · '+nw.name, href:withWeek(nw.href,activeWeek)};
   const mine=Object.keys(MC_SPLITS).filter(k=>MC_SPLITS[k].backHref===rec.backHref&&!MC_SPLITS[k].revisedOnly);
   const first=mine.filter(k=>!mine.some(j=>MC_SPLITS[j].nextWorkout&&MC_SPLITS[j].nextWorkout.href==='mc-'+k+'.html'))[0];
-  if(first&&activeWeek===4&&isRevised()) return {t:tag+' done · what’s next', href:rec.backHref+'?w=4'};
-  if(!first||!MC_SPLITS[first].data[activeWeek+1]) return null;
+  if(first&&activeWeek===lastWeek()&&isRevised()) return {t:tag+' done · what’s next', href:rec.backHref+'?w='+activeWeek};
+  if(!first||activeWeek>=lastWeek()) return null;
   return {t:tag+' · Week '+(activeWeek+1)+' · '+MC_SPLITS[first].pageTitle, href:withWeek('mc-'+first+'.html',activeWeek+1)};
 };
 

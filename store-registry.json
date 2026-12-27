@@ -368,6 +368,13 @@
       "export": false,
       "note": "PM publish queue; drains to Supabase."
     },
+    "mc_program_level_v1": {
+      "owner": "mc-level.js",
+      "storage": "local",
+      "sync": "dictBase",
+      "export": true,
+      "note": "The level trained, per program id ({ mc: 'novice' | 'advanced' | 'expert' }; unset is Expert, the program as written). mc-engine.js reads it for Mike Cross (levels-roadmap.md)."
+    },
     "mc_program_version_v1": {
       "owner": "mc-program-version.js",
       "storage": "local",

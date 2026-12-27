@@ -1,0 +1,58 @@
+# Levels: Novice, Advanced, Expert
+
+Owner approval: 2026-12-27, through questions, after "write the guide items,
+then start levels". From audit findings CI-ALL-007 and CI-MM-009. Mike Cross'
+Favorite Splits first; one program at a time after that.
+
+## Decisions on record
+
+- **Today's version of every program is Expert.** Nothing approved in the six
+  revisions changes. Advanced and Novice are built below it.
+- **Novice versions:** Mike Cross, Strength & Supersets, Kitchen Sink and
+  Modality Matrix. Project Muscle Confusion and High-Volume get none; they point
+  beginners to Mike Cross.
+- **Modality Matrix Novice may break the 10-exercise, 7-intensifier rule.** The
+  rule holds for every other level.
+- **Asked once per program:** three short questions the first time someone opens
+  it, then a label to change it. Anyone already training it is not asked and
+  stays on Expert.
+- **The app never offers the next level up.**
+
+## Mike Cross
+
+| Level | What it is |
+|---|---|
+| Novice | Split 5 only, 3 days a week, the same three workouts for 8 weeks. 14 or 15 sets, no barbell, no failure, one superset at one station. Exact reps: hit them all, then add weight |
+| Advanced | All five splits, one fewer set on every lift. Only the last failure set of a workout stays |
+| Expert | The program as written |
+
+Judgment calls made while building:
+
+- The questions sit on the page, not in a pop-up, so they never block it. Not
+  answering them, or tapping Skip, leaves the full program.
+- The lowest of the three answers is the suggested level; any level can be picked.
+- Where Advanced takes a set out of failure, it gets a rep count: 8 for pull-ups,
+  10 each for lunges, 10 for diamond push-ups, 12 for push-ups, 15 for extensions
+  and rear delts.
+- The max-rep pull-up warm-up is a failure set too: Advanced does easy pull-ups.
+- Rest is the same in Advanced as in Expert (a 4x5 still rests 2 minutes).
+- The optional easy week comes after week 8 for a novice.
+
+## How it is built
+
+- `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
+  label, on `cat-mc.html` and `mc-split1..5.html`.
+- `mc-engine.js`: `trainedDay()` picks the day. Expert is `dayOf()` unchanged;
+  `advancedDay()` is a rule over it, so an edit to the program reaches Advanced
+  by itself; Novice is authored in `MC_SPLIT_NOVICE` in `mc-data.js`.
+- A set to failure inside a mixed lift is written `12, 12, failure`, because the
+  logger gives that a row per set and "then AMRAP" does not.
+- The owner's Original has no levels.
+
+`tools/test-mc-splits-data.js` holds every workout at every level;
+`tools/test-mc-level.js` drives the real pages.
+
+## Next
+
+Strength & Supersets, then Kitchen Sink, then Modality Matrix; then Advanced for
+Project Muscle Confusion and High-Volume. Each starts with questions to the owner.

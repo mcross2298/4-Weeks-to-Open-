@@ -668,3 +668,36 @@ const MC_SPLIT_UPDATES = (function () {
     },
   };
 })();
+
+// The Novice level (levels-roadmap.md, owner 2026-12-27): Split 5 only, three
+// workouts that stay the same for eight weeks. Hit every rep, then add weight.
+// Machines, dumbbells and cables; one superset at one station; no failure.
+const MC_SPLIT_NOVICE = {
+  's5-push': [
+    {type:'single',num:1,name:'Machine Chest Press',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Shoulder blades back · handles level with mid chest'},
+    {type:'single',num:2,name:'Seated DB Shoulder Press',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Back against the pad · lower to ear height'},
+    {type:'single',num:3,name:'Incline DB Press',sets:'2x12',b:['tb-midset'],rest:'90 sec',note:'Low incline · slow on the way down'},
+    {type:'ss',num:4,rest:'75 sec',
+      a:{name:'Cable Lateral Raise',sets:'2x15 each',b:['tb-highrep'],note:'Low pulley · light weight · stop at shoulder height'},
+      b:{name:'Rope Pushdown',sets:'2x15',b:['tb-highrep'],note:'Same column, pulley at the top · elbows at your sides'}},
+    {type:'single',num:5,name:'Incline Push-Up',sets:'2x10',b:['tb-midset'],rest:'60 sec',note:'Hands on a bench · body in a straight line'}
+  ],
+  's5-pull': [
+    {type:'single',num:1,name:'Wide Grip Lat Pulldowns',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Pull your elbows to your ribs'},
+    {type:'single',num:2,name:'Chest-Supported DB Row',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Chest stays on the bench'},
+    {type:'single',num:3,name:'Seated Cable Row',sets:'2x12',b:['tb-midset'],rest:'90 sec',note:'Sit tall · squeeze for a second'},
+    {type:'ss',num:4,rest:'75 sec',
+      a:{name:'Straight Arm Lat Pulldowns',sets:'2x15',b:['tb-highrep'],note:'Light weight · arms almost straight'},
+      b:{name:'Face Pull',sets:'2x15',b:['tb-highrep'],note:'Same column with the rope · pull to your forehead'}},
+    {type:'single',num:5,name:'DB Curl',sets:'2x12',b:['tb-midset'],rest:'60 sec',note:'Elbows still · no swinging'}
+  ],
+  's5-legs': [
+    {type:'single',num:1,name:'DB Goblet Squat',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Sit back to a bench, touch, then stand'},
+    {type:'single',num:2,name:'Leg Press',sets:'3x12',b:['tb-midset'],rest:'120 sec',note:'Feet shoulder width · lower back stays on the pad'},
+    {type:'single',num:3,name:'DB RDLs',sets:'3x10',b:['tb-midset'],rest:'120 sec',note:'Push your hips back · flat back'},
+    {type:'ss',num:4,rest:'75 sec',
+      a:{name:'Lying Hamstring Curls',sets:'2x12',b:['tb-midset'],note:'Slow on the way down'},
+      b:{name:'BW Calf Raise',sets:'2x15',b:['tb-highrep'],note:'Next to the curl machine · 2 sec stretch at the bottom'}},
+    {type:'single',num:5,name:'Plank',sets:'2x30 sec',b:['tb-midset'],rest:'60 sec',note:'Stop when your hips drop'}
+  ]
+};

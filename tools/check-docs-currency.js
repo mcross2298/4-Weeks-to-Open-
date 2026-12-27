@@ -229,6 +229,7 @@ const KNOWN_MODULES = [
   'mc-interval.js',
   'mc-layout.js',
   'mc-live-tracker.js',
+  'mc-level.js',   // user-facing: a program's level; documented in that program's guide
   'mc-lift-history.js',
   'mc-log-read.js',
   'mc-macrocalc.js',
