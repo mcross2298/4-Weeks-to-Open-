@@ -21,6 +21,8 @@
   var SWAP = {
     '1|4|2': { name: 'DB Romanian Deadlift', sets: '15, 15, 12, 12', note: 'Standalone compound · ascending-weight pyramid · ' + HINGE },
     '2|3|5': { name: 'DB Romanian Deadlift', sets: '15, 15, 12, 12', note: 'SUPERSET 3 · ascending-weight pyramid, dumbbells at the hack squat · ' + HINGE },
+    // DB Shrug is this day's heavy cluster too, so the light set is a chest-down shrug.
+    '2|5|2': { name: 'Prone Incline DB Shrugs', sets: '5×20', note: 'SUPERSET 1 · same bench, set to an incline · chest on the pad, squeeze your shoulder blades back and up · static 5×20' },
     '3|5|3': { name: 'DB Romanian Deadlift', sets: '15, 15, 12, 12', note: 'Ascending-weight pyramid · ' + HINGE }
   };
   ['4|1', '4|5'].forEach(function (d) {

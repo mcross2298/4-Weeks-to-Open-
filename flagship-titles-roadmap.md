@@ -28,6 +28,7 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 | 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Shipped (#594) |
 | 3 | Notes, badges, card previews and guide text that describe another lift | Shipped (#595) |
 | 4 | The other saved edits: move the ones clearly meant into their own workout | Built |
+| 5 | Each lift once a workout, "[COMPOUND SUB]" names, and a full read of Built to Last | Built |
 
 ## Phase 1
 
@@ -135,3 +136,41 @@ the lift they pair with, and stop short of failure at Advanced, like the sissy s
 week 1 lateral raise takes the name the program already uses, DB Lateral Raise. The seated
 leg extension in Project Muscle Confusion Split 1 is called Quad Extensions in weeks 2
 and 4. A renamed lift keeps what was logged under its old name (`RENAMED` in `mc-log-read.js`).
+
+## Phase 5: each lift once, plain names, and Built to Last
+
+Asked for by the owner 2026-12-27: "go over built to last, clean up compound sub, and replace
+exact lifts that appear twice".
+
+**Each lift once (Revised, Advanced and Expert).** The heavier or anchor set stays; the
+other one becomes a lift for the same muscle at the same station, with the same sets.
+
+| Workout | Was there twice | The second is now |
+|---|---|---|
+| Mike Cross Split 3, Shoulders & Triceps, weeks 2-4 | Cable Lateral Raise + Rope Pushdowns | Cable Upright Row + Reverse Grip Tricep Pushdowns |
+| Mike Cross Split 3, Shoulders & Triceps, week 1 | Seated DB overhead extension, two word orders | Bent Over DB Tricep Kickbacks |
+| Mike Cross Split 3, Chest, week 1 | Barbell Bench, after 5x5 and its back-off | Machine Chest Press |
+| Mike Cross Split 5, Pull, week 1 | Cable Curl (low pulley) | Rope Cable Hammer Curls |
+| High-Volume week 2, Rear Delts & Traps | DB Shrug | Prone Incline DB Shrugs |
+| Project Muscle Confusion Split 1, Quad Focus, weeks 1 and 3 | Quad Extensions | Seated Hamstring Curl |
+| Project Muscle Confusion Split 1, Bis & Tris, weeks 1 and 3 | Machine Preacher Curl, two word orders | DB Hammer Curls |
+| Project Muscle Confusion Split 5, Legs, weeks 2 and 4 | Quad Extensions | Seated Hamstring Curl |
+| Project Muscle Confusion Split 6, Back & Traps, all weeks | Wide Grip Lat Pulldowns | Close Grip Lat Pulldowns |
+
+The two hamstring curls are a judgment: both days already squat, split squat and extend the
+knee, and had only a dumbbell RDL for the hamstrings.
+
+The same movement with another grip, stance, angle or position is a different lift, so both
+stay (wide and close pulldowns, lying and seated leg curls, standing and seated overhead
+extensions). A repeat that says why it is there,
+"(back-off)", "(Drop)", "(Pause)", "(AMRAP)", "(light)" or "(test)", stays.
+Kitchen Sink is unchanged: its rule already lets a lift come back as a cluster or drop set.
+`tools/test-level-rules.js` now fails on any exact repeat. Original keeps its repeats.
+
+**Plain names (both versions).** "[COMPOUND SUB]" is gone from four Project Muscle Confusion
+lifts, and their history follows them. The ** the guide explains stays where a name offers a choice.
+
+**Built to Last, read line by line.** Three things were wrong, now fixed: the landing page's
+tab title said 4 weeks; week 8's days said "heavy" and "light" when they hold one test and no
+light lift; and week 8's test said 5-8 reps while its text says as many good reps as you can,
+so it now says 5+. Every other name, day, set, note and guide line matched.
