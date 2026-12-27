@@ -76,6 +76,9 @@
     split5_legs: { '1|0|b': 'sldl', '2|0|b': 'rdl' }
   };
 
+  // The owner's own picks, by 'week|slot' in the authored week. Weeks 3 and 4 follow.
+  var PICKS = { split1_legs: { '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' } };
+
   // ── Split 6, week 2: same lifts, another style. [slot+side, sets, styles, note] ──
   var T = '4 sec negatives · 4:0:1:0';
   var WEEK2 = {
@@ -132,6 +135,10 @@
         ex.name = to[0];
         ex.note = '⚡ Superset ' + p[2].toUpperCase() + ' · ' + (reps ? reps + ' · ' : '') + to[1];
       });
+      Object.keys(PICKS[id] || {}).forEach(function (at) {
+        var p = at.split('|');
+        if (+p[0] === k) list[+p[1]].name = PICKS[id][at];
+      });
       if (k === 2) (WEEK2[id] || []).forEach(function (r) {
         var ex = list[parseInt(r[0], 10)], s = r[0].slice(1);
         if (s) ex = ex[s];
@@ -187,6 +194,12 @@
   }
   function finish(list, id, week) {
     var seed = shuffled(id, week);
+    // Four sets to failure say less than a pyramid and two drops (the owner's edit).
+    if (id === 'split1_legs' && week === 4) list = list.map(function (x) {
+      return x.name !== 'Quad Extensions' ? x : Object.assign({}, x, { badges: ['tb-pyramid', 'tb-drop'] }, level === 'advanced'
+        ? { sets: '12,10,8 drop 15', note: 'Pyramid up · drop set on final set' }
+        : { sets: '12,10,8 drop AMRAP, AMRAP', note: 'Pyramid up · after the last set, drop the weight twice and go to failure both times' });
+    });
     if (seed) list = deal(list, seed);
     return list.map(function (ex) {
       if (ex.type === 'superset') {
@@ -400,6 +413,6 @@
     // The pull-up warm-up is max reps in Expert.
     pullups: level === 'advanced' ? ['Easy Pull-Ups', 'stop well short of failure · full hang · no kipping'] : ['Pull-Ups (AMRAP)', 'max reps · full hang · no kipping'],
     warmCard: warmCard, chaosCard: chaosCard, anchorLine: anchorLine, deal: deal,
-    HEAVY: HEAVY, ARMS: ARMS, ANCHORS: ANCHORS, SWAPS: SWAPS, LIFT: LIFT
+    HEAVY: HEAVY, ARMS: ARMS, ANCHORS: ANCHORS, SWAPS: SWAPS, PICKS: PICKS, LIFT: LIFT
   };
 })();

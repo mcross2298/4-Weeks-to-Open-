@@ -94,16 +94,19 @@ same('the odd ones the owner picked', [LIFT.split3_back, LIFT.split4_shoulders, 
 // Slots move when an anchor does, so compare each workout's lifts as a list.
 const names = (w, id, k) => wk(w, id, k).reduce((a, ex) => a.concat(sides(ex).map(s => s[1].name)), []);
 const NEW = Object.keys(R.LIFT).map(k => R.LIFT[k][0]);
+const picks = (id, k) => Object.keys(R.PICKS[id] || {}).filter(x => +x[0] === k).map(x => R.PICKS[id][x]);
 let swapped = 0;
 std(revWin).forEach(id => [1, 2].forEach(k => {
   const a = names(oriWin, id, k), b = names(revWin, id, k), nSwap = Object.keys(R.SWAPS[id] || {}).filter(x => +x[0] === k).length;
   swapped += nSwap;
   same('lift count ' + id + ' ' + k, b.length, a.length + (id === 'split4_shoulders' && k === 1 ? 1 : 0));
   const added = b.slice(); a.forEach(n => { const i = added.indexOf(n); if (i >= 0) added.splice(i, 1); });
-  added.forEach(n => check('approved lift ' + id + ' ' + k, n === LIFT[id] || NEW.indexOf(n) >= 0 || (id === 'split2_cst' && n === 'Machine Shoulder Press'), n));
-  check('only the approved swaps ' + id + ' ' + k, added.length <= nSwap + 2, added);
+  added.forEach(n => check('approved lift ' + id + ' ' + k, n === LIFT[id] || NEW.indexOf(n) >= 0 || picks(id, k).indexOf(n) >= 0 || (id === 'split2_cst' && n === 'Machine Shoulder Press'), n));
+  check('only the approved swaps ' + id + ' ' + k, added.length <= nSwap + picks(id, k).length + 2, added);
 }));
 same('28 superset lifts change', swapped, 28);
+same("the owner's picks (flagship-titles-roadmap.md, phase 4)", R.PICKS, { split1_legs: { '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' } });
+same('two drops to failure, week 4 only', [1, 2, 3, 4].map(k => wk(revWin, 'split1_legs', k).filter(ex => ex.sets === '12,10,8 drop AMRAP, AMRAP').map(ex => ex.name).join()), ['', '', '', 'Quad Extensions']);
 [1, 2].forEach(k => check('a shoulder press on the shoulder day ' + k, names(revWin, 'split2_cst', k).indexOf('Machine Shoulder Press') === 3 && names(revWin, 'split2_cst', k).indexOf('Incline Machine Press') < 0));
 Object.keys(R.SWAPS).forEach(id => Object.keys(R.SWAPS[id]).forEach(at => {
   const [k, i, s] = at.split('|'), before = ori[[id, k, i, s].join('|')], i2 = wk(revWin, id, +k).findIndex(ex => ex.type === 'superset' && ex[s].name === R.LIFT[R.SWAPS[id][at]][0]);
@@ -231,7 +234,7 @@ std(advWin).forEach(id => [1, 2, 3, 4].forEach(k => {
   const old = wk(revWin, id, k).reduce((a, ex) => a.concat(sides(ex).map(s => s[1])), []);
   const d = x.filter(y => / drop /.test(y.sets)).length, m = x.filter(y => /AMRAP|failure/.test(y.sets));
   check('at most one drop ' + id + k, d === Math.min(1, old.filter(y => / drop /.test(y.sets)).length), d);
-  check('at most one max set ' + id + k, m.length === Math.min(1, old.filter(y => /AMRAP|failure/.test(y.sets)).length) && m.every(y => /, (AMRAP|failure)( drop \d+)?$/.test(y.sets)), m.map(y => y.sets));
+  check('at most one max set ' + id + k, m.length === Math.min(1, old.filter(y => /AMRAP|failure/.test(y.sets.replace(/ drop .*/, ''))).length) && m.every(y => /, (AMRAP|failure)( drop \d+)?$/.test(y.sets)), m.map(y => y.sets));
   x.filter(y => / drop /.test(y.name)).forEach(y => check('a lift named for its drop keeps it ' + id + k, / drop /.test(y.sets)));
   if (d + m.length === 2) two++;
 }));

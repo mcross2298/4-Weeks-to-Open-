@@ -114,9 +114,26 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
 
 WEEKS.forEach(w => check('Revised legs week ' + w + ' has no barbell good mornings', !rows('legs', w, true).some(n => /good morning/i.test(n))));
 // Offered a change and kept by the owner.
-has('legs', 2, 'Outer Thigh (Abductor) 4×15–20');
 has('back_shoulders', 2, 'Barbell Upright Row 4×12–15');
 has('back_shoulders', 2, 'Smith Machine Bent-Over Row AMRAP (50–100 reps)');
+
+// ---- the owner's own edits, each in one workout (flagship-titles-roadmap.md, phase 4) ----
+[['legs', 1, 'Bodyweight Sissy Squats 4×AMRAP'], ['legs', 2, 'DB Walking Lunges 4×10–12'], ['legs', 2, 'Outer Thigh (Abductor) 4×12–15'],
+  ['legs', 3, 'DB Step Back Lunges 4×10–12'], ['legs', 5, 'Barbell Step Back Lunges 4×8'], ['legs', 5, 'DB Goblet Squat (heels elevated, feet together) 4×12–15'],
+  ['legs', 5, 'Single Leg Quad Extensions 4×10–12'], ['legs', 5, 'Quad Extensions (2 sec pause) 8,12,15,20'], ['legs', 6, 'Cossack Squat 4×8–10'],
+  ['chest', 1, 'Incline Smith Machine Bench 5×5'], ['chest', 1, 'Barbell Floor Press 12,10,8,6'], ['chest', 1, 'Fly to Press 8,12,15,20'],
+  ['chest', 2, 'Push-ups 4×AMRAP'], ['chest', 4, 'Barbell Floor Press 12,10,8,6'], ['chest', 6, 'Incline Pronated DB Flies 4×12–15'],
+  ['back_shoulders', 1, 'Single-Arm DB Row 8,8,6,6'], ['back_shoulders', 1, 'DB Lateral Raise 4×15–20'], ['back_shoulders', 2, 'Bent-Over Barbell Row 4×6'],
+  ['back_shoulders', 4, 'Smith Machine Upright Row 4×8–10'], ['back_shoulders', 6, 'Bent Over Rear Delt Flies 4×15–20'],
+  ['arms_forearms', 1, 'DB Double-Arm Tricep Extension 4×12–15'], ['arms_forearms', 1, 'Zottman Curls 4×12–15'], ['arms_forearms', 1, 'Behind-the-Back Barbell Wrist Curls 3×12–15'],
+  ['arms_forearms', 2, 'Spider Curl 4×12–15'], ['arms_forearms', 3, 'DB Floor Skullcrushers 4×12–15'], ['arms_forearms', 4, 'Rope Cable Hammer Curls 4×15–20'],
+  ['arms_forearms', 6, 'Single-Arm Cable Tricep Kickbacks 4×15–20']].forEach(a => has(...a));
+// To failure at Expert only, and a card never promises a number Advanced does not do.
+[['legs', 1, 'Bodyweight Sissy Squats 3×15–20'], ['chest', 2, 'Push-ups 3×12–15']].forEach(([id, w, want]) => {
+  const l = lifts(ssTrained(id, w, 'advanced')).find(x => x.name + ' ' + x.sets === want);
+  check('Advanced ' + id + ' week ' + w + ' has ' + want, l && !/failure/.test(l.note), l);
+});
+check('the lunge finisher names no number', !/\d/.test(lifts(ssDay('legs', 4, true)).find(l => l.name === 'Walking Lunges').note));
 
 // ---- the levels (levels-roadmap.md) ----------------------------------------
 const logger = require('../mc-setlog.js');

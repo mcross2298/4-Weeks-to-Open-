@@ -196,7 +196,8 @@
               }
             },
             "weeks": {
-              "4": 32,
+              "2": 34,
+              "4": 30,
               "6": 17
             }
           },
@@ -213,13 +214,46 @@
             "sets": 35,
             "min": 90,
             "muscles": [
+              "back",
               "biceps",
               "forearms",
               "triceps"
             ],
             "byWeek": {
+              "2": {
+                "ex": 9,
+                "muscles": [
+                  "biceps",
+                  "forearms",
+                  "triceps"
+                ]
+              },
               "3": {
                 "ex": 8,
+                "muscles": [
+                  "biceps",
+                  "forearms",
+                  "triceps"
+                ]
+              },
+              "4": {
+                "ex": 9,
+                "muscles": [
+                  "biceps",
+                  "forearms",
+                  "triceps"
+                ]
+              },
+              "5": {
+                "ex": 9,
+                "muscles": [
+                  "biceps",
+                  "forearms",
+                  "triceps"
+                ]
+              },
+              "6": {
+                "ex": 9,
                 "muscles": [
                   "biceps",
                   "forearms",
@@ -495,7 +529,8 @@
                   }
                 },
                 "weeks": {
-                  "4": 25,
+                  "2": 26,
+                  "4": 23,
                   "6": 15
                 }
               },
@@ -512,13 +547,46 @@
                 "sets": 26,
                 "min": 65,
                 "muscles": [
+                  "back",
                   "biceps",
                   "forearms",
                   "triceps"
                 ],
                 "byWeek": {
+                  "2": {
+                    "ex": 9,
+                    "muscles": [
+                      "biceps",
+                      "forearms",
+                      "triceps"
+                    ]
+                  },
                   "3": {
                     "ex": 8,
+                    "muscles": [
+                      "biceps",
+                      "forearms",
+                      "triceps"
+                    ]
+                  },
+                  "4": {
+                    "ex": 9,
+                    "muscles": [
+                      "biceps",
+                      "forearms",
+                      "triceps"
+                    ]
+                  },
+                  "5": {
+                    "ex": 9,
+                    "muscles": [
+                      "biceps",
+                      "forearms",
+                      "triceps"
+                    ]
+                  },
+                  "6": {
+                    "ex": 9,
                     "muscles": [
                       "biceps",
                       "forearms",

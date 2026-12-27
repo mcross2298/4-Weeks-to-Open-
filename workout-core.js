@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 302
-     mc-strain.js @ line 1453
-     mc-finish.js @ line 1768
-     mc-supabase.js @ line 2908
-     mc-sync.js @ line 4028
-     mc-biometric.js @ line 5451
-     program-overrides.js @ line 5555
-     mc-hints.js @ line 6601
-     mc-card-actions.js @ line 6729
-     program-manager.js @ line 7982
-     mc-live-tracker.js @ line 9888
+     mc-strain.js @ line 1476
+     mc-finish.js @ line 1791
+     mc-supabase.js @ line 2931
+     mc-sync.js @ line 4051
+     mc-biometric.js @ line 5474
+     program-overrides.js @ line 5578
+     mc-hints.js @ line 6624
+     mc-card-actions.js @ line 6752
+     program-manager.js @ line 8005
+     mc-live-tracker.js @ line 9911
 */
 
 /* ---- mc-replace.js ---- */
@@ -384,11 +384,34 @@ try {
   // The programs write "Leg Press Calf Raise" on one day and "Leg Press Calf
   // Raises" on another. Nothing stored is renamed: every reader that asks "is
   // this the same lift" compares liftKey(), for a name or a history key.
-  var _lk = Object.create(null);
+  // RENAMED: the same lift under a shorter or clearer name (flagship titles,
+  // phase 4), so what was logged under the old one is still its history.
+  var RENAMED = {
+    'Floor Press': 'Barbell Floor Press',
+    'Behind-the-Back Barbell Curls': 'Behind-the-Back Barbell Wrist Curls',
+    'Seated Leg Extension': 'Quad Extensions',
+    'DB Concentration Curl (seated on bench)': 'DB Concentration Curls',
+    'DB Pullover (supine on flat bench)': 'DB Pullover',
+    'Prone Incline DB Rear Delt Fly (face down on incline bench)': 'Prone Incline Rear Delt Flies',
+    'Prone Incline DB Trap Shrug (face down on incline bench)': 'Prone Incline DB Shrugs'
+  };
+  var _lk = Object.create(null), _was = null;
+  function spelled(n) {
+    return n.trim().toLowerCase().replace(/\s+/g, ' ')
+      .replace(/([a-z](?:ch|sh|ss|x))es\b/g, '$1').replace(/([a-z][a-hj-rtv-z])s\b/g, '$1');
+  }
   function liftKey(name) {
     var n = String(name == null ? '' : name);
-    return _lk[n] || (_lk[n] = n.trim().toLowerCase().replace(/\s+/g, ' ')
-      .replace(/([a-z](?:ch|sh|ss|x))es\b/g, '$1').replace(/([a-z][a-hj-rtv-z])s\b/g, '$1'));
+    if (_lk[n]) return _lk[n];
+    if (!_was) {
+      _was = Object.create(null);
+      Object.keys(RENAMED).forEach(function (o) {
+        _was[spelled(o)] = spelled(RENAMED[o]);
+        _was[spelled('x-' + o.replace(/ /g, '-'))] = spelled('x-' + RENAMED[o].replace(/ /g, '-'));
+      });
+    }
+    var k = spelled(n);
+    return (_lk[n] = _was[k] || k);
   }
   // Every session of a lift on its page, newest first, under either spelling.
   // The other spelling is another card, so its sets from today are not this

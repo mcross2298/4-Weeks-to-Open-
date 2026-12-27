@@ -210,6 +210,16 @@
     });
   }
 
+  // The owner's own names (flagship-titles-roadmap.md). Four are the same lift said
+  // shorter, and mc-log-read.js keeps their history. The high row is another lift.
+  var NAMES = {
+    'DB Concentration Curl (seated on bench)': 'DB Concentration Curls',
+    'DB Pullover (supine on flat bench)': 'DB Pullover',
+    'Prone Incline DB Rear Delt Fly (face down on incline bench)': 'Prone Incline Rear Delt Flies',
+    'Prone Incline DB Trap Shrug (face down on incline bench)': 'Prone Incline DB Shrugs',
+    'Prone Incline DB Row (face down on incline bench)': 'Incline Supported High DB Row'
+  };
+
   function apply(data) {
     if (!on || !data || data.revised) return !!(data && data.revised);
     data.revised = true;
@@ -227,6 +237,10 @@
       p.days.forEach(function (d) {
         (d.exercises || []).forEach(function (e, pos) {
           if (pos === 7) e.w.forEach(function (x) { x.note += CLUSTER; });
+          if (NAMES[e.name]) e.name = NAMES[e.name];
+          if (/High DB Row/.test(e.name)) e.w.forEach(function (x) {
+            x.note = x.note.replace(' · elbows drive back', '') + ' · elbows out wide, pull to the upper chest';
+          });
           // Eight sets of rows against forty of chest (cross-program-roadmap.md, XP-08).
           if (e.name === 'DB Upright Row') {
             e.name = 'Single-Arm DB Row (one hand on bench)';
