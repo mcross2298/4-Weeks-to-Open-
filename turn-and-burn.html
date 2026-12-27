@@ -273,6 +273,7 @@ body{background:#0a0a09;min-height:100vh;padding-bottom:240px;color:#ede7d9;}
     <!-- ── OPTIONAL BURNOUT ──────────────────────────── -->
     <div class="sec-head"><span class="sh-num" id="burnoutNum">3</span> Optional Burnout</div>
     <div id="burnoutMount"></div>
+    <button type="button" class="burn-complete" id="tbFinish" style="min-height:52px;margin-top:16px" onclick="finishSession()">✓ Finish Workout</button>
 
   </div>
 </div>
@@ -893,6 +894,20 @@ function updateProgress(){
   if(fill) fill.style.width=Math.min(100,pct)+'%';
 }
 
+// This page has no last step to finish on (the burnout is optional), so the
+// athlete says when it is over. mc-cond.js saves it.
+var SAVED=false;
+function finishSession(){
+  if(SAVED) return;
+  if(!window.MC_SESSION_LIVE()){ MC_SHEET.alert('Nothing to save yet. Start the rope or the burpees first.'); return; }
+  for(var k in ROPE.timers) ROPE.timers[k].pause();
+  if(BURPEE.timer) BURPEE.timer.pause();
+  SAVED=true;
+  var b=document.getElementById('tbFinish'); b.textContent='✓ Saved'; b.disabled=true;
+  document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:'turn-and-burn',
+    variant:BURPEE.movement==='Burpees'?'':BURPEE.movement, reps:BURPEE.total(), complete:BURPEE.phase==='done',
+    extra:{ropeMin:Math.round(ROPE.totalMinutes()*10)/10, lunges:(BURN.summaryValue()||{}).v||0}}}));
+}
 function toggleDrawer(){ document.getElementById('sumDrawer').classList.toggle('open'); }
 
 // R5 / D-16: the in-app confirm (mc-sheet.js), not the OS dialog.
@@ -901,6 +916,7 @@ function resetSession(){
   (window.MC_SHEET?MC_SHEET.confirm(q,{ok:'Reset',danger:true}):Promise.resolve(window.confirm(q))).then(function(ok){ if(ok) resetSessionNow(); });
 }
 function resetSessionNow(){
+  SAVED=false; var tb=document.getElementById('tbFinish'); tb.textContent='✓ Finish Workout'; tb.disabled=false;
   // rope
   ROPE.split=null; ROPE.log={}; ROPE.timers={};
   document.getElementById('ropeOptA').classList.remove('sel');

@@ -142,6 +142,7 @@ node tools/check-set-rows.js http://localhost:8080            # every logger pag
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
 node tools/test-mc-cond-update-hold.js        # an app update never reloads a running conditioning workout, on all 11 pages; an idle page still updates, and the update banner asks before a reload that would cost the workout (#554); starts its own server
+node tools/test-mc-conditioning.js http://localhost:8080     # all ten conditioning workouts save once when finished; bests per workout and level; what is suggested after legs (conditioning-revision-roadmap.md)
 node GO_LIVE/flagship-audit/scenarios/fa-engines.js                       # progression/max math + deletion-record merge (R1/R4)
 node GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js          # the REAL service worker, served as the production origin: offline screens, deploys (R3); starts its own HTTPS server
 # needs a direct Postgres URL; SKIPS without one rather than failing
@@ -577,6 +578,7 @@ copied below word for word, not summarized.
 | High-Volume revision | [`high-volume-revision-roadmap.md`](high-volume-revision-roadmap.md) |
 | Modality Matrix revision | [`modality-matrix-revision-roadmap.md`](modality-matrix-revision-roadmap.md) |
 | Project Muscle Confusion revision | [`project-muscle-confusion-revision-roadmap.md`](project-muscle-confusion-revision-roadmap.md) |
+| Conditioning revision | [`conditioning-revision-roadmap.md`](conditioning-revision-roadmap.md) |
 | Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
@@ -648,6 +650,14 @@ build URLs as `base + '/' + page`, because the live site lives under
 agent falls back to local `main` until the owner allows that host.
 
 ### Rules to know before touching a subsystem (verbatim from the history)
+
+**A conditioning workout saves through one event (conditioning-revision-roadmap.md)**
+
+- A workout page announces `mc:cond-session-done`; `mc-cond.js` is the only
+  writer. Never append a conditioning entry from a page.
+- `conditioning-data.js` says what each workout is (`kind`), whether it is
+  lunge-heavy (`legs`) and what a best means (`best`). Only a routine with no
+  page of its own carries a `protocol`.
 
 **An open workout's day is `MC_LOG.sessionDay()`, not the clock (#571)**
 

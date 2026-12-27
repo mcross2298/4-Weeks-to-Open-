@@ -19,7 +19,9 @@
     try {
       (CONDITIONING.subcategories || []).forEach(function (sub) {
         if (sub.type !== 'routines') return;
-        (sub.routines || []).forEach(function (r) { out.push({ id: r.id, name: r.name, href: r.href }); });
+        // Challenges and camps are the athlete's to pick, never suggested
+        // (conditioning-revision-roadmap.md, C5).
+        (sub.routines || []).forEach(function (r) { if (r.kind === 'conditioning') out.push(r); });
       });
     } catch (e) {}
     return out;
@@ -46,6 +48,19 @@
       if (d < bestDate) { best = r; bestDate = d; }
     });
     return { routine: best, date: bestDate || null };
+  }
+
+  // Is the training day before this link's own day a leg day? Read from the
+  // day cards the page already shows. null = cannot tell.
+  var LEGS = /\blegs?\b|quad|hamstring|glute|lower body/i;
+  function afterLegs(link) {
+    var card = link.closest('.day-card');
+    if (!card) return null;
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.day-card'));
+    var prev = cards[cards.indexOf(card) - 1];
+    if (!prev) return null;
+    var head = prev.querySelector('.day-header,.day-hdr,.day-name,.day-title') || prev;
+    return LEGS.test(String(head.textContent || '').slice(0, 120));
   }
 
   function injectCss() {
@@ -98,9 +113,6 @@
     if (typeof CONDITIONING === 'undefined' || !window.MCCond) return;
     var routines = flatRoutines();
     if (!routines.length) return;
-    var pick = suggest(routines);
-    if (!pick) return;
-
     // In-page "Browse Conditioning Corner" links are the intended surface —
     // three different shapes exist across program pages (see file header),
     // so this can't positively match one day-card class. What it CAN safely
@@ -118,6 +130,9 @@
     Array.prototype.forEach.call(links, function (a) {
       if (a.dataset.mcCondChip) return;
       a.dataset.mcCondChip = '1';
+      // Lunge-heavy workouts wait unless the day before is known not to be legs.
+      var pick = suggest(afterLegs(a) === false ? routines : routines.filter(function (r) { return !r.legs; }));
+      if (!pick) return;
       var chip = document.createElement('a');
       chip.href = pick.routine.href;
       chip.className = 'mc-cond-suggest-chip';

@@ -2,17 +2,24 @@
    mc-cond.js — conditioning results, personal bests, page decoration (4.3)
    --------------------------------------------------------------------------
    Store: localStorage 'mc_cond_log_v1' — append-only
-     [{id:'<routineId>|<iso>', routineId, date, timeSec}]
-   (synced across devices via mc-sync.js 'arrayById').
+     [{id:'<routineId>|<iso>', routineId, date, timeSec,
+       variant?, reps?, complete?, drills?}]
+   (synced across devices via mc-sync.js 'arrayByIdTs').
+
+   A workout page saves by announcing 'mc:cond-session-done'
+   (conditioning-revision-roadmap.md, C1/C2):
+     { routineId, variant?, reps?, timeSec?, complete?, drills?, extra? }
+   The listener below is the only writer. timeSec may be left out: the clock
+   here runs from the moment the session went live (MC_SESSION_LIVE).
 
    Three jobs:
-     • window.MCCond — log(routineId, timeSec[, {name}]) / best(routineId) / all(id)
+     • window.MCCond — log(routineId, timeSec[, opts]) / best(routineId[, variant]) / all(id)
      • decorate(): appends a "PB 41:32" pill to any <a> whose href points at
        a conditioning routine (dashboard cards, cat-faint cards) — re-runs on
        DOM changes since the dashboard renders its cards late
-     • on a challenge page itself (filename matches a routine href): injects
-       an action bar with "▶ Guided timer" (when a protocol exists) and
-       "🏁 Log result" (manual mm:ss entry), plus the current PB
+     • on a workout page itself (filename matches a routine href): injects an
+       action bar with "🏁 Log result" (manual mm:ss entry, for a workout done
+       away from the page) and the current best
    Requires conditioning-data.js when decoration / the action bar should run;
    the MCCond API itself works standalone.
    ========================================================================== */
@@ -64,19 +71,43 @@
   function all(routineId) {
     return read().filter(function (e) { return e.routineId === routineId; });
   }
-  function best(routineId) {
+  // What a best result is depends on the workout (conditioning-data.js `best`):
+  // 'time' = fastest, 'reps' = most, per level; '' = no best, because a
+  // fixed-length workout's "fastest" only means something was skipped.
+  function ruleOf(routineId, variant) {
+    var r = routines().filter(function (x) { return x.id === routineId; })[0];
+    if (!r) return 'time';
+    var b = r.best;
+    if (b && typeof b === 'object') b = b[variant || ''];
+    return b || '';
+  }
+  function bestIn(entries, rule) {
     var b = null;
-    all(routineId).forEach(function (e) {
-      if (e.timeSec > 0 && (!b || e.timeSec < b.timeSec)) b = e;
+    entries.forEach(function (e) {
+      if (rule === 'time' && e.complete !== false && e.timeSec > 0 && (!b || e.timeSec < b.timeSec)) b = e;
+      if (rule === 'reps' && e.reps > 0 && (!b || e.reps > b.reps)) b = e;
     });
     return b;
   }
+  function best(routineId, variant) {
+    return bestIn(all(routineId).filter(function (e) { return (e.variant || '') === (variant || ''); }), ruleOf(routineId, variant));
+  }
+  function bestLabel(e, rule, unit) {
+    return (rule === 'reps' ? e.reps + ' ' + (unit || 'reps') : fmt(e.timeSec)) + (e.variant ? ' · ' + e.variant : '');
+  }
   // `opts.name` names a session that has no Conditioning Corner routine of its
   // own (a program's cardio day); a registered routine's name still wins.
+  // `opts.done`: finished on its page, so it is kept even with no clock time.
   function log(routineId, timeSec, opts) {
-    if (!routineId || !(timeSec > 0)) return null;
+    opts = opts || {};
+    timeSec = Math.max(0, Math.round(Number(timeSec) || 0));
+    if (!routineId || !(timeSec > 0 || opts.done)) return null;
     var iso = new Date().toISOString();
-    var entry = { id: routineId + '|' + iso, routineId: routineId, date: iso, timeSec: Math.round(timeSec) };
+    var entry = { id: routineId + '|' + iso, routineId: routineId, date: iso, timeSec: timeSec };
+    if (opts.variant) entry.variant = String(opts.variant);
+    if (opts.reps > 0) entry.reps = Math.round(opts.reps);
+    if (opts.complete === false) entry.complete = false;
+    if (opts.drills) entry.drills = opts.drills;
     var a = read();
     a.unshift(entry);
     write(a.slice(0, 500));
@@ -89,17 +120,19 @@
       var wlEntry = {
         id: routineId + '|' + iso,
         pageId: routineId,
-        workoutName: (r && r.name) ? r.name : ((opts && opts.name) ? String(opts.name) : routineId),
+        workoutName: ((r && r.name) ? r.name : (opts.name ? String(opts.name) : routineId)) + (entry.variant ? ' — ' + entry.variant : ''),
         date: iso,
         time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
-        duration: fmt(Math.round(timeSec)),
+        duration: fmt(timeSec),
         sets: [],
         prs: 0,
         setsChecked: 0,
         type: 'conditioning',
-        timeSec: Math.round(timeSec),
+        timeSec: timeSec,
         programId: srcProg
       };
+      if (entry.reps) wlEntry.reps = entry.reps;
+      Object.keys(opts.extra || {}).forEach(function (k) { if (k === 'setsChecked' || !(k in wlEntry)) wlEntry[k] = opts.extra[k]; });
       // R1 / D-38: the one append (shape guard, cap, id, storage-full warning).
       MC_LOG.appendWorkout(wlEntry);
       try { sessionStorage.removeItem('mc_cond_src_prog'); } catch (e) {}
@@ -112,19 +145,36 @@
 
   window.MCCond = { log: log, best: best, all: all, fmt: fmt };
 
-  // A routine page with its own session engine (boxing-camp.js) announces a
-  // finished session with its total time. Nothing listened before, so a
-  // completed camp session reached no history, no PB and no program day
-  // unless the athlete also typed the time into "Log result" (council audit
-  // fix 1: a finished routine is what completes a conditioning day).
+  // The clock for a page that keeps none of its own: it starts when the
+  // session goes live and clears when the page is reset.
+  var liveSince = 0;
+  function watchLive() {
+    if (typeof window.MC_SESSION_LIVE !== 'function') return;
+    var live = false;
+    try { live = !!window.MC_SESSION_LIVE(); } catch (e) {}
+    if (!live) liveSince = 0; else if (!liveSince) liveSince = Date.now();
+  }
+  document.addEventListener('click', function () { setTimeout(watchLive, 0); }, true);
+
   document.addEventListener('mc:cond-session-done', function (ev) {
     var d = (ev && ev.detail) || {};
-    var secs = Math.round(Number(d.timeSec) || 0);
-    if (!d.routineId || !(secs > 0)) return;
-    if (!log(d.routineId, secs)) return;
-    // No personal-best claim here: a fixed-structure session's "best" is its
-    // shortest time, which would reward skipping rounds.
-    try { toast('🏁 Session logged — ' + fmt(secs) + '. No need to tap Log result.'); } catch (e) {}
+    if (!d.routineId) return;
+    var secs = Number(d.timeSec) || (liveSince ? (Date.now() - liveSince) / 1000 : 0);
+    secs = Math.min(5 * 3600, Math.round(secs));
+    var rule = ruleOf(d.routineId, d.variant), prev = best(d.routineId, d.variant);
+    var e = log(d.routineId, secs, { done: true, variant: d.variant, reps: d.reps,
+      complete: d.complete, drills: d.drills, extra: d.extra });
+    if (!e) return;
+    liveSince = 0;
+    var r = routines().filter(function (x) { return x.id === d.routineId; })[0] || {};
+    var now = best(d.routineId, d.variant);
+    var msg = '🏁 Saved to History' + (secs ? ' — ' + fmt(secs) : '') + '.';
+    if (now && now.id === e.id) {
+      msg = prev ? '🏆 New best: ' + bestLabel(e, rule, r.unit) + '. Before: ' + bestLabel(prev, rule, r.unit).split(' · ')[0] + '.'
+        : '🏁 Saved. Your first result: ' + bestLabel(e, rule, r.unit) + '.';
+    }
+    try { toast(msg); } catch (x) {}
+    paintBar(r, true);
   });
 
   // ---- routines lookup ------------------------------------------------------
@@ -154,20 +204,32 @@
     if (n <= 60) return 'Last done ' + n + ' days ago';
     return 'Last done ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
+  // A card has room for one best: the level trained most recently that has one.
+  function shownBest(r, list) {
+    var seen = {}, out = null;
+    list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).some(function (e) {
+      var v = e.variant || '';
+      if (seen[v]) return false;
+      seen[v] = 1;
+      var rule = ruleOf(r.id, v);
+      var b = bestIn(list.filter(function (x) { return (x.variant || '') === v; }), rule);
+      if (b) out = { e: b, label: bestLabel(b, rule, r.unit) };
+      return !!out;
+    });
+    return out;
+  }
   // ONE read of the log per pass, folded into best + last per routine.
   // decorate() re-runs on every DOM change, and a read per routine per pass
   // put mm-p1.html over the perf gate's storageReads budget (43 vs 26).
   function decorate() {
     var byId = {};
     read().forEach(function (e) {
-      if (!e || !e.routineId) return;
-      var o = byId[e.routineId] || (byId[e.routineId] = { b: null, last: null });
-      if (e.timeSec > 0 && (!o.b || e.timeSec < o.b.timeSec)) o.b = e;
-      if (e.date && (!o.last || e.date > o.last)) o.last = e.date;
+      if (e && e.routineId) (byId[e.routineId] || (byId[e.routineId] = [])).push(e);
     });
     routines().forEach(function (r) {
-      var o = byId[r.id]; if (!o) return;
-      var b = o.b, last = o.last;
+      var list = byId[r.id]; if (!list) return;
+      var b = shownBest(r, list), last = null;
+      list.forEach(function (e) { if (e.date && (!last || e.date > last)) last = e.date; });
       if (!b && !last) return;
       document.querySelectorAll('a[href="' + r.href + '"]').forEach(function (a) {
         // A card with a chip row gets its pills there, so they read as facts.
@@ -175,7 +237,7 @@
         if (b && !a.querySelector('.mcc-pb')) {
           var pill = document.createElement('span');
           pill.className = 'mcc-pb';
-          pill.textContent = '🏆 PB ' + fmt(b.timeSec);
+          pill.textContent = '🏆 Best ' + b.label;
           host.appendChild(pill);
         }
         if (last && !a.querySelector('.mcc-last')) {
@@ -189,18 +251,26 @@
   }
 
   // ---- action bar on the challenge page itself --------------------------------
+  var bar = null;
+  function paintBar(r, saved) {
+    if (!bar || !r || !r.id) return;
+    var b = shownBest(r, all(r.id)), list = all(r.id);
+    bar.querySelector('.mcc-best').textContent = b ? '🏆 Best ' + b.label
+      : (list.length ? agoLabel(list[0].date) : 'No result yet');
+    // Already saved on this visit: a second tap would log it twice.
+    var btn = bar.querySelector('.mcc-log');
+    btn.disabled = !!saved;
+    btn.textContent = saved ? '✓ Saved' : '🏁 Log result';
+  }
   function injectBar() {
     var page = (location.pathname.split('/').pop() || '');
     var r = byHref(page);
     if (!r) return;
 
-    var bar = document.createElement('div');
+    bar = document.createElement('div');
     bar.className = 'mcc-bar';
-    var b = best(r.id);
-    bar.innerHTML =
-      (r.protocol ? '<a class="mcc-btn mcc-go" href="conditioning-timer.html?id=' + r.id + '">▶ Guided timer</a>' : '') +
-      '<button class="mcc-btn mcc-log" type="button">🏁 Log result</button>' +
-      '<span class="mcc-best">' + (b ? '🏆 PB ' + fmt(b.timeSec) : 'No result yet') + '</span>';
+    bar.innerHTML = '<button class="mcc-btn mcc-log" type="button"></button><span class="mcc-best"></span>';
+    paintBar(r, false);
     document.body.appendChild(bar);
     document.body.classList.add('mcc-has-bar');
 
@@ -252,15 +322,12 @@
         placeholder: 'mm:ss, e.g. 41:32',
         validate: function (v) { return (parseTime(v) > 0) ? null : 'Use mm:ss — e.g. 41:32'; }
       }).then(function (v) {
-        var secs = parseTime(v);
-        var prev = best(r.id);
+        var secs = parseTime(v), rule = ruleOf(r.id, ''), prev = best(r.id);
         log(r.id, secs);
-        toast(prev && secs < prev.timeSec
-          ? '🏆 NEW PERSONAL BEST — previous: ' + fmt(prev.timeSec)
-          : '🏁 Logged ' + fmt(secs) + (prev ? ' · PB stays ' + fmt(prev.timeSec) : ' — first one in the books.'));
-        var el = bar.querySelector('.mcc-best');
-        var nb = best(r.id);
-        if (el && nb) el.textContent = '🏆 PB ' + fmt(nb.timeSec);
+        toast(rule !== 'time' ? '🏁 Logged ' + fmt(secs) + '.'
+          : prev && secs < prev.timeSec ? '🏆 New best: ' + fmt(secs) + '. Before: ' + fmt(prev.timeSec) + '.'
+          : '🏁 Logged ' + fmt(secs) + (prev ? '. Best stays ' + fmt(prev.timeSec) + '.' : '. That is the time to beat.'));
+        paintBar(r, true);
       }, function () {});
     });
   }
@@ -284,9 +351,9 @@
       '.mcc-bar.mcc-raised{bottom:74px;border-radius:14px 14px 0 0;}' +
       '.mcc-btn{flex-shrink:0;min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:900;' +
         'text-decoration:none;border:none;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;}' +
-      '.mcc-go{background:#E24B4A;color:#fff;box-shadow:0 2px 14px rgba(226,75,74,0.4);}' +
       '.mcc-log{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#ede7d9;}' +
-      '.mcc-best{margin-left:auto;font-size:12px;font-weight:800;color:#fbbf24;white-space:nowrap;}' +
+      '.mcc-best{margin-left:auto;font-size:12px;font-weight:800;color:#fbbf24;text-align:right;}' +
+      '.mcc-log:disabled{opacity:0.7;cursor:default;}' +
       // result toast (replaces a blocking alert() for the post-log PB message)
       '.mcc-toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1360;' +
         'transform:translate(-50%,16px);max-width:calc(100vw - 32px);text-align:center;' +

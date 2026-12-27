@@ -112,11 +112,23 @@
     } catch (e) {}
     return 1;
   }
+  // The week inside the phase (1-4), for its focus. The athlete picks it, as
+  // they pick the phase; a new phase starts at its week 1.
+  var week = 1;
   function rememberPhase(id) {
-    try { localStorage.setItem(STORE, JSON.stringify({ phase: id })); } catch (e) {}
+    try { localStorage.setItem(STORE, JSON.stringify({ phase: id, week: week })); } catch (e) {}
   }
+  function initialWeek() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (s && s.phase === phase.id && s.week >= 1 && s.week <= 4) return s.week | 0;
+    } catch (e) {}
+    return 1;
+  }
+  function focus() { return CAMP.FOCUS[week - 1] || null; }
 
   var phase = CAMP.phaseById(initialPhase());
+  week = initialWeek();
   var board = { round: 1, mode: 'all' };   // combo board view state
 
   /* ── chips ──────────────────────────────────────────────────────────── */
@@ -154,7 +166,13 @@
         + '<span class="bc-phase-wk">Weeks ' + p.weeks[0] + '–' + p.weeks[1] + '</span>'
         + '<span class="bc-phase-lbl">' + esc(p.label) + '</span></button>';
     }).join('');
-    $('bcSchedule').textContent = 'Phase ' + phase.id + ' · Weeks ' + phase.weeks[0] + '–' + phase.weeks[1] + ' · ' + phase.label;
+    var f = focus();
+    $('bcSchedule').textContent = 'Phase ' + phase.id + ' · ' + phase.label + ' · '
+      + (f ? 'Week ' + (phase.weeks[0] + week - 1) : 'Weeks ' + phase.weeks[0] + '–' + phase.weeks[1] + ' · Original');
+    $('bcWeek').innerHTML = !f ? '' : '<div class="bc-weeks" role="group" aria-label="Camp week">' + CAMP.FOCUS.map(function (x, i) {
+      var on = i + 1 === week;
+      return '<button type="button" class="bc-wk' + (on ? ' is-on' : '') + '" aria-pressed="' + on + '" data-week="' + (i + 1) + '">Week ' + (phase.weeks[0] + i) + '</button>';
+    }).join('') + '</div><p class="bc-focus"><b>' + esc(f.name) + '.</b> ' + esc(f.line) + '</p>';
   }
 
   function renderStrip() {
@@ -208,7 +226,7 @@
     S.steps = [];
     phase.drills.forEach(function (d) {
       S.steps.push({ key: d.key, type: 'interval', name: d.name, sub: d.sub, icon: d.icon,
-        rounds: d.rounds, work: CAMP.WORK, rest: CAMP.REST, combos: !!d.combos,
+        rounds: d.rounds, reps: !!d.reps, work: CAMP.WORK, rest: CAMP.REST, combos: !!d.combos,
         group: 'Round Drills', iround: 0, iphase: 'idle', itimer: null, ielapsed: 0, done: false });
     });
     phase.finishers.forEach(function (f) {
@@ -233,6 +251,16 @@
     S.steps.forEach(function (s) { if (s.itimer) s.itimer.pause(); if (s.up) s.up.stop(); });
   }
 
+  // The most reps this athlete has logged for a drill in any camp session: the
+  // number Test week asks them to beat.
+  function bestOf(key) {
+    var top = 0;
+    try {
+      MCCond.all('boxing-camp').forEach(function (e) { var n = e.drills && Number(e.drills[key]); if (n > top) top = n; });
+    } catch (e) {}
+    return top ? '<span class="bc-best">Best ' + top + '</span>' : '';
+  }
+
   function stepHTML(st) {
     var inner, target;
     if (st.type === 'interval') {
@@ -247,7 +275,11 @@
         + '<div class="rn-ctrls"><button type="button" class="rn-ctrl go bc-btn" id="rngo-' + st.key + '" data-act="go" data-key="' + st.key + '">▶ Start</button>'
         + '<button type="button" class="rn-ctrl skip bc-btn" data-act="skip" data-key="' + st.key + '">⤳ Skip</button></div>'
         + (st.rounds > 1 ? '<div class="rn-chips" id="rnchips-' + st.key + '"></div>' : '')
-        + '</div>';
+        + '</div>'
+        // Outside .rn-wrap, so the count can still be typed in once the round is over.
+        + (st.reps ? '<div class="log-row"><label for="log-' + st.key + '">Reps</label>'
+          + '<input class="log-input" id="log-' + st.key + '" type="number" inputmode="numeric" step="1" min="0" placeholder="reps">'
+          + bestOf(st.key) + '</div>' : '');
     } else {
       target = st.note;
       inner = '<div class="cd-box"><div class="cd-mini-label">⏱️ Count-Up</div>'
@@ -255,7 +287,7 @@
         + '<div class="cd-btns"><button type="button" class="cd-btn go bc-btn" id="cu-go-' + st.key + '" data-act="cu" data-key="' + st.key + '">▶ Start</button></div></div>'
         + '<div class="log-row"><label for="log-' + st.key + '">' + (st.unit === 'mi' ? 'Distance' : 'Reps') + '</label>'
         + '<input class="log-input" id="log-' + st.key + '" type="number" inputmode="' + (st.unit === 'mi' ? 'decimal' : 'numeric') + '"'
-        + ' step="' + (st.unit === 'mi' ? '0.1' : '1') + '" min="0" placeholder="' + (st.target || st.unit) + '"><label for="log-' + st.key + '">' + st.unit + '</label></div>'
+        + ' step="' + (st.unit === 'mi' ? '0.1' : '1') + '" min="0" placeholder="' + (st.target || st.unit) + '"><label for="log-' + st.key + '">' + st.unit + '</label>' + (st.unit === 'reps' ? bestOf(st.key) : '') + '</div>'
         + '<button type="button" class="pstep-complete bc-btn" id="done-' + st.key + '" data-act="done" data-key="' + st.key + '" disabled>✓ Complete</button>';
     }
     return '<div class="pstep locked" id="step-' + st.key + '">'
@@ -299,6 +331,7 @@
     host.innerHTML = '<div class="bc-live-hd"><span class="bc-live-tag">' + lr.lbl + '</span>'
       + '<span class="bc-live-r">Round ' + lr.r + ' combos</span>'
       + '<span class="bc-live-c">' + (fresh ? fresh + ' new' : (spec.note || 'Full set')) + '</span></div>'
+      + (focus() ? '<p class="bc-live-focus">' + esc(focus().bag) + '</p>' : '')
       + comboList(list, 'all', true);
   }
 
@@ -399,9 +432,15 @@
       clearSession();
       // mc-cond.js logs it (history, conditioning log, the program's owed
       // conditioning day) from the total time carried here.
-      try { document.dispatchEvent(new CustomEvent('mc:cond-session-done', { detail: { routineId: 'boxing-camp', phase: phase.id, timeSec: totalSec() } })); } catch (e) {}
+      try { document.dispatchEvent(new CustomEvent('mc:cond-session-done', { detail: { routineId: 'boxing-camp', variant: 'Phase ' + phase.id, timeSec: totalSec(), drills: drillReps(), extra: { phase: phase.id, week: phase.weeks[0] + week - 1 } } })); } catch (e) {}
     }
     updateSummary();
+  }
+
+  function drillReps() {
+    var out = {};
+    ['pu', 'bp', 'sit'].forEach(function (k) { var v = liveValue(k); if (v > 0) out[k] = v; });
+    return out;
   }
 
   function refreshStates() {
@@ -442,7 +481,8 @@
           var t = st.itimer;
           return { key: st.key, done: st.done, iround: st.iround, iphase: st.iphase,
             running: !!(t && t.running), endAt: t && t.running ? t.endAt : 0,
-            remaining: t && !t.running ? t.remaining : 0 };
+            remaining: t && !t.running ? t.remaining : 0,
+            input: st.reps && $('log-' + st.key) ? $('log-' + st.key).value : '' };
         }
         var inp = $('log-' + st.key);
         return { key: st.key, done: st.done, logged: st.logged, loggedSec: st.loggedSec,
@@ -499,6 +539,7 @@
     saved.steps.forEach(function (ss) {
       var st = byKey(ss.key); if (!st) return;
       if (st.type === 'interval') {
+        if (st.reps && ss.input) { $('log-' + st.key).value = ss.input; any = true; }
         if (ss.done || ss.iphase === 'done') { st.iround = st.rounds; st.iphase = 'done'; st.done = true; st.ielapsed = st.rounds * (st.work + st.rest); ivUI(st); any = true; return; }
         if (ss.iphase !== 'work' && ss.iphase !== 'rest') return;
         any = true;
@@ -559,7 +600,7 @@
 
   function liveValue(key) {
     var st = byKey(key); if (!st) return null;
-    if (st.done) return st.logged;
+    if (st.done && st.type !== 'interval') return st.logged;
     var inp = $('log-' + key); if (!inp || inp.value === '') return null;
     var v = parseFloat(inp.value); return isNaN(v) ? null : v;
   }
@@ -597,7 +638,7 @@
     if (id === phase.id) return;
     function go() {
       stopAll(); clearSession();
-      phase = CAMP.phaseById(id); rememberPhase(id);
+      phase = CAMP.phaseById(id); week = 1; rememberPhase(id);
       board.round = 1;
       renderPhases(); renderStrip(); renderBoard();
       build(); renderSession();
@@ -608,6 +649,13 @@
       .then(function (ok) { if (ok) go(); });
   }
 
+  // A week changes the focus only, never the rounds, so a session in progress
+  // keeps running.
+  function setWeek(n) {
+    week = n; rememberPhase(phase.id); renderPhases();
+    var hb = byKey('hb'); if (hb) renderLive(hb);
+  }
+
   function resetSession() {
     var q = 'Reset this session? All timers and logged reps clear.';
     (window.MC_SHEET ? MC_SHEET.confirm(q, { ok: 'Reset', danger: true }) : Promise.resolve(window.confirm(q)))
@@ -616,9 +664,10 @@
 
   /* ── wiring ─────────────────────────────────────────────────────────── */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-phase],[data-round],[data-mode],[data-act],#sumHandle,#sumReset');
+    var t = e.target.closest('[data-phase],[data-week],[data-round],[data-mode],[data-act],#sumHandle,#sumReset');
     if (!t) return;
     if (t.hasAttribute('data-phase')) setPhase(parseInt(t.getAttribute('data-phase'), 10));
+    else if (t.hasAttribute('data-week')) setWeek(parseInt(t.getAttribute('data-week'), 10));
     else if (t.hasAttribute('data-round')) { board.round = parseInt(t.getAttribute('data-round'), 10); renderBoard(); }
     else if (t.hasAttribute('data-mode')) { board.mode = t.getAttribute('data-mode'); renderBoard(); }
     else if (t.hasAttribute('data-act')) act(t.getAttribute('data-act'), t.getAttribute('data-key'));

@@ -40,7 +40,7 @@ const PAGES = [
   { page: 'the-500.html', tap: ['.step-head', on('ROPE.toggle(0)')], clock: '#ropeDisp-0', keeps: 'steps' },
   { page: 'hell-week.html', tap: [on('HELL.startRound')], clock: '#hellTime', keeps: 'steps' },
   { page: 'driveway-demolition.html', tap: [on('CORE.startCircuit')], clock: '#coreTime', keeps: 'steps' },
-  { page: 'conditioning-timer.html?id=hell-week', tap: ['#ivStart'], clock: '#ivTime', keeps: 'all' },
+  { page: 'conditioning-timer.html?id=sprint-30-10', tap: ['#ivStart'], clock: '#ivTime', keeps: 'all' },
   { page: 'boxing-camp.html', tap: ['[data-act="go"]'], clock: '[id^="rndisp-"]', keeps: 'all' },
   { page: 'boxing-routine.html', idle: 'nothing started' },
   { page: 'boxing-routine.html', tap: [on('ivStartOrPause')], reset: 'resetAllNow()', idle: 'started, then reset' },

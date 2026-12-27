@@ -228,7 +228,9 @@ var POP={
   },
   completeCircuit:function(){ var st=this.steps[this.activeIdx]; if(!st||st.key!=='rice'||st.done)return; st.done=true; this.advance(); updateSummary(); },
   advance:function(){ var ni=this.activeIdx; while(ni<this.steps.length&&this.steps[ni].done)ni++; this.activeIdx=ni; this.refreshStates(); if(ni<this.steps.length)this.scrollTo(this.steps[ni].key); else this.finish(); },
-  finish:function(){ this.complete=true; document.getElementById('doneBanner').classList.add('show'); document.getElementById('sumTitleText').textContent='🏆 Complete'; buzz([200,100,200,100,500]); updateSummary(); },
+  finish:function(){ this.complete=true; document.getElementById('doneBanner').classList.add('show'); document.getElementById('sumTitleText').textContent='🏆 Complete'; buzz([200,100,200,100,500]); updateSummary();
+    // mc-cond.js saves it: History, last done, best, streak, conditioning day.
+    document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:'popeye',extra:{grips:RICE.doneCount(),rolls:this.rollReps()}}})); },
   refreshStates:function(){
     var self=this;
     this.steps.forEach(function(st,i){

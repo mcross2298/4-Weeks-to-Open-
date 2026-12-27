@@ -1,7 +1,7 @@
 /* ==========================================================================
    mc-interval.js — guided interval timer for conditioning challenges (4.2)
    --------------------------------------------------------------------------
-   Drives conditioning-timer.html (?id=hell-week) from the protocol metadata
+   Drives conditioning-timer.html (?id=sprint-30-10) from the protocol metadata
    in conditioning-data.js: rounds × steps, where each step is either timed
    (countdown with 10s warning + zero buzz, both from mc-timer.js's TMR and
    honoring the lifter's mc_prefs_v1 cue settings) or open (secs:0 — a
@@ -44,6 +44,12 @@
     location.href = FROM_Q || (routine && routine.href) || 'dashboard.html?tab=conditioning';
   });
 
+  // The ten workouts with a page of their own run their timers there
+  // (conditioning-revision-roadmap.md, C3): an old link opens the workout.
+  if (routine && !routine.protocol && routine.href.indexOf('conditioning-timer') < 0) {
+    location.replace(routine.href);
+    return;
+  }
   if (!routine || !routine.protocol) {
     $('ivBody').innerHTML =
       '<div class="iv-missing">No guided protocol for this workout.<br><br>' +
@@ -234,7 +240,7 @@
     var pbLine = '';
     if (window.MCCond) {
       var prev = MCCond.best(ROUTINE_ID);
-      MCCond.log(ROUTINE_ID, totalSec);
+      MCCond.log(ROUTINE_ID, totalSec, { done: true });
       if (FIXED_LENGTH) pbLine = (proto.rounds || 1) + ' rounds complete.';
       else if (!prev) pbLine = '🏆 First completion logged — that’s the time to beat.';
       else if (totalSec < prev.timeSec) pbLine = '🏆 NEW PERSONAL BEST — previous: ' + fmt(prev.timeSec);

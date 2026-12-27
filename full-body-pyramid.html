@@ -494,6 +494,8 @@ var PY = {
     document.getElementById('sumTitle').textContent='🏆 Workout Complete';
     buzz([200,100,200,100,200,100,500]);
     updateProgress();
+    // mc-cond.js saves it: History, last done, best, streak, conditioning day.
+    document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:'full-body-pyramid',variant:this.mode==='timed'?'Timed':'Reps',extra:{totalReps:this.totalReps()}}}));
   },
 
   refreshStates:function(){
