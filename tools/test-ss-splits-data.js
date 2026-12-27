@@ -54,12 +54,14 @@ check('two 8×8s and two gauntlets, in both versions', short === 8, short);
 
 // ---- the updates, in Revised only ------------------------------------------
 const rows = (id, w, rev) => lifts(ssDay(id, w, rev)).map(l => l.name + ' ' + l.sets);
+// A swap that names the lift already on that card changes its sets, not the lift.
+const sameCard = (d, k, l) => { const e = d[parseInt(k, 10) - 1]; return (e.type === 'superset' ? e[k.slice(-1).toLowerCase()] : e) === l; };
 const card = e => (e.type === 'superset' ? [e.a, e.b] : [e]);
 Object.keys(S).forEach(id => WEEKS.forEach(w => {
   const at = id + ' week ' + w, o = ssDay(id, w, false), r = ssDay(id, w, true);
   check('Original ' + at + ' has no updates', o === S[id].data[w]);
   const names = d => lifts(d).map(l => l.name).sort().join('|');
-  const listed = (U[id] || {})[w], renames = !!listed && (!!listed.add || Object.keys(listed.swap || {}).some(k => listed.swap[k].name));
+  const listed = (U[id] || {})[w], renames = !!listed && (!!listed.add || Object.keys(listed.swap || {}).some(k => listed.swap[k].name && lifts(o).every(l => l.name !== listed.swap[k].name || !sameCard(o, k, l))));
   check('Revised ' + at + ' changes lifts only where approved', (names(o) !== names(r)) === renames);
   check('Revised ' + at + ' cuts nothing', lifts(r).length >= lifts(o).length);
   r.forEach(e => {
@@ -78,23 +80,38 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
 const has = (id, w, want) => check('Revised ' + id + ' week ' + w + ' has ' + want, rows(id, w, true).indexOf(want) >= 0, rows(id, w, true));
 const at = (id, w, i, want) => check('Revised ' + id + ' week ' + w + ' lift ' + (i + 1), rows(id, w, true)[i] === want, rows(id, w, true)[i]);
 [2, 3, 4].forEach(w => { at('legs', w, 7, 'Seated Leg Curl 3×10–12'); });          // before the finisher
-[1, 2, 3, 5].forEach(w => at('back_shoulders', w, 3, 'Neutral-Grip Lat Pulldown 4×8–10'));
+[1, 3, 5].forEach(w => at('back_shoulders', w, 3, 'Neutral-Grip Lat Pulldown 4×8–10'));
 [1, 2, 4, 6].forEach(w => {
-  at('cardio_calves', w, 1, 'Bodyweight Sissy Squats ' + (w === 2 ? 3 : 4) + '×15–20');
+  has('cardio_calves', w, 'Bodyweight Sissy Squats ' + (w === 2 ? 3 : 4) + '×15–20');
   at('cardio_calves', w, 3, 'Bodyweight Calf Raise AMRAP (50–100 reps)');
 });
-at('cardio_calves', 1, 2, 'Seated Calf Raise 4×12');
-at('cardio_calves', 6, 2, 'Seated Calf Raise 10,12,15,20');
 has('chest', 2, '100-Rep Machine Chest Press 100 reps');
-at('chest', 3, 0, 'Barbell Flat Bench 8,6,4,4');
 at('chest', 3, 2, 'Flat DB Flies 4×10–12');
 at('chest', 4, 2, 'Slight Incline DB Flies 4×10–12');
-at('chest', 5, 0, 'Slight Incline DB Press 5×5');
-at('chest', 5, 2, 'Barbell Flat Bench 8,6,4,4');
-at('legs', 5, 0, 'Barbell Squat (shoulder width) 6×4');
-at('back_shoulders', 3, 1, 'Barbell Pendlay Row 8,6,4,4');
 check('Revised week 6 has one deadlift, on the back day', !rows('legs', 6, true).some(n => /^(Barbell )?Deadlift/.test(n)) &&
-  rows('back_shoulders', 6, true)[0] === 'Barbell Deadlift 5×5');
+  rows('back_shoulders', 6, true)[2] === 'Barbell Deadlift 5×5');
+// ---- anchors and the stretch finish (ironclad-roadmap.md) --------------------
+// One main lift per body part opens the day, the same sets and reps every time:
+// one set of anchors in the odd weeks, another in the even weeks.
+const ANCHORS = {
+  legs: [['Barbell Squat (shoulder width) 5×5'], ['Leg Press (medium stance) 6×4']],
+  chest: [['Barbell Flat Bench 8,6,4,4'], ['Incline Barbell Bench 5×5']],
+  back_shoulders: [['Barbell Pendlay Row 5×5', 'DB Shoulder Press 6×4'], ['Wide-Grip Lat Pulldown 5×5', 'Barbell Military Press 8,6,4,4']],
+  arms_forearms: [['Bicep Curl (hands touching) 5×5', 'Close-Grip Barbell Bench 8,6,4,4'], ['Barbell Curl (wide grip) 8,6,4,4', 'Weighted Dips 6×4']],
+  cardio_calves: [['Standing Calf Raise (Machine) 4×12'], ['Seated Calf Raise 4×12']]
+};
+check('every day has anchors', Object.keys(ANCHORS).sort().join() === Object.keys(S).sort().join());
+const HOLD = /^Last set: hold the stretch 10 sec\b/;
+Object.keys(S).forEach(id => WEEKS.forEach(w => {
+  ANCHORS[id][(w + 1) % 2].forEach((want, i) => at(id, w, i, want));
+  const day = lifts(ssDay(id, w, true)), held = day.filter(l => HOLD.test(l.note));
+  const where = 'Revised ' + id + ' week ' + w;
+  check(where + ' has one stretch hold, none in the easy week', held.length === (w === 6 ? 0 : 1), held.map(l => l.name));
+  // Never on a barbell, a press, a squat or an all-out finisher.
+  held.forEach(l => check(where + ' holds a stretch on a safe lift', !/barbell|press(?! calf)|squat|deadlift/i.test(l.name) && !/AMRAP/.test(l.sets), l.name));
+  check('Original ' + id + ' week ' + w + ' has no stretch hold', !lifts(ssDay(id, w, false)).some(l => HOLD.test(l.note)));
+}));
+
 WEEKS.forEach(w => check('Revised legs week ' + w + ' has no barbell good mornings', !rows('legs', w, true).some(n => /good morning/i.test(n))));
 // Offered a change and kept by the owner.
 has('legs', 2, 'Outer Thigh (Abductor) 4×15–20');
