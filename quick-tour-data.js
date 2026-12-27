@@ -16,7 +16,7 @@
       eyebrow:'Welcome',
       title:"Welcome to MC Training",
       tagline:"Your pocket gym — programs, set logging, PRs, and custom workouts, all offline-ready. This 3-minute tour gets you moving with zero guesswork.",
-      scene:{glyph:'💪',caption:'10 programs · 500+ exercises · set & PR tracking · macro tracker',color:'rgba(212,175,55,0.3)',glow:'rgba(212,175,55,0.14)'},
+      scene:{glyph:'💪',caption:'12 programs · 500+ exercises · set & PR tracking · macro tracker',color:'rgba(212,175,55,0.3)',glow:'rgba(212,175,55,0.14)'},
       narration:"Welcome in. Whether you came to lift heavy, chase a pump, build your own session, or track your macros — everything lives one or two taps from your dashboard. Swipe or hit Next, and I'll walk you through it.",
       steps:[
         {tx:"Use <span class='tap'>Next →</span> / <b>← Back</b> below, the dots, or swipe left/right."},
@@ -74,7 +74,7 @@
         /* MARKET:STRIP influencer-tour END */
         ".",
       scene:{glyph:'🏋️',caption:'Programs tab → category → split → today’s workout',color:'rgba(139,92,246,0.35)',glow:'rgba(139,92,246,0.14)'},
-      narration:"Tap Programs on the bottom bar. You'll see the color-coded programs — Flagship tier: Strength & Supersets, Project Muscle Confusion, Mike Cross' Favorites, Everything Under the Kitchen Sink, The Modality Matrix, and the High-Volume Training Template"+
+      narration:"Tap Programs on the bottom bar. You'll see the color-coded programs — Flagship tier: Strength & Supersets, Project Muscle Confusion, Mike Cross' Favorites, Everything Under the Kitchen Sink, The Modality Matrix, the High-Volume Training Template, and Built to Last"+
         /* MARKET:STRIP influencer-tour START */
         "; Influencer tier: STNDR, Daily Pump, Daily Gainz, PSU Football, Foundational Fitness"+
         /* MARKET:STRIP influencer-tour END */
@@ -88,7 +88,7 @@
           " to see its splits."},
         {tx:"Pick a <b>split / day</b> to open that workout, ready to log."},
         {tx:"Can't decide? Most category pages have a <span class='tap'>🎲 Surprise Me</span> button near the top — tap it to jump straight into a random split or workout from that program."},
-        {tx:"New to <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Kitchen Sink</b> or <b>The Modality Matrix</b>? The program's page asks three short questions and sets your level: <b>Novice</b>, <b>Advanced</b> or <b>Expert</b>. <b>Project Muscle Confusion</b> and <b>High-Volume</b> have Advanced and Expert. Tap <span class='tap'>Change</span> there any time."}
+        {tx:"New to <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Kitchen Sink</b> or <b>The Modality Matrix</b>? The program's page asks three short questions and sets your level: <b>Novice</b>, <b>Advanced</b> or <b>Expert</b>. <b>Project Muscle Confusion</b>, <b>High-Volume</b> and <b>Built to Last</b> have Advanced and Expert. Tap <span class='tap'>Change</span> there any time."}
       ],
       cta:{ico:'🏋️',label:'Try it now',name:'Browse all the programs',href:'dashboard.html?tab=programs'}
     },

@@ -143,6 +143,11 @@ ok('…and BUILDS lighter than week 5 once the real deload cuts it',
    G.weekVolume(ss.weekSets[5], 'deload') < ssWeeks[4],
    G.weekVolume(ss.weekSets[5], 'deload') + ' vs ' + ssWeeks[4]);
 
+const btl = G.buildBTL();
+ok('Built to Last: eight weeks, week 7 easy, week 8 a declared test, and it passes the same check',
+   btl.weeks === 8 && btl.perWeek === 7 && btl.deloadWeeks.join() === '7' && btl.testWeeks.join() === '8' && G.deloadProblems('btl', btl).length === 0,
+   JSON.stringify(G.deloadProblems('btl', btl)));
+
 ok('deloadProblems: every real program passes (ss, mm, hv)',
    G.deloadProblems('ss', ss).length === 0 && G.deloadProblems('mm', mm).length === 0 && G.deloadProblems('hv', hv).length === 0,
    JSON.stringify([G.deloadProblems('ss', ss), G.deloadProblems('mm', mm)]));

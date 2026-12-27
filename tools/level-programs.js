@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const LEVELS = { mc: ['novice', 'advanced', 'expert'], ss: ['novice', 'advanced', 'expert'], ks: ['novice', 'advanced', 'expert'],
-  mm: ['novice', 'advanced', 'expert'], pmc: ['advanced', 'expert'], hv: ['advanced', 'expert'] };
+  mm: ['novice', 'advanced', 'expert'], pmc: ['advanced', 'expert'], hv: ['advanced', 'expert'], btl: ['advanced', 'expert'] };
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '' });
 
@@ -87,6 +87,11 @@ const LOAD = {
     const W = literal('hv-block.html', 'WEEKS', ']'), M = literal('hv-block.html', 'WEEK_META', ']'), out = [];
     world('hv', level, ['mc-program-version.js', 'hv-revision.js']).win.MC_HV_REVISION.apply(W, M);
     W.forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', day: d.session, groups: byTag(d.exercises) }); }));
+    return out;
+  },
+  btl(level) {
+    const out = [];
+    require('../btl-data.js').weeks(level).forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: 'btl', day: d.session, groups: byTag(d.exercises) }); }));
     return out;
   }
 };

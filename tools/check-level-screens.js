@@ -17,7 +17,7 @@ const ROWS = require('./check-set-rows'), TOUCH = require('./check-touch-targets
 const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base) { console.error('usage: node tools/check-level-screens.js <baseUrl> [--only "ks novice"]'); process.exit(2); }
 const at = process.argv.indexOf('--only'), only = at > 0 ? process.argv[at + 1] : '';
-const HUB = { mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html' };
+const HUB = { mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html', btl: 'cat-btl.html' };
 // One workout of every shape a level gives: pairs, tri-sets, clusters, drops, late weeks.
 const WORKOUTS = {
   'mc novice': ['mc-s5-push.html?w=1', 'mc-s5-pull.html?w=1', 'mc-s5-legs.html?w=8'], 'mc advanced': ['mc-s1-back.html?w=1', 'mc-s1-legs2.html?w=1', 'mc-s3-shoulders-tris.html?w=3'],
@@ -26,7 +26,8 @@ const WORKOUTS = {
   'ks novice': ['kitchen-sink-s5.html?week=1&day=1', 'kitchen-sink-s5.html?week=8&day=3', 'kitchen-sink-s5.html?week=5&day=5'],
   'ks advanced': ['kitchen-sink.html?week=1&day=1', 'iron-engine.html?week=2&day=2', 'kitchen-sink-s6.html?week=4&day=1'],
   'mm novice': ['mm-p1.html?week=1&day=1', 'mm-p2.html?week=4&day=3', 'mm-p3.html?week=2&day=5'], 'mm advanced': ['mm-p1.html?week=1&day=1', 'mm-p2.html?week=5&day=2', 'mm-p3.html?week=3&day=3'],
-  'pmc advanced': ['pmc-workout.html#split1_chest-w1', 'pmc-workout.html#split1_legs-w4', 'pmc-s7-giant.html'], 'hv advanced': ['hv-block.html?week=1&day=1', 'hv-block.html?week=4&day=1', 'hv-block.html?week=2&day=3']
+  'pmc advanced': ['pmc-workout.html#split1_chest-w1', 'pmc-workout.html#split1_legs-w4', 'pmc-s7-giant.html'], 'hv advanced': ['hv-block.html?week=1&day=1', 'hv-block.html?week=4&day=1', 'hv-block.html?week=2&day=3'],
+  'btl advanced': ['btl-block.html?week=1&day=1', 'btl-block.html?week=4&day=5', 'btl-block.html?week=8&day=2']
 };
 let checks = 0; const fails = [];
 const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got === undefined ? '' : ': ' + JSON.stringify(got))); };

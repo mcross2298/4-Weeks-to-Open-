@@ -49,6 +49,9 @@ const PAGES = [
   'cat-ks.html',
   'cat-mm.html',
   'cat-hv.html',
+  'cat-btl.html',
+  'btl-block.html',
+  'btl-instructions.html',
   'pmc-workout.html',
   // mm-engine.js / mm-data.js pages (Phase 3.2)
   'mm-p1.html',

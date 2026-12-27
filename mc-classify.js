@@ -63,7 +63,9 @@
   function entry(name) {
     var map = catalog();
     if (!map) return null;
-    return map[norm(name)] || null;
+    // "Barbell Bench Press (light)" is that lift under its own history, not a new one.
+    var n = norm(name);
+    return map[n] || map[n.replace(/ \((light|test|back-off)\)$/, '')] || null;
   }
   function catalogEquip(name) {
     var hit = entry(name);

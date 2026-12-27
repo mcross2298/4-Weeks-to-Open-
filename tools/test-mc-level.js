@@ -313,9 +313,28 @@ async function hvAdvanced(browser) {
   check(!p.errs.length && !q.errs.length, 'hv: no page errors', p.errs.concat(q.errs));
 }
 
+// Built to Last: no Novice either, and the test is the same at both levels.
+async function btlLevels(browser) {
+  const n = await page(browser), q = await page(browser, { mc_program_level_v1: JSON.stringify({ btl: 'advanced' }) }), x = await page(browser, { mc_program_level_v1: JSON.stringify({ btl: 'expert' }) });
+  await n.go('cat-btl.html');
+  check(/Question 1 of 3/.test(await n.box()), 'btl: someone new is asked', await n.box());
+  for (const a of [0, 0, 2]) await n.click('[data-ans="' + a + '"]');
+  check(/not built for beginners/.test(await n.box()) && /Open Mike Cross/.test(await n.box()), 'btl: a beginner is pointed to Mike Cross', await n.box());
+  check(await small(n) === 0, 'btl: buttons are 48px and on screen');
+  const sets = async (p, w) => { await p.go('btl-block.html?week=' + w + '&day=1'); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+  for (const w of [2, 4]) {
+    const full = await sets(x, w), adv = await sets(q, w);
+    check(full.length === 8 && adv.every((k, i) => k === full[i] - 1), 'btl: Advanced logs one set fewer on every lift, week ' + w, [full, adv]);
+  }
+  const f8 = await sets(x, 8), a8 = await sets(q, 8);
+  check(JSON.stringify(f8) === JSON.stringify(a8) && f8[1] === 1, 'btl: week 8 is the same test', [f8, a8]);
+  check(await q.evaluate(() => /Built to Last · Advanced/.test(document.body.textContent) && document.documentElement.scrollWidth <= innerWidth), 'btl: the page names the level and fits');
+  check(!n.errs.length && !q.errs.length && !x.errs.length, 'btl: no page errors', n.errs.concat(q.errs, x.errs));
+}
+
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced, pmcNew, pmcAdvanced, hvNew, hvAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced, pmcNew, pmcAdvanced, hvNew, hvAdvanced, btlLevels].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

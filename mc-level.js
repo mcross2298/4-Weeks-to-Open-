@@ -15,7 +15,8 @@
    its own description (ks). The Mike Cross workout pages read it in mc-engine.js
    and the Kitchen Sink pages in ks-revision.js, which they load instead;
    the Modality Matrix reads it in mm-revision.js,
-   Project Muscle Confusion in pmc-revision.js and High-Volume in hv-revision.js. */
+   Project Muscle Confusion in pmc-revision.js, High-Volume in hv-revision.js and Built to Last
+   in btl-data.js. */
 (function () {
   'use strict';
   if (window.MC_LEVEL) return;
@@ -59,6 +60,11 @@
       page: /^hv-block\b/,
       advanced: 'All four weeks and every lift, with one fewer set on each. One drop set and one cluster set a workout.',
       expert: 'The full program: 27 to 40 sets a workout with short rest, plus drop sets and clusters.'
+    },
+    btl: {
+      page: /^btl-block\b/,
+      advanced: 'All eight weeks and every lift, with one fewer set on each. The two tests are the same.',
+      expert: 'The full program: 30 sets a workout, heavy work on two lifts and one drop set.'
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.

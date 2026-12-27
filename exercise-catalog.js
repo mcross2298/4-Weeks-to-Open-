@@ -2,7 +2,7 @@
    De-duplicated to true mechanical variations (equipment/angle/grip/pattern/rep-style);
    program tags are unioned in data but hidden in the Library/Build-Your-Own UI.
    761 raw entries -> 343 variations. + Strength & Supersets merged: +148 unique
-   variations (39 dupes unioned by program tag) -> 491 total. 580 today.
+   variations (39 dupes unioned by program tag) -> 491 total. 582 today.
 
    Deduplicated by MOVEMENT, not by spelling. A record is also how a name gets
    classified at all: mc-classify.js indexes this list by exact lowercased
@@ -568,6 +568,8 @@ var EXERCISES=[
 {"name":"Pistol Squat","muscle":"Legs - Quads","equipment":"Bodyweight","movement":"Squat","programs":[],"master":null},
 {"name":"Step Up","muscle":"Legs - Quads","equipment":"Bodyweight","movement":"Squat","programs":[],"master":null},
 {"name":"Step Up with Knee Raise","muscle":"Legs - Quads","equipment":"Bodyweight","movement":"Squat","programs":[],"master":null},
+{"name":"Explosive Push-Up","muscle":"Chest","equipment":"Bodyweight","movement":"Push","programs":[],"master":null},
+{"name":"Cable Crunch","muscle":"Core","equipment":"Cable","movement":"Isolation","programs":[],"master":null},
 {"name":"Jump Squat","muscle":"Legs - Quads","equipment":"Bodyweight","movement":"Squat","programs":[],"master":null},
 {"name":"DB Stiff Leg Deadlift","muscle":"Legs - Hamstrings","equipment":"Dumbbell","movement":"Hinge","programs":[],"master":null},
 {"name":"Good Morning","muscle":"Legs - Hamstrings","equipment":"Barbell","movement":"Hinge","programs":[],"master":null},
@@ -588,7 +590,7 @@ var EXERCISES=[
 {"name":"Stationary Bike","muscle":"Cardio","equipment":"Machine","movement":"Carry","programs":[],"master":null},
 {"name":"Incline Treadmill","muscle":"Cardio","equipment":"Machine","movement":"Carry","programs":[],"master":null},
 {"name":"Rower Machine","muscle":"Cardio","equipment":"Machine","movement":"Carry","programs":[],"master":null},
-{"name":"Standing Long Jump","muscle":"Cardio","equipment":"Bodyweight","movement":"Carry","programs":[],"master":null},
+{"name":"Standing Long Jump","muscle":"Legs - Quads","equipment":"Bodyweight","movement":"Squat","programs":[],"master":null},
 {"name":"Sprints","muscle":"Cardio","equipment":"Bodyweight","movement":"Carry","programs":[],"master":null},
 {"name":"Turkish Get Up","muscle":"Full Body","equipment":"Dumbbell","movement":"Carry","programs":[],"master":null},
 {"name":"Spider Crawl","muscle":"Full Body","equipment":"Bodyweight","movement":"Carry","programs":[],"master":null},

@@ -80,8 +80,8 @@ function byName(n) { return EXERCISES.find(function (e) { return e.name === n; }
 
 ok('all three modules loaded into one window',
    !!(EXERCISES && MCBiomech && MC_CLASSIFY));
-ok('real catalog has 580 exercises (sanity check on the fixture)',
-   EXERCISES.length === 580, 'got ' + EXERCISES.length);
+ok('real catalog has 582 exercises (sanity check on the fixture)',
+   EXERCISES.length === 582, 'got ' + EXERCISES.length);
 
 /* ---- 1. patternOf() vocabulary gaps, each a real catalog name ----------- */
 

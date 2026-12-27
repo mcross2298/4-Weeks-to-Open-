@@ -1,7 +1,7 @@
 // MC Training — Service Worker v2
 // Relative-path precache so the app works at any GitHub Pages project subpath
 
-const CACHE_NAME = 'mc-training-v271';
+const CACHE_NAME = 'mc-training-v272';
 // SP1: where a tapped push opens. Guarded so a vm sandbox without
 // importScripts (tools/test-mc-sw.js) still loads this file.
 if (typeof importScripts === 'function') { try { importScripts('./mc-push-route.js'); } catch (_) {} }
@@ -47,6 +47,8 @@ const CACHE_URLS = [
     './boxing-camp-data.js',
     './boxing-camp.css',
     './boxing-camp.js',
+    './btl-coach.js',
+    './btl-data.js',
     './build-program.html',
     './build-workout.html',
     './conditioning-data.js',

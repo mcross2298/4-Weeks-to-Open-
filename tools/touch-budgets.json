@@ -99,6 +99,21 @@
   "icons": 0,
   "text": 11
  },
+ "dark-390|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-390|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-390|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
+ },
  "dark-390|cat-hv.html": {
   "targets": 0,
   "icons": 0,
@@ -167,7 +182,7 @@
  "dark-390|dashboard.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "dark-390|driveway-demolition.html": {
   "targets": 0,
@@ -247,7 +262,7 @@
  "dark-390|index.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "dark-390|iron-engine.html": {
   "targets": 0,
@@ -597,7 +612,7 @@
  "dark-390|program-guide.html": {
   "targets": 0,
   "icons": 0,
-  "text": 39
+  "text": 42
  },
  "dark-390|psu-strength.html": {
   "targets": 0,
@@ -632,7 +647,7 @@
  "dark-390|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 58
+  "text": 62
  },
  "dark-390|quick-tour.html": {
   "targets": 18,
@@ -844,6 +859,21 @@
   "icons": 0,
   "text": 11
  },
+ "dark-430|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-430|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "dark-430|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
+ },
  "dark-430|cat-hv.html": {
   "targets": 0,
   "icons": 0,
@@ -912,7 +942,7 @@
  "dark-430|dashboard.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "dark-430|driveway-demolition.html": {
   "targets": 0,
@@ -992,7 +1022,7 @@
  "dark-430|index.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "dark-430|iron-engine.html": {
   "targets": 0,
@@ -1342,7 +1372,7 @@
  "dark-430|program-guide.html": {
   "targets": 0,
   "icons": 0,
-  "text": 39
+  "text": 42
  },
  "dark-430|psu-strength.html": {
   "targets": 0,
@@ -1377,7 +1407,7 @@
  "dark-430|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 58
+  "text": 62
  },
  "dark-430|quick-tour.html": {
   "targets": 18,
@@ -1589,6 +1619,21 @@
   "icons": 0,
   "text": 11
  },
+ "light-390|btl-block.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "light-390|btl-instructions.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 5
+ },
+ "light-390|cat-btl.html": {
+  "targets": 0,
+  "icons": 0,
+  "text": 8
+ },
  "light-390|cat-hv.html": {
   "targets": 0,
   "icons": 0,
@@ -1657,7 +1702,7 @@
  "light-390|dashboard.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "light-390|driveway-demolition.html": {
   "targets": 0,
@@ -1737,7 +1782,7 @@
  "light-390|index.html": {
   "targets": 0,
   "icons": 0,
-  "text": 51
+  "text": 52
  },
  "light-390|iron-engine.html": {
   "targets": 0,
@@ -2087,7 +2132,7 @@
  "light-390|program-guide.html": {
   "targets": 0,
   "icons": 0,
-  "text": 39
+  "text": 42
  },
  "light-390|psu-strength.html": {
   "targets": 0,
@@ -2122,7 +2167,7 @@
  "light-390|quick-tour-overview.html": {
   "targets": 0,
   "icons": 0,
-  "text": 58
+  "text": 62
  },
  "light-390|quick-tour.html": {
   "targets": 18,

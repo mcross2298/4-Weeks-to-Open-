@@ -447,9 +447,13 @@ jobs:
         # Fixes in both versions, updates in Revised only, and no workout over
         # 90 estimated minutes. high-volume-revision-roadmap.md.
         run: node tools/test-hv-data.js
+      - name: Built to Last holds the approved plan
+        # Sets, lifts and the test in all eight weeks at both levels, and the
+        # weight suggested from the test. built-to-last-roadmap.md.
+        run: node tools/test-btl-data.js
       - name: Every level keeps the shared program rules
         # One station per group, nothing all-out for a novice, 90 minutes at
-        # most, for all six flagship programs. levels-roadmap.md.
+        # most, for all seven flagship programs. levels-roadmap.md.
         run: node tools/test-level-rules.js
 
       - name: Day muscles (a day trains only the muscles in its name)
