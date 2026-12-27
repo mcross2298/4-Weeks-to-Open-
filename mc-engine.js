@@ -108,6 +108,13 @@ function dayOf(id,week,revised){
     if(ex.type==='ss') return Object.assign({},ex,{ a:swap[ex.num+'A']||ex.a, b:swap[ex.num+'B']||ex.b });
     return Object.assign({},ex,swap[ex.num]||{});
   });
+  // The first 5x5 done on its own is followed by one lighter set of 12, weeks 2 to 4
+  // (ironclad-roadmap.md). Week 1 has its own back-off cards, written in the program.
+  const heavy=week>1?day.findIndex(ex=>ex.type==='single'&&/^5x5$/.test(ex.sets)):-1;
+  if(heavy>=0){
+    day.splice(heavy+1,0,{type:'single',name:day[heavy].name+' (back-off)',sets:'1x12',b:['tb-midset'],note:'One lighter set · full range · every rep clean'});
+    day.forEach(function(ex,i){ ex.num=i+1; });
+  }
   (u.add||[]).forEach(function(x){ day.push(Object.assign({type:'single',num:day.length+1},x)); });
   day.forEach(function(ex){
     const five=l=>/^5x5\b/.test(l.sets);

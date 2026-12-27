@@ -28,9 +28,9 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 
 | Phase | Program | Changes | Status |
 |---|---|---|---|
-| 1 | Strength & Supersets | B1 anchors, C1 stretch finish | Built |
-| 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Next |
-| 3 | Kitchen Sink | F2 calves, C1 stretch finish, F3 chest to back | |
+| 1 | Strength & Supersets | B1 anchors, C1 stretch finish | PR #586 |
+| 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Built |
+| 3 | Kitchen Sink | F2 calves, C1 stretch finish, F3 chest to back | Next |
 | 4 | High-Volume | E1 building drops, C1 stretch finish | |
 
 ## Phase 1: Strength & Supersets
@@ -54,3 +54,20 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 - The guide describes the anchors and still says nothing on when to add weight.
 
 `tools/test-ss-splits-data.js` holds all of it.
+
+## Phase 2: Mike Cross
+
+**Fixes, edits to `MC_SPLITS`, so in both versions:**
+
+- DB Rear Delt Fly 4x15 ends Split 1 Chest & Shoulders (all four weeks), Split 2
+  Chest, Shoulders & Triceps week 1 and Split 4 Shoulders week 1.
+- Face Pull 3x20 ends Split 5 Pull in weeks 1, 3 and 4, as week 2 already had it.
+- Standing or Seated Calf Raise 4x15 ends Split 3 Legs week 1.
+
+**Update, a rule in `dayOf()`, so in Revised only:** in weeks 2 to 4 the first
+5x5 done on its own is followed by one lighter set of 12, on its own "(back-off)"
+card: 24 workouts. A 5x5 inside a superset gets none, because the station moves
+on to the other lift. Advanced keeps the back-off set. Novice has no 5x5.
+
+The longest workout is about 78 minutes by the test's estimate.
+`tools/test-mc-splits-data.js` holds all of it.

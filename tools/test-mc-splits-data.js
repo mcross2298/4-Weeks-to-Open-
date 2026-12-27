@@ -32,13 +32,15 @@ const { S, U, setCount, dayOf, isRevised } = ctx.T;
 
 const WEEKS = [1, 2, 3, 4];
 const lifts = day => day.reduce((a, e) => a.concat(e.type === 'ss' ? [e.a, e.b] : [e]), []);
+// The rule card dayOf() adds after the first 5x5, Revised weeks 2 to 4 (ironclad-roadmap.md).
+const ruleCard = l => / \(back-off\)$/.test(l.name) && l.sets === '1x12';
 const each = f => [false, true].forEach(rev => Object.keys(S).forEach(id =>
   WEEKS.forEach(w => f(id, w, dayOf(id, w, rev), rev))));
 
 // 23 authored, plus the back workout Split 4 never had (cross-program-roadmap.md, XP-07).
 check('24 workouts', Object.keys(S).length === 24, Object.keys(S).length);
 check('the added one is Revised only', Object.keys(S).filter(id => S[id].revisedOnly).join() === 's4-back');
-check('Split 4 trains the back every week', WEEKS.every(w => lifts(dayOf('s4-back', w, true)).filter(l => /row|pull/i.test(l.name)).length === 6));
+check('Split 4 trains the back every week', WEEKS.every(w => lifts(dayOf('s4-back', w, true)).filter(l => /row|pull/i.test(l.name) && !ruleCard(l)).length === 6));
 check('only the Revised split leads to it', S['s4-chest-tris'].nextRevised.href === 'mc-s4-back.html' && S['s4-chest-tris'].nextWorkout.href === 'mc-s4-shoulders.html');
 each((id, w, day, rev) => {
   const at = (rev ? 'Revised ' : 'Original ') + id + ' week ' + w;
@@ -89,11 +91,11 @@ check('no hand-typed summary rows', Object.keys(S).every(id => !S[id].summary.ro
 ].forEach(([s, n]) => check('setCount("' + s + '")', setCount(s) === n, setCount(s)));
 each((id, w, day) => lifts(day).forEach(l => {
   const n = setCount(l.sets);
-  check(id + ' week ' + w + ' ' + l.name + ' has a plausible set count', n >= 2 && n <= 8, l.sets + ' -> ' + n);
+  check(id + ' week ' + w + ' ' + l.name + ' has a plausible set count', (ruleCard(l) ? n === 1 : n >= 2) && n <= 8, l.sets + ' -> ' + n);
 }));
 
 // ---- the updates, and the switch -------------------------------------------
-const plain = d => JSON.stringify(lifts(d).map(l => [l.name, l.sets, l.note]));
+const plain = d => JSON.stringify(lifts(d).filter(l => !ruleCard(l)).map(l => [l.name, l.sets, l.note]));
 const rowOf = (id, w, rev) => lifts(dayOf(id, w, rev)).map(l => l.name + ' ' + l.sets);
 Object.keys(S).forEach(id => WEEKS.forEach(w => {
   check('Original ' + id + ' week ' + w + ' has no updates', dayOf(id, w, false) === S[id].data[w]);
@@ -110,12 +112,33 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
 }));
 check('weeks changed', Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0) === 29,
   Object.keys(U).reduce((n, id) => n + Object.keys(U[id]).length, 0));
+// ---- ironclad-roadmap.md ------------------------------------------------------
+// Fixes, so in both versions: no week of a split goes without direct rear delts,
+// and Split 3 week 1 trains calves.
+const has = (rev, ids, w, re) => ids.some(id => lifts(dayOf(id, w, rev)).some(l => re.test(l.name)));
+const inSplit = n => Object.keys(S).filter(id => id.indexOf('s' + n + '-') === 0);
+[false, true].forEach(rev => {
+  [1, 2, 3, 4, 5].forEach(n => WEEKS.forEach(w => check((rev ? 'Revised' : 'Original') + ' split ' + n + ' week ' + w + ' trains rear delts',
+    has(rev, inSplit(n), w, /rear delt|face pull|reverse (db|pec|cable) fl/i))));
+  check((rev ? 'Revised' : 'Original') + ' split 3 week 1 trains calves', has(rev, inSplit(3), 1, /calf/i));
+});
+// The back-off set: once, right after the first 5x5 done on its own, weeks 2 to 4.
+let offs = 0;
+Object.keys(S).forEach(id => WEEKS.forEach(w => {
+  const o = dayOf(id, w, false), d = dayOf(id, w, true), i = d.findIndex(e => e.type === 'single' && e.sets === '5x5');
+  check('Original ' + id + ' week ' + w + ' has no added back-off', !lifts(o).some(ruleCard));
+  const n = lifts(d).filter(ruleCard).length;
+  offs += n;
+  check('Revised ' + id + ' week ' + w + ' back-off set', n === (w > 1 && i >= 0 ? 1 : 0) &&
+    (!n || (ruleCard(d[i + 1]) && d[i + 1].name === d[i].name + ' (back-off)')), d.map(e => e.name));
+}));
+check('24 workouts end their 5x5 with a back-off set', offs === 24, offs);
 // CI-MC-006: every leg day trains hamstrings directly, weeks 2 to 4.
 ['s1-legs', 's1-legs2', 's2-legs', 's2-legs2', 's3-legs', 's4-legs', 's5-legs'].forEach(id => [2, 3, 4].forEach(w =>
   check('Revised ' + id + ' week ' + w + ' has a hamstring curl', rowOf(id, w, true).some(n => /hamstring curl/i.test(n)), rowOf(id, w, true))));
 // CI-MC-009: Split 4 Legs is not Split 3 Legs.
 [3, 4].forEach(w => check('Revised s4-legs week ' + w + ' squat and press',
-  rowOf('s4-legs', w, true).slice(0, 2).join('|') === 'Barbell Squat 5x5|Leg Press (feet together) 4x15', rowOf('s4-legs', w, true)));
+  rowOf('s4-legs', w, true).filter(r => !/\(back-off\)/.test(r)).slice(0, 2).join('|') === 'Barbell Squat 5x5|Leg Press (feet together) 4x15', rowOf('s4-legs', w, true)));
 // CI-MC-007: a seated cable row never shares a superset with another cable.
 Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e => {
   if (e.type !== 'ss') return;
@@ -149,7 +172,7 @@ Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e
     lv('advanced'); const adv = trainedDay(S[id]), a = lifts(adv), f = lifts(full);
     check('Advanced ' + at + ' keeps every lift', a.length === f.length && a.every((l, i) => f[i].name.indexOf(l.name) === 0));
     a.forEach((l, i) => {
-      check('Advanced ' + at + ' ' + l.name + ' is one set fewer', setCount(l.sets) === setCount(f[i].sets) - 1, f[i].sets + ' -> ' + l.sets);
+      check('Advanced ' + at + ' ' + l.name + ' is one set fewer', setCount(l.sets) === Math.max(1, setCount(f[i].sets) - 1), f[i].sets + ' -> ' + l.sets);
       if (/failure/.test(l.sets)) check('Advanced ' + at + ' ' + l.name + ' has a row per set', logger.setCount(l.sets) === setCount(l.sets), l.sets);
       check('Advanced ' + at + ' ' + l.name + ' note fits the sets', !/undefined|2 sets (each|out)|each set to|failure (each|set)/i.test(l.sets + l.note), l.note);
     });
