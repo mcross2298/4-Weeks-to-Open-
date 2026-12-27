@@ -16,7 +16,7 @@
   'use strict';
   var on = !window.MC_PROGRAM_VERSION || window.MC_PROGRAM_VERSION.isRevised('ks');
   // The timer shows the rest, so a revised note does not repeat it.
-  var REST = /\s*(?:Rest 2 min after[^.]*|60 sec rest(?: after superset)?|No rest between A and B|No rest — stay (?:on|at) machine|No rest(?=\.|$))\.?(?=\s|$)/g;
+  var REST = /\s*(?:Rest 2 min after[^.]*|60 sec rest(?: after superset)?|No rest between A and B|No rest — stay (?:on|at) machine(?: for next exercise)?|No rest(?=\.|$))\.?(?=\s|$)/g;
   var BAR = /^(BB|Barbell|EZ-Bar)\b/;
 
   // Most sets at 8 reps or fewer: all of them, or all but one.
@@ -113,6 +113,7 @@
   function keep(note, drop) { return note.split(/(?<=\.)\s+/).filter(function (t) { return !drop.test(t); }).join(' '); }
   // Advanced: all ten slots with one fewer set. One drop and the last finisher
   // round go to failure; nothing else does.
+  var ALL_OUT = /failure|Leave (?:everything|nothing)|leave it all|All-out|Max effort|push (?:for )?(?:extra )?reps/i;
   function advanced(e, slot) {
     var add = '', first = rounds(e.name);
     if (slot === 10) {
@@ -126,11 +127,11 @@
     } else if (slot === 8) {
       var mini = /3×(\d+)$/.exec(e.sets)[1];
       e.sets = e.sets.replace(/, \d+ → /, ' → ');
-      e.note = keep(e.note, /\d base|micro-set|mini-set|Total:|spike|Peak|Final|Max /i);
+      e.note = keep(e.note, /\d base|micro-set|mini-set|Total:|spike|Peak|Final|Max |Leave nothing/i);
       add = '2 base sets, then 3 mini-sets of ' + mini + ' with 15 sec rest between. Lower the weight enough to get every rep on the mini-sets.';
     } else {
       e.sets = e.sets.replace(/, \d+\+?$/, '');
-      if (/failure|Leave everything|push reps/i.test(e.note)) { e.note = keep(e.note, /failure|Leave everything|push reps/i); add = 'Stop 2 reps short of failure.'; }
+      if (ALL_OUT.test(e.note)) { e.note = keep(e.note, ALL_OUT); add = 'Stop 2 reps short of failure.'; }
     }
     e.note = (e.note + ' ' + add).trim();
   }

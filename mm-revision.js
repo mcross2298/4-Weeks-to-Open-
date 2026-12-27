@@ -46,14 +46,14 @@
       'Lifts 2, 5, 6 and 8 start at 10 reps and work down. Add weight each set.',
       'Lifts 2, 5, 6 and 8 lower slowly for 3 or 4 seconds, for 6 to 8 reps.',
       'Lifts 2, 5, 6 and 8 go up to 10 or 12 reps.',
-      'Lifts 4 and 5 pair up, and so do 6 and 7. The barbell and Smith lifts stay on their own.'
+      'Lifts 4 and 5 pair up, and so do 6 and 7. The big barbell lifts and the Smith lifts stay on their own.'
     ],
     p3: [
       'Lifts 2, 5, 6 and 8 run 6 to 10 reps with constant tension.',
       'Lifts 2, 5, 6 and 8 start as high as 20 reps and work down. Add weight each set.',
       'Lifts 2, 5, 6 and 8 lower slowly for 3 or 4 seconds, for 10 to 12 reps.',
       'The most reps of the block: lifts 2, 5, 6 and 8 go up to 15 or 20.',
-      'Lifts 4 and 5 pair up, and so do 6 and 7. Finish with everything you have left.'
+      'Lifts 4 and 5 pair up, and so do 6 and 7. Lift 3 is on its own.'
     ]
   };
   var RESTS = {
@@ -250,7 +250,7 @@
       });
       if (level !== 'advanced') return;
       p.themes = (p.themes || data.WEEK_THEMES).map(function (t, i) {
-        return { icon: t.icon, label: t.label, text: id === 'p1' ? ADV_P1[i] : t.text.replace(' Finish with everything you have left.', '') };
+        return { icon: t.icon, label: t.label, text: id === 'p1' ? ADV_P1[i] : t.text };
       });
       p.estPerSession = id === 'p3' ? '50–60 min' : '55–70 min';
     });

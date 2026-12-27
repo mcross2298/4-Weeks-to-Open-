@@ -458,6 +458,8 @@ jobs:
 
       - name: Day muscles (a day trains only the muscles in its name)
         run: node tools/test-day-muscles.js
+      - name: Lift notes (a note describes the lift it is on)
+        run: node tools/test-lift-notes.js
       - name: The Modality Matrix holds the approved revision
         # Fixes in both versions, updates in Revised only, no workout over 90
         # estimated minutes. modality-matrix-revision-roadmap.md.

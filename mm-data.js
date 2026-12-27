@@ -24,7 +24,7 @@
   { icon: "📈", label: "Week 2 · Pyramid", text: "Pyramid — the 4 FEATURE lifts run ascending-weight pyramids (15/12/10/8/6 · 12/10/8). All anchors stay put, so the full intensifier spread is intact." },
   { icon: "⏱️", label: "Week 3 · Tempo", text: "Tempo — the 4 FEATURE lifts use explicit tempo (5×10 @ 4-0-1 · 4×10 @ 3-1-1): slow eccentrics, constant tension. The complete intensifier spread remains across all 10 exercises." },
   { icon: "🔥", label: "Week 4 · High-Rep", text: "High-Rep Hypertrophy — the 4 FEATURE lifts blast 15–20 reps. The low-rep anchor stays heavy so every day keeps both ends of the rep spectrum." },
-  { icon: "🔗", label: "Week 5 · Superset", text: "Superset — lifts 4 and 5 pair up, and so do 6 and 7, with AMRAP burnouts and short rest. Lifts 2 and 8 stay on their own. Tri-set, cluster, drop, low-rep and high-rep anchors all remain, so every intensifier is still present." },
+  { icon: "🔗", label: "Week 5 · Superset", text: "Superset — lifts 4 and 5 pair up, and so do 6 and 7, with AMRAP burnouts and short rest. The tri-set splits this week, so lift 3 is on its own, like lifts 2 and 8. Cluster, drop, low-rep and high-rep lifts all stay." },
 ];
 
   var PROGRAMS = {
@@ -61,7 +61,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · controlled descent · chest stretch" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · full stretch at base" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load even on high-rep week · controlled press" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "DB Hex Press (flat, DBs touching)", tut: { down: 3, pause: 2 }, w: [
@@ -115,7 +115,7 @@
       { name: "Push-Up (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · max reps each set · 3–4 sec eccentric lower · full chest stretch" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 2–3 sec bottom pause · chest to floor" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"pump finish · full ROM · squeeze at top each rep" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},
@@ -150,7 +150,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · incline stretch · slow supination" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · squeeze hard at peak" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · let arms hang fully · 3–4 sec eccentric every rep" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Seated DB Overhead Tricep Extension (bilateral)", tut: { down: 3, pause: 2 }, w: [
@@ -221,7 +221,7 @@
       { name: "DB Goblet Squat", w: [
         { sets:"5×5", rest:"90 sec", tag:null, note:"heavy 5×5 every week · 3–4 sec eccentric · heels elevated on plates · drive knees out · full depth" },
         { sets:"5×5", rest:"90 sec", tag:null, note:"same 5×5 · add small load vs W1 · 3–4 sec eccentric · upright torso" },
-        { sets:"5×5", rest:"90 sec", tag:null, note:"same 5×5 · progress load · 2–3 sec bottom pause · drive up · heels flat" },
+        { sets:"5×5", rest:"90 sec", tag:null, note:"same 5×5 · progress load · 2–3 sec bottom pause · drive up · heels on the plates" },
         { sets:"5×5", rest:"90 sec", tag:null, note:"same 5×5 · stay heavy even on high-rep week · full ROM every rep" },
         { sets:"5×5", rest:"90 sec", tag:null, note:"same 5×5 · keep it heavy on superset week · full depth" },
       ]},
@@ -239,7 +239,7 @@
         { sets:"3×10 each", rest:"—", tag:"TRI-SET", note:"anchor 3×10 each · add load vs W1 · front heel flat · controlled descent" },
         { sets:"3×10 each", rest:"—", tag:"TRI-SET", note:"anchor 3×10 each · 2–3 sec bottom pause · knee tracks over toe · deep position" },
         { sets:"3×10 each", rest:"—", tag:"TRI-SET", note:"anchor 3×10 each · 3–4 sec eccentric · full ROM · hold load on high-rep week" },
-        { sets:"3×10 each", rest:"—", tag:"TRI-SET", note:"anchor 3×10 each · superset week — minimal rest into the next move" },
+        { sets:"3×10 each", rest:"—", tag:"TRI-SET", note:"anchor 3×10 each · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "DB Step-Up (to bench height)", tut: { down: 3, pause: 2 }, w: [
@@ -293,7 +293,7 @@
       { name: "Bodyweight Squat (finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · max reps each set · 3–4 sec eccentric · full depth every rep" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 2–3 sec bottom pause · drive through heels" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo · no half-reps" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo · no half-reps" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · quad pump finish" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},
@@ -328,7 +328,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · 3–4 sec eccentric lower · squeeze scapulae at top" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · full arm extension at bottom · stay prone" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · 2–3 sec peak squeeze · hold load on high-rep week · stay prone" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (2 sec pause + slow negatives, fixed every week) */
       { name: "Prone Incline DB Rear Delt Fly (face down on incline bench)", tut: { down: 3, pause: 2 }, w: [
@@ -431,7 +431,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · soft knees · flat back" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · hamstring stretch" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · controlled hinge" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move on the same bar" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Barbell Reverse Lunge (bar on back)", tut: { down: 3, pause: 2 }, w: [
@@ -476,7 +476,7 @@
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Hack Squat (drop set)", w: [
-        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"feet forward · 4 working sets then strip the pins ~30% · AMRAP to failure · 3–4 sec eccentric" },
+        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"feet forward · 4 working sets then take ~30% off the bar · AMRAP to failure · 3–4 sec eccentric" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"add load vs W1 · 2–3 sec bottom pause · strip ~30% · AMRAP to failure" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"controlled · 3–4 sec eccentric · double-drop optional · drive up" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"strip to failure · chase the burn on high-rep week" },
@@ -486,7 +486,7 @@
       { name: "Bodyweight Jump Squat (finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · explosive up · soft landing · max reps each set" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · full depth · drive through heels" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled landing" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled landing" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · quad pump finish" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · explosive" },
       ]},
@@ -522,7 +522,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · controlled descent · tricep drive" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · full lockout" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · elbows tight" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move on the same EZ-bar" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "EZ-Bar Skull Crusher (same EZ-bar)", tut: { down: 3, pause: 2 }, w: [
@@ -567,7 +567,7 @@
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Incline Press (drop set)", w: [
-        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then strip the pins ~30% · AMRAP to failure · 3–4 sec eccentric" },
+        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then take ~30% off the bar · AMRAP to failure · 3–4 sec eccentric" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"add load vs W1 · 2–3 sec pause off chest · strip ~30% · AMRAP to failure" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"controlled · 3–4 sec eccentric · double-drop optional · upper-chest squeeze" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"strip to failure · chase the pump on high-rep week" },
@@ -577,7 +577,7 @@
       { name: "Push-Up (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · max reps each set · 3–4 sec eccentric lower · chest to floor" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 2–3 sec bottom pause · full lockout" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · chest pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},
@@ -613,7 +613,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · flat back · elbows drive back" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · full retraction at top" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · explosive concentric" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move on the same bar" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Barbell Shrug (same bar)", tut: { down: 3, pause: 2 }, w: [
@@ -658,7 +658,7 @@
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Shrug (drop set)", w: [
-        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then strip the pins ~30% · AMRAP to failure · 2 sec peak squeeze" },
+        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then take ~30% off the bar · AMRAP to failure · 2 sec peak squeeze" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"add load vs W1 · full depression · strip ~30% · AMRAP to failure" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"controlled · 3–4 sec eccentric · double-drop optional · squeeze traps" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"strip to failure · chase the burn on high-rep week" },
@@ -668,7 +668,7 @@
       { name: "Inverted Row (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · chest to bar · max reps each set · 2 sec peak squeeze" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 3–4 sec eccentric lower · full retraction" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · feet forward to scale · back pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · squeeze each rep" },
       ]},
@@ -704,7 +704,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · controlled lower to chin · full lockout" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · brace hard" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · strict press" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest into the next move on the same bar" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Barbell Front Raise (same bar)", tut: { down: 3, pause: 2 }, w: [
@@ -749,7 +749,7 @@
       ]},
       /* Ex 9 — SMITH MACHINE · DROP · anchor (single station · strip the pins every week) */
       { name: "Smith Machine Upright Row (drop set)", w: [
-        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then strip the pins ~30% · AMRAP to failure · elbows drive high" },
+        { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"4 working sets then take ~30% off the bar · AMRAP to failure · elbows drive high" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"add load vs W1 · 2 sec peak squeeze · strip ~30% · AMRAP to failure" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"controlled · 3–4 sec eccentric · double-drop optional · delt burn" },
         { sets:"4×12, Drop AMRAP", rest:"60 sec / 0 sec before drop", tag:"DROP", note:"strip to failure · chase the pump on high-rep week" },
@@ -759,7 +759,7 @@
       { name: "Pike Push-Up (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · hips high · head toward floor · max reps each set" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 3–4 sec eccentric lower · shoulder focus" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · elevate feet to scale up · delt pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},
@@ -808,7 +808,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · controlled stretch · constant tension" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · full stretch" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · squeeze hard" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest, swap the attachment for the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Cable Incline Press (same column)", tut: { down: 3, pause: 2 }, w: [
@@ -863,7 +863,7 @@
       { name: "Push-Up (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · max reps each set · 3–4 sec eccentric lower · chest to floor" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 2–3 sec bottom pause · full lockout" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · chest pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},
@@ -899,7 +899,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · 3–4 sec eccentric · full retraction" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · no torso swing" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · squeeze scapulae" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest, swap the attachment for the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Cable Straight-Arm Pulldown (same column)", tut: { down: 3, pause: 2 }, w: [
@@ -954,7 +954,7 @@
       { name: "Inverted Row (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · chest to bar · max reps each set · 2 sec peak squeeze" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 3–4 sec eccentric lower · full retraction" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · feet forward to scale · back pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · squeeze each rep" },
       ]},
@@ -990,7 +990,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · flat back · soft knees" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · 3–4 sec eccentric · hamstring stretch" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · controlled hinge" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest, swap the attachment for the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Cable Glute Kickback (same column)", tut: { down: 3, pause: 2 }, w: [
@@ -1045,7 +1045,7 @@
       { name: "Bodyweight Walking Lunge (finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · max steps each set · controlled · full ROM each stride" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 steps · drive through front heel · torso tall" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max steps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max steps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · quad/glute pump finish" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max steps · minimal rest · keep moving" },
       ]},
@@ -1081,7 +1081,7 @@
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · add load vs W1 · 3–4 sec eccentric · soft elbows" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · progress load · controlled arc · squeeze at peak" },
         { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · hold load on high-rep week · constant tension" },
-        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week — minimal rest, swap the attachment for the next move" },
+        { sets:"3×10", rest:"—", tag:"TRI-SET", note:"anchor 3×10 · superset week · on its own today" },
       ]},
       /* Ex 4 — TRI-SET B · TUT ANCHOR (3 sec negatives, fixed every week) */
       { name: "Cable Front Raise (same column)", tut: { down: 3, pause: 2 }, w: [
@@ -1136,7 +1136,7 @@
       { name: "Diamond Push-Up (bodyweight finisher)", w: [
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"BW only · hands diamond shape · tricep focus · 3–4 sec eccentric lower" },
         { sets:"3×AMRAP", rest:"60 sec", tag:"FINISHER", note:"beat W1 reps · 2–3 sec bottom pause · chest to hands" },
-        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"shorter rest · max reps · controlled tempo" },
+        { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"max reps · controlled tempo" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"absolute failure each set · full ROM · tri pump flush" },
         { sets:"3×AMRAP", rest:"45 sec", tag:"FINISHER", note:"superset week — max reps · minimal rest · full ROM" },
       ]},

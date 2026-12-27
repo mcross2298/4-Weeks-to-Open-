@@ -132,7 +132,7 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
   check('Revised ' + id + ' week ' + w + ' back-off set', n === (w > 1 && i >= 0 ? 1 : 0) &&
     (!n || (ruleCard(d[i + 1]) && d[i + 1].name === d[i].name + ' (back-off)')), d.map(e => e.name));
 }));
-check('24 workouts end their 5x5 with a back-off set', offs === 24, offs);
+check('25 workouts end their 5x5 with a back-off set', offs === 25, offs);
 // CI-MC-006: every leg day trains hamstrings directly, weeks 2 to 4.
 ['s1-legs', 's1-legs2', 's2-legs', 's2-legs2', 's3-legs', 's4-legs', 's5-legs'].forEach(id => [2, 3, 4].forEach(w =>
   check('Revised ' + id + ' week ' + w + ' has a hamstring curl', rowOf(id, w, true).some(n => /hamstring curl/i.test(n)), rowOf(id, w, true))));

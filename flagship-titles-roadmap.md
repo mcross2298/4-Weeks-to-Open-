@@ -25,9 +25,9 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 | Phase | What | Status |
 |---|---|---|
 | 1 | Saved edits removed; app bugs; gates | Shipped (#593) |
-| 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Built |
-| 3 | Notes, badges, card previews and guide text that describe another lift | Next |
-| 4 | The other saved edits: move the ones clearly meant into their own workout | |
+| 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Shipped (#594) |
+| 3 | Notes, badges, card previews and guide text that describe another lift | Built (#595) |
+| 4 | The other saved edits: move the ones clearly meant into their own workout | Reviewed; waiting on the owner |
 
 ## Phase 1
 
@@ -73,3 +73,59 @@ that nothing trains, and reads the two list workouts it used to skip. Two progra
 are held to less on purpose: Built to Last shares its upper lifts over two numbered
 days and ends on a test week, and a Kitchen Sink novice's first two weeks curl on the
 Full Body day.
+
+## Phase 3
+
+Wording only, in Original and Revised, with the two exceptions named below.
+
+- **Notes on the wrong lift.** Mike Cross had delt cues on leg presses, forearm cues
+  on calf raises, squat cues on cable rows and a leg press note on a deadlift.
+  Kitchen Sink said "same DBs" after an EZ-bar and sent dumbbells to a hack squat
+  during a Smith squat. High-Volume called a loaded calf raise bodyweight.
+- **Notes that disagreed with the sets.** "Low rep" on 4x12, "3 sets to failure" on
+  one, targets that said to match a cycle with a different lift, and Project Muscle
+  Confusion naming an AMRAP its sets do not have.
+- **Card previews.** 13 of Mike Cross's workout cards listed lifts the workout does
+  not have (dips, preacher curls, a pull-up warm-up).
+- **Schedules and guides.** High-Volume weeks 1 to 3, Kitchen Sink Split 4's rest
+  days, the Modality Matrix's week 5, Project Muscle Confusion's split descriptions,
+  and a Strength & Supersets tip that called the "Resume last workout" button by its old name.
+- **Kitchen Sink at Advanced** no longer says "leave nothing" or "all-out" on lifts
+  that stop two reps short of failure.
+
+**The two exceptions.** Mike Cross Split 5 Legs, week 2, says 5x5 and not "5x5 each"
+on its Romanian deadlift, so the owner's back-off rule now sees it: one lighter set
+of 12 in Revised. Kitchen Sink Split 4's "BW Push-Up to Failure" at 12, 10, 8 is now
+"BW Push-Up", the name the other cycles use.
+
+**The gate.** `tools/test-lift-notes.js` reads every note at every level and on
+Original, and fails on a cue that belongs to another lift.
+
+**Left for the owner.** Lifts that appear twice in one workout, and names carrying
+"[COMPOUND SUB]**": changing either changes the workout or splits its history.
+
+## Phase 4: review of the 54 remaining edits
+
+Reviewed 2026-12-27. These are recommendations; **the owner has not approved them**, and
+no saved edit is removed from the database without the owner's yes. An edit also replaces
+the set count of the lower levels, so none of them can stay as a page-wide edit.
+Anything built goes in Revised only; Original stays as written.
+
+- **Keep as written, in its own workout (22).** Strength & Supersets: 12-15 reps on the
+  double-arm tricep extension, heels-elevated goblet squat, abductor, spider curl and
+  Zottman curl; walking lunges 4x10-12; rope hammer curls (arms, week 4); cable kickbacks
+  (arms, week 6); floor press 12,10,8,6 with fly to press 8,12,15,20 (chest, week 1);
+  single leg then both-leg quad extensions; incline pronated flies; two-arm lateral
+  raises; DB row 8,8,6,6; barbell row 4x6 (week 2); the wrist curl name. Project Muscle
+  Confusion: DB sumo goblet squat. Modality Matrix: four shorter names, history carried over.
+- **Keep the idea, change the detail (10).** Floor skullcrushers become DB floor
+  skullcrushers, not kickbacks. Step-ups become DB reverse lunges in week 3 and barbell in
+  week 5 at 4x8. Push-ups replace the incline Smith bench in week 2 only. Rear delt flies go
+  in week 6, not 4. Cossack squat 4x8-10 a leg. Upright row 4x8-10. Sissy squats to AMRAP at
+  Expert only. Quad extension drop sets in week 4 only. The 200-lunge note names no number.
+  The high row is not for Novice.
+- **Do not build (9).** Goblet squat for the close-stance squat, leg press 12,12,10,8, split
+  squats 3x8-10, straight-arm pulldowns, calf raises 4x30, DB skullcrushers 5x15, overhead
+  tricep extension 4x15-20, hex press 3x12, high incline fly 3x12.
+- **Nothing to build (13).** 4 match no workout; 9 match Original only, on lifts Revised
+  has already replaced.
