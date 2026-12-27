@@ -26,8 +26,8 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 |---|---|---|
 | 1 | Saved edits removed; app bugs; gates | Shipped (#593) |
 | 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Shipped (#594) |
-| 3 | Notes, badges, card previews and guide text that describe another lift | Built |
-| 4 | The other saved edits: move the ones clearly meant into their own workout | |
+| 3 | Notes, badges, card previews and guide text that describe another lift | Built (#595) |
+| 4 | The other saved edits: move the ones clearly meant into their own workout | Reviewed; waiting on the owner |
 
 ## Phase 1
 
@@ -103,3 +103,29 @@ Original, and fails on a cue that belongs to another lift.
 
 **Left for the owner.** Lifts that appear twice in one workout, and names carrying
 "[COMPOUND SUB]**": changing either changes the workout or splits its history.
+
+## Phase 4: review of the 54 remaining edits
+
+Reviewed 2026-12-27. These are recommendations; **the owner has not approved them**, and
+no saved edit is removed from the database without the owner's yes. An edit also replaces
+the set count of the lower levels, so none of them can stay as a page-wide edit.
+Anything built goes in Revised only; Original stays as written.
+
+- **Keep as written, in its own workout (22).** Strength & Supersets: 12-15 reps on the
+  double-arm tricep extension, heels-elevated goblet squat, abductor, spider curl and
+  Zottman curl; walking lunges 4x10-12; rope hammer curls (arms, week 4); cable kickbacks
+  (arms, week 6); floor press 12,10,8,6 with fly to press 8,12,15,20 (chest, week 1);
+  single leg then both-leg quad extensions; incline pronated flies; two-arm lateral
+  raises; DB row 8,8,6,6; barbell row 4x6 (week 2); the wrist curl name. Project Muscle
+  Confusion: DB sumo goblet squat. Modality Matrix: four shorter names, history carried over.
+- **Keep the idea, change the detail (10).** Floor skullcrushers become DB floor
+  skullcrushers, not kickbacks. Step-ups become DB reverse lunges in week 3 and barbell in
+  week 5 at 4x8. Push-ups replace the incline Smith bench in week 2 only. Rear delt flies go
+  in week 6, not 4. Cossack squat 4x8-10 a leg. Upright row 4x8-10. Sissy squats to AMRAP at
+  Expert only. Quad extension drop sets in week 4 only. The 200-lunge note names no number.
+  The high row is not for Novice.
+- **Do not build (9).** Goblet squat for the close-stance squat, leg press 12,12,10,8, split
+  squats 3x8-10, straight-arm pulldowns, calf raises 4x30, DB skullcrushers 5x15, overhead
+  tricep extension 4x15-20, hex press 3x12, high incline fly 3x12.
+- **Nothing to build (13).** 4 match no workout; 9 match Original only, on lifts Revised
+  has already replaced.
