@@ -80,7 +80,7 @@ PAGES.forEach((f, p) => {
     }
   });
   const html = read(f + '.html');
-  check(f + ' states the corrected session', />85-90 min</.test(html) && />~35 sets\/day</.test(html));
+  check(f + ' states the corrected session', />~75 min</.test(html) && />~35 sets\/day</.test(html));
 
   // ---- updates ----
   const at0 = x => [x.week, x.day, x.slot].join('|'), before = {};

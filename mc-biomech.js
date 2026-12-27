@@ -188,6 +188,8 @@
     if (/hip thrust|hip-?thrust|\bglute/.test(s)) return 'Glutes';
     if (/squat|leg press|leg extension|knee extension|\blunge|hack|split squat|step-?up|goblet/.test(s)) return 'Quads';
     if (/lateral|side raise|delt|shoulder|overhead|military|arnold|upright row/.test(s)) return 'Shoulders';
+    // A reverse fly or reverse pec deck is rear delts, whatever the machine is called.
+    if (pattern === 'rear-delt') return 'Shoulders';
     // `fly` missed the plural, and "Flies" is how this app's own programs
     // spell it: "Slight Incline DB Flies" came back Other/other, so it had no
     // substitutes at all.

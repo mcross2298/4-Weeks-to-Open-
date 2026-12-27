@@ -396,7 +396,6 @@
             "ex": 10,
             "sets": 46,
             "muscles": [
-              "chest",
               "shoulders",
               "triceps"
             ],
@@ -748,7 +747,6 @@
             "sets": 41,
             "muscles": [
               "back",
-              "chest",
               "shoulders"
             ],
             "href": "hv-block.html?week=2&day=5"
@@ -824,7 +822,6 @@
             "muscles": [
               "back",
               "biceps",
-              "chest",
               "shoulders",
               "triceps"
             ],
@@ -871,7 +868,6 @@
             "ex": 8,
             "sets": 39,
             "muscles": [
-              "biceps",
               "calves",
               "forearms"
             ],
@@ -918,7 +914,6 @@
             "ex": 8,
             "sets": 39,
             "muscles": [
-              "biceps",
               "calves",
               "forearms"
             ],
@@ -1081,6 +1076,7 @@
               "biceps",
               "chest",
               "core",
+              "forearms",
               "shoulders",
               "triceps"
             ],
@@ -1132,7 +1128,7 @@
             "sets": 26,
             "muscles": [
               "biceps",
-              "chest",
+              "forearms",
               "shoulders",
               "triceps"
             ],
@@ -1186,6 +1182,7 @@
               "biceps",
               "chest",
               "core",
+              "forearms",
               "shoulders",
               "triceps"
             ],

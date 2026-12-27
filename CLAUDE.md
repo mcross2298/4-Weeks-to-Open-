@@ -576,6 +576,7 @@ copied below word for word, not summarized.
 | High-Volume revision | [`high-volume-revision-roadmap.md`](high-volume-revision-roadmap.md) |
 | Modality Matrix revision | [`modality-matrix-revision-roadmap.md`](modality-matrix-revision-roadmap.md) |
 | Project Muscle Confusion revision | [`project-muscle-confusion-revision-roadmap.md`](project-muscle-confusion-revision-roadmap.md) |
+| Cross-program check | [`cross-program-roadmap.md`](cross-program-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
 ### Standing decisions (verbatim from the history)
