@@ -51,6 +51,7 @@
     if (pageId === 'cat-ie.html' || pageId === 'iron-engine.html') return 'ie';
     if (pageId === 'cat-mm.html' || /^mm-/.test(pageId)) return 'mm';
     if (pageId === 'cat-hv.html' || /^hv-/.test(pageId)) return 'hv';
+    if (pageId === 'cat-btl.html' || /^btl-/.test(pageId)) return 'btl';
     /* MARKET:STRIP influencer-progs START */
     if (/^stndr-/.test(pageId) || /^cat-stndr/.test(pageId)) return 'stndr';
     if (/^pump-/.test(pageId)  || /^cat-pump/.test(pageId))  return 'pump';

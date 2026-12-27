@@ -1685,6 +1685,254 @@
         ]
       },
       /* /GEN:schedule:hv */
+    },
+    { id: 'btl',  tier: 'flagship', icon: '🧱', name: 'Built to Last', meta: '8 Weeks · 4 Lifting Days · Upper / Lower', facts: ['8 weeks', '4 days/wk', 'Strength'], color: '#35b3c4', tagTint: '#8fdbe6', tagTintLight: '#1b6b77', desc: 'Get strong, then prove it. Test your squat, bench, deadlift and overhead press in week 1, build for six weeks, then lift the same weight again for more reps.', forWho: 'Lifters who already squat, bench and deadlift with good form and want a clear answer to "did I get stronger?"', href: 'cat-btl.html', splits: ['Week 1 · Find', 'Weeks 2–3 · Build', 'Weeks 4–6 · Load', 'Week 7 · Easy', 'Week 8 · Prove'],
+      /* GEN:schedule:btl */
+      schedule: {
+        "weeks": 8,
+        "perWeek": 7,
+        "rest": [
+          6,
+          7
+        ],
+        "deloadWeeks": [
+          7
+        ],
+        "testWeeks": [
+          8
+        ],
+        "days": [
+          {
+            "id": "btl-1",
+            "title": "Upper 1",
+            "icon": "🏋️",
+            "tags": [
+              "Bench heavy, overhead press light"
+            ],
+            "ex": 8,
+            "sets": 31,
+            "muscles": [
+              "back",
+              "chest",
+              "shoulders",
+              "triceps"
+            ],
+            "href": "btl-block.html?day=1",
+            "weeks": {
+              "4": 32,
+              "5": 32,
+              "6": 32,
+              "7": 18,
+              "8": 7
+            }
+          },
+          {
+            "id": "btl-2",
+            "title": "Lower 1",
+            "icon": "🦵",
+            "tags": [
+              "Squat heavy, deadlift light"
+            ],
+            "ex": 8,
+            "sets": 31,
+            "muscles": [
+              "back",
+              "calves",
+              "legs"
+            ],
+            "href": "btl-block.html?day=2",
+            "weeks": {
+              "4": 32,
+              "5": 32,
+              "6": 32,
+              "7": 18,
+              "8": 7
+            }
+          },
+          {
+            "id": "btl-3",
+            "title": "Conditioning Day",
+            "icon": "⚡",
+            "tags": [],
+            "ex": 0,
+            "sets": 0,
+            "muscles": [],
+            "href": "btl-block.html?day=3"
+          },
+          {
+            "id": "btl-4",
+            "title": "Upper 2",
+            "icon": "🎯",
+            "tags": [
+              "Overhead press heavy, bench light"
+            ],
+            "ex": 8,
+            "sets": 31,
+            "muscles": [
+              "back",
+              "biceps",
+              "chest",
+              "shoulders",
+              "triceps"
+            ],
+            "href": "btl-block.html?day=4",
+            "weeks": {
+              "4": 32,
+              "5": 32,
+              "6": 32,
+              "7": 18,
+              "8": 7
+            }
+          },
+          {
+            "id": "btl-5",
+            "title": "Lower 2",
+            "icon": "⚡",
+            "tags": [
+              "Deadlift heavy, squat light"
+            ],
+            "ex": 8,
+            "sets": 31,
+            "muscles": [
+              "back",
+              "core",
+              "legs"
+            ],
+            "href": "btl-block.html?day=5",
+            "weeks": {
+              "4": 32,
+              "5": 32,
+              "6": 32,
+              "7": 18,
+              "8": 7
+            }
+          }
+        ],
+        "levels": {
+          "advanced": {
+            "weeks": 8,
+            "perWeek": 7,
+            "rest": [
+              6,
+              7
+            ],
+            "deloadWeeks": [
+              7
+            ],
+            "testWeeks": [
+              8
+            ],
+            "days": [
+              {
+                "id": "btl-1",
+                "title": "Upper 1",
+                "icon": "🏋️",
+                "tags": [
+                  "Bench heavy, overhead press light"
+                ],
+                "ex": 8,
+                "sets": 23,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "btl-block.html?day=1",
+                "weeks": {
+                  "4": 24,
+                  "5": 24,
+                  "6": 24,
+                  "7": 14,
+                  "8": 7
+                }
+              },
+              {
+                "id": "btl-2",
+                "title": "Lower 1",
+                "icon": "🦵",
+                "tags": [
+                  "Squat heavy, deadlift light"
+                ],
+                "ex": 8,
+                "sets": 23,
+                "muscles": [
+                  "back",
+                  "calves",
+                  "legs"
+                ],
+                "href": "btl-block.html?day=2",
+                "weeks": {
+                  "4": 24,
+                  "5": 24,
+                  "6": 24,
+                  "7": 14,
+                  "8": 7
+                }
+              },
+              {
+                "id": "btl-3",
+                "title": "Conditioning Day",
+                "icon": "⚡",
+                "tags": [],
+                "ex": 0,
+                "sets": 0,
+                "muscles": [],
+                "href": "btl-block.html?day=3"
+              },
+              {
+                "id": "btl-4",
+                "title": "Upper 2",
+                "icon": "🎯",
+                "tags": [
+                  "Overhead press heavy, bench light"
+                ],
+                "ex": 8,
+                "sets": 23,
+                "muscles": [
+                  "back",
+                  "biceps",
+                  "chest",
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "btl-block.html?day=4",
+                "weeks": {
+                  "4": 24,
+                  "5": 24,
+                  "6": 24,
+                  "7": 14,
+                  "8": 7
+                }
+              },
+              {
+                "id": "btl-5",
+                "title": "Lower 2",
+                "icon": "⚡",
+                "tags": [
+                  "Deadlift heavy, squat light"
+                ],
+                "ex": 8,
+                "sets": 23,
+                "muscles": [
+                  "back",
+                  "core",
+                  "legs"
+                ],
+                "href": "btl-block.html?day=5",
+                "weeks": {
+                  "4": 24,
+                  "5": 24,
+                  "6": 24,
+                  "7": 14,
+                  "8": 7
+                }
+              }
+            ]
+          }
+        }
+      },
+      /* /GEN:schedule:btl */
     }
     /* MARKET:STRIP influencer-progs START */
     ,

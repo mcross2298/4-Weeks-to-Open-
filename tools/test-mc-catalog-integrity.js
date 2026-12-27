@@ -57,7 +57,7 @@ const EX = global.window.EXERCISES;
 
 function rec(name) { return EX.filter(function (e) { return e.name === name; })[0]; }
 
-ok('real catalog still has 580 records', EX.length === 580, 'got ' + EX.length);
+ok('real catalog still has 582 records', EX.length === 582, 'got ' + EX.length);
 
 /* ---- the two functional equipment fixes ---------------------------------- */
 

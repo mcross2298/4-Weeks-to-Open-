@@ -105,6 +105,7 @@ const PAGES = [
   { page: 'chest-tri-pump.html',  engine: 'mc-workout-engine' },
   { page: 'iron-engine.html',     engine: 'hand-written (clone family, 5 pages)' },
   { page: 'hv-block.html',        engine: 'hand-written (inline onclick)' },
+  { page: 'btl-block.html',       engine: 'hand-written (generated from btl-data.js)' },
   { page: 'legacy-prep.html',     engine: 'hand-written (re-render, 26 days)' },
 ];
 
