@@ -262,12 +262,13 @@ var DEFAULT_STATE = {
   elapsedMs:0, timeStarted:false
 };
 var S = loadState();
+if(S.savedAs && S.savedAs===savedProgress(S)) S = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)),{activeTab:S.activeTab});
 
 function loadState(){
   try{ var raw=JSON.parse(localStorage.getItem(SKEY)||'null'); if(raw && raw.hell && raw.hell.basic) return raw; }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
-function persist(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function persist(){ if(S.savedAs && S.savedAs!==savedProgress(S)) delete S.savedAs; try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
 
 // #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
 // Steps are saved here, so progress left over from another day does not hold it: only a
@@ -642,12 +643,12 @@ window.addEventListener('beforeunload', persist);
     close:function(){ var md=document.getElementById('fwModal'); if(md) md.classList.remove('open'); },
     confirm:function(){
       var m=metrics(), B=curB();
-      var entry={pageId:PID, workoutName:'Hell Week — '+B.label, type:'conditioning', date:new Date().toISOString(),
-        time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-        duration:fmtClock(m.elapsed), rounds:m.roundsDone+'/'+m.rounds, reps:m.reps,
-        sets:[], prs:0, setsChecked:m.exDone};
-      // R1 / D-38: the one append — id for sync, storage-full warning.
-      try{ MC_LOG.appendWorkout(entry); }catch(e){}
+      if(S.savedAs===savedProgress(S)){ window._FW.close(); return; }   // already saved
+      // mc-cond.js saves it: History, last done, best, streak, conditioning day.
+      document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:PID,variant:B.label,timeSec:m.elapsed,reps:m.reps,
+        extra:{rounds:m.roundsDone+'/'+m.rounds,setsChecked:m.exDone}}}));
+      // A saved session is over: the next visit starts fresh.
+      S.savedAs=savedProgress(S); persist();
       window._FW.close();
       var btn=document.querySelector('.fw-btn'); if(btn){ btn.textContent='✓ Saved!'; btn.style.background='#34d399'; }
       var b=document.getElementById('fwAutoBanner'); if(b) b.classList.remove('show');

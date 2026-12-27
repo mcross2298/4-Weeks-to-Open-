@@ -123,7 +123,7 @@ async function reachable(page, sel) {
   }
   // ── 4. the conditioning bar vs a tall Finish bar (fleet audit B-TAP-002/503) ──
   // mc-cond.js lifted its bar a fixed 74px; a Finish bar with a progress line
-  // is taller, and covered Guided timer and Log result on these three pages.
+  // is taller, and covered Log result on these three pages.
   for (const pg of ['the-500.html', 'driveway-demolition.html', 'hell-week.html']) {
     console.log(`\n${pg} @ 390x844`);
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -131,7 +131,7 @@ async function reachable(page, sel) {
     await page.goto(BASE + '/' + pg);
     await page.waitForSelector('.mcc-bar .mcc-log', { timeout: 15000 });
     await page.waitForTimeout(1500);
-    for (const sel of ['.mcc-bar .mcc-go', '.mcc-bar .mcc-log']) {
+    for (const sel of ['.mcc-bar .mcc-log']) {
       const r = await reachable(page, sel);
       check(r.ok, `${sel} is tappable above the Finish bar${r.why ? ' — ' + r.why : ''}`);
     }

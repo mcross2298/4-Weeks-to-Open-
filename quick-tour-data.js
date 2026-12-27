@@ -250,7 +250,7 @@
       steps:[
         {tx:"<span class='tap'>📚 Exercise Library</span> — search & filter every exercise by muscle group."},
         {tx:"<span class='tap'>📋 Program Guide</span> — methodology, set styles & rep ranges per program."},
-        {tx:"<span class='tap'>🔥 Conditioning</span> tab — cardio & core to finish a lift or run standalone. Log a result and its card shows your <b>🏆 PB</b> and when you <b>last did it</b>. Under <b>Fight Camp</b>, the <b>12-Week Boxing Camp</b> has three phases. Its heavy-bag combos are short number chips (1 = Jab, 2 = Cross…) with the new ones marked, and the round you're on shows its combos right under the timer. If the page reloads mid-session it picks up where you were, round clock included, and a finished session is logged for you."}
+        {tx:"<span class='tap'>🔥 Conditioning</span> tab — cardio & core to finish a lift or run standalone. Each card says whether it is <b>Conditioning</b> (fits your program's conditioning day) or a <b>Challenge</b> (now and then). Finish a workout and it saves itself: its card shows when you <b>last did it</b> and, where a best makes sense, your <b>🏆 Best</b>. Under <b>Fight Camp</b>, the <b>12-Week Boxing Camp</b> runs 4–5 days a week in three phases, and each week has its own focus. Its heavy-bag combos are short number chips (1 = Jab, 2 = Cross…) with the new ones marked, and the round you're on shows its combos right under the timer. If the page reloads mid-session it picks up where you were, round clock included, and a finished session is logged for you."}
       ],
       cta:{ico:'📚',label:'Try it now',name:'Open the Exercise Library',href:'exercise-library.html'}
     },

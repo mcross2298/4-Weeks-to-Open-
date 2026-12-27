@@ -50,8 +50,8 @@ body{background:#0a0a09;min-height:100vh;padding-bottom:240px;color:#ede7d9;}
 .cfg-opt.sel .cfg-opt-radio{border-color:#f97316;}
 .cfg-opt.sel .cfg-opt-radio::after{content:'';width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,#f97316,#dc2626);}
 .cfg-opt-main{flex:1;min-width:0;}
-.cfg-opt-title{font-size:13.5px;font-weight:900;color:#fff;}
-.cfg-opt-desc{font-size:11.5px;color:#a8a196;font-weight:600;margin-top:2px;line-height:1.45;}
+.cfg-opt-title{display:block;font-size:13.5px;font-weight:900;color:#fff;}
+.cfg-opt-desc{display:block;font-size:11.5px;color:#a8a196;font-weight:600;margin-top:2px;line-height:1.45;}
 .cfg-start{width:100%;margin-top:6px;padding:16px;border-radius:14px;border:none;font-size:15px;font-weight:900;letter-spacing:0.04em;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#f97316,#dc2626);color:#fff;box-shadow:0 8px 26px rgba(220,38,38,0.4);}
 .cfg-start:disabled{background:rgba(255,255,255,0.06);color:var(--muted);box-shadow:none;cursor:not-allowed;}
 .cfg-start:not(:disabled):active{transform:scale(0.99);}
@@ -535,6 +535,9 @@ var BURNER = {
     document.getElementById('sumTitleText').textContent='🏆 Burner Complete';
     buzz([200,100,200,100,200,100,500]);
     updateSummary();
+    // mc-cond.js saves it: History, last done, best, streak, conditioning day.
+    var burpees=this.cfg.core==='burpee';
+    document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:'45-minute-burner',variant:burpees?'Burpees':'Push-up ladder',reps:this.coreReps()}}));
   },
 
   refreshStates:function(){

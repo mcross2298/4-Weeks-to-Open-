@@ -98,7 +98,7 @@
       "storage": "local",
       "sync": false,
       "export": false,
-      "note": "Which 12-Week Boxing Camp phase this device last opened. A view preference, not training data."
+      "note": "Which 12-Week Boxing Camp phase and week this device last opened. A view preference, not training data."
     },
     "mc_boxing_camp_session_v1": {
       "owner": "boxing-camp.js",
@@ -373,7 +373,7 @@
       "storage": "local",
       "sync": "dictBase",
       "export": true,
-      "note": "Original or Revised, per program id ({ mc: 'original' }; unset is Revised). Turns a program's approved updates off for the owner's own workouts only (PM Mode, read when mc_pm_owner_seen is set); fixes are never behind it (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md). mc-engine.js reads it for mc, cat-strength.html for ss."
+      "note": "Original or Revised, per program id ({ mc: 'original' }; unset is Revised). Turns a program's approved updates off for the owner's own workouts only (PM Mode, read when mc_pm_owner_seen is set); fixes are never behind it (mike-cross-revision-roadmap.md, strength-supersets-revision-roadmap.md). mc-engine.js reads it for mc, cat-strength.html for ss; `cond` is Battle Ropes and the Boxing Camp."
     },
     "mc_notify_v1": {
       "owner": "workout-settings.html",

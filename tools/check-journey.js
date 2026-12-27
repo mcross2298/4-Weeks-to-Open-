@@ -730,7 +730,7 @@ const GUIDED_PAGES = [
 ];
 // A conditioning routine that actually carries a protocol -- without one
 // mc-interval.js renders "No guided protocol" and there is nothing to drive.
-const INTERVAL_ROUTINE = 'the-500';
+const INTERVAL_ROUTINE = 'sprint-30-10';
 
 async function subsysReveal(pg) {
   const strips = () => pg.evaluate(() => document.querySelectorAll('.mcl-strip').length);

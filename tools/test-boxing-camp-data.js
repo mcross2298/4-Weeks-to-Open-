@@ -32,7 +32,8 @@ function eq(a, b, msg) { ok(JSON.stringify(a) === JSON.stringify(b), msg + ' —
 ok(!!CAMP, 'window.MC_BOXING_CAMP is published');
 eq(CAMP.WORK, 180, 'round work is 3:00');
 eq(CAMP.REST, 30, 'round rest is 0:30');
-eq(Object.keys(CAMP.PUNCHES).sort(), ['1', '2', '3', '4', '6', '7'], 'legend punches');
+eq(Object.keys(CAMP.PUNCHES).sort(), ['1', '2', '3', '4', '5', '6', '7'], 'legend punches');
+eq(CAMP.PUNCHES['5'], 'Left Uppercut', '5 is the Left Uppercut');
 eq(CAMP.PUNCHES['4'], 'Right Uppercut', '4 is the Right Uppercut');
 eq(CAMP.PUNCHES['6'], 'Left Body Shot', '6 is the Left Body Shot');
 
@@ -55,12 +56,13 @@ CAMP.phases.forEach(p => {
 const R1 = ['1', '2', '1+2', '1+1', '1+1+2', '1+2+1+2'];
 const HOOK = ['3', '1+2+3', '1+3', '1+1+3', '1+1+2+3'];
 const UP = ['1+4', '1+2+3+4'];
+const FIVE = ['1+2+5', '1+2+5+2', '4+5'];   // punch 5, Phases 2 and 3 (conditioning-revision-roadmap.md)
 const BODY = ['3+7', '1+3+7', '1+1+7', '6+7', '6+7+6+7'];
 const EXPECT = {
   1: [[R1, []], [HOOK, R1], [UP, R1.concat(HOOK)]],
-  2: [[R1, []], [HOOK.concat(UP), R1], [BODY, R1.concat(HOOK, UP)], [[], R1.concat(HOOK, UP, BODY)]],
-  3: [[R1, []], [HOOK.concat(UP), R1], [BODY, R1.concat(HOOK, UP)],
-      [[], R1.concat(HOOK, UP, BODY)], [[], R1.concat(HOOK, UP, BODY)]]
+  2: [[R1, []], [HOOK.concat(UP, FIVE), R1], [BODY, R1.concat(HOOK, UP, FIVE)], [[], R1.concat(HOOK, UP, FIVE, BODY)]],
+  3: [[R1, []], [HOOK.concat(UP, FIVE), R1], [BODY, R1.concat(HOOK, UP, FIVE)],
+      [[], R1.concat(HOOK, UP, FIVE, BODY)], [[], R1.concat(HOOK, UP, FIVE, BODY)]]
 };
 const sorted = a => a.slice().sort();
 CAMP.phases.forEach(p => {
@@ -83,6 +85,15 @@ const sit = p => p.finishers.find(f => f.key === 'sit');
 const run = p => p.finishers.find(f => f.key === 'run');
 eq(CAMP.phases.map(p => sit(p).target), [50, 75, 100], 'sit-up targets');
 eq(CAMP.phases.map(p => run(p) ? run(p).range : null), [null, [0.5, 1], [1, 2]], 'run ranges');
+
+/* weekly focus, and the owner's Original, which has neither it nor punch 5 */
+eq(CAMP.FOCUS.map(f => f.name), ['Learn', 'Sharpen', 'Pace', 'Test'], 'weekly focus');
+const orig = { window: { MC_PROGRAM_VERSION: { isRevised: () => false } } };
+vm.createContext(orig);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'boxing-camp-data.js'), 'utf8'), orig);
+const OLD = orig.window.MC_BOXING_CAMP;
+eq([!!OLD.PUNCHES['5'], OLD.FOCUS.length], [false, 0], 'Original has no punch 5 and no weekly focus');
+eq(sorted(OLD.roundCombos(OLD.phaseById(2), 2).filter(c => c.isNew).map(c => c.code)), sorted(HOOK.concat(UP)), 'Original P2 R2 combos');
 
 /* Conditioning tab entry */
 const routines = [];

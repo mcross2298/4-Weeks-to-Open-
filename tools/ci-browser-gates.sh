@@ -220,6 +220,9 @@ shard_flagship() {
   # running with the update banner up; an idle page must still update itself.
   # Starts its own server, because it has to change sw.js mid-run.
   gate test-mc-cond-update-hold tools/test-mc-cond-update-hold.js
+  # Finishing any of the ten conditioning workouts saves it once, everywhere
+  # (conditioning-revision-roadmap.md). Six of them used to save nothing.
+  gate test-mc-conditioning tools/test-mc-conditioning.js "$URL"
   # Exercise identity (Phase 2.1 / audit EN-1, EN-8). A history key must
   # name the EXERCISE, never its POSITION. 170 of 456 cards measured
   # across the fleet carried a positional data-id, and on the page that

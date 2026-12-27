@@ -26,6 +26,21 @@
 }
 .bc-phase.is-on .bc-phase-lbl{color:var(--c-ember);}
 
+/* ── week and its focus ─────────────────────────────────────────────── */
+.bc-weeks{display:flex;gap:var(--sp-2);margin:0 0 var(--sp-2);}
+.bc-wk{
+  flex:1 1 0;min-width:0;min-height:48px;border-radius:var(--r-md);
+  border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);
+  color:var(--c-text);font-family:inherit;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  cursor:pointer;touch-action:manipulation;
+}
+.bc-wk.is-on{background:rgba(var(--c-accent-rgb),0.18);border-color:var(--c-accent);}
+.bc-focus{margin:0 0 var(--sp-3);font-size:var(--fs-md);line-height:1.5;color:var(--c-text);}
+.bc-focus b{color:var(--c-ember);}
+.bc-note{margin:0 0 var(--sp-3);font-size:var(--fs-sm);line-height:1.5;color:var(--c-muted);}
+.bc-best{font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--c-muted);}
+.bc-live-focus{margin:0 0 var(--sp-2);font-size:var(--fs-sm);line-height:1.5;color:var(--c-text);}
+
 /* ── what-changes strip ─────────────────────────────────────────────── */
 .bc-strip{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin:0 0 var(--sp-3);}
 .bc-stat{

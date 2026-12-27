@@ -183,7 +183,7 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:40px;}
     <div class="header-inner">
       <div class="eyebrow">Pushups + Core</div>
       <div class="title">Driveway Demolition</div>
-      <div><span class="schedule">🔥 Daily Driveway Beatdown</span></div>
+      <div><span class="schedule">🔥 6-Day Challenge</span></div>
     </div>
   </div>
   <div class="tabs-bar"><div class="tabs" id="tabs"></div></div>
@@ -202,7 +202,7 @@ body{background:#0a0a0a;min-height:100vh;padding-bottom:40px;}
     <span style="flex:1;height:1px;background:linear-gradient(90deg,rgba(251,146,60,0.35),transparent);display:block;margin-left:8px;"></span>
   </div>
   <div class="sum-card">
-    <div class="sum-sub">Pushups · Core · Daily Beatdown</div>
+    <div class="sum-sub">Pushups · Core · 6-Day Challenge</div>
     <div class="sum-row"><span class="sum-ico">💪</span><span class="sum-nm">1–18 Pushup Ladder</span><div class="sum-dt"><span class="sum-st" id="sumLadSt">0 / 18 sets</span><span class="sum-rp" id="sumLadRp">0 reps</span></div></div>
     <div class="sum-row"><span class="sum-ico">🔥</span><span class="sum-nm" id="sumCoreNm">Core Circuit</span><div class="sum-dt"><span class="sum-st" id="sumCoreSt">0 / 6 intervals</span><span class="sum-rp" id="sumCoreRp">2 rounds · 3 exercises</span></div></div>
     <div class="sum-div"></div>
@@ -236,6 +236,7 @@ var DEFAULT_STATE = {
   elapsedMs:0, timeStarted:false
 };
 var S = loadState();
+if(S.savedAs && S.savedAs===savedProgress(S)) S = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)),{activeTab:S.activeTab});
 var ladderResting = false; // transient UI flag (not persisted)
 
 function loadState(){
@@ -245,7 +246,7 @@ function loadState(){
   }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
-function persist(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function persist(){ if(S.savedAs && S.savedAs!==savedProgress(S)) delete S.savedAs; try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
 
 // #554: an app update or a sync reload waits while this is true (mc-sw-update.js, mc-sync.js).
 // Steps are saved here, so progress left over from another day does not hold it: only a
@@ -337,7 +338,7 @@ function renderLadder(){
           '<li>When you reach failure, complete remaining sets with <strong>knee pushups until collapse.</strong></li>'+
           '<li>Target goal: <strong>execute all 171 pushups</strong> (sets 1–18), then <strong>+29 finisher</strong> to hit 200.</li>'+
         '</ul>'+
-        '<div class="target-row"><div><div class="target-label">Current Daily Target</div><div class="target-value">150 Pushups</div></div></div>'+
+        '<div class="target-row"><div><div class="target-label">Goals over the 6 days</div><div class="target-value">150 · 171 · 200</div><div class="target-label" style="text-transform:none;letter-spacing:0;margin-top:4px">150 is solid. 171 is the full ladder. 200 adds the finisher. Run it on its own, not on top of a lifting week.</div></div></div>'+
         '<div class="optional-banner"><strong>Optional:</strong> 5 min jump rope before pushups and after core.</div>'+
         '<button class="action-btn" onclick="startLadder()">▶ Start Ladder</button>'+
       '</div>';
@@ -650,15 +651,12 @@ boot();
     close:function(){ var m=document.getElementById('fwModal'); if(m) m.classList.remove('open'); },
     confirm:function(){
       var m=metrics(), g=S.activeTab;
-      var entry={pageId:PID, workoutName:'Driveway Demolition', type:'conditioning', day:DAYS[g].label,
-        date:new Date().toISOString(),
-        time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-        duration:fmtClock(m.elapsed),
-        pushups:m.totalPushups, ladderSets:m.setsDone, finisher:S.ladder.finisher,
-        coreIntervals:m.coreStep, sets:[], prs:0, setsChecked:m.setsDone+m.coreStep};
-      // R1 / D-38: the one append — it also stamps the id sync dedupes on and
-      // warns when the device is full, which this page's own copy never did.
-      try{ MC_LOG.appendWorkout(entry); }catch(e){}
+      if(S.savedAs===savedProgress(S)){ window._FW.close(); return; }   // already saved
+      // mc-cond.js saves it: History, last done, best, streak, conditioning day.
+      document.dispatchEvent(new CustomEvent('mc:cond-session-done',{detail:{routineId:PID,timeSec:m.elapsed,reps:m.totalPushups,
+        extra:{day:DAYS[g].label,pushups:m.totalPushups,ladderSets:m.setsDone,finisher:S.ladder.finisher,coreIntervals:m.coreStep,setsChecked:m.setsDone+m.coreStep}}}));
+      // A saved session is over: the next visit starts fresh.
+      S.savedAs=savedProgress(S); persist();
       window._FW.close();
       var btn=document.querySelector('.fw-btn');
       if(btn){ btn.textContent='✓ Saved!'; btn.style.background='#34d399'; }

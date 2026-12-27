@@ -315,6 +315,7 @@
     var fits = [];
     CONDITIONING.subcategories.forEach(function (sub) {
       (sub.routines || []).forEach(function (r) {
+        if (r.kind && r.kind !== 'conditioning') return;   // a challenge is not a time-saver
         var mins = null;
         (r.stats || []).forEach(function (s) {
           var m = /(\d+)\s*min/i.exec(s);
