@@ -163,7 +163,17 @@ if (!pmSrc) {
     const guide = p.id + '-instructions.html';
     if (!fs.existsSync(path.join(ROOT, guide))) {
       fail.push('program "' + p.id + '" has no ' + guide + ' — program-guide.html builds that href at runtime, so it renders a link to a 404');
+      return;
     }
+    // "Before You Start": who should see a doctor, how hard a set is, how to
+    // pick a first weight, what to swap to, and what to do about pain
+    // (audit CI-ALL-003, 005, 006).
+    const guideSrc = read(guide) || '';
+    ['health', 'effort', 'first-weight', 'swaps', 'pain'].forEach(k => {
+      if (guideSrc.indexOf('data-guide="' + k + '"') === -1) {
+        fail.push(guide + ' has no "' + k + '" entry in its Before You Start section');
+      }
+    });
   });
   note.push(checked + ' program guides present (' + skipped + ' licensed, out of scope)');
 }
