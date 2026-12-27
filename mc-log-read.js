@@ -88,6 +88,10 @@
   var RENAMED = {
     'Floor Press': 'Barbell Floor Press',
     'Behind-the-Back Barbell Curls': 'Behind-the-Back Barbell Wrist Curls',
+    'Wide Stance Goblet or Barbell Squat [COMPOUND SUB]**': 'Wide Stance Goblet or Barbell Squat**',
+    'Wide or Neutral Stance Barbell Squat [COMPOUND SUB]**': 'Wide or Neutral Stance Barbell Squat**',
+    'Goblet Squat (cannonball) [COMPOUND SUB]**': 'Goblet Squat (cannonball)',
+    'Barbell Deadlift or Barbell RDLs [COMPOUND SUB]**': 'Barbell Deadlift or Barbell RDLs**',
     'Seated Leg Extension': 'Quad Extensions',
     'DB Concentration Curl (seated on bench)': 'DB Concentration Curls',
     'DB Pullover (supine on flat bench)': 'DB Pullover',

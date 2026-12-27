@@ -666,7 +666,18 @@ const MC_SPLIT_UPDATES = (function () {
       3: {add:[CURL_ADD, CALF_ADD]},
       4: {add:[CURL_ADD, CALF_ADD]},
     },
+    // Each lift once a workout: the same lift was here twice, some under two names.
+    "s3-chest": {
+      1: {swap:{'3':{name:'Machine Chest Press',sets:'4x10',b:['tb-midset','tb-tempo'],note:'2 sec pause at bottom · 1:2:1:0 · strict form'}}},
+    },
+    "s3-shoulders-tris": {
+      1: {swap:{'2B':{name:'Bent Over DB Tricep Kickbacks',sets:'4x15',b:['tb-highrep'],note:'12-15 reps · same DB area · upper arms still · squeeze at lockout'}}},
+      2: {swap:{'4A':{name:'Cable Upright Row',sets:'4x12',b:['tb-midset'],note:'Low pulley, straight bar · elbows lead · stop at chest height'}, '4B':{name:'Reverse Grip Tricep Pushdowns',sets:'4x15',b:['tb-highrep'],note:'Same column and bar, pulley at the top · palms up · elbows still'}}},
+      3: {swap:{'3A':{name:'Cable Upright Row',sets:'4x15',b:['tb-highrep'],note:'Low pulley, straight bar · elbows lead · stop at chest height'}, '3B':{name:'Reverse Grip Tricep Pushdowns',sets:'5x12',b:['tb-highset'],note:'Same column and bar, pulley at the top · palms up · elbows still'}}},
+      4: {swap:{'3A':{name:'Cable Upright Row',sets:'4x15',b:['tb-highrep'],note:'Low pulley, straight bar · elbows lead · stop at chest height'}, '3B':{name:'Reverse Grip Tricep Pushdowns',sets:'5x12',b:['tb-highset'],note:'Same column and bar, pulley at the top · palms up · elbows still'}}},
+    },
     "s5-pull": {
+      1: {swap:{'5B':{name:'Rope Cable Hammer Curls',sets:'4x12',b:['tb-midset'],note:'Same column and rope, pulley at the bottom · thumbs up · 2 sec pause at peak'}}},
       2: {swap:{'3B':{name:'Seated DB Curl',sets:'4x15',b:['tb-highrep'],note:'DBs beside the row bench'}}},
       3: {swap:{'2B':{name:'Seated DB Curl',sets:'4x12',b:['tb-midset'],note:'DBs beside the row bench'}}},
       4: {swap:{'2B':{name:'Seated DB Curl',sets:'4x12',b:['tb-midset'],note:'DBs beside the row bench'}}},

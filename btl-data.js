@@ -67,7 +67,7 @@
       out.push(e);
     }
     add(d.power[0], (prove ? '2×' : n(4)) + d.power[1], '60 sec', 'Every rep as fast as you can. ' + d.power[2]);
-    if (week === 1 || prove) add(d.heavy[0] + ' (test)', '1×5-8', '3 min',
+    if (week === 1 || prove) add(d.heavy[0] + ' (test)', prove ? '1×5+' : '1×5-8', '3 min',
       (prove ? 'Rest 3 minutes first. ' : 'Pick a weight you expect to lift 5 to 8 times. ') +
       'Stop with one good rep left, or when your form changes. ' + d.heavy[1], { coach: 'test', lift: d.heavy[0] });
     if (!prove) {
@@ -89,7 +89,7 @@
   function weeks(level) {
     return META.map(function (m, w) {
       return { days: DAYS.map(function (d, i) {
-        var day = { type: d.type || 'training', label: 'Day ' + (i + 1), session: d.session, focus: d.focus || '', icon: d.icon || '', color: d.color };
+        var day = { type: d.type || 'training', label: 'Day ' + (i + 1), session: d.session, focus: w === 7 && d.heavy ? LIFTS.filter(function (l) { return l.name === d.heavy[0]; })[0].short + ' test' : d.focus || '', icon: d.icon || '', color: d.color };
         if (d.type) return day;
         day.exercises = lifts(d, w + 1, level);
         // The test is the heavy lift again, so it is not a ninth exercise.

@@ -76,8 +76,14 @@
     split5_legs: { '1|0|b': 'sldl', '2|0|b': 'rdl' }
   };
 
-  // The owner's own picks, by 'week|slot' in the authored week. Weeks 3 and 4 follow.
-  var PICKS = { split1_legs: { '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' } };
+  // The owner's own picks, and no lift twice in one workout. By 'week|slot' in the
+  // authored week, with a side in a superset. Weeks 3 and 4 follow.
+  var PICKS = {
+    split1_legs: { '1|2': 'Seated Hamstring Curl', '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' },
+    split1_bistris: { '1|6': 'DB Hammer Curls' },
+    split5_legs: { '2|4': 'Seated Hamstring Curl' },
+    split6_backtraps: { '1|5|b': 'Close Grip Lat Pulldowns', '2|5|b': 'Close Grip Lat Pulldowns' }
+  };
 
   // ── Split 6, week 2: same lifts, another style. [slot+side, sets, styles, note] ──
   var T = '4 sec negatives · 4:0:1:0';
@@ -137,7 +143,7 @@
       });
       Object.keys(PICKS[id] || {}).forEach(function (at) {
         var p = at.split('|');
-        if (+p[0] === k) list[+p[1]].name = PICKS[id][at];
+        if (+p[0] === k) (p[2] ? list[+p[1]][p[2]] : list[+p[1]]).name = PICKS[id][at];
       });
       if (k === 2) (WEEK2[id] || []).forEach(function (r) {
         var ex = list[parseInt(r[0], 10)], s = r[0].slice(1);

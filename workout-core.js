@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 302
-     mc-strain.js @ line 1476
-     mc-finish.js @ line 1791
-     mc-supabase.js @ line 2931
-     mc-sync.js @ line 4051
-     mc-biometric.js @ line 5474
-     program-overrides.js @ line 5578
-     mc-hints.js @ line 6624
-     mc-card-actions.js @ line 6752
-     program-manager.js @ line 8005
-     mc-live-tracker.js @ line 9911
+     mc-strain.js @ line 1480
+     mc-finish.js @ line 1795
+     mc-supabase.js @ line 2935
+     mc-sync.js @ line 4055
+     mc-biometric.js @ line 5478
+     program-overrides.js @ line 5582
+     mc-hints.js @ line 6628
+     mc-card-actions.js @ line 6756
+     program-manager.js @ line 8009
+     mc-live-tracker.js @ line 9915
 */
 
 /* ---- mc-replace.js ---- */
@@ -389,6 +389,10 @@ try {
   var RENAMED = {
     'Floor Press': 'Barbell Floor Press',
     'Behind-the-Back Barbell Curls': 'Behind-the-Back Barbell Wrist Curls',
+    'Wide Stance Goblet or Barbell Squat [COMPOUND SUB]**': 'Wide Stance Goblet or Barbell Squat**',
+    'Wide or Neutral Stance Barbell Squat [COMPOUND SUB]**': 'Wide or Neutral Stance Barbell Squat**',
+    'Goblet Squat (cannonball) [COMPOUND SUB]**': 'Goblet Squat (cannonball)',
+    'Barbell Deadlift or Barbell RDLs [COMPOUND SUB]**': 'Barbell Deadlift or Barbell RDLs**',
     'Seated Leg Extension': 'Quad Extensions',
     'DB Concentration Curl (seated on bench)': 'DB Concentration Curls',
     'DB Pullover (supine on flat bench)': 'DB Pullover',

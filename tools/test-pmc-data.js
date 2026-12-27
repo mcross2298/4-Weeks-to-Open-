@@ -68,7 +68,9 @@ const was = lifts(wasWin), ori = lifts(oriWin), rev = lifts(revWin), R = revWin.
   });
 });
 // Supermans train the lower back, so they left the shoulder day (tools/test-day-muscles.js).
-same('fixes rename one lift', diff(was, ori, 'name'), ['split4_shoulders|1|2|b', 'split4_shoulders|3|2|b']);
+const named = diff(was, ori, 'name'), tagged = named.filter(k => /COMPOUND SUB/.test(was[k].name));
+same('fixes rename one lift', named.filter(k => tagged.indexOf(k) < 0), ['split4_shoulders|1|2|b', 'split4_shoulders|3|2|b']);
+check('and take [COMPOUND SUB] off four more', tagged.length === 8 && tagged.every(k => was[k].name.replace(/ \[COMPOUND SUB\](\*\*)/, '$1').replace(/^(Goblet Squat \(cannonball\))\*\*$/, '$1') === ori[k].name) && !Object.keys(ori).some(k => /COMPOUND/.test(ori[k].name)), tagged);
 check('fixes leave weeks 1 and 2 alone but for one typo', diff(was, ori, 'sets').filter(k => /^\w+\|[12]\|/.test(k)).join() === 'split1_leghams|1|5|', diff(was, ori, 'sets').filter(k => /^\w+\|[12]\|/.test(k)));
 
 // ---- the anchors ----
@@ -105,7 +107,12 @@ std(revWin).forEach(id => [1, 2].forEach(k => {
   check('only the approved swaps ' + id + ' ' + k, added.length <= nSwap + picks(id, k).length + 2, added);
 }));
 same('28 superset lifts change', swapped, 28);
-same("the owner's picks (flagship-titles-roadmap.md, phase 4)", R.PICKS, { split1_legs: { '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' } });
+same("the owner's picks (flagship-titles-roadmap.md, phase 4)", R.PICKS, {
+  split1_legs: { '1|2': 'Seated Hamstring Curl', '2|1': 'DB Sumo Goblet Squat', '2|3': 'Quad Extensions' },
+  split1_bistris: { '1|6': 'DB Hammer Curls' },
+  split5_legs: { '2|4': 'Seated Hamstring Curl' },
+  split6_backtraps: { '1|5|b': 'Close Grip Lat Pulldowns', '2|5|b': 'Close Grip Lat Pulldowns' }
+});
 same('two drops to failure, week 4 only', [1, 2, 3, 4].map(k => wk(revWin, 'split1_legs', k).filter(ex => ex.sets === '12,10,8 drop AMRAP, AMRAP').map(ex => ex.name).join()), ['', '', '', 'Quad Extensions']);
 [1, 2].forEach(k => check('a shoulder press on the shoulder day ' + k, names(revWin, 'split2_cst', k).indexOf('Machine Shoulder Press') === 3 && names(revWin, 'split2_cst', k).indexOf('Incline Machine Press') < 0));
 Object.keys(R.SWAPS).forEach(id => Object.keys(R.SWAPS[id]).forEach(at => {

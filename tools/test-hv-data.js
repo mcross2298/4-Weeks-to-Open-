@@ -63,7 +63,8 @@ check('nobody is told to use one pair for two weights', !/same dumbbells/.test(J
 const R = lit('WEEKS'), meta = lit('WEEK_META');
 check('an athlete gets the updates', REV.apply(R, meta) === true);
 const rev = rows(R);
-same('updated names', diff(ori, rev, 'name'), ['1|4|2', '2|3|5', '3|5|3', '4|1|5', '4|1|8', '4|5|5', '4|5|8']);
+same('updated names', diff(ori, rev, 'name'), ['1|4|2', '2|3|5', '2|5|2', '3|5|3', '4|1|5', '4|1|8', '4|5|5', '4|5|8']);
+check('one DB shrug a workout', rev['2|5|2'].name === 'Prone Incline DB Shrugs' && rev['2|5|8'].name === 'DB Shrug' && rev['2|5|2'].sets === ori['2|5|2'].sets);
 ['1|4|2', '2|3|5', '3|5|3'].forEach(k => check('hinge on leg day ' + k, rev[k].name === 'DB Romanian Deadlift' && rev[k].sets === '15, 15, 12, 12'));
 const nOf = s => { const m = /^(\d+)×/.exec(s); return m ? +m[1] : s.split(',').filter(x => !/Drop|Cluster/.test(x)).length; };
 const top = s => Math.max.apply(null, (s.match(/\d+/g) || []).map(Number));

@@ -17,7 +17,8 @@ for (const level of ['expert', 'advanced']) {
     const at = level + ' week ' + (i + 1), lifting = w.days.filter((d) => d.exercises), prove = i === 7;
     ok(at + ': four lifting days, then conditioning, active rest, rest', w.days.map((d) => d.type).join() === 'training,training,conditioning,training,training,activerest,rest');
     const by = (kind) => lifting.map((d) => d.exercises.filter((e) => e.coach === kind));
-    ok(at + ': a test on every main lift in weeks 1 and 8 only', by('test').every((t) => t.length === (i === 0 || prove ? 1 : 0) && t.every((e) => e.sets === '1×5-8')));
+    ok(at + ': a test on every main lift in weeks 1 and 8 only', by('test').every((t) => t.length === (i === 0 || prove ? 1 : 0) && t.every((e) => e.sets === (prove ? '1×5+' : '1×5-8'))));
+    if (prove) ok(at + ': the day says which lift is tested, and names no light lift', lifting.every((d) => / test$/.test(d.focus) && !/heavy|light/.test(d.focus)), lifting.map((d) => d.focus));
     if (!prove) {
       ok(at + ': each main lift is heavy once and light once', ['heavy', 'light'].every((k) => by(k).map((l) => l[0].lift).sort().join() === B.LIFTS.map((l) => l.name).sort().join()));
       ok(at + ': heavy sets', by('heavy').every((l) => l[0].sets === HEAVY[level][i]), by('heavy').map((l) => l[0].sets));

@@ -106,6 +106,9 @@ Object.keys(LEVELS).forEach((prog) => {
         check(at + ' keeps "' + key.split(' | ')[1] + '" at one station', KNOWN[key], used);
       });
       lifts.forEach((l) => check(at + ' ' + l.name + ' says its sets', /\d|AMRAP|failure/.test(l.sets || ''), l.sets));
+      // The same lift twice in a workout (owner, 2026-12-27). A "(back-off)", "(light)" or "(Drop)" says it is on purpose. Word order does not hide one.
+      const same = lifts.map((l) => l.name.toLowerCase().replace(/[^a-z0-9/ -]/g, '').split(' ').map((x) => x.replace(/s$/, '')).sort().join(' '));
+      check(at + ' has no lift twice', new Set(same).size === same.length, same.filter((n, i) => same.indexOf(n) !== i));
       if (level === 'novice') lifts.forEach((l) => {
         // The Modality Matrix's second month teaches the bar on purpose (owner, 2026-12-26).
         if (!(prog === 'mm' && d.id === 'p2')) check(at + ' ' + l.name + ' is no barbell lift', !BARBELL.test(l.name));
