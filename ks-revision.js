@@ -55,6 +55,17 @@
       set(e, 'Machine Rear Delt Fly', 'Rear delts. Same machine, facing the pad. 3 base sets, then 3 mini-sets with 15 sec rest between.');
     if (split === 6 && day === 'Chest & Triceps' && slot === 9)
       set(e, 'DB Lateral Raise', 'Side delts. 4 base sets. After the last one, drop the weight twice → AMRAP each drop. No rest between drops.');
+    // Two of the second chest day's five chest lifts become back work, at the
+    // same cable column (cross-program-roadmap.md, XP-09).
+    if (split === 6 && day === 'Chest & Triceps' && slot === 4)
+      set(e, 'Cable Straight-Arm Pulldown', 'Back. High pulley, same cable column. Arms straight, bar to the thighs.');
+    if (split === 6 && day === 'Chest & Triceps' && slot === 5)
+      set(e, 'Standing Cable Row', 'Back. Same cable column, handle at chest height. Elbows back, squeeze for a second.');
+    // Drops to failure leave the barbell (XP-10).
+    if (slot === 9 && n === 'BB Close-Grip Bench Press')
+      set(e, 'Close-Grip DB Press', 'Flat bench, dumbbells touching. 4 base sets. After the last one, drop 20-25% twice → AMRAP each drop. No rest between drops.');
+    if (slot === 9 && n === 'BB Upright Row')
+      set(e, 'Cable Upright Row', 'Low pulley, elbows high. 4 base sets. After the last one, drop 20-25% twice → AMRAP each drop. No rest between drops.');
     if (slot === 10) {
       if (/Jump Lunge/.test(n)) set(e, 'BW Reverse Lunge', 'Alternate legs, step back softly. 3 rounds to failure.');
       else if (/Jump/.test(n)) set(e, 'BW Squat', 'Full depth, steady pace. 3 rounds to failure.');

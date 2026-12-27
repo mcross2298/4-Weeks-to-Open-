@@ -31,6 +31,12 @@ program asking the athlete to swap them, not a leftover.
 
 ## Updates (second PR)
 
+Built as: `mc-s4-back.html` (five cards a week, `revisedOnly` in `mc-data.js`);
+overlay rules in `ks-revision.js` and `mm-revision.js`; `mc-easy-week.js` offers
+the week on `mc-split1..5` and `pmc-split1..6` once the last lifting workout of
+week 4 is logged, and `mc-setlog.js` runs it through the program deload. Split 7
+of Project Muscle Confusion has no offer: nothing follows it.
+
 | ID | Change |
 |---|---|
 | XP-07 | Mike Cross Split 4 gains a back workout. It had none in 4 weeks |

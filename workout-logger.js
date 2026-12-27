@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4346
-     mc-classify.js @ line 5036
-     mc-suggest.js @ line 5172
-     mc-chart.js @ line 5841
-     mc-exercise-trends.js @ line 6128
-     mc-cues-data.js @ line 6474
-     mc-cues.js @ line 6624
-     mc-rep-progress.js @ line 6714
-     mc-superset-hop.js @ line 6861
+     mc-session.js @ line 4364
+     mc-classify.js @ line 5054
+     mc-suggest.js @ line 5190
+     mc-chart.js @ line 5859
+     mc-exercise-trends.js @ line 6146
+     mc-cues-data.js @ line 6492
+     mc-cues.js @ line 6642
+     mc-rep-progress.js @ line 6732
+     mc-superset-hop.js @ line 6879
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2084,7 +2084,25 @@ try {
     var w = pageWeek();
     return (w || v) ? 'page:' + PID + '|' + w + v : '';
   }
+  // An easy week the athlete took between two splits (mc-easy-week.js): seven
+  // days on one split. Read once per page load; which workout is open is not.
+  var _easy;
+  function easyNow() {
+    if (_easy === undefined) {
+      _easy = null;
+      try {
+        var v = JSON.parse(localStorage.getItem('mc_easy_week_v1') || 'null');
+        var n = v && v.on ? Math.round((new Date(dayStamp() + 'T12:00:00') - new Date(v.d + 'T12:00:00')) / 864e5) : -1;
+        if (n >= 0 && n < 7) _easy = String(v.k);
+      } catch (e) {}
+    }
+    if (!_easy) return false;
+    if (_easy.indexOf('mc-') === 0) return PID.indexOf(_easy + '-') === 0;
+    var open = (PID === 'pmc-workout' || PID === 'cat-pmc') ? peek('x') : null;
+    return !!open && String(open).indexOf(_easy.replace('pmc-', '') + '_') === 0;
+  }
   function deloadNow() {
+    if (easyNow()) return true;
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
     var cur = null;
     try { cur = D && (D.currentWeek || D.current)(); } catch (e2) {}
@@ -3066,7 +3084,7 @@ try {
       if (plan.cut) dlParts.push(plan.n + ' of ' + (plan.n + plan.cut) + ' working sets');
       if (plan.capped) dlParts.push('no drop sets');
       dlParts.push('stop 2–3 reps short of failure on every set, finishers included');
-      dlNote.textContent = 'Deload week — ' + dlParts.join(' · ');
+      dlNote.textContent = (easyNow() ? 'Easy week — ' : 'Deload week — ') + dlParts.join(' · ');
       wrap.appendChild(dlNote);
     } else if (plan.cut) {
       var cutNote = document.createElement('div');

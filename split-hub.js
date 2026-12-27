@@ -21,6 +21,10 @@
     var h=document.querySelector('.header')||document.querySelector('.split-header')||document.querySelector('.hero');
     if(h)h.after(bar);else document.body.prepend(bar);
 
+    // A workout only the Revised split has (cross-program-roadmap.md, XP-07).
+    if(window.MC_PROGRAM_VERSION&&!MC_PROGRAM_VERSION.isRevised('mc'))
+      document.querySelectorAll('[data-revised-only]').forEach(function(a){a.remove();});
+
     // Patch all wcard links to pass ?w=N
     document.querySelectorAll('a.wcard').forEach(function(a){
       var href=a.getAttribute('href');

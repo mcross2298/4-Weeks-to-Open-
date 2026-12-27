@@ -653,6 +653,13 @@
       "export": false,
       "note": "Today-only exercise swaps, per page, stamped with the local day; anything from another day reads as empty (flagship readiness R5 / D-10). A kept swap goes to mc_replacements|<pageId> instead. Not synced: a swap for today's busy machine belongs to this gym visit."
     },
+    "mc_easy_week_v1": {
+      "owner": "mc-easy-week.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "The optional easy week between two splits (Mike Cross, Project Muscle Confusion): which split, the day it was answered, and whether it is on. mc-setlog.js reads it to cut sets for seven days. Device-local: the page that offers it is on the phone that logged the split."
+    },
     "mc_pmc_chaos_v1": {
       "owner": "pmc-revision.js",
       "storage": "local",
