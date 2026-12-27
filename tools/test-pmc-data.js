@@ -205,6 +205,41 @@ std(revWin).forEach(id => [1, 2, 3, 4].forEach(k => {
   (mins[s] = mins[s] || []).push(m);
 }));
 
+// ---- Advanced (levels-roadmap.md): one set fewer, two all-out sets at most ----
+const L = lv => ({ mc_program_level_v1: JSON.stringify({ pmc: lv }) });
+const advWin = load(L('advanced')), adv = lifts(advWin), count = s => SL.setCount(SL.stripDrop(s));
+same('Expert is the program as written', lifts(load(L('expert'))), rev);
+same('a novice level changes nothing here', lifts(load(L('novice'))), rev);
+same('the owner\'s Original has no level', lifts(load(Object.assign({ mc_program_version_v1: V, mc_pm_owner_seen: '1' }, L('advanced')))), ori);
+same('Advanced keeps every lift and rest', diff(rev, adv, 'name').concat(diff(rev, adv, 'shown')), []);
+Object.keys(adv).forEach(k => {
+  const x = adv[k], was = rev[k];
+  if (x.name === 'Walking Lunges') return check('the optional lunges stay ' + k, x.sets === was.sets);
+  check('Advanced has one set fewer ' + k, count(x.sets) === count(was.sets) - 1, [was.sets, x.sets]);
+  if (x.anchor) check('the anchor skips its last set ' + k, was.sets.indexOf(x.sets + ',') === 0, x.sets);
+  const drop = / drop /.test(x.sets), max = /AMRAP|failure/.test(x.sets), b = x.badges || [];
+  check('Advanced badges agree ' + k, (drop || b.indexOf('tb-drop') < 0) && (max || b.indexOf('tb-amrap') < 0), [x.sets, b]);
+  if (!drop) check('Advanced mentions no drop it took off ' + k, !/drop(?! set (?:→|\+))/i.test(x.note.replace(/was .* → /, '')), x.note);
+  if (!max) check('Advanced says to fail only where it does ' + k, !/(?<!short of )failure|max reps|AMRAP/i.test(x.note.replace(/was .* → /, '')), x.note);
+  check('Advanced note reads clean ' + k, !/· ·|^ ·|· ?$|undefined|\d sets? (to|·)|each set\b.*lunges|after each set/.test(x.note), x.note);
+});
+let two = 0;
+std(advWin).forEach(id => [1, 2, 3, 4].forEach(k => {
+  const list = wk(advWin, id, k), x = list.reduce((a, ex) => a.concat(sides(ex).map(s => s[1])), []);
+  const old = wk(revWin, id, k).reduce((a, ex) => a.concat(sides(ex).map(s => s[1])), []);
+  const d = x.filter(y => / drop /.test(y.sets)).length, m = x.filter(y => /AMRAP|failure/.test(y.sets));
+  check('at most one drop ' + id + k, d === Math.min(1, old.filter(y => / drop /.test(y.sets)).length), d);
+  check('at most one max set ' + id + k, m.length === Math.min(1, old.filter(y => /AMRAP|failure/.test(y.sets)).length) && m.every(y => /, (AMRAP|failure)( drop \d+)?$/.test(y.sets)), m.map(y => y.sets));
+  x.filter(y => / drop /.test(y.name)).forEach(y => check('a lift named for its drop keeps it ' + id + k, / drop /.test(y.sets)));
+  if (d + m.length === 2) two++;
+}));
+check('some workouts have both', two > 0, two);
+same('the approved Chest & Shoulders', wk(advWin, 'split1_chest', 1).reduce((a, ex) => a.concat(sides(ex).map(s => s[1].sets)), []), ['3×15', '3×15', '10,8,8,6', '12,10,8 drop 15', '3×12', '3×20', '3×20', '3×15']);
+same('Split 7 is two rounds, every lift', [advWin.PMC_S7.rounds, advWin.PMC_S7.giants.reduce((n, g) => n + g.exercises.length, 0)], [2, 24]);
+same('core and abs', D(advWin).splits.split6_abs.data.map(x => x.sets), ['2x30 (10 at each angle)', '2x20', '2x20 each side', '2x20']);
+const shuf = load(Object.assign({ mc_pmc_chaos_v1: JSON.stringify({ d: today, k: 'split6_deltsarms|4', n: 7 }) }, L('advanced')));
+check('a shuffled Advanced workout keeps its limits', wk(shuf, 'split6_deltsarms', 4).reduce((a, ex) => a.concat(sides(ex).map(s => s[1].sets)), []).filter(s => /AMRAP|failure| drop /.test(s)).length <= 2);
+
 // Nothing an athlete reads may say there is a second version, or two weeks.
 ['pmc-workout.html', 'cat-pmc.html', 'pmc-instructions.html', 'pmc-split1.html', 'pmc-split7.html', 'pmc-s7-giant.html'].forEach(f => {
   const text = read(f).replace(/<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');

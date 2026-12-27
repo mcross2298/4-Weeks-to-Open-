@@ -218,7 +218,7 @@ function render(){
       <div class="header">
         <a href="${workout.backUrl}" class="back-link">← ${workout.split}</a>
         <div class="header-inner">
-          <div class="eyebrow">${workout.icon} PMC · ${workout.split}</div>
+          <div class="eyebrow">${workout.icon} PMC · ${workout.split}${MC_PMC_REVISION.tag}</div>
           <div class="title">${workout.title}</div>
           <span class="week-badge">Week ${activeWeek} · complete ${nRounds} rounds per body part</span>
         </div>
@@ -236,8 +236,8 @@ function render(){
     const warmupHtml = showWarmup ? `
       <div class="warmup-card" style="background:${workout.color}14;border:1px solid ${workout.color}4d;">
         <div class="wu-icon">🔥</div>
-        <div><div class="wu-text" style="color:${workout.color}">WARMUP: Pull-Ups (AMRAP)</div>
-        <div class="wu-sub" style="color:${workout.color}cc">max reps · full hang · no kipping</div></div>
+        <div><div class="wu-text" style="color:${workout.color}">WARMUP: ${MC_PMC_REVISION.pullups[0]}</div>
+        <div class="wu-sub" style="color:${workout.color}cc">${MC_PMC_REVISION.pullups[1]}</div></div>
       </div>` : '';
 
     contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + warmupHtml + confusionBanner(activeWeek) + MC_PMC_REVISION.chaosCard(currentWorkoutId,activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
@@ -246,7 +246,7 @@ function render(){
       <div class="header">
         <a href="${workout.backUrl}" class="back-link">← ${workout.split}</a>
         <div class="header-inner">
-          <div class="eyebrow">${workout.icon} PMC · ${workout.split}</div>
+          <div class="eyebrow">${workout.icon} PMC · ${workout.split}${MC_PMC_REVISION.tag}</div>
           <div class="title">${workout.title}</div>
           <span class="week-badge">Week ${activeWeek}</span>
         </div>

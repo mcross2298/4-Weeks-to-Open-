@@ -14,7 +14,8 @@
    reads it to give Home a leveled program's own week (ss, mm), or
    its own description (ks). The Mike Cross workout pages read it in mc-engine.js
    and the Kitchen Sink pages in ks-revision.js, which they load instead;
-   the Modality Matrix reads it in mm-revision.js. */
+   the Modality Matrix reads it in mm-revision.js and
+   Project Muscle Confusion in pmc-revision.js. */
 (function () {
   'use strict';
   if (window.MC_LEVEL) return;
@@ -47,6 +48,12 @@
       advanced: 'All 15 weeks and all ten lifts, with one fewer set on each. Two all-out sets a workout.',
       expert: 'The full program: 38 sets a workout, plus burnouts, clusters, drops and finishers to failure.',
       change: 'Moving to or from Novice starts the program again at week 1. '
+    },
+    // No novice: a beginner is pointed to Mike Cross, whose Novice teaches the lifts.
+    pmc: {
+      page: /^(cat-)?pmc\b/,
+      advanced: 'All seven splits and every lift, with one fewer set on each. Two all-out sets a workout at most.',
+      expert: 'The full program: about 30 to 35 sets a workout, with drop sets, max reps and sets to failure.'
     }
   };
   // Each answer is worth a level; the lowest of the three is the level.
@@ -62,7 +69,8 @@
   }
   // The owner's Original has one level: the program as first written.
   function applies(prog) { return !!PROGRAMS[prog] && (!window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised(prog)); }
-  function chosen(prog) { var v = read(KEY)[prog]; return ORDER.indexOf(v) >= 0 ? v : ''; }
+  function levels(prog) { return ORDER.filter(function (l) { return PROGRAMS[prog][l]; }); }
+  function chosen(prog) { var v = read(KEY)[prog]; return levels(prog).indexOf(v) >= 0 ? v : ''; }
   function get(prog) { return applies(prog) && chosen(prog) || 'expert'; }
   function trained(prog) {
     var page = PROGRAMS[prog].page;
@@ -93,11 +101,11 @@
     '.mclv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 4px 16px;}' +
     '.mclv h2{margin:0;font-size:var(--fs-lg);font-weight:700;color:var(--text);}' +
     '.mclv p{margin:6px 0 12px;font-size:var(--fs-md);line-height:1.5;color:var(--text);}' +
-    '.mclv-b{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;box-sizing:border-box;border:1px solid var(--ink-6,var(--muted));border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:600;line-height:1.4;text-align:left;cursor:pointer;}' +
+    '.mclv-b{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;box-sizing:border-box;border:1px solid var(--ink-6,var(--muted));border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-lg);font-weight:600;line-height:1.4;text-align:left;text-decoration:none;cursor:pointer;}' +
     '.mclv-b span{display:block;font-size:var(--fs-md);font-weight:400;}' +
     '.mclv-b[aria-pressed="true"]{border:2px solid var(--accent);font-weight:700;}' +
     '.mclv-t{min-height:48px;min-width:48px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}' +
-    '.mclv button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}';
+    '.mclv button:focus-visible,.mclv a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}';
 
   function mount(prog, after) {
     if (!after || !applies(prog) || document.getElementById('mcLevel')) return;
@@ -118,12 +126,22 @@
         q.slice(1).map(function (t, i) { return '<button type="button" class="mclv-b" data-ans="' + i + '">' + t + '</button>'; }).join('') +
         '<button type="button" class="mclv-t" data-lv="skip">Skip, use the full program</button>', false, move);
     }
+    var CARE = 'Talk to a doctor first if you have a health condition, are pregnant, or are coming back from an injury or surgery.</p>';
+    function suggest() {
+      var low = ORDER[Math.min.apply(null, answers)];
+      if (low !== 'novice' || PROGRAMS[prog].novice) return pick(low);
+      // Few days a week does not make someone a beginner.
+      if (Math.min(answers[0], answers[1]) > 0) return pick('advanced');
+      paint('<h2>This one is not built for beginners</h2><p>Mike Cross has a Novice version that teaches the main lifts first. ' + CARE +
+        '<a class="mclv-b" href="cat-mc.html">Open Mike Cross</a>' +
+        '<button type="button" class="mclv-b" data-set="advanced">Use Advanced here<span>' + PROGRAMS[prog].advanced + '</span></button>', false, true);
+    }
     function pick(best) {
       var on = best || get(prog);
       paint('<h2>' + (best ? 'We suggest ' + NAME[best] : 'Choose your level') + '</h2><p>' +
         (best ? 'Tap a level to start. ' : 'The sets you logged stay as they are. ' + (PROGRAMS[prog].change || '')) +
-        'Talk to a doctor first if you have a health condition, are pregnant, or are coming back from an injury or surgery.</p>' +
-        ORDER.map(function (l) {
+        CARE +
+        levels(prog).map(function (l) {
           return '<button type="button" class="mclv-b" data-set="' + l + '" aria-pressed="' + (l === on) + '">' + NAME[l] + '<span>' + PROGRAMS[prog][l] + '</span></button>';
         }).join('') +
         (best ? '' : '<button type="button" class="mclv-t" data-lv="ask">Help me choose</button><button type="button" class="mclv-t" data-lv="label">Cancel</button>'), false, true);
@@ -133,7 +151,7 @@
       var b = e.target.closest('button'); if (!b) return;
       var lv = b.getAttribute('data-lv'), a = b.getAttribute('data-ans'), s = b.getAttribute('data-set');
       if (s) return save(prog, s);
-      if (a !== null) { answers.push(+a); return answers.length < ASK.length ? ask(true) : pick(ORDER[Math.min.apply(null, answers)]); }
+      if (a !== null) { answers.push(+a); return answers.length < ASK.length ? ask(true) : suggest(); }
       if (lv === 'skip') { if (!chosen(prog)) set(prog, 'expert'); label(true); }
       if (lv === 'pick') pick();
       if (lv === 'ask') { answers = []; ask(true); }

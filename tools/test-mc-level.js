@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /* test-mc-level.js: the Novice / Advanced / Expert level of Mike Cross'
-   Favorite Splits, Strength & Supersets, Kitchen Sink and
-   The Modality Matrix, on the real pages (levels-roadmap.md).
+   Favorite Splits, Strength & Supersets, Kitchen Sink,
+   The Modality Matrix and Project Muscle Confusion, on the real pages (levels-roadmap.md).
 
    Someone new is asked once and lands on the workouts of the level they pick.
    Someone who already trains the program is never asked and sees no change.
@@ -239,9 +239,54 @@ async function ksAdvanced(browser) {
   check(!q.errs.length && !p.errs.length, 'ks: no page errors', p.errs.concat(q.errs));
 }
 
+// Project Muscle Confusion: no Novice, so a beginner is pointed to Mike Cross.
+const pmcSets = async (p, id, w) => { await p.go('pmc-workout.html?r=' + id + w + '#' + id + '-w' + w); await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(500); return lifts(p); };
+async function pmcNew(browser) {
+  const p = await page(browser);
+  await p.go('cat-pmc.html');
+  check(/Question 1 of 3/.test(await p.box()), 'pmc: someone new is asked', await p.box());
+  for (const a of [0, 1, 2]) await p.click('[data-ans="' + a + '"]');
+  check(/not built for beginners/.test(await p.box()) && /Open Mike Cross/.test(await p.box()) && !/Expert/.test(await p.box()), 'pmc: a beginner is pointed to Mike Cross', await p.box());
+  check(await small(p) === 0 && await p.evaluate(() => document.querySelector('#mcLevel a').getBoundingClientRect().height >= 48), 'pmc: buttons are 48px and on screen');
+  await Promise.all([p.waitForNavigation(), p.click('[data-set="advanced"]')]);
+  check(/Level: Advanced/.test(await p.box()), 'pmc: or can train Advanced here', await p.box());
+  const q = await page(browser);
+  await q.go('cat-pmc.html');
+  for (const a of [2, 2, 0]) await q.click('[data-ans="' + a + '"]');
+  check(/We suggest Advanced/.test(await q.box()) && !/Novice/.test(await q.box()), 'pmc: few days a week is not a beginner', await q.box());
+  await q.click('[data-set="expert"]'); await q.waitForLoadState('load');
+  const r = await page(browser);
+  await r.go('cat-pmc.html');
+  for (const a of [1, 0, 0]) await r.click('[data-ans="' + a + '"]');
+  await Promise.all([r.waitForNavigation(), r.click('#mcLevel a')]);
+  check(/cat-mc\.html/.test(r.url()) && /Question 1 of 3/.test(await r.box()), 'pmc: the link opens Mike Cross, which asks', r.url());
+  check(!p.errs.length && !q.errs.length && !r.errs.length, 'pmc: no page errors', p.errs.concat(q.errs, r.errs));
+}
+async function pmcAdvanced(browser) {
+  const lv = (l) => ({ mc_program_level_v1: JSON.stringify({ pmc: l }) });
+  const p = await page(browser, { mc_setlog_v1: JSON.stringify({ 'pmc-workout|x-leg-press': [{ d: '2026-12-01', sets: { 1: { w: '100', r: '5', ts: 1 } } }] }) }), q = await page(browser, lv('advanced'));
+  await p.go('cat-pmc.html');
+  check(/Level: Expert/.test(await p.box()), 'pmc: someone already training is not asked', await p.box());
+  // `off` drop sets come off too, a row each.
+  for (const [id, w, off] of [['split1_chest', 1, 0], ['split6_deltsarms', 4, 2], ['split4_chesttris', 3, 0]]) {
+    const full = await pmcSets(p, id, w), adv = await pmcSets(q, id, w);
+    check(adv.length === full.length && adv.every((n, i) => n < full[i]) && full.reduce((a, n, i) => a + n - adv[i], 0) === full.length + off, 'pmc: Advanced logs one set fewer on every lift, ' + id + ' week ' + w, [full, adv]);
+  }
+  check(/Advanced/.test(await q.evaluate(() => document.querySelector('.eyebrow').textContent)), 'pmc: the workout names the level');
+  check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pmc: nothing off the side');
+  await q.go('pmc-split7.html');
+  check(!/3 rounds/i.test(await q.evaluate(() => document.body.innerText)) && /2 rounds/i.test(await q.evaluate(() => document.body.innerText)), 'pmc: Split 7 says 2 rounds');
+  await q.go('pmc-s7-giant.html');
+  check(await q.evaluate(() => /2 rounds/i.test(document.body.innerText) && !/3 rounds/i.test(document.body.innerText)), 'pmc: and its workout does');
+  await q.go('cat-pmc.html');
+  await q.evaluate(() => showWorkout('split1_legs', 1));
+  check(await q.evaluate(() => /Advanced/.test(document.getElementById('workoutEyebrow').textContent) && !document.getElementById('mcLevel').offsetHeight && /Easy Pull-Ups|WARMUP/.test(document.body.innerText) === /Easy Pull-Ups/.test(document.body.innerText)), 'pmc: the program page opens it at the level, without the label');
+  check(!p.errs.length && !q.errs.length, 'pmc: no page errors', p.errs.concat(q.errs));
+}
+
 (async () => {
   const browser = await chromium.launch();
-  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
+  await Promise.all([newcomer, skipper, regular, owner, ssNew, ssHome, ssAdvanced, ksNew, ksAdvanced, mmNew, mmAdvanced, pmcNew, pmcAdvanced].map((f) => f(browser).catch((e) => check(false, f.name, e.message.split('\n')[0]))));
   await browser.close();
   console.log('\ntest-mc-level: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

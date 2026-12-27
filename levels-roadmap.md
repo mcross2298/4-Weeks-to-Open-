@@ -112,6 +112,29 @@ Judgment calls made while building:
 - Moving to or from Novice starts the program again at week 1. The picker says so.
 - The times stated per level use the same estimate as Expert's. A model, not a measurement.
 
+## Project Muscle Confusion
+
+| Level | What it is |
+|---|---|
+| Novice | None. Someone who answers like a beginner is told so and offered Mike Cross, or Advanced here |
+| Advanced | All seven splits, every lift and style, one fewer set on each. Most workouts go from about 33 sets to 25. At most two all-out sets a workout |
+| Expert | The program as written |
+
+Owner's answers, 2026-12-27: one fewer set per lift; the anchor is 4 sets and skips the
+heaviest; two all-out sets at most; suggest Mike Cross to a beginner, allow Advanced.
+
+Judgment calls made while building:
+
+- The two all-out sets are the workout's last drop, and the last set of its first
+  max-rep or to-failure lift. A lift named for its drop keeps it instead.
+- A max-rep set that comes off gets a number: 8 for dips, 10 for push-ups and pelican
+  raises, 12 for the rest, stopping 2 reps short.
+- Split 7 is 2 rounds instead of 3. Core and abs lose a set where they state sets.
+- The pull-up warm-up is easy pull-ups. The optional walking lunges are unchanged.
+- Three days a week or fewer does not make someone a beginner here; the first two
+  answers decide that.
+- The Chaos card deals the Expert styles first, so the limits hold after a shuffle.
+
 ## How it is built
 
 - `mc-level.js`: the store (`mc_program_level_v1`, synced), the questions and the
@@ -134,13 +157,15 @@ Judgment calls made while building:
   its `mc-pm-data.js` entry carries the novice description.
 - The Modality Matrix: `mm-revision.js` holds both levels, after the approved updates.
   Its schedules per level come from `gen-schedules.js`, as for Strength & Supersets.
+- Project Muscle Confusion: `advanced()` in `pmc-revision.js` is a rule over the finished
+  week, after the rotation and the shuffle. `pmc-s7-data.js` reads the level for its
+  rounds. In `mc-level.js` a program with no `novice` text has no Novice.
 - The owner's Original has no levels.
 
 `tools/test-mc-splits-data.js`, `tools/test-ss-splits-data.js`,
-`tools/test-ks-splits-data.js` and `tools/test-mm-data.js` hold every workout at every level;
+`tools/test-ks-splits-data.js`, `tools/test-mm-data.js` and `tools/test-pmc-data.js` hold every workout at every level;
 `tools/test-mc-level.js` drives the real pages.
 
 ## Next
 
-Advanced for Project
-Muscle Confusion and High-Volume. Each starts with questions to the owner.
+Advanced for High-Volume. It starts with questions to the owner.

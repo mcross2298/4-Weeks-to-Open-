@@ -10,6 +10,9 @@
      MC_PMC_REVISION.chaosCard(id, week)
      MC_PMC_REVISION.anchorLine(ex, week)   // an anchor's best so far, or ''
 
+   Advanced (levels-roadmap.md) is a rule over the finished week, so an edit to
+   the program reaches it by itself. Expert is the program as written.
+
    Store: mc_pmc_chaos_v1, today's shuffle. */
 (function () {
   'use strict';
@@ -254,6 +257,52 @@
     else try { localStorage.setItem(KEY, json); } catch (e) {}
   }
 
+  // ── Advanced: every lift and style, one set fewer. Two all-out sets at most:
+  // one drop, and the last set of one max-rep or to-failure lift ──
+  var level = 'expert';
+  try { if (on && (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).pmc === 'advanced') level = 'advanced'; } catch (e) {}
+  var ALL_OUT = /AMRAP|failure/i, SHORT = 'stop 2 reps short of failure';
+  function oneFewer(sets) {
+    var p = /^([^@]*?)( @.*| drop.*|)$/.exec(sets), core = p[1];
+    if (/^\d+[x×]/.test(core)) core = (parseInt(core, 10) - 1) + core.replace(/^\d+/, '');
+    else if (/^\d+(,\d+)+$/.test(core)) core = core.replace(/,\d+$/, '');
+    return core + p[2];
+  }
+  // What a set to failure stops at when it is not the one that goes all out.
+  function stopAt(name) { return /Dips/.test(name) ? 8 : /Push-Up|Pelican/.test(name) ? 10 : 12; }
+  function ease(x, keepDrop, keepMax) {
+    if (x.name === 'Walking Lunges') return;                 // optional already
+    var max = ALL_OUT.test(x.sets), r = stopAt(x.name), n;
+    x.sets = oneFewer(x.sets);
+    var note = String(x.note || '').split(' · ').filter(function (t) {
+      return !/^\d(-\d)? sets$|^AMRAP style$/.test(t) && !(max && /sets to failure|^Max reps each set$/.test(t));
+    }).map(function (t) { return t.replace(' + AMRAP', '').replace('after each set', 'after the last set').replace(/^(2 sets close) \/ 2 sets wide$|^2 sets each grip$/, '2 sets close, 1 wide'); });
+    if (!keepDrop) {
+      x.sets = x.sets.replace(/ drop .*$/, '');
+      x.badges = (x.badges || []).filter(function (b) { return b !== 'tb-drop'; });
+      note = note.filter(function (t) { return !/^(for the )?drop/i.test(t); }).map(function (t) { return t.replace(/ \+ drop set/g, ''); });
+    }
+    if (max) {
+      n = parseInt(x.sets, 10);
+      x.sets = x.sets.replace(/^\d+[x×](AMRAP|failure)/i, function (m, w) {
+        return keepMax ? Array(n).join(r + ', ') + w : n + '×' + r;
+      });
+      note = note.map(function (t) { return t.replace('→ AMRAP', '→ ' + (keepMax ? 'one AMRAP set' : r + ' reps')); });
+      note.push(keepMax ? 'only the last set is to failure' : SHORT);
+      if (!keepMax) x.badges = (x.badges || []).map(function (b) { return b === 'tb-amrap' ? 'tb-highrep12' : b; });
+    }
+    x.note = note.join(' · ');
+  }
+  function advanced(list) {
+    var lifts = list.reduce(function (a, ex) { return a.concat(sides(ex)); }, []);
+    var drops = lifts.filter(function (x) { return / drop /.test(x.sets); });
+    // A lift named for its drop keeps it; otherwise the workout's last one does.
+    var drop = drops.filter(function (x) { return / drop /.test(x.name); }).pop() || drops[drops.length - 1];
+    var max = lifts.filter(function (x) { return ALL_OUT.test(x.sets); })[0];
+    lifts.forEach(function (x) { ease(x, x === drop, x === max); });
+    return list;
+  }
+
   // ── Cards ──
   var BOX = 'border:1px solid var(--border-dim, rgba(139,127,240,0.35));border-radius:12px;padding:12px 14px;margin:0 0 12px;';
   var INK = 'color:var(--text, #ede7d9);', SOFT = 'color:var(--muted, #a8a297);';
@@ -320,8 +369,14 @@
     var base = D.getWeekData;
     D.getWeekData = function (workout, week) {
       var d = base(workout, week);
-      return d && { exercises: finish(d.exercises, workout.id, +week || 1), warmup: d.warmup };
+      if (!d) return d;
+      var list = finish(d.exercises, workout.id, +week || 1);
+      return { exercises: level === 'advanced' ? advanced(list) : list, warmup: d.warmup };
     };
+    // Core and abs are plain lists.
+    if (level === 'advanced') Object.keys(D.splits).forEach(function (id) {
+      if (D.splits[id].type === 'blocks') D.splits[id].data.forEach(function (x) { x.sets = oneFewer(x.sets); });
+    });
     // The set logger is one of many modules that read history. The page draws
     // before mc-log-read.js is there, so the best line is filled in after.
     var paint = function () {
@@ -341,7 +396,10 @@
   }
 
   window.MC_PMC_REVISION = {
-    revised: on, warmCard: warmCard, chaosCard: chaosCard, anchorLine: anchorLine, deal: deal,
+    revised: on, level: level, tag: level === 'advanced' ? ' · Advanced' : '',
+    // The pull-up warm-up is max reps in Expert.
+    pullups: level === 'advanced' ? ['Easy Pull-Ups', 'stop well short of failure · full hang · no kipping'] : ['Pull-Ups (AMRAP)', 'max reps · full hang · no kipping'],
+    warmCard: warmCard, chaosCard: chaosCard, anchorLine: anchorLine, deal: deal,
     HEAVY: HEAVY, ARMS: ARMS, ANCHORS: ANCHORS, SWAPS: SWAPS, LIFT: LIFT
   };
 })();

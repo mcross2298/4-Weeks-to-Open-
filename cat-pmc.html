@@ -27,7 +27,7 @@
 #view-workout{display:none;}
 #view-workout.active{display:block;}
 #view-dashboard.hidden{display:none;}
-body:has(#view-dashboard.hidden) #programHero{display:none;}
+body:has(#view-dashboard.hidden) #programHero,body:has(#view-dashboard.hidden) #mcLevel{display:none;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -369,7 +369,7 @@ const SPLITS = [
       {id:'split6_abs',       icon:'🎯', name:'Abs Circuit',    tags:['Core','Abs'],                bg:'rgba(163,230,53,0.08)', border:'rgba(163,230,53,0.25)'},
     ]},
   { id:'split7', num:7, cls:'sp7', name:'UGEE SETS',          color:'#fb923c', bg:'#1a0800',
-    desc:'3 rounds per body part · 8–15 reps · no rest between exercises · giant set chaos.',
+    desc:PMC_S7.rounds+' rounds per body part · 8–15 reps · no rest between exercises · giant set chaos.',
     workouts:[
       {id:'split7_ugee', icon:'⚡', name:'UGEE SETS — All Body Parts', tags:['Full Body','Giant Sets','Rounds'], bg:'rgba(251,146,60,0.08)', border:'rgba(251,146,60,0.35)', ugee:true},
     ]},
@@ -642,7 +642,7 @@ function render(){
     const _split = SPLITS.find(s => s.workouts && s.workouts.some(wk => wk.id === currentWorkoutId));
     const _color = _w.color || (_split ? _split.color : '#c084fc');
     const _bg    = _w.bg    || (_split ? _split.bg    : '#1a0040');
-    document.getElementById('workoutEyebrow').textContent = `${_w.icon || '💪'} PMC · ${_w.split}`;
+    document.getElementById('workoutEyebrow').textContent = `${_w.icon || '💪'} PMC · ${_w.split}${MC_PMC_REVISION.tag}`;
     document.getElementById('workoutEyebrow').style.color = _color;
     document.getElementById('workoutTitle').textContent   = _w.title;
     document.getElementById('workoutWeekBadge').textContent = `Week ${activeWeek}`;
@@ -697,8 +697,8 @@ function render(){
     const warmupHtml = showWarmup ? `
       <div class="warmup-card" style="background:${workout.color}14;border:1px solid ${workout.color}4d;">
         <div class="wu-icon">🔥</div>
-        <div><div class="wu-text" style="color:${workout.color}">WARMUP: Pull-Ups (AMRAP)</div>
-        <div class="wu-sub" style="color:${workout.color}cc">max reps · full hang · no kipping</div></div>
+        <div><div class="wu-text" style="color:${workout.color}">WARMUP: ${MC_PMC_REVISION.pullups[0]}</div>
+        <div class="wu-sub" style="color:${workout.color}cc">${MC_PMC_REVISION.pullups[1]}</div></div>
       </div>` : '';
 
     contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + warmupHtml + confusionBanner(activeWeek) + MC_PMC_REVISION.chaosCard(currentWorkoutId,activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
@@ -884,6 +884,8 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   }
 });
 </script>
+<script src="mc-level.js"></script>
+<script>MC_LEVEL.mount('pmc', document.getElementById('programHero'));</script>
 <script src="mc-program-tabs.js"></script>
 <script>
 /* F1b - Overview | Program list, built from this page's OWN `SPLITS` data
