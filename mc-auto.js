@@ -95,10 +95,12 @@
       M.sessionGroups(setlog, d.pid, d.date, d).forEach(function (g) {
         var p = d.date.split('-');
         var when = g.last ? new Date(g.last) : new Date(+p[0], +p[1] - 1, +p[2], 12);
+        var ended = when;
+        if (M.filedAt) when = M.filedAt(when, d.date);   // ran past midnight: filed on the day it started
         var id = d.pid + '|' + when.toISOString();
         if (deleted && deleted[id]) return;
         out.push({ dailyKey: dk, daily: g.split ? Object.assign({}, d, { split: g.split, prog: g.prog, week: g.week, day: g.day }) : d,
-          sets: g.sets, when: when, id: id });
+          sets: g.sets, when: when, ended: ended, id: id });
       });
     });
     return out;
@@ -135,10 +137,11 @@
       id: c.id, pageId: c.daily.pid,
       workoutName: c.daily.program || c.daily.pid,
       date: c.when.toISOString(),
-      time: c.when.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+      time: (c.ended || c.when).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
       sets: c.sets, prs: L().prLifts({ sets: c.sets }),
       setsChecked: c.sets.length, auto: true
     };
+    if (c.ended && c.ended !== c.when) entry.endedAt = c.ended.toISOString();
     if (c.daily.split) entry.split = c.daily.split;   // history redesign H1
     if (c.daily.prog && c.daily.day) { entry.prog = c.daily.prog; entry.week = c.daily.week; entry.day = c.daily.day; }
     if (!M.appendWorkout(entry)) return null;

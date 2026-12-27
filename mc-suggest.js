@@ -291,7 +291,7 @@
     var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
     var all = store(), hist = (L && L.liftHistory) ? L.liftHistory(all, historyKey(exId)) : (all[historyKey(exId)] || []);
     if (L && L.normalizeSessions) hist = L.normalizeSessions(hist);
-    var today = (L && L.dayKey) ? L.dayKey()
+    var today = (L && L.sessionDay) ? L.sessionDay()
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     var done = hist.filter(function (s) { return s && s.d !== today; });
     // Phase T1.8: a session logged in the program's scheduled deload week is

@@ -10,10 +10,10 @@
      mc-suggest.js @ line 5190
      mc-chart.js @ line 5859
      mc-exercise-trends.js @ line 6146
-     mc-cues-data.js @ line 6492
-     mc-cues.js @ line 6642
-     mc-rep-progress.js @ line 6732
-     mc-superset-hop.js @ line 6879
+     mc-cues-data.js @ line 6491
+     mc-cues.js @ line 6641
+     mc-rep-progress.js @ line 6731
+     mc-superset-hop.js @ line 6878
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -562,7 +562,7 @@ try {
     // every other page reads as dated. The local ISO format is one line and
     // deliberately not routed through check-single-impl.js — it is a format
     // of last resort, not a second implementation anyone calls.
-    if (L && L.dayKey) return L.dayKey();
+    if (L && L.sessionDay) return L.sessionDay(PID);   // past midnight, still last night's workout (#571)
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
            '-' + String(d.getDate()).padStart(2, '0');
@@ -902,7 +902,7 @@ try {
           // Repaint what is already on screen; anything built later reads the
           // repaired store through the usual restore.
           todo.forEach(function (r) {
-            if (r.d !== today) return;                       // last night's: in the store, not on today's screen
+            if (r.d !== dayStamp()) return;                  // another day's: in the store, not on this screen
             var exId = r.k.slice(PID.length + 1);
             // A week slot ("2@3") is set 2's row, and only on week 3's screen.
             if (String(r.sn).indexOf('@') >= 0 && slotFor(lsess(exId) && lsess(exId).sets, baseSn(r.sn), weekTag()) !== String(r.sn)) return;
@@ -4521,7 +4521,7 @@ try {
       var all = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}');
       if (!all || typeof all !== 'object') return false;
       var L = window.MC_LOG;
-      var today = L && L.dayKey ? L.dayKey() : null;
+      var today = L && L.sessionDay ? L.sessionDay(PID) : null;
       if (!today) return false;
       var pre = PID + '|';
       return Object.keys(all).some(function (k) {
@@ -5480,7 +5480,7 @@ try {
     var L = (typeof window !== 'undefined' && window.MC_LOG) ? window.MC_LOG : null;
     var all = store(), hist = (L && L.liftHistory) ? L.liftHistory(all, historyKey(exId)) : (all[historyKey(exId)] || []);
     if (L && L.normalizeSessions) hist = L.normalizeSessions(hist);
-    var today = (L && L.dayKey) ? L.dayKey()
+    var today = (L && L.sessionDay) ? L.sessionDay()
       : new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     var done = hist.filter(function (s) { return s && s.d !== today; });
     // Phase T1.8: a session logged in the program's scheduled deload week is
@@ -6315,7 +6315,6 @@ try {
       // History redesign H5: the lift's own page, offered off a workout page only
       '.mct-full{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:10px;' +
         'border:1px solid rgba(212,175,55,0.35);color:#d4af37;font-size:var(--fs-sm,13px);font-weight:800;text-decoration:none;}' +
-      'html[data-theme="light"] .mct-full{color:#5f4b12;border-color:rgba(122,98,20,0.4);}' +
       '.mct-h{font-size:var(--fs-sm,13px);font-weight:800;color:#a8a196;margin:12px 0 0;text-transform:uppercase;letter-spacing:0.04em;}';
     document.head.appendChild(st);
   }

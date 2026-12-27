@@ -131,11 +131,11 @@ node tools/test-mc-setlog-concurrency.js http://localhost:8080  # two-tab set-lo
 node tools/test-mc-store-resilience.js http://localhost:8080    # corrupt-store shapes, 5 pages (FIX-04, L-03)
 node tools/test-mc-crash-recovery.js http://localhost:8080      # process kill + cloud rehydrate (FIX-02, L-02)
 node tools/test-mc-crash-journal.js http://localhost:8080       # SIGKILL 300 ms after a tick/untick: the IndexedDB journal puts it back (R1 step 9, T2.2)
-node tools/test-mc-journal-midnight.js http://localhost:8080    # a tick lost at 23:58 comes back after midnight, under last night's session (fleet audit B-ENG-008)
+node tools/test-mc-journal-midnight.js http://localhost:8080    # a tick lost at 23:58 comes back after midnight, under last night's session (fleet audit B-ENG-008); a workout that runs past midnight stays one workout on the day it began (#571)
 node tools/test-mc-session-durability.js http://localhost:8080 [--part=a|b]  # week round trip, mid-rest refresh, focused draft, untick, Finish, import, wake lock, rest-end bar, add set/skip, reorder, sheets, Back (flagship readiness R1/R2/R5)
 node tools/check-tap-intent.js http://localhost:8080          # an in-card control never also checks the card off; dialogs above nav/hop bar; Session Complete fits 320x568 (QA collision audit)
 node tools/check-touch-targets.js http://localhost:8080      # every page x dark 390/430 + Sand 390: controls under 48px, icon-only controls under 3:1, text under 13px; ratchet in tools/touch-budgets.json (UX review #3)
-node tools/check-sheets-open.js http://localhost:8080        # sheets measured OPEN (account, search, confirm, Finish, input, cues): same probes plus AA contrast; ratchet in tools/sheet-budgets.json (Beyond the fixes D0.3)
+node tools/check-sheets-open.js http://localhost:8080        # sheets measured OPEN (23 of them: account, search, Finish, the ⋯ menu, substitute, nutrition goals...), dark, light and High contrast: same probes plus AA contrast; ratchet in tools/sheet-budgets.json (Beyond the fixes D0.3)
 node tools/check-dock.js http://localhost:8080               # every page scrolled to the bottom, at rest and with a set ticked: no control under a bottom bar; a canary bar must be cleared by mc-dock.js (Beyond the fixes D2, dock-roadmap.md)
 node tools/check-home-hero.js http://localhost:8080         # Home at 375x667 + 390x844, dark and Sand: Start above the nav with no scroll, actions gold, block track present (Beyond the fixes D3.1, home-finish-roadmap.md)
 node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
@@ -648,6 +648,16 @@ build URLs as `base + '/' + page`, because the live site lives under
 agent falls back to local `main` until the owner allows that host.
 
 ### Rules to know before touching a subsystem (verbatim from the history)
+
+**An open workout's day is `MC_LOG.sessionDay()`, not the clock (#571)**
+
+- A workout that runs past midnight keeps the day it started on until it is
+  finished: before 6am, with sets no finished workout holds, the newest under
+  3 hours old. Code about the open workout asks `sessionDay(pid)`; `dayKey()`
+  is for the calendar. A workout finished after midnight is dated 23:59 of
+  that day (`filedAt()`), with the real time in `endedAt`.
+- Between midnight and 6am this path runs and otherwise it does not, so test
+  it with a pinned clock (`tools/test-mc-journal-midnight.js`).
 
 **Fonts in browser gates (`tools/font-cache.js`, premium-design P4)**
 

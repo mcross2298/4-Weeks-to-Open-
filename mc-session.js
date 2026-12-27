@@ -158,7 +158,7 @@
       var all = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}');
       if (!all || typeof all !== 'object') return false;
       var L = window.MC_LOG;
-      var today = L && L.dayKey ? L.dayKey() : null;
+      var today = L && L.sessionDay ? L.sessionDay(PID) : null;
       if (!today) return false;
       var pre = PID + '|';
       return Object.keys(all).some(function (k) {

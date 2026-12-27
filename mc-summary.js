@@ -94,6 +94,7 @@
     return t.replace(/\s*[—-]\s*MC Training.*$/i,'').slice(0,60) || PID;
   }
   function todayKey() {
+    if (window.MC_LOG && MC_LOG.sessionDay) return MC_LOG.sessionDay(PID);
     var d = new Date();
     return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   }

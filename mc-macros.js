@@ -1608,6 +1608,7 @@
       '.nt-btn{width:100%;box-sizing:border-box;padding:14px;border-radius:13px;border:1px solid var(--border2);' +
         'background:var(--surface2);color:var(--text);font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;}' +
       '.nt-btn-gold{background:var(--gold);border-color:var(--gold);color:#000;}' +
+      'html[data-theme="light"] .nt-btn-gold,html[data-theme="light"] .nt-seg button.on{background:var(--gold);color:var(--ink-11,#faf7f0);}' +
       '.nt-btn-danger{background:transparent;border-color:rgba(248,113,113,0.4);color:#f87171;margin-top:8px;}' +
       '.nt-actions-wrap{display:flex;flex-direction:column;gap:10px;}' +
       '.nt-actions{display:flex;gap:10px;}' +
@@ -1625,16 +1626,16 @@
       '.nt-form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}' +
       '.nt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}' +
       '.nt-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}' +
-      '.nt-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted);}' +
+      '.nt-field{display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm,13px);font-weight:700;color:var(--muted);}' +
       '.nt-field input,.nt-field select,.nt-input{width:100%;box-sizing:border-box;background:rgba(255,255,255,0.06);' +
         'border:1px solid var(--border2);border-radius:11px;padding:12px;color:var(--text);font-size:15px;font-family:inherit;}' +
       '.nt-input{margin-bottom:12px;}' +
       '.nt-seg{display:flex;gap:8px;}' +
-      '.nt-seg button{flex:1;padding:12px;border-radius:11px;border:1px solid var(--border2);background:rgba(255,255,255,0.04);' +
+      '.nt-seg button{flex:1;min-height:48px;padding:12px;border-radius:11px;border:1px solid var(--border2);background:rgba(255,255,255,0.04);' +
         'color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;}' +
       '.nt-seg button.on{background:var(--gold);border-color:var(--gold);color:#000;}' +
-      '.nt-act-hint{font-size:11.5px;color:var(--muted2);margin-top:-4px;}' +
-      '.nt-act-apply{background:none;border:none;padding:0;color:var(--gold);font-weight:800;font-size:11.5px;' +
+      '.nt-act-hint{font-size:var(--fs-sm,13px);color:var(--muted2);margin-top:-4px;}' +
+      '.nt-act-apply{background:none;border:none;min-height:48px;padding:0 8px;color:var(--gold);font-weight:800;font-size:var(--fs-sm,13px);' +
         'text-decoration:underline;cursor:pointer;font-family:inherit;}' +
       '.nt-results{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;}' +
       '.nt-results-msg{font-size:13px;color:var(--muted2);text-align:center;padding:18px;}' +
@@ -1669,14 +1670,14 @@
       '.nt-describe-ctlval{min-width:18px;text-align:center;font-size:13px;font-weight:800;color:var(--text);}' +
       '.nt-describe-add{margin-top:4px;}' +
       '.nt-adjust{margin-top:8px;}' +
-      '.nt-adjust-head{font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}' +
+      '.nt-adjust-head{font-size:var(--fs-sm,13px);font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted2);margin-bottom:10px;}' +
       '.nt-calsum{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}' +
       '.nt-calsum-k{font-size:26px;font-weight:900;color:var(--gold);}' +
       '.nt-calsum-split{font-size:13px;font-weight:700;color:var(--muted);}' +
       '.nt-step{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border);}' +
       '.nt-step-lbl{font-size:14px;font-weight:800;color:var(--text);}' +
       '.nt-step-ctl{display:flex;align-items:center;gap:14px;}' +
-      '.nt-step-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);' +
+      '.nt-step-btn{width:48px;height:48px;border-radius:10px;border:1px solid var(--border2);background:var(--surface2);' +
         'color:var(--text);font-size:20px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1;}' +
       '.nt-step-val{min-width:54px;text-align:center;font-size:18px;font-weight:900;color:var(--text);}' +
       /* ── Nutrition Facts sheet (Phase 3) ── */
