@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4364
-     mc-classify.js @ line 5054
-     mc-suggest.js @ line 5190
-     mc-chart.js @ line 5859
-     mc-exercise-trends.js @ line 6146
-     mc-cues-data.js @ line 6491
-     mc-cues.js @ line 6641
-     mc-rep-progress.js @ line 6731
-     mc-superset-hop.js @ line 6878
+     mc-session.js @ line 4365
+     mc-classify.js @ line 5055
+     mc-suggest.js @ line 5195
+     mc-chart.js @ line 5864
+     mc-exercise-trends.js @ line 6151
+     mc-cues-data.js @ line 6496
+     mc-cues.js @ line 6646
+     mc-rep-progress.js @ line 6736
+     mc-superset-hop.js @ line 6883
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -55,14 +55,14 @@ try {
   //   (cross-program check XP-01).
   var GROUPS = [
     { id: 'calves',    label: 'Calves',    icon: '🦶', re: /calf|calves/i },
-    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull|push press|\bohp\b|pike push|front raise|seated (?:db|dumbbell|barbell|bb) press|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec deck)/i },
-    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad|adductor|abductor/i },
-    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|cross.?chest extension|\bdips?\b/i },
-    { id: 'back',      label: 'Back',      icon: '🪝', re: /back|\brows?\b|pull-?up|pull-?down|\bchins?\b|\blat\b|shrug|\btrap/i },
-    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /^(?!.*curl).*(?:bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press|cross.?over)/i },
-    { id: 'core',      label: 'Core',      icon: '🔥', re: /\babs?\b|core|crunch|plank|knee raise|sit-?up|leg raise|hollow|russian twist|woodchop/i },
-    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /^(?!.*(?:wrist|forearm)).*(?:bicep|curl|preacher|hammer)/i },
-    { id: 'forearms',  label: 'Forearms',  icon: '🤝', re: /forearm|wrist|grip strength|gripper|farmer|\bwrist roller\b/i }
+    { id: 'shoulders', label: 'Shoulders', icon: '🏔️', re: /shoulder|delt|lateral raise|overhead press|military|arnold|upright row|face pull|push press|\bohp\b|pike push|front raise|plate raise|side lateral|behind-?neck|landmine press|(?:db|bb) seated press|seated (?:db|dumbbell|barbell|bb) press|reverse\b.*(?:\bfl(?:y|ies)\b|flye|pec deck)/i },
+    { id: 'legs',      label: 'Legs',      icon: '🦵', re: /squat|leg press|lunge|hack|leg extension|hip thrust|leg curl|hamstring|\bham\b|rdl|romanian|deadlift|good morning|glute|step.?up|quad|adductor|abductor|pull-?through|kettlebell swing|wall sit|donkey kick|frog pump|hyperextension/i },
+    { id: 'triceps',   label: 'Triceps',   icon: '💪', re: /tricep|pushdown|skull|kickback|overhead[a-z\s-]*extension|cross.?chest extension|\bdips?\b|close.?grip.*bench|diamond push|\bjm press/i },
+    { id: 'back',      label: 'Back',      icon: '🪝', re: /back|\brows?\b|pull-?up|pull-?down|\bchins?\b|\blat\b|shrug|\btrap|rack pull|superman|pelican|(?:machine|lat).*pullover/i },
+    { id: 'chest',     label: 'Chest',     icon: '🫷', re: /^(?!.*curl).*(?:bench|chest|\bfl(?:y|ies)\b|flye|incline|decline|\bpec\b|push-?up|press|cross.?over|pullover)/i },
+    { id: 'core',      label: 'Core',      icon: '🔥', re: /\babs?\b|core|crunch|plank|knee raise|sit-?up|leg raise|hollow|(?:russian|usa|kettlebell) twist|woodchop|dead bug|in & outs|heels to heaven|around the worlds|mountain climber/i },
+    { id: 'biceps',    label: 'Biceps',    icon: '💪', re: /^(?!.*(?:wrist|forearm)).*(?:bicep|curl|preacher|hammer|\b(?:21|15)'?s\b)/i },
+    { id: 'forearms',  label: 'Forearms',  icon: '🤝', re: /forearm|wrist|grip strength|gripper|farmer|\bwrist roller\b|plate pinch|\bDB (?:holds|twists)\b/i }
   ];
 
   // exercise-catalog.js's own muscle labels, projected onto the group ids
@@ -295,7 +295,7 @@ try {
       tauHours: Math.round(tau),
       freshInHours: Math.max(0, Math.round(toFresh - stim.hoursSince)),
       logId: stim.entry ? stim.entry.id : null,
-      workoutName: stim.entry ? stim.entry.workoutName : null,
+      workoutName: stim.entry ? stim.entry.split || stim.entry.workoutName : null,
       lifts: lifts
     };
   }
@@ -3303,7 +3303,8 @@ try {
   /* MARKET:STRIP influencer-refs END */
   function setsOf(card) {
     var se = card.querySelector('.ex-sets, [data-field="sets"], .notes-row, .lift-meta');
-    return se ? se.textContent.trim() : '';
+    // A card that shows its sets as badges ("2 Rounds", "15 Reps") says them here.
+    return se ? se.textContent.trim() : (card.getAttribute('data-sets') || '');
   }
   // The ORIGINAL (HTML-authored) name of an exercise, never the painted one.
   // program-overrides.js stamps the immutable original on the card as
@@ -5118,12 +5119,15 @@ try {
     if (!map) return null;
     return map[norm(name)] || null;
   }
+  // The name without its coaching cue: "DB Pullover (supine on flat bench)" is a
+  // pullover, and the bench in the brackets says nothing about the muscle.
+  function plainName(name) { return String(name == null ? '' : name).replace(/\([^)]*\)|\[[^\]]*\]|\*+/g, ' ').replace(/\s+/g, ' ').trim(); }
   function catalogEquip(name) {
     var hit = entry(name);
     return (hit && hit.equipment) || '';
   }
   function catalogMuscle(name) {
-    var hit = entry(name);
+    var hit = entry(name) || entry(plainName(name));
     return (hit && hit.muscle) || '';
   }
 
@@ -5175,6 +5179,7 @@ try {
     entry: entry,
     catalogEquip: catalogEquip,
     catalogMuscle: catalogMuscle,
+    plainName: plainName,
     keywordEquip: keywordEquip,
     usesBarbell: usesBarbell,
     isLeverageAssisted: isLeverageAssisted

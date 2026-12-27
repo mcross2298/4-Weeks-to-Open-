@@ -160,6 +160,8 @@
       // the US would otherwise land on tomorrow's row.
       var day = d && !isNaN(d) ? d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) : '';
       var name = w.workoutName || w.routineName || w.pageId || '';
+      // The program alone does not say which day it was.
+      if (w.split && name.indexOf(w.split) < 0) name += (name ? ' · ' : '') + w.split;
       var sets = L.readSets ? L.readSets(w) : (Array.isArray(w.sets) ? w.sets : []);
       if (!sets.length) {
         rows.push([day, w.time || '', name, '', '', '', '', '', '', '', w.duration || ''].map(csvCell).join(','));

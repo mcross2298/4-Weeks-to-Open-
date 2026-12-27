@@ -273,7 +273,7 @@ function render(){
   document.getElementById('page').innerHTML = `
     <div class="hero" style="border-bottom-color:${prog.color}33;">
       <div class="hero-eyebrow">✅ Completed Workout</div>
-      <h1 class="hero-title">${esc(log.workoutName||'Workout')}</h1>
+      <h1 class="hero-title">${esc(MC_LOG.splitTitle(log,prog.name))}</h1>
       <p class="hero-sub">${formatDate(log.date)}${log.time?' · '+esc(log.time):''}</p>
       <div class="hero-tags">
         <span class="hero-tag gold">${esc(prog.name)}</span>

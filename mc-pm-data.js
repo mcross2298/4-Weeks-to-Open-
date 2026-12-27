@@ -85,6 +85,40 @@
               "calves",
               "legs"
             ],
+            "byWeek": {
+              "2": {
+                "ex": 9,
+                "muscles": [
+                  "legs"
+                ]
+              },
+              "3": {
+                "ex": 9,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ]
+              },
+              "4": {
+                "ex": 9,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ]
+              },
+              "5": {
+                "ex": 8,
+                "muscles": [
+                  "legs"
+                ]
+              },
+              "6": {
+                "ex": 8,
+                "muscles": [
+                  "legs"
+                ]
+              }
+            },
             "weeks": {
               "2": 35,
               "3": 35,
@@ -106,6 +140,22 @@
             "muscles": [
               "chest"
             ],
+            "byWeek": {
+              "5": {
+                "ex": 8,
+                "muscles": [
+                  "chest",
+                  "triceps"
+                ]
+              },
+              "6": {
+                "ex": 8,
+                "muscles": [
+                  "chest",
+                  "triceps"
+                ]
+              }
+            },
             "weeks": {
               "3": 30,
               "5": 30,
@@ -128,6 +178,23 @@
               "back",
               "shoulders"
             ],
+            "byWeek": {
+              "4": {
+                "ex": 8,
+                "muscles": [
+                  "back",
+                  "shoulders"
+                ]
+              },
+              "6": {
+                "ex": 8,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "shoulders"
+                ]
+              }
+            },
             "weeks": {
               "4": 32,
               "6": 17
@@ -147,10 +214,19 @@
             "min": 90,
             "muscles": [
               "biceps",
-              "core",
               "forearms",
               "triceps"
             ],
+            "byWeek": {
+              "3": {
+                "ex": 8,
+                "muscles": [
+                  "biceps",
+                  "forearms",
+                  "triceps"
+                ]
+              }
+            },
             "weeks": {
               "2": 40,
               "3": 29,
@@ -173,6 +249,20 @@
             "muscles": [
               "calves"
             ],
+            "byWeek": {
+              "3": {
+                "ex": 3,
+                "muscles": [
+                  "calves"
+                ]
+              },
+              "5": {
+                "ex": 3,
+                "muscles": [
+                  "calves"
+                ]
+              }
+            },
             "weeks": {
               "2": 12,
               "4": 14,
@@ -294,6 +384,40 @@
                   "calves",
                   "legs"
                 ],
+                "byWeek": {
+                  "2": {
+                    "ex": 9,
+                    "muscles": [
+                      "legs"
+                    ]
+                  },
+                  "3": {
+                    "ex": 9,
+                    "muscles": [
+                      "calves",
+                      "legs"
+                    ]
+                  },
+                  "4": {
+                    "ex": 9,
+                    "muscles": [
+                      "calves",
+                      "legs"
+                    ]
+                  },
+                  "5": {
+                    "ex": 8,
+                    "muscles": [
+                      "legs"
+                    ]
+                  },
+                  "6": {
+                    "ex": 8,
+                    "muscles": [
+                      "legs"
+                    ]
+                  }
+                },
                 "weeks": {
                   "2": 27,
                   "3": 27,
@@ -315,6 +439,22 @@
                 "muscles": [
                   "chest"
                 ],
+                "byWeek": {
+                  "5": {
+                    "ex": 8,
+                    "muscles": [
+                      "chest",
+                      "triceps"
+                    ]
+                  },
+                  "6": {
+                    "ex": 8,
+                    "muscles": [
+                      "chest",
+                      "triceps"
+                    ]
+                  }
+                },
                 "weeks": {
                   "3": 23,
                   "5": 23,
@@ -337,6 +477,23 @@
                   "back",
                   "shoulders"
                 ],
+                "byWeek": {
+                  "4": {
+                    "ex": 8,
+                    "muscles": [
+                      "back",
+                      "shoulders"
+                    ]
+                  },
+                  "6": {
+                    "ex": 8,
+                    "muscles": [
+                      "back",
+                      "chest",
+                      "shoulders"
+                    ]
+                  }
+                },
                 "weeks": {
                   "4": 25,
                   "6": 15
@@ -356,10 +513,19 @@
                 "min": 65,
                 "muscles": [
                   "biceps",
-                  "core",
                   "forearms",
                   "triceps"
                 ],
+                "byWeek": {
+                  "3": {
+                    "ex": 8,
+                    "muscles": [
+                      "biceps",
+                      "forearms",
+                      "triceps"
+                    ]
+                  }
+                },
                 "weeks": {
                   "2": 28,
                   "3": 22,
@@ -382,6 +548,20 @@
                 "muscles": [
                   "calves"
                 ],
+                "byWeek": {
+                  "3": {
+                    "ex": 3,
+                    "muscles": [
+                      "calves"
+                    ]
+                  },
+                  "5": {
+                    "ex": 3,
+                    "muscles": [
+                      "calves"
+                    ]
+                  }
+                },
                 "weeks": {
                   "2": 9,
                   "4": 11,
@@ -484,7 +664,6 @@
             "sets": 46,
             "muscles": [
               "biceps",
-              "chest",
               "triceps"
             ],
             "href": "mm-p1.html?day=2",
@@ -716,7 +895,6 @@
             "sets": 46,
             "muscles": [
               "biceps",
-              "chest",
               "shoulders",
               "triceps"
             ],
@@ -841,6 +1019,7 @@
                 "muscles": [
                   "back",
                   "chest",
+                  "core",
                   "legs",
                   "shoulders"
                 ],
@@ -897,6 +1076,7 @@
                 "muscles": [
                   "back",
                   "chest",
+                  "core",
                   "legs",
                   "shoulders"
                 ],
@@ -1033,7 +1213,6 @@
                 "sets": 32,
                 "muscles": [
                   "biceps",
-                  "chest",
                   "triceps"
                 ],
                 "href": "mm-p1.html?day=2"
@@ -1256,7 +1435,6 @@
                 "sets": 32,
                 "muscles": [
                   "biceps",
-                  "chest",
                   "shoulders",
                   "triceps"
                 ],
@@ -1433,8 +1611,7 @@
             "ex": 6,
             "sets": 31,
             "muscles": [
-              "back",
-              "shoulders"
+              "back"
             ],
             "href": "hv-block.html?week=1&day=7"
           },
@@ -1552,8 +1729,7 @@
             "ex": 8,
             "sets": 40,
             "muscles": [
-              "back",
-              "shoulders"
+              "back"
             ],
             "href": "hv-block.html?week=3&day=4"
           },
@@ -1581,7 +1757,6 @@
             "ex": 8,
             "sets": 40,
             "muscles": [
-              "back",
               "biceps",
               "shoulders",
               "triceps"
@@ -1680,7 +1855,389 @@
             ],
             "href": "hv-block.html?week=4&day=7"
           }
-        ]
+        ],
+        "levels": {
+          "advanced": {
+            "weeks": 4,
+            "perWeek": 7,
+            "rest": [
+              3,
+              6
+            ],
+            "deloadWeeks": [],
+            "phases": [
+              {
+                "weeks": 1,
+                "days": [
+                  "hv-w1-1",
+                  "hv-w1-2",
+                  "hv-w1-4",
+                  "hv-w1-5",
+                  "hv-w1-7"
+                ],
+                "rest": [
+                  3,
+                  6
+                ]
+              },
+              {
+                "weeks": 1,
+                "days": [
+                  "hv-w2-1",
+                  "hv-w2-2",
+                  "hv-w2-3",
+                  "hv-w2-4",
+                  "hv-w2-5"
+                ],
+                "rest": [
+                  6,
+                  7
+                ]
+              },
+              {
+                "weeks": 1,
+                "days": [
+                  "hv-w3-1",
+                  "hv-w3-2",
+                  "hv-w3-4",
+                  "hv-w3-5",
+                  "hv-w3-6"
+                ],
+                "rest": [
+                  3,
+                  7
+                ]
+              },
+              {
+                "weeks": 1,
+                "days": [
+                  "hv-w4-1",
+                  "hv-w4-2",
+                  "hv-w4-3",
+                  "hv-w4-5",
+                  "hv-w4-6",
+                  "hv-w4-7"
+                ],
+                "rest": [
+                  4
+                ]
+              }
+            ],
+            "days": [
+              {
+                "id": "hv-w1-1",
+                "title": "Chest",
+                "icon": "🏋️",
+                "tags": [
+                  "3 Pyramids · 1 Static · 1 Drop · 1 Cluster"
+                ],
+                "ex": 6,
+                "sets": 25,
+                "muscles": [
+                  "chest"
+                ],
+                "href": "hv-block.html?week=1&day=1"
+              },
+              {
+                "id": "hv-w1-2",
+                "title": "Arms",
+                "icon": "💪",
+                "tags": [
+                  "3 Pyramids · 1 Static · 1 Drop · 1 Cluster"
+                ],
+                "ex": 6,
+                "sets": 28,
+                "muscles": [
+                  "biceps",
+                  "triceps"
+                ],
+                "href": "hv-block.html?week=1&day=2"
+              },
+              {
+                "id": "hv-w1-4",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "3 Pyramids · 1 Static · 1 Drop · 1 Cluster"
+                ],
+                "ex": 6,
+                "sets": 25,
+                "muscles": [
+                  "legs"
+                ],
+                "href": "hv-block.html?week=1&day=4"
+              },
+              {
+                "id": "hv-w1-5",
+                "title": "Shoulders",
+                "icon": "🎯",
+                "tags": [
+                  "3 Pyramids · 1 Static · 1 Drop · 1 Cluster"
+                ],
+                "ex": 6,
+                "sets": 28,
+                "muscles": [
+                  "shoulders"
+                ],
+                "href": "hv-block.html?week=1&day=5"
+              },
+              {
+                "id": "hv-w1-7",
+                "title": "Back",
+                "icon": "🔙",
+                "tags": [
+                  "3 Pyramids · 1 Static · 1 Drop · 1 Cluster"
+                ],
+                "ex": 6,
+                "sets": 25,
+                "muscles": [
+                  "back"
+                ],
+                "href": "hv-block.html?week=1&day=7"
+              },
+              {
+                "id": "hv-w2-1",
+                "title": "Chest & Biceps",
+                "icon": "🏋️",
+                "tags": [
+                  "3 Pyramids · 4 Supersets · 75 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 34,
+                "muscles": [
+                  "biceps",
+                  "chest"
+                ],
+                "href": "hv-block.html?week=2&day=1"
+              },
+              {
+                "id": "hv-w2-2",
+                "title": "Shoulders & Triceps",
+                "icon": "🎯",
+                "tags": [
+                  "3 Pyramids · 4 Supersets · 75 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 35,
+                "muscles": [
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "hv-block.html?week=2&day=2"
+              },
+              {
+                "id": "hv-w2-3",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "3 Pyramids · 4 Supersets · 75 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 34,
+                "muscles": [
+                  "calves",
+                  "legs"
+                ],
+                "href": "hv-block.html?week=2&day=3"
+              },
+              {
+                "id": "hv-w2-4",
+                "title": "Back",
+                "icon": "🔙",
+                "tags": [
+                  "3 Pyramids · 4 Supersets · 75 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 35,
+                "muscles": [
+                  "back"
+                ],
+                "href": "hv-block.html?week=2&day=4"
+              },
+              {
+                "id": "hv-w2-5",
+                "title": "Rear Delts & Traps",
+                "icon": "🔺",
+                "tags": [
+                  "3 Pyramids · 4 Supersets · 75 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 34,
+                "muscles": [
+                  "back",
+                  "shoulders"
+                ],
+                "href": "hv-block.html?week=2&day=5"
+              },
+              {
+                "id": "hv-w3-1",
+                "title": "Chest & Shoulders",
+                "icon": "🏋️",
+                "tags": [
+                  "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "chest",
+                  "shoulders"
+                ],
+                "href": "hv-block.html?week=3&day=1"
+              },
+              {
+                "id": "hv-w3-2",
+                "title": "Arms",
+                "icon": "💪",
+                "tags": [
+                  "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "biceps",
+                  "triceps"
+                ],
+                "href": "hv-block.html?week=3&day=2"
+              },
+              {
+                "id": "hv-w3-4",
+                "title": "Back & Traps",
+                "icon": "🔙",
+                "tags": [
+                  "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "back"
+                ],
+                "href": "hv-block.html?week=3&day=4"
+              },
+              {
+                "id": "hv-w3-5",
+                "title": "Legs",
+                "icon": "🦵",
+                "tags": [
+                  "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "legs"
+                ],
+                "href": "hv-block.html?week=3&day=5"
+              },
+              {
+                "id": "hv-w3-6",
+                "title": "Rear Delts + Arms",
+                "icon": "🔺",
+                "tags": [
+                  "Pyramid/Reverse-Pyramid · 1 Superset · 1 Drop · 1 Cluster"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "biceps",
+                  "shoulders",
+                  "triceps"
+                ],
+                "href": "hv-block.html?week=3&day=6"
+              },
+              {
+                "id": "hv-w4-1",
+                "title": "Full Body (Circuit Format)",
+                "icon": "🔁",
+                "tags": [
+                  "Continuous Circuit · 2 min Rest Per Round"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "hv-block.html?week=4&day=1"
+              },
+              {
+                "id": "hv-w4-2",
+                "title": "Core (Circuit Format)",
+                "icon": "🎯",
+                "tags": [
+                  "Continuous Circuit · 2 min Rest Per Round"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "core"
+                ],
+                "href": "hv-block.html?week=4&day=2"
+              },
+              {
+                "id": "hv-w4-3",
+                "title": "Calves & Forearms",
+                "icon": "🦶",
+                "tags": [
+                  "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 31,
+                "muscles": [
+                  "calves",
+                  "forearms"
+                ],
+                "href": "hv-block.html?week=4&day=3"
+              },
+              {
+                "id": "hv-w4-5",
+                "title": "Full Body (Circuit Format)",
+                "icon": "🔁",
+                "tags": [
+                  "Continuous Circuit · 2 min Rest Per Round"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "back",
+                  "chest",
+                  "legs",
+                  "shoulders"
+                ],
+                "href": "hv-block.html?week=4&day=5"
+              },
+              {
+                "id": "hv-w4-6",
+                "title": "Core (Circuit Format)",
+                "icon": "🎯",
+                "tags": [
+                  "Continuous Circuit · 2 min Rest Per Round"
+                ],
+                "ex": 8,
+                "sets": 32,
+                "muscles": [
+                  "core"
+                ],
+                "href": "hv-block.html?week=4&day=6"
+              },
+              {
+                "id": "hv-w4-7",
+                "title": "Calves & Forearms",
+                "icon": "🦶",
+                "tags": [
+                  "3 Pyramids · 1 Static · 2 Supersets · 60 sec Rest"
+                ],
+                "ex": 8,
+                "sets": 31,
+                "muscles": [
+                  "calves",
+                  "forearms"
+                ],
+                "href": "hv-block.html?week=4&day=7"
+              }
+            ]
+          }
+        }
       },
       /* /GEN:schedule:hv */
     }
@@ -1998,12 +2555,13 @@
     return d.href + (d.href.indexOf('?') < 0 ? '?' : '&') + 'week=' + week;
   }
 
-  // How big a day is in a given program week: { sets, min }. The record's own
-  // figures are week 1's; `weeks` holds the ones that differ, a deload's too.
+  // How big a day is in a given program week: { sets, min, ex, muscles }. The
+  // record's own figures are week 1's; `weeks` (sets, a deload's too) and
+  // `byWeek` (lifts and muscles) hold the ones that differ.
   function daySize(d, week) {
-    var n = d && d.weeks && d.weeks[week];
-    if (n == null) return { sets: d && d.sets, min: d && d.min };
-    return { sets: n, min: d.min ? Math.round(n * 2.5 / 5) * 5 : d.min };
+    var n = d && d.weeks && d.weeks[week], own = (d && d.byWeek && d.byWeek[week]) || d || {};
+    return { sets: n == null ? d && d.sets : n, min: n != null && d.min ? Math.round(n * 2.5 / 5) * 5 : d && d.min,
+             ex: own.ex, muscles: own.muscles || [] };
   }
 
   // A program whose week changes with the athlete's level (levels-roadmap.md)

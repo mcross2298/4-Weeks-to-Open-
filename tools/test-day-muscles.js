@@ -22,7 +22,7 @@ const LIFTS = [
   [/shrug|upright row|trap raise|face pull|rear[- ]delt|reverse delt|reverse (incline )?(db |cable )?fl(y|ies)|reverse pec|pelican/i, 'rear delts and traps'],
   [/leg press|leg curl|hamstring|leg extension|quad extension|squat|lunge|step-?up|glute|hip thrust|RDL|romanian|stiff-leg|good morning|abductor|adductor|(inner|outer) thigh|donkey kick|frog pump|hyperextension|wall sit|pull-through|sumo/i, 'legs'],
   [/deadlift/i, 'back or legs'],
-  [/(?<!iso-)\blateral|front raise|side raise|DB raises|overhead (barbell )?press|shoulder press|arnold|military|\bOHP\b|pike|push press|landmine|behind-neck|palms facing|seated (db )?press|alternating press/i, 'shoulders'],
+  [/(?<!iso-)\blateral|front raise|side raise|DB raises|overhead (barbell )?press|shoulder press|arnold|military|\bOHP\b|pike|push press|landmine|behind-neck|palms facing|seated (db )?press|standing barbell pin press|alternating press/i, 'shoulders'],
   [/close[- ]grip.*(press|bench|push)|diamond|\bdips?\b/i, 'chest or triceps'],
   [/lat pulldown|pulldowns?\b(?! \(tri)(?<!tricep pulldowns?)|\brows?\b|pull-?ups?|chin-?up|\bT-bar/i, 'back'],
   [/pullover/i, 'back or chest'],

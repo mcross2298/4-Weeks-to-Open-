@@ -106,6 +106,26 @@
     var a = answered();
     return a ? { prog: String(a.d.prog), week: a.week } : null;
   }
+  // The page's slot is where the program WROTE the workout; the athlete's week
+  // may hold it on another day.
+  function slotOf(prog, week, pos) {
+    var PD = window.MC_PROGRAM_PROGRESS, def = defOf(prog);
+    var rec = PD && def ? PD.get(prog, def) : null;
+    if (!rec || !PD.dayOfAuthored || pos > rec.perWeek || week > rec.weeks) return pos;
+    return PD.dayOfAuthored(rec, def, week, pos) - (week - 1) * rec.perWeek;
+  }
+  // "Day 5" on a page that lists a week as written: the day the athlete trains it.
+  // Pages draw before the program record loads, so paintSlots() runs again after.
+  function slotHTML(prog, week, pos) {
+    return '<span data-mc-slot="' + prog + '|' + week + '|' + pos + '">Day ' + slotOf(prog, week, pos) + '</span>';
+  }
+  function paintSlots() {
+    document.querySelectorAll('[data-mc-slot]').forEach(function (el) {
+      var p = el.getAttribute('data-mc-slot').split('|'), t = 'Day ' + slotOf(p[0], +p[1], +p[2]);
+      if (el.textContent !== t) el.textContent = t;
+    });
+  }
+  document.addEventListener('DOMContentLoaded', paintSlots);
   function current() {
     var a = answered();
     if (!a) return null;
@@ -114,12 +134,7 @@
     if (d.position != null) {
       var pos = parseInt(d.position, 10);
       if (!pos || pos < 1) return null;
-      // The page's slot is where the program WROTE the workout; the athlete's
-      // week may hold it on another day.
-      var PD = window.MC_PROGRAM_PROGRESS, def = defOf(out.prog);
-      var rec = PD && def ? PD.get(out.prog, def) : null;
-      if (rec && PD.dayOfAuthored && pos <= rec.perWeek && week <= rec.weeks) pos = PD.dayOfAuthored(rec, def, week, pos) - (week - 1) * rec.perWeek;
-      out.position = pos;
+      out.position = slotOf(out.prog, week, pos);
     } else if (d.rank != null) {
       var rank = parseInt(d.rank, 10);
       if (!rank || rank < 1) return null;
@@ -210,6 +225,7 @@
     current: current,
     currentWeek: currentWeek,
     dayNumber: dayNumber,
+    slotHTML: slotHTML,
     bank: bank
   };
 

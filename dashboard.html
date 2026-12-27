@@ -2332,13 +2332,13 @@ function openDayPreview(cfg,d){
     lines.push('A recovery day: low-intensity cardio, stretching or full rest.');
   }else{
     const bits=[];
-    if(m.ex) bits.push(m.ex+' exercises');
-    else if(m.ex===0) bits.push('Conditioning session');
     const size=MC_PM_DATA.daySize(m,wk);
+    if(size.ex) bits.push(size.ex+' exercises');
+    else if(size.ex===0) bits.push('Conditioning session');
     if(size.sets) bits.push(size.sets+' sets');
     if(size.min) bits.push('about '+size.min+' min');
     if(bits.length) lines.push(bits.join(' · '));
-    if(m.muscles&&m.muscles.length) lines.push('Works: '+m.muscles.join(', '));
+    if(size.muscles.length) lines.push('Works: '+size.muscles.join(', '));
   }
   if(info.complete) lines.push('Done ✓');
   else if(d===cur) lines.push('This is today.');
@@ -2369,7 +2369,7 @@ function renderDayModule(cfg){
     const d=cfg.byId[id]; if(!d) return null;
     const size=MC_PM_DATA.daySize(d,week||P.weekOf(rec,day));
     return {title:d.title,icon:d.icon,color:accent,tags:d.tags||[],
-            exercises:d.ex,sets:size.sets,minutes:size.min,muscles:d.muscles||[]};
+            exercises:size.ex,sets:size.sets,minutes:size.min,muscles:size.muscles};
   };
   // Deep link into the program page's own day view (cat-strength.html?day=…).
   const open=function(dayNo,workoutId){

@@ -90,6 +90,8 @@ shard_journeys() {
   # A whole workout at every level: logged, finished, on a second phone, and with
   # the level changed half way (levels-roadmap.md).
   gate test-mc-level-workout tools/test-mc-level-workout.js "$URL"
+  # A workout says the same true thing on every screen (flagship-titles-roadmap.md).
+  gate test-mc-titles tools/test-mc-titles.js "$URL"
 }
 
 shard_layout() {

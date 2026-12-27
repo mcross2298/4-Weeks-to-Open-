@@ -165,11 +165,16 @@
   // The row keeps the inline onclick these headers already carry, so the
   // toggle path is the SAME function whether you are opening a day from the
   // list or closing one back to it -- there is no second code path to drift.
+  // The day the athlete trains it, which a reordered week can move.
+  function dayNo(day, dIdx){
+    var wk = ((parseInt(activeProgram && activeProgram.phase, 10) || 1) - 1) * (WEEK_THEMES.length || 5) + currentWeek + 1;
+    return window.MC_PROGRAM_DAY ? MC_PROGRAM_DAY.slotHTML('mm', wk, dIdx + 1) : '<span data-mc-slot="mm|'+wk+'|'+(dIdx+1)+'">'+esc(day.label)+'</span>';
+  }
   function renderDayRow(day, dIdx){
     var cond = day.type === "cond";
     var meta = cond
-      ? esc(day.label) + ' \u00B7 Conditioning Corner'
-      : esc(day.label) + ' \u00B7 ' + day.exCount + ' exercises';
+      ? dayNo(day, dIdx) + ' \u00B7 Conditioning Corner'
+      : dayNo(day, dIdx) + ' \u00B7 ' + day.exCount + ' exercises';
     var fn = cond ? 'MM.toggleCond' : 'MM.toggleDay';
     return '<div class="day-card mc-day-row" data-d="'+dIdx+'">' +
       '<div class="day-header" onclick="'+fn+'(this.parentElement,'+dIdx+')">' +
@@ -224,7 +229,7 @@
           '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
           '<div class="day-info">' +
             '<div class="day-session">'+esc(day.session)+'</div>' +
-            '<div class="day-meta">'+esc(day.label)+' · Conditioning Corner · 4-On 1-Off 2-On</div>' +
+            '<div class="day-meta">'+dayNo(day, dIdx)+' · Conditioning Corner · 4-On 1-Off 2-On</div>' +
           '</div>' +
           '<div class="day-toggle" id="cond-tog-'+dIdx+'">▲</div>' +
         '</div>' +
@@ -249,7 +254,7 @@
         '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
         '<div class="day-info">' +
           '<div class="day-session">'+esc(day.session)+'</div>' +
-          '<div class="day-meta">'+esc(day.label)+' · '+day.exCount+' exercises · '+esc(day.meta)+weekNote+'</div>' +
+          '<div class="day-meta">'+dayNo(day, dIdx)+' · '+day.exCount+' exercises · '+esc(day.meta)+weekNote+'</div>' +
         '</div>' +
         '<div class="day-toggle" id="tog-'+dIdx+'">▲</div>' +
       '</div>' +

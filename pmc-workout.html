@@ -220,12 +220,12 @@ function render(){
         <div class="header-inner">
           <div class="eyebrow">${workout.icon} PMC · ${workout.split}${MC_PMC_REVISION.tag}</div>
           <div class="title">${workout.title}</div>
-          <span class="week-badge">Week ${activeWeek} · complete ${nRounds} rounds per body part</span>
+          <span class="week-badge">Week ${activeWeek}${flat?'':` · complete ${nRounds} rounds per body part`}</span>
         </div>
       </div>
       ${blockWeekTabs}
       <div class="content">
-        <div class="tap-hint">Tap exercises to check off · tap round buttons when complete</div>
+        <div class="tap-hint">${flat?'Tap an exercise to log its sets':'Tap exercises to check off · tap round buttons when complete'}</div>
         ${contentHtml}
       </div>`;
   } else {

@@ -2429,7 +2429,7 @@ try {
     ctx.fillStyle='#ffffff';ctx.font='900 54px system-ui';
     ctx.fillText('Session Complete',W/2,110);
     ctx.fillStyle='#d4af37';ctx.font='700 32px system-ui';
-    ctx.fillText(String(entry.workoutName||'').slice(0,40),W/2,160);
+    ctx.fillText(String(entry.split||entry.workoutName||'').slice(0,40),W/2,160);
 
     var figW=340,figH=figW*(330/150);
     var frontImg=new Image(),backImg=new Image(),loaded=0,failed=false;
