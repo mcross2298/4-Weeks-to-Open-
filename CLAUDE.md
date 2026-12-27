@@ -178,6 +178,8 @@ node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved f
 node tools/test-level-rules.js         # the shared rules, all seven programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
 node tools/test-day-muscles.js         # a day trains only the muscles in its name, at every level and on Original (owner, 2026-12-27, ironclad-roadmap.md)
 node tools/test-lift-notes.js          # a note describes the lift it is on: no delt cue on a leg press, no AMRAP the sets do not have, at every level and on Original (flagship-titles-roadmap.md)
+node tools/test-other-titles.js       # the 33 workout pages outside the flagships: every lift on a day that names its muscle, every muscle named is trained, no lift twice (flagship-titles-roadmap.md)
+node tools/test-menu-tags.js          # the muscle labels on the flagship menus are trained every week they show (flagship-titles-roadmap.md)
 node tools/test-hv-data.js            # High-Volume: the approved fixes hold in both versions; updates in Revised only; no workout over 90 minutes (high-volume-revision-roadmap.md)
 node tools/test-btl-data.js           # Built to Last: sets, lifts and the week 1 / week 8 test at both levels; the weight suggested from the test (built-to-last-roadmap.md)
 node tools/test-mm-data.js            # The Modality Matrix: the approved fixes hold in both versions; phase reps and rests in Revised only; the grid; no workout over 90 minutes (modality-matrix-revision-roadmap.md)

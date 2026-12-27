@@ -57,9 +57,17 @@ const FIXED = {
   'kitchen-sink-s5': ['1 Upper Body 5 Cable Bicep Curl', '2 Lower Body 4 Leg Press Calf Raise'],
   'kitchen-sink-s6': ['2 Legs 4 Leg Press Calf Raise'].concat([1, 2, 3, 4, 5].map(w => w + ' Back 4 DB Chest-Supported Trap Raise'))
 };
+// Leg days that were another split's, lift for lift (flagship-titles-roadmap.md, phase 6): week -> slot -> lift.
+const sumo = 'DB Sumo Squat', stiff = 'DB Stiff-Leg Deadlift', hack = 'Hack Squat Machine';
+const LEGS = {
+  2: { 1: { 5: sumo, 7: stiff }, 2: { 5: sumo, 7: stiff, 9: 'Seated Leg Curl' }, 3: { 5: sumo, 7: stiff, 9: 'Leg Extension (Drop)' }, 4: { 5: sumo, 7: stiff, 9: 'Seated Leg Curl' } },
+  3: { 3: { 5: 'DB Goblet Squat', 7: 'DB Romanian Deadlift' } },
+  6: { 1: { 5: sumo, 7: 'DB Reverse Lunge', 8: hack }, 2: { 8: hack }, 3: { 5: 'DB Goblet Squat', 7: stiff, 8: hack }, 4: { 5: sumo, 7: 'DB Walking Lunge', 8: hack }, 5: { 5: sumo, 7: 'DB Reverse Lunge', 8: hack } }
+};
+const legSwap = (split, x) => /^Legs( Day)?$/.test(x.day) && ((LEGS[split] || {})[x.week] || {})[x.slot];
 const D_WEEKS = o => [...new Set(o.map(x => x.week))];
 const base = n => n.replace(/ \(.*?\)| Machine/g, '');
-const count = { workouts: 0, triset: 0, finisher: 0, clap: 0, hinge: 0, calf: 0, press: 0, swap6: 0, row6: 0, hold: 0, offbar: 0, lying: 0, heavy: 0 };
+const count = { workouts: 0, triset: 0, finisher: 0, clap: 0, hinge: 0, calf: 0, press: 0, swap6: 0, row6: 0, hold: 0, offbar: 0, lying: 0, heavy: 0, leg: 0 };
 
 PAGES.forEach((f, p) => {
   const split = p + 1, O = pageData(f), R = pageData(f);
@@ -114,7 +122,8 @@ PAGES.forEach((f, p) => {
         !/Press|Squat|Lunge|Deadlift|Row|Push-Up/.test(x.e.name.replace(/.*Calf Raise/, '')) && r.filter(y => y.week === x.week && y.day === x.day && /hold the stretch/.test(y.e.note)).length === 1, x.e.note);
     }
     check(at + ' has no jumps', !/Jump|Burpee|Sprawl|Clap|Plyometric/.test(x.e.name));
-    if (x.e.name === b.name) return;
+    if (x.e.name === b.name) { check(at + ' gets its own leg lift', !legSwap(split, x)); return; }
+    if (legSwap(split, x)) { count.leg++; check(at + ' is the approved leg lift', x.e.name === legSwap(split, x)); return; }
     const k = x.e.name === 'Lying Cable Bicep Curl' ? 'lying' : split === 6 && x.day === 'Legs & Back' && x.slot === 7 ? 'row6' : x.slot === 9 && /^BB (Close|Upright)/.test(b.name) ? 'offbar' : x.slot === 10 ? 'finisher' : /Clap/.test(b.name) ? 'clap' : x.slot === 4 ? 'calf'
       : split === 6 ? 'swap6' : x.slot === 8 ? 'press' : 'hinge';
     count[k]++;
@@ -134,7 +143,7 @@ PAGES.forEach((f, p) => {
   });
   if (split === 4) check('Split 4 Glutes keeps its deadlift drop set', r.filter(x => /Glutes/.test(x.day) && x.slot === 9 && /Deadlift/.test(x.e.name)).length === 4);
 });
-const expect = { workouts: 113, triset: 113, finisher: 25, clap: 3, hinge: 8, calf: 26, press: 5, swap6: 10, row6: 5, hold: 111, offbar: 3, lying: 1 };
+const expect = { workouts: 113, triset: 113, finisher: 25, clap: 3, hinge: 8, calf: 26, press: 5, swap6: 10, row6: 5, hold: 111, offbar: 3, lying: 1, leg: 26 };
 Object.keys(expect).forEach(k => check('count of ' + k, count[k] === expect[k], count[k]));
 check('some main lifts are heavy', count.heavy > 0);
 
@@ -183,6 +192,11 @@ PAGES.map(f => f + '.html').concat('cat-ks.html', 'cat-ie.html', 'ks-instruction
   const text = read(f).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '');
   check(f + ' names no version', !/\bRevised\b|Program version|<strong>Original/.test(text));
 });
+
+// No two workouts are the same, sets and all.
+{ const seen = {};
+  PAGES.forEach((f, p) => { const R = pageData(f); REV.apply(R, p + 1); R.weeks.forEach((w, i) => w.days.forEach(d => { if (!d.exercises) return;
+    const k = d.exercises.map(e => e.name + e.sets).join(), at = f + ' week ' + (i + 1) + ' ' + d.session; check(at + ' is its own workout', !seen[k], seen[k]); seen[k] = at; })); }); }
 
 if (failed) { console.log('\n' + failed + ' check(s) failed'); process.exit(1); }
 console.log('Kitchen Sink: every approved fix holds in both versions, updates in Revised only (' + count.workouts + ' workouts)');

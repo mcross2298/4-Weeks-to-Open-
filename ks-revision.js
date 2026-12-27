@@ -35,7 +35,32 @@
       .replace(/ (?:Push to technical|True) failure on final sets[^.]*\./, '');
   }
 
-  function revise(e, slot, split, day, prev) {
+  // Splits 1, 2 and 3 shared their leg days lift for lift, and so did Splits 5 and 6
+  // (flagship-titles-roadmap.md, phase 6). Splits 2, 3 and 6 get their own: a dumbbell
+  // lift swaps for another at the same station, plus a cluster or drop.
+  function ownLegDay(e, slot, split, day, week, n) {
+    var dumbbell = { 'DB Sumo Squat': 'Wide stance, toes out. One heavy DB, straight down between your knees.', 'DB Goblet Squat': 'DB at your chest, elbows inside your knees. Full depth.',
+      'DB Stiff-Leg Deadlift': 'Knees almost straight, hips back, flat back. Stop when your hamstrings stop you.', 'DB Romanian Deadlift': 'Soft knees, push your hips back, DBs close to your legs.',
+      'DB Reverse Lunge': 'Alternate legs, step back softly, front heel down.', 'DB Walking Lunge': 'Long steps, front heel down, torso tall.' };
+    function to(name) { set(e, name, dumbbell[name]); }
+    function drop(name) { set(e, name, '4 base sets. After the last one, drop 25% twice → AMRAP each drop. No rest between drops.'); }
+    if (split === 2 && /^Legs/.test(day)) {
+      if (slot === 5) to('DB Sumo Squat');
+      if (slot === 7) to('DB Stiff-Leg Deadlift');
+      if (slot === 9 && week > 1) drop(week === 3 ? 'Leg Extension (Drop)' : 'Seated Leg Curl');
+    }
+    if (split === 3 && day === 'Legs' && week === 3) {
+      if (slot === 5) to('DB Goblet Squat');
+      if (slot === 7) to('DB Romanian Deadlift');
+    }
+    if (split === 6 && day === 'Legs') {
+      if (slot === 5 && week !== 2) to(/Goblet/.test(n) ? 'DB Sumo Squat' : 'DB Goblet Squat');
+      if (slot === 7 && week !== 2) to({ 1: 'DB Reverse Lunge', 3: 'DB Stiff-Leg Deadlift', 4: 'DB Walking Lunge', 5: 'DB Reverse Lunge' }[week]);
+      if (slot === 8) set(e, 'Hack Squat Machine', 'Feet low on the plate, full depth. 3 base sets, then 3 mini-sets with 15 sec rest between.');
+    }
+  }
+
+  function revise(e, slot, split, day, prev, week) {
     var n = e.name, bar = BAR.test(n);
     // Exact reps on a bar, and no failure wording on the heavy barbell lifts.
     if (bar && /\d\+$/.test(e.sets)) {
@@ -76,6 +101,7 @@
       else if (/Burpee/.test(n) && day === 'Legs & Back') set(e, 'BW Inverted Row', 'Bar at waist height, body straight, chest to the bar. 3 rounds to failure.');
       else if (/Burpee|Sprawl/.test(n)) set(e, 'BW Push-Up', 'Full range. 3 rounds to failure.');
     }
+    ownLegDay(e, slot, split, day, week, n);
     if (slot === 8) e.note += ' Lower the weight enough to get every rep on the mini-sets.';
     if (slot >= 3 && slot <= 7) e.note = e.note.replace(REST, '').trim();
     // Pyramids and drop sets stay at 90, finishers at 45, tri-sets at 2 min.
@@ -199,11 +225,11 @@
     if (level === 'novice' && split !== 5) level = 'advanced';
     if (level !== 'expert' && typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', totals);
     if (level === 'novice') { novice(data); return true; }
-    data.weeks.forEach(function (w) {
+    data.weeks.forEach(function (w, wi) {
       if (split >= 5) w.note = weekNote(w.note);
       w.days.forEach(function (d) {
         (d.exercises || []).forEach(function (e, i) {
-          revise(e, i + 1, split, d.session, i ? d.exercises[i - 1].name.toLowerCase() : '');
+          revise(e, i + 1, split, d.session, i ? d.exercises[i - 1].name.toLowerCase() : '', wi + 1);
         });
         if (d.exercises) stretch(d.exercises);
         if (level === 'advanced') (d.exercises || []).forEach(function (e, i) { advanced(e, i + 1); });
