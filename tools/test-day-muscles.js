@@ -9,7 +9,7 @@
    (Full Body, or the Modality Matrix's Squat, Bench, Pull and Press days) is not held. */
 const fs = require('fs'), path = require('path');
 const { load, loadOriginal, LEVELS } = require('./level-programs');
-const PROGRAMS = ['ks', 'btl'];
+const PROGRAMS = Object.keys(LEVELS);
 
 // What a lift trains. The first pattern that matches decides, so the order matters.
 const LIFTS = [
@@ -17,8 +17,8 @@ const LIFTS = [
   [/superman/i, 'lower back'],
   // Whole-body conditioning, on the owner's Original only: no day's muscle in particular.
   [/burpee|broad jump/i, 'conditioning'],
-  [/plank|dead bug|crunch|twists\b|v-sit|in & outs|woodchop|core rotation|sit-?up|leg raise|knee raise|ab wheel/i, 'core'],
-  [/wrist|forearm|behind-the-back barbell curl|plate pinch|DB holds/i, 'forearms'],
+  [/plank|dead bug|crunch|usa twists?|v-sit|in & outs|woodchop|core rotation|sit-?up|leg raise|knee raise|ab wheel/i, 'core'],
+  [/wrist|forearm|behind-the-back barbell curl|plate pinch|DB holds|DB twists/i, 'forearms'],
   [/shrug|upright row|trap raise|face pull|rear[- ]delt|reverse delt|reverse (incline )?(db |cable )?fl(y|ies)|reverse pec|pelican/i, 'rear delts and traps'],
   [/leg press|leg curl|hamstring|long jump|leg extension|quad extension|squat|lunge|step-?up|glute|hip thrust|RDL|romanian|stiff-leg|good morning|abductor|adductor|(inner|outer) thigh|donkey kick|frog pump|hyperextension|wall sit|pull-through|sumo/i, 'legs'],
   [/deadlift/i, 'back or legs'],

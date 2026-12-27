@@ -82,7 +82,7 @@ const at = (id, w, i, want) => check('Revised ' + id + ' week ' + w + ' lift ' +
 [2, 3, 4].forEach(w => { at('legs', w, 7, 'Seated Leg Curl 3×10–12'); });          // before the finisher
 [1, 3, 5].forEach(w => at('back_shoulders', w, 3, 'Neutral-Grip Lat Pulldown 4×8–10'));
 [1, 2, 4, 6].forEach(w => {
-  has('cardio_calves', w, 'Bodyweight Sissy Squats ' + (w === 2 ? 3 : 4) + '×15–20');
+  has('cardio_calves', w, w === 4 ? 'Donkey Calf Raise 4×15' : 'Bodyweight Single-Leg Calf Raise ' + (w === 2 ? 3 : 4) + '×12');
   at('cardio_calves', w, 3, 'Bodyweight Calf Raise AMRAP (50–100 reps)');
 });
 has('chest', 2, '100-Rep Machine Chest Press 100 reps');

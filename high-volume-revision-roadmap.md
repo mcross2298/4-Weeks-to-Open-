@@ -20,7 +20,8 @@ optimal range in 75 min mark." The rest times and week 3's sets follow from that
 - Week 3: five sets on the first two lifts, four after. Week 2: no lift over five.
 - The five heavy barbell lifts start at 15 reps. Machines, cables and dumbbells
   keep the 20s and 25s.
-- Sets still peak in week 4 (161, 207, 190, 238, drop sets counted). No deload.
+- Sets still peak in week 4 (161, 212, 200, 238, drop sets counted; 207 and 190 before the
+  building drops of 2026-12-27). No deload.
 - **Kept, after being offered a change:** cluster cards say nothing about
   lowering the weight; bodyweight calf raises stay bodyweight.
 
@@ -43,6 +44,7 @@ optimal range in 75 min mark." The rest times and week 3's sets follow from that
 | CI-HV-007 | Weeks 2 and 3 trimmed to the set counts above |
 | owner | The rest times above |
 | CI-ALL-001 | A warm-up on every training day |
+| E1, C1 | Drops that build and a stretch finish (`ironclad-roadmap.md`, 2026-12-27) |
 
 How it is built:
 

@@ -30,9 +30,9 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 |---|---|---|---|
 | 1 | Strength & Supersets | B1 anchors, C1 stretch finish | Shipped, PR #586 |
 | 2 | Mike Cross | F1 rear delts, F2 calves, D1 back-off set | Shipped, PR #587 |
-| 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Built |
-| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Next |
-| 4 | High-Volume | E1 building drops, C1 stretch finish | |
+| 3 | Kitchen Sink | F2 calves, C1 stretch finish, day-muscle fixes (replaces F3) | Shipped, PR #588 |
+| 3b | Mike Cross, Strength & Supersets, Project Muscle Confusion | Day-muscle fixes | Shipped, PR #590 |
+| 4 | High-Volume | E1 building drops, C1 stretch finish | Built |
 
 ## Phase 1: Strength & Supersets
 
@@ -92,15 +92,15 @@ of all six programs, at every level and on Original, found these:
 | Mike Cross 4 Shoulders | Rope Pushdowns, Overhead Cable Extension | 2 to 4 | Cable Front Raise, Cable Upright Row |
 | Mike Cross 4 Shoulders | Supermans | 1 | Arnold Press |
 | Mike Cross Novice Legs | Plank | all | Glute Bridge |
-| Strength & Supersets Arms & Forearms | DB Twists | 1, 6 | a wrist curl |
-| Strength & Supersets Calves & Cardio | Bodyweight Sissy Squats | 1, 2, 4, 6 | Single-Leg Calf Raise |
+| Strength & Supersets Calves & Cardio | Bodyweight Sissy Squats (Revised only, CI-SS-012) | 1, 2, 4, 6 | Bodyweight Single-Leg Calf Raise, and Donkey Calf Raise in week 4, which already ends with a single-leg lift |
 | Project Muscle Confusion 4 Shoulders | Supermans | 1, 3 | DB Lateral Raise |
 
-High-Volume has none. The owner's two calls: rear delts and traps may be on back
+High-Volume has none. DB Twists on the Strength & Supersets arm day were listed to the
+owner as ab work; the card says pronation and supination, so they are forearm work and stay. The owner's two calls: rear delts and traps may be on back
 days and shoulder days, and close-grip presses and diamond push-ups may stay on
 Chest days. The burpees and broad jumps on the Kitchen Sink Original stay: they are
 whole-body conditioning, and Revised already swaps them. `tools/test-day-muscles.js`
-holds the rule; Phase 3b adds the other five programs to its list.
+holds the rule for all six programs.
 
 ## Phase 3: Kitchen Sink
 
@@ -119,3 +119,15 @@ calves.
   have no lift that suits it and get none. Novice has none.
 
 By working sets, Split 6 week 1 now has 52 for chest and 43 for back.
+
+## Phase 4: High-Volume
+
+**Updates, rules in `hv-revision.js`, so in Revised only:**
+
+- Drops that build: the drop set on every day of weeks 1 to 3 has one drop, then two,
+  then three, each about 30% lighter with no rest between. Advanced keeps them all.
+- Stretch finish: one machine, cable or dumbbell isolation lift holds the stretch for
+  10 seconds on its last set, in 14 of 21 workouts. Week 1 Arms, week 1 Legs, week 3
+  Chest & Shoulders and week 4's circuits have no lift that suits it.
+
+Weekly sets are 161, 212, 200, 238. `tools/test-hv-data.js` holds all of it.

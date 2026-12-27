@@ -563,7 +563,7 @@
       {type:'single',num:2,name:'Seated DB Shrugs',sets:'5x5',badges:['tb-lowrep'],note:'Low rep · heavy · 2 sec squeeze at top'},
       {type:'superset',num:3,
        a:{name:'Reverse Pec Deck',sets:'12,10,8,8 drop 12',badges:['tb-superset','tb-pyramid','tb-drop'],note:'⚡ Superset A · pyramid up · drop set final set'},
-       b:{name:'Supermans',sets:'4x15',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset B · 12-15 reps · full extension hold at top'}},
+       b:{name:'DB Lateral Raise',sets:'4x15',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset B · 12-15 reps · standing beside the pec deck · light and strict'}},
       {type:'superset',num:4,
        a:{name:'Incline Bench Barbell Front Raises',sets:'4x12',badges:['tb-superset','tb-tempo'],note:'⚡ Superset A · 2 sec pause at top · 1:0:1:2'},
        b:{name:'Palms Facing Shoulder Press',sets:'4x12',badges:['tb-superset','tb-highrep12'],note:'⚡ Superset B · 12-15 reps · neutral grip press'}},
