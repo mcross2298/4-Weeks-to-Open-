@@ -174,6 +174,7 @@ node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes ho
 node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes hold in both versions; updates in Revised only (strength-supersets-revision-roadmap.md)
 node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
 node tools/test-level-rules.js         # the shared rules, all six programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
+node tools/test-day-muscles.js         # a day trains only the muscles in its name, at every level and on Original (owner, 2026-12-27, ironclad-roadmap.md)
 node tools/test-hv-data.js            # High-Volume: the approved fixes hold in both versions; updates in Revised only; no workout over 90 minutes (high-volume-revision-roadmap.md)
 node tools/test-mm-data.js            # The Modality Matrix: the approved fixes hold in both versions; phase reps and rests in Revised only; the grid; no workout over 90 minutes (modality-matrix-revision-roadmap.md)
 node tools/test-pmc-data.js           # Project Muscle Confusion: the approved fixes hold in both versions; anchors, safe rotation, superset swaps and the Chaos card in Revised only (project-muscle-confusion-revision-roadmap.md)
@@ -1395,6 +1396,21 @@ keeps a barbell phase barbell-dominant (it extends Archetype B).
 | Shoulders & Triceps | D (Single Cable Column) | D (Single Cable Column) |
 | Back & Traps | A (DB / Bench Anchor) | C (Machine + DB pre-staged) |
 | Legs | C (Leg Press or Machine Anchor) | C (Machine + DB or BW) |
+
+---
+
+## A day trains only the muscles in its name
+
+> **Permanent rule (owner, 2026-12-27).** "If it's chest and triceps its only work
+> should be those muscle groups, not back." It holds in Original and Revised, at
+> every level. Never fix a weekly balance by putting another day's muscle on a day.
+
+- Rear delts and traps count for back **and** shoulder days.
+- A close-grip press or diamond push-up counts for chest **and** triceps.
+- A day named for no muscle (Full Body, the Modality Matrix's Squat and Bench days)
+  is not held to it.
+- `tools/test-day-muscles.js` enforces it. A new lift it does not know fails until
+  its muscle is added there.
 
 ---
 
