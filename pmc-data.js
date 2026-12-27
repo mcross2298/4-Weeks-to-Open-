@@ -863,7 +863,7 @@
 
     'split5_core': {
       id: 'split5_core', split: 'Split 5',
-      title: 'Core', icon: '🎯', color: '#a78bfa', bg: '#1a0d40',
+      title: 'Forearms & Core', icon: '🎯', color: '#a78bfa', bg: '#1a0d40',
       backUrl: 'pmc-split5.html', type: 'blocks',
       data: [
     {num:1,name:'6-Inch / 45° / 90° Leg Raises',sets:'10 reps at each angle',note:'30 total reps · control the descent · no swinging'},
@@ -871,18 +871,26 @@
     {num:3,name:'In & Outs',sets:'3x20',note:'Extend fully · tuck knees to chest · no floor contact'},
     {num:4,name:'Around the Worlds',sets:'3x10 each direction',note:'Full circular rotation · controlled movement'},
     {num:5,name:'Side Plank',sets:'30 sec each side',note:'Stack feet or stagger · hips level · brace obliques'},
+    {num:6,name:'Behind-the-Back Barbell Curls',sets:'3x15',note:'Bar behind you · curl with the wrists only · full stretch'},
+    {num:7,name:'Kneeling Reverse Forearm Curls (bench supported)',sets:'3x15',note:'Forearms on the bench, palms down · lift the knuckles · slow down'},
+    {num:8,name:'DB Twists',sets:'3x15',note:'Forearms on the bench · turn palm up, then palm down · light weight'},
   ],
     },
 
     'split6_abs': {
       id: 'split6_abs', split: 'Split 6',
-      title: 'Abs Circuit', icon: '🎯', color: '#a78bfa', bg: '#1a0d40',
+      title: 'Abs / Calves / Forearms', icon: '🎯', color: '#a78bfa', bg: '#1a0d40',
       backUrl: 'pmc-split6.html', type: 'blocks',
       data: [
     {num:1,name:'6-Inch / 45° / 90° Leg Raises',sets:'3x30 (10 at each angle)',note:'Hold each position · slow and controlled · no swinging'},
     {num:2,name:'In & Outs',sets:'3x20',note:'Full extension · tuck knees · keep feet off floor'},
     {num:3,name:'USA Twists',sets:'3x20 each side',note:'Rotate fully · feet off floor · brace obliques'},
     {num:4,name:'Heels to Heaven',sets:'3x20',note:'Straight legs · drive heels up · hips off floor'},
+    {num:5,name:'Seated Calf Raises',sets:'3x20',note:'Pause at the bottom · squeeze at the top'},
+    {num:6,name:'Standing Smith Machine Calf Raises',sets:'3x15',note:'Balls of the feet on a plate or step · full stretch · no bouncing'},
+    {num:7,name:'Behind-the-Back Barbell Curls',sets:'3x15',note:'Bar behind you · curl with the wrists only · full stretch'},
+    {num:8,name:'Kneeling Reverse Forearm Curls (bench supported)',sets:'3x15',note:'Forearms on the bench, palms down · lift the knuckles · slow down'},
+    {num:9,name:'DB Twists',sets:'3x15',note:'Forearms on the bench · turn palm up, then palm down · light weight'},
   ],
     },
 

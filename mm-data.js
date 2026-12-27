@@ -89,8 +89,8 @@
       ]},
       /* Ex 7 — SUPERSET B · anchor (4×12 + 2×AMRAP every week) */
       { name: "DB Pullover (supine on flat bench)", w: [
-        { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"lats + chest stretch · 3–4 sec eccentric · 2 AMRAP rounds · elbows soft" },
-        { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"add load · feel lats engage · 2–3 sec bottom stretch · 2 AMRAP rounds" },
+        { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"big chest stretch · 3–4 sec eccentric · 2 AMRAP rounds · elbows soft" },
+        { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"add load · squeeze the chest to bring it back over · 2–3 sec bottom stretch · 2 AMRAP rounds" },
         { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"slow controlled arc · 3–4 sec eccentric · 2 AMRAP burnout rounds" },
         { sets:"4×12, + 2×AMRAP", rest:"75 sec after superset", tag:"SUPERSET", note:"full stretch overhead · 2–3 sec bottom pause · 2 AMRAP rounds to failure" },
         { sets:"4×12, + 2×AMRAP", rest:"60 sec after superset", tag:"SUPERSET", note:"superset week — minimal rest · 2 AMRAP rounds to failure" },
@@ -535,7 +535,7 @@
       /* Ex 5 — TRI-SET C · FEATURE (rotates · always 3 sets · same EZ-bar) */
       { name: "EZ-Bar Pullover (same EZ-bar)", w: [
         { sets:"3×6",          rest:"75 sec after tri-set", tag:"TRI-SET", note:"Week 1 LOW-REP · heavy · same EZ-bar · big stretch over the head" },
-        { sets:"12, 10, 8",    rest:"60 sec after tri-set", tag:"TRI-SET", note:"Week 2 PYRAMID — ascending weight across the 3 sets · feel the lats + chest" },
+        { sets:"12, 10, 8",    rest:"60 sec after tri-set", tag:"TRI-SET", note:"Week 2 PYRAMID — ascending weight across the 3 sets · feel the chest stretch" },
         { sets:"3×10 @ 4-0-1", rest:"60 sec after tri-set", tag:"TRI-SET", note:"Week 3 TEMPO · 4-0-1 · slow controlled arc · full stretch" },
         { sets:"3×20",         rest:"60 sec after tri-set", tag:"TRI-SET", note:"Week 4 HIGH-REP · light-moderate · constant tension" },
         { sets:"3×12",         rest:"45 sec after tri-set", tag:"TRI-SET", note:"Week 5 SUPERSET · paired superset on the same EZ-bar · minimal rest" },

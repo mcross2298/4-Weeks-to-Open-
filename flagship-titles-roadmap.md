@@ -24,9 +24,9 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Saved edits removed; app bugs; gates | Built |
-| 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Next |
-| 3 | Notes, badges, card previews and guide text that describe another lift | |
+| 1 | Saved edits removed; app bugs; gates | Shipped (#593) |
+| 2 | Titles that do not match the workout, and a gate that every muscle in a title is trained | Built |
+| 3 | Notes, badges, card previews and guide text that describe another lift | Next |
 | 4 | The other saved edits: move the ones clearly meant into their own workout | |
 
 ## Phase 1
@@ -52,3 +52,24 @@ Same rule as the revisions: **fixes are permanent, updates show in Revised only.
 
 `tools/test-mc-titles.js`, `test-mc-biomech.js` and `test-mc-muscle-classify.js`
 hold all of it.
+
+## Phase 2
+
+All of these are fixes, so they show in Original and Revised.
+
+- **Project Muscle Confusion.** Forearms & Core gains three forearm lifts; Abs /
+  Calves / Forearms gains two calf lifts and the same three. Both workouts now carry
+  the title their card already had.
+- **Mike Cross Split 2, Chest / Shoulders / Triceps, weeks 2 to 4.** Incline Chest
+  Flies replace DB Shrugs, and the close-grip press replaces the overhead extension.
+  Both are week 1's own lifts, at the same bench, with the same number of sets.
+- **Kitchen Sink Split 5, Upper Body, week 1.** Cable Bicep Curl replaces the upright
+  row, on the same cable column. Weeks 2 to 5 already had a curl.
+- **The Modality Matrix.** The pullover notes on the chest and bench days talk about
+  the chest.
+
+**The gate.** `tools/test-day-muscles.js` now also fails when a title names a muscle
+that nothing trains, and reads the two list workouts it used to skip. Two programs
+are held to less on purpose: Built to Last shares its upper lifts over two numbered
+days and ends on a test week, and a Kitchen Sink novice's first two weeks curl on the
+Full Body day.

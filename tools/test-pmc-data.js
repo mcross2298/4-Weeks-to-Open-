@@ -238,7 +238,7 @@ std(advWin).forEach(id => [1, 2, 3, 4].forEach(k => {
 check('some workouts have both', two > 0, two);
 same('the approved Chest & Shoulders', wk(advWin, 'split1_chest', 1).reduce((a, ex) => a.concat(sides(ex).map(s => s[1].sets)), []), ['3×15', '3×15', '10,8,8,6', '12,10,8 drop 15', '3×12', '3×20', '3×20', '3×15']);
 same('Split 7 is two rounds, every lift', [advWin.PMC_S7.rounds, advWin.PMC_S7.giants.reduce((n, g) => n + g.exercises.length, 0)], [2, 24]);
-same('core and abs', D(advWin).splits.split6_abs.data.map(x => x.sets), ['2x30 (10 at each angle)', '2x20', '2x20 each side', '2x20']);
+same('core and abs', D(advWin).splits.split6_abs.data.map(x => x.sets), ['2x30 (10 at each angle)', '2x20', '2x20 each side', '2x20', '2x20', '2x15', '2x15', '2x15', '2x15']);
 const shuf = load(Object.assign({ mc_pmc_chaos_v1: JSON.stringify({ d: today, k: 'split6_deltsarms|4', n: 7 }) }, L('advanced')));
 check('a shuffled Advanced workout keeps its limits', wk(shuf, 'split6_deltsarms', 4).reduce((a, ex) => a.concat(sides(ex).map(s => s[1].sets)), []).filter(s => /AMRAP|failure| drop /.test(s)).length <= 2);
 
