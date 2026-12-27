@@ -296,7 +296,7 @@
     
     <div class="program-meta">
       <span class="meta-badge">5 Splits</span>
-      <span class="meta-badge">23 Workouts</span>
+      <span class="meta-badge">24 Workouts</span>
       <span class="meta-badge">4 Weeks</span>
       <span class="meta-badge">Full Program</span>
     </div>
@@ -371,7 +371,7 @@ MCProgramStatus.mount(document.getElementById('programStatus'), {
     'mc-split1': { title: 'Split 1 \u2014 Gold',            icon: '\u{1F49B}',         meta: 'The 7-Day Week \u00B7 5 workouts + cardio' },
     'mc-split2': { title: 'Split 2 \u2014 Crimson',         icon: '\u{2764}\u{FE0F}', meta: 'The 5-Day \u00B7 5 workouts' },
     'mc-split3': { title: 'Split 3 \u2014 Emerald',         icon: '\u{1F49A}',         meta: 'The 6-Workout' },
-    'mc-split4': { title: 'Split 4 \u2014 Amber',           icon: '\u{1F7E1}',         meta: 'The 4-Workout' },
+    'mc-split4': { title: 'Split 4 \u2014 Amber',           icon: '\u{1F7E1}',         meta: 'The Body-Part Split' },
     'mc-split5': { title: 'Split 5 \u2014 Electric Purple', icon: '\u{1F49C}',         meta: 'Push / Pull / Legs' },
     'mc-cardio': { title: 'Cardio Plan',                     icon: '\u{1F3C3}',         meta: 'All splits \u00B7 post-workout + cardio day' }
   };
@@ -400,7 +400,7 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   iconKey: 'mc',
   tierLabel: 'Flagship',
   name: 'Mike Cross\' Favorite Splits',
-  tagline: 'Five personal splits spanning every major training style',
+  tagline: 'How I actually train: hit every rep, then add weight',
   ctaLabel: 'Browse workouts',
   onStart: function () {
     var el = document.getElementById('progTabs');
@@ -410,7 +410,7 @@ MCProgramHero.mount(document.getElementById('programHero'), {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   },
   whatsInside: [
-    { icon: 'chevron', title: 'Five personal training styles' },
+    { icon: 'chevron', title: 'Exact reps, 5x5s, high volume and failure finishers' },
     { icon: 'bars', title: 'Pick whichever split matches how you want to train this block.' }
   ],
   backHref: 'dashboard.html'

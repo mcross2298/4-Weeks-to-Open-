@@ -245,6 +245,7 @@ const KNOWN_MODULES = [
   'mc-program-store.js',
   'mc-program-tabs.js',
   'mc-program-version.js',
+  'mc-easy-week.js',
   'mc-pump-engine.js',
   'mc-push.js',
   'mc-push-route.js',

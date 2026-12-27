@@ -35,7 +35,11 @@ const lifts = day => day.reduce((a, e) => a.concat(e.type === 'ss' ? [e.a, e.b] 
 const each = f => [false, true].forEach(rev => Object.keys(S).forEach(id =>
   WEEKS.forEach(w => f(id, w, dayOf(id, w, rev), rev))));
 
-check('23 workouts', Object.keys(S).length === 23, Object.keys(S).length);
+// 23 authored, plus the back workout Split 4 never had (cross-program-roadmap.md, XP-07).
+check('24 workouts', Object.keys(S).length === 24, Object.keys(S).length);
+check('the added one is Revised only', Object.keys(S).filter(id => S[id].revisedOnly).join() === 's4-back');
+check('Split 4 trains the back every week', WEEKS.every(w => lifts(dayOf('s4-back', w, true)).filter(l => /row|pull/i.test(l.name)).length === 6));
+check('only the Revised split leads to it', S['s4-chest-tris'].nextRevised.href === 'mc-s4-back.html' && S['s4-chest-tris'].nextWorkout.href === 'mc-s4-shoulders.html');
 each((id, w, day, rev) => {
   const at = (rev ? 'Revised ' : 'Original ') + id + ' week ' + w;
   check(at + ' exists', Array.isArray(day) && day.length > 0);

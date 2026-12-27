@@ -43,6 +43,8 @@ function restFor(name,sets){
   if(pyramid&&!/extension|tricep pulldown/.test(n)) return 90;
   return 75;
 }
+// The Original skips a workout only the Revised split has.
+function nextOf(rec){ return isRevised()&&rec.nextRevised||rec.nextWorkout; }
 // One day as it is trained today: [{type,num,name,sets,rest,…}].
 function dayOf(id,week,revised){
   const rec=MC_SPLITS[id], base=rec.data[week]||rec.data[1];
@@ -186,7 +188,7 @@ function renderSummary(rec){
       '</div>'+
     '</div></div>';
   if(rec.nextWorkout){
-    const nw=rec.nextWorkout;
+    const nw=nextOf(rec);
     html+='<a href="'+withWeek(nw.href,activeWeek)+'" class="next-workout"><div class="next-workout-label">'+nw.label+'</div>'+
       '<div class="next-workout-row"><div class="next-workout-dot" style="background:'+nw.dotColor+';box-shadow:0 0 6px '+nw.dotColor+'66;"></div>'+
       '<div class="next-workout-name">'+nw.name+'</div><div class="next-workout-arrow">→</div></div></a>';
@@ -210,9 +212,11 @@ window.MC_NEXT_WORKOUT=function(){
   const id=location.pathname.split('/').pop().replace('.html','').replace(/^mc-/,''), rec=MC_SPLITS[id];
   if(!rec) return null;
   const tag='Split '+(/^s(\d)/.exec(id)||[])[1];
-  if(rec.nextWorkout) return {t:tag+' · '+rec.nextWorkout.name, href:withWeek(rec.nextWorkout.href,activeWeek)};
-  const mine=Object.keys(MC_SPLITS).filter(k=>MC_SPLITS[k].backHref===rec.backHref);
+  const nw=nextOf(rec);
+  if(nw) return {t:tag+' · '+nw.name, href:withWeek(nw.href,activeWeek)};
+  const mine=Object.keys(MC_SPLITS).filter(k=>MC_SPLITS[k].backHref===rec.backHref&&!MC_SPLITS[k].revisedOnly);
   const first=mine.filter(k=>!mine.some(j=>MC_SPLITS[j].nextWorkout&&MC_SPLITS[j].nextWorkout.href==='mc-'+k+'.html'))[0];
+  if(first&&activeWeek===4&&isRevised()) return {t:tag+' done · what’s next', href:rec.backHref+'?w=4'};
   if(!first||!MC_SPLITS[first].data[activeWeek+1]) return null;
   return {t:tag+' · Week '+(activeWeek+1)+' · '+MC_SPLITS[first].pageTitle, href:withWeek('mc-'+first+'.html',activeWeek+1)};
 };

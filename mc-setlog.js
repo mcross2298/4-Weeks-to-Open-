@@ -1703,7 +1703,25 @@
     var w = pageWeek();
     return (w || v) ? 'page:' + PID + '|' + w + v : '';
   }
+  // An easy week the athlete took between two splits (mc-easy-week.js): seven
+  // days on one split. Read once per page load; which workout is open is not.
+  var _easy;
+  function easyNow() {
+    if (_easy === undefined) {
+      _easy = null;
+      try {
+        var v = JSON.parse(localStorage.getItem('mc_easy_week_v1') || 'null');
+        var n = v && v.on ? Math.round((new Date(dayStamp() + 'T12:00:00') - new Date(v.d + 'T12:00:00')) / 864e5) : -1;
+        if (n >= 0 && n < 7) _easy = String(v.k);
+      } catch (e) {}
+    }
+    if (!_easy) return false;
+    if (_easy.indexOf('mc-') === 0) return PID.indexOf(_easy + '-') === 0;
+    var open = (PID === 'pmc-workout' || PID === 'cat-pmc') ? peek('x') : null;
+    return !!open && String(open).indexOf(_easy.replace('pmc-', '') + '_') === 0;
+  }
   function deloadNow() {
+    if (easyNow()) return true;
     var D = window.MC_PROGRAM_DAY, P = window.MC_PROGRAM_PROGRESS;
     var cur = null;
     try { cur = D && (D.currentWeek || D.current)(); } catch (e2) {}
@@ -2685,7 +2703,7 @@
       if (plan.cut) dlParts.push(plan.n + ' of ' + (plan.n + plan.cut) + ' working sets');
       if (plan.capped) dlParts.push('no drop sets');
       dlParts.push('stop 2–3 reps short of failure on every set, finishers included');
-      dlNote.textContent = 'Deload week — ' + dlParts.join(' · ');
+      dlNote.textContent = (easyNow() ? 'Easy week — ' : 'Deload week — ') + dlParts.join(' · ');
       wrap.appendChild(dlNote);
     } else if (plan.cut) {
       var cutNote = document.createElement('div');

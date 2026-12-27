@@ -387,6 +387,52 @@ const MC_SPLITS = {
     summary: { subtitle: "Anterior · Lateral · Posterior Delts · Triceps" },
     nextWorkout: { href: "mc-s3-back-bis-forearms.html", label: "Up Next in this Split", dotColor: "#34d399", name: "Back/Bis/Forearms" }
   },
+  // Revised only (cross-program-roadmap.md, XP-07): the split had no back work.
+  "s4-back": {
+    file: "mc-s4-back.html",
+    revisedOnly: true,
+    accent: "#fbbf24", accentRgb: "251,191,36",
+    headerGrad: ["#271800", "#1a1000"],
+    titleTag: "MC — Back", eyebrow: "🪝 Split 4", pageTitle: "Back",
+    backHref: "mc-split4.html",
+    warmup: null,
+    data: {
+  1:[
+    {type:'single',num:1,name:'T-Bar Row',sets:'5x5',b:['tb-lowrep'],note:'Low rep · heavy · chest up'},
+    {type:'single',num:2,name:'Pull-Ups',sets:'5x12',b:['tb-highset'],note:'High sets · full hang at the bottom'},
+    {type:'ss',num:3,a:{name:'V-Grip Pulldown',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · full stretch at top'},
+                  b:{name:'DB Incline Row',sets:'4x12',b:['tb-midset'],note:'Bench and DBs in front of the pulldown'}},
+    {type:'single',num:4,name:'Seated Cable Row',sets:'4x15',b:['tb-highrep'],note:'High rep · 2 sec pause at the chest'},
+    {type:'single',num:5,name:'Straight Arm Lat Pulldowns',sets:'4x20',b:['tb-highrep'],note:'20 reps · constant tension'},
+  ],
+  2:[
+    {type:'single',num:1,name:'Barbell Row',sets:'5x5',b:['tb-lowrep'],note:'Low rep · heavy · flat back'},
+    {type:'single',num:2,name:'Pull-Ups',sets:'5x12',b:['tb-highset'],note:'High sets · full hang at the bottom'},
+    {type:'ss',num:3,a:{name:'Wide Grip Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'High rep · squeeze at the bottom'},
+                  b:{name:'DB Incline Row',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · bench and DBs in front of the pulldown'}},
+    {type:'single',num:4,name:'T-Bar Row',sets:'4x12',b:['tb-midset'],note:'2 sec negative · full stretch'},
+    {type:'single',num:5,name:'Straight Arm Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'2 sec pause at the bottom'},
+  ],
+  3:[
+    {type:'single',num:1,name:'T-Bar Row',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · chest up'},
+    {type:'single',num:2,name:'Pull-Ups',sets:'3xfailure',b:['tb-amrap'],note:'AMRAP · full hang at the bottom'},
+    {type:'ss',num:3,a:{name:'V-Grip Pulldown',sets:'4x12',b:['tb-midset'],note:'2 sec pause at the bottom'},
+                  b:{name:'DB Incline Row',sets:'4x15',b:['tb-highrep'],note:'Bench and DBs in front of the pulldown'}},
+    {type:'single',num:4,name:'Seated Cable Row',sets:'5x5',b:['tb-lowrep'],note:'Low rep · heavy · no swinging'},
+    {type:'single',num:5,name:'Straight Arm Lat Pulldowns',sets:'4x20',b:['tb-highrep'],note:'20 reps · constant tension'},
+  ],
+  4:[
+    {type:'single',num:1,name:'Barbell Row',sets:'5x5',b:['tb-lowrep'],note:'Low rep · heavier than week 2 · flat back'},
+    {type:'single',num:2,name:'Pull-Ups',sets:'3xfailure',b:['tb-amrap'],note:'AMRAP · beat week 3'},
+    {type:'ss',num:3,a:{name:'Wide Grip Lat Pulldowns',sets:'12,10,8,8',b:['tb-pyramid'],note:'Pyramid up · full stretch at top'},
+                  b:{name:'DB Incline Row',sets:'4x12',b:['tb-midset'],note:'Bench and DBs in front of the pulldown'}},
+    {type:'single',num:4,name:'T-Bar Row',sets:'5x12',b:['tb-highset'],note:'High sets · full stretch'},
+    {type:'single',num:5,name:'Straight Arm Lat Pulldowns',sets:'4x15',b:['tb-highrep'],note:'2 sec pause at the bottom'},
+  ]
+},
+    summary: { subtitle: "Lats · Upper Back" },
+    nextWorkout: { href: "mc-s4-shoulders.html", label: "Up Next in this Split", dotColor: "#f59e0b", name: "Shoulders" }
+  },
   "s4-bis-tris": {
     file: "mc-s4-bis-tris.html",
     accent: "#fbbf24", accentRgb: "251,191,36",
@@ -434,7 +480,8 @@ const MC_SPLITS = {
   4:[{type:'single',num:1,name:'Barbell Bench Press',sets:'5x5',b:['tb-lowrep'],note:'Low rep heavy · tricep emphasis'},{type:'single',num:2,name:'Incline DB Press',sets:'4x12',b:['tb-midset'],note:'Moderate weight · strict form'},{type:'single',num:3,name:'Pec Deck Fly',sets:'5x12',b:['tb-highset'],note:'High sets · 2 sec peak hold'},{type:'ss',num:4,a:{name:'Decline DB Press',sets:'4x12',b:['tb-midset'],note:'Heavy · full ROM'},b:{name:'Diamond Push-Ups',sets:'3xfailure',b:['tb-amrap'],note:'AMRAP · tricep emphasis'}},{type:'single',num:5,name:'Low Cable Chest Fly',sets:'4x15',b:['tb-highrep'],note:'Squeeze at peak'}]
 },
     summary: { subtitle: "Chest · Triceps" },
-    nextWorkout: { href: "mc-s4-shoulders.html", label: "Up Next in this Split", dotColor: "#f59e0b", name: "Shoulders" }
+    nextWorkout: { href: "mc-s4-shoulders.html", label: "Up Next in this Split", dotColor: "#f59e0b", name: "Shoulders" },
+    nextRevised: { href: "mc-s4-back.html", label: "Up Next in this Split", dotColor: "#f59e0b", name: "Back" }
   },
   "s4-legs": {
     file: "mc-s4-legs.html",

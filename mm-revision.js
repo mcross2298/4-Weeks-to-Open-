@@ -119,6 +119,13 @@
       p.days.forEach(function (d) {
         (d.exercises || []).forEach(function (e, pos) {
           if (pos === 7) e.w.forEach(function (x) { x.note += CLUSTER; });
+          // Eight sets of rows against forty of chest (cross-program-roadmap.md, XP-08).
+          if (e.name === 'DB Upright Row') {
+            e.name = 'Single-Arm DB Row (one hand on bench)';
+            e.w.forEach(function (x) {
+              x.note = x.note.replace('elbows drive high', 'row to the hip').replace('shoulder pump peak', 'back pump peak') + ' · every set each arm';
+            });
+          }
           if (/Jump Squat/.test(e.name)) {
             e.name = 'Bodyweight Squat (finisher)';
             e.w.forEach(function (x, i) { x.note = (i ? 'beat last week · ' : 'BW only · ') + 'max reps each set · full depth, steady pace'; });
