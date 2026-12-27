@@ -75,13 +75,25 @@ Object.keys(rev).forEach(k => {
   const cap = w === 2 ? 5 : w === 3 ? (s <= 2 ? 5 : 4) : 99;
   check('sets ' + k + ' ' + e.name, n === Math.min(before, cap), [before, n]);
   if (HEAVY.test(e.name)) { heavy++; check('heavy bar ' + k + ' starts at 15 or less', top(e.sets) <= 15, e.sets); }
-  else if (/Drop|Cluster/.test(e.sets)) check('intensifier ' + k + ' untouched', e.sets === ori[k].sets);
+  else if (/Drop/.test(e.sets)) check('drops build ' + k, e.sets === ori[k].sets.replace('Drop', w === 1 ? 'Drop' : w + '× Drop') && (w === 1 || e.note.indexOf(w + ' drops: strip ~30%') > 0 && (e.note.match(/strip/g) || []).length === 1), [e.sets, e.note]);
+  else if (/Cluster/.test(e.sets)) check('intensifier ' + k + ' untouched', e.sets === ori[k].sets);
   if (w < 4) {
     const paired = w === 2 || /superset/.test(ori[k].rest);
     check('rest ' + k + ' ' + e.name, parseInt(e.rest, 10) === (paired ? 75 : BAR.test(e.name) ? 90 : 60), e.rest);
   }
 });
 check('nine heavy barbell lifts', heavy === 9, heavy);
+const drops = s => /Drop/.test(s) ? +((/(\d)× Drop/.exec(s) || [])[1] || 1) : 0;
+same('one, two, then three drops on every day of weeks 1 to 3', R.slice(0, 3).map(w => w.days.filter(d => d.exercises).map(d => d.exercises.map(e => drops(e.sets)).filter(Boolean).join('+')).join(' ')), ['1 1 1 1 1', '2 2 2 2 2', '3 3 3 3 3']);
+// The stretch finish: one a workout, and only where it is safe.
+const holds = R.map(w => w.days.filter(d => d.exercises).map(d => d.exercises.filter(e => /hold the stretch/.test(e.note)).length));
+check('one stretch hold a workout at most', JSON.stringify(holds) === '[[1,0,0,1,1],[1,1,1,1,1],[0,1,1,1,1],[0,0,1,0,0,1]]', holds);
+Object.keys(rev).filter(k => /hold the stretch/.test(rev[k].note)).forEach(k => {
+  const e = rev[k];
+  check('stretch hold ' + k + ' is safe', /^Last set: hold the stretch 10 sec\. /.test(e.note) && /Fl(y|ies)|Extension \(two|Calf Raise|Pulldown|Incline DB Curl|Leg Curl/.test(e.name) &&
+    !BAR.test(e.name) && !/Drop|Cluster/.test(e.sets) && e.tag !== 'CIRCUIT', [e.name, e.sets]);
+});
+check('Original has neither', !/hold the stretch|\d× Drop/.test(JSON.stringify(O)));
 check('no text still names the old rest', !/120 sec/.test(JSON.stringify(R) + JSON.stringify(meta)));
 R.forEach((w, i) => w.days.filter(d => d.exercises).forEach(d => {
   check('warm-up week ' + (i + 1) + ' ' + d.session, /5 easy minutes/.test(REV.warmCard(d)));
@@ -93,7 +105,7 @@ function reps(e) {
   const list = m ? Array(+m[1]).fill(+m[2] || 20) : e.sets.split(',').filter(x => !/Drop|Cluster/.test(x)).map(x => parseInt(x, 10) || 20);
   return list.map(r => (/sec/.test(e.sets) ? (/each/.test(e.sets) ? r * 2 : r) / 3 : /each$/.test(e.sets) ? r * 2 : r));
 }
-const extra = e => { const c = /Cluster (\d+)/.exec(e.sets); return c ? 3 * (c[1] * 3 + 15) : /Drop/.test(e.sets) ? 46 : 0; };
+const extra = e => { const c = /Cluster (\d+)/.exec(e.sets); return c ? 3 * (c[1] * 3 + 15) : 46 * drops(e.sets); };
 const rest = e => (/min/.test(e.rest) ? 60 : 1) * (parseInt(e.rest, 10) || 0);
 function minutes(d) {
   let t = 7 * 60;
@@ -121,7 +133,7 @@ const SL = require('../mc-setlog.js'), logged = s => SL.setCount(SL.stripDrop(s)
 Object.keys(adv).forEach(k => {
   const e = adv[k], old = rev[k], was = old.sets, note = String(e.note || '');
   check('Advanced has one set fewer ' + k + ' ' + e.name, logged(e.sets) === logged(was) - 1, [was, e.sets]);
-  check('the drop and the cluster stay ' + k, (/, (Drop|\+ Cluster).*$/.exec(e.sets) || [''])[0] === (/, (Drop|\+ Cluster).*$/.exec(was) || [''])[0], e.sets);
+  check('the drop and the cluster stay ' + k, (/, (\d× Drop|Drop|\+ Cluster).*$/.exec(e.sets) || [''])[0] === (/, (\d× Drop|Drop|\+ Cluster).*$/.exec(was) || [''])[0], e.sets);
   if (/^\d+, /.test(was)) check('a pyramid keeps both ends ' + k, e.sets.split(', ')[0] === was.split(', ')[0] && e.sets.split(', ').pop() === was.split(', ').pop(), [was, e.sets]);
   if (HEAVY.test(e.name) && was === '15, 12, 10, 10, 8') check('the approved barbell sets ' + k, e.sets === '15, 12, 10, 8', e.sets);
   check('the note agrees with the sets ' + k, !/5×\d|\b5-set|\b4 low-volume/.test(note), note);
@@ -129,8 +141,8 @@ Object.keys(adv).forEach(k => {
 check('sit-ups go all out once', ['4|2|5', '4|6|5'].every(k => adv[k].sets === '15, 15, 15, AMRAP' && /last round only/.test(adv[k].note)));
 check('four circuit rounds, no old sets in the week text', A.V.rounds === 4 && REV.rounds === 5 && !/5×/.test(JSON.stringify(A.M)));
 // Drop sets count one and clusters three, as the owner was shown.
-const total = w => w.days.reduce((n, d) => n + (d.exercises || []).reduce((a, e) => a + logged(e.sets) + (/Cluster/.test(e.sets) ? 3 : /Drop/.test(e.sets) ? 1 : 0), 0), 0);
-check('weekly sets, Expert then Advanced', JSON.stringify([R.map(total), A.W.map(total)]) === '[[161,207,190,238],[131,167,150,190]]', [R.map(total), A.W.map(total)]);
+const total = w => w.days.reduce((n, d) => n + (d.exercises || []).reduce((a, e) => a + logged(e.sets) + (/Cluster/.test(e.sets) ? 3 : drops(e.sets)), 0), 0);
+check('weekly sets, Expert then Advanced', JSON.stringify([R.map(total), A.W.map(total)]) === '[[161,212,200,238],[131,172,160,190]]', [R.map(total), A.W.map(total)]);
 const advMins = A.W.map(w => w.days.filter(d => d.exercises).map(d => Math.round(minutes(d))));
 advMins.forEach((w, i) => w.forEach((m, j) => check('Advanced is shorter, week ' + (i + 1), m < mins[i][j], [m, mins[i][j]])));
 
