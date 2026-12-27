@@ -653,6 +653,13 @@
       "export": false,
       "note": "Today-only exercise swaps, per page, stamped with the local day; anything from another day reads as empty (flagship readiness R5 / D-10). A kept swap goes to mc_replacements|<pageId> instead. Not synced: a swap for today's busy machine belongs to this gym visit."
     },
+    "mc_pmc_chaos_v1": {
+      "owner": "pmc-revision.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Project Muscle Confusion's Chaos card: today's shuffle of one workout, as a day, a workout|week and a seed. Anything from another day reads as no shuffle. Not synced: it belongs to this gym visit."
+    },
     "mc_workout_logs_outbox_v1": {
       "owner": "mc-supabase.js",
       "storage": "local",

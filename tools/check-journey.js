@@ -99,7 +99,7 @@ const BUDGET_SLACK = 1.35;   // same spirit as perf-budgets: catch drift, not no
 const PAGES = [
   { page: 'mm-p1.html',           engine: 'mm-engine' },
   { page: '2on-1off.html',        engine: 'mc-freq-engine / mc-workout-engine' },
-  { page: 'pmc-back.html',        engine: 'mc-pmc-engine' },
+  { page: 'pmc-workout.html#split1_back-w1', engine: 'hand-written (PMC, supersets + anchor)' },
   { page: 's3-back-traps.html',   engine: 'mc-s3-engine' },
   { page: 'kitchen-sink-s3.html', engine: 'ks-engine' },
   { page: 'chest-tri-pump.html',  engine: 'mc-workout-engine' },

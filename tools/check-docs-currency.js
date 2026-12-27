@@ -235,7 +235,6 @@ const KNOWN_MODULES = [
   'mc-pm-data.js',
   'mc-pm-inline.js',
   'mc-pm-layout-editor.js',
-  'mc-pmc-engine.js',
   'mc-program-builder.js',
   'mc-program-day.js',
   'mc-program-hero.js',

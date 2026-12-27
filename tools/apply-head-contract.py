@@ -36,7 +36,10 @@ EXCLUDE = set()
 # update listener there would never live long enough to fire. They still get the
 # head block (they are real install targets; index.html is the manifest's
 # start_url), just not the tail module.
-REDIRECT_STUBS = {'index.html', 'mc-home.html', 'pmc-home.html'}
+REDIRECT_STUBS = {'index.html', 'mc-home.html', 'pmc-home.html',
+                  # the five standalone Split 1 pages, now in pmc-workout.html
+                  'pmc-legs-quad.html', 'pmc-back.html', 'pmc-chest-shoulders.html',
+                  'pmc-bis-tris.html', 'pmc-legs-hams.html'}
 
 # Loaded from the end of <body> on every non-stub page: surfaces the "new
 # version available" path and guards against force-reloading mid-workout.

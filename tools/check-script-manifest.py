@@ -78,7 +78,6 @@ FAMILIES = {
     # means those groups now legitimately load different modules. Splitting the
     # family keeps the check strict inside each real clone group instead of
     # loosening it to accommodate a difference that is intentional.
-    "pmc-day":       r"^pmc-(back|bis-tris|chest-shoulders|legs-hams|legs-quad)\.html$",
     "s3-day":        r"^s3-(back-traps|chest-biceps|shoulders-triceps)\.html$",
     "s3-s4-day":     r"^(s3-upper-body|s4-(pull|push))\.html$",
     # New coverage: these two were clone families all along but had no filename

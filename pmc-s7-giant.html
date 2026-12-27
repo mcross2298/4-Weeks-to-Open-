@@ -620,14 +620,14 @@ html[data-theme="light"] .summary-row{border-bottom-color:rgba(28,26,23,0.08);}
 <div class="hero">
   <div class="hero-badge">⚡ Giant Sets · Phase 10</div>
   <h1>Split #7 — <span>UGE Sets</span></h1>
-  <p class="hero-desc">5 consecutive exercises · 5 rounds · zero rest between exercises. Alternating rep ranges each week to maximize hypertrophy stimulus. Replace 2 exercises per lift starting Week 3.</p>
+  <p class="hero-desc">5 consecutive exercises · 3 rounds · zero rest between exercises. Alternating rep ranges each week to maximize hypertrophy stimulus. Replace 2 exercises per lift starting Week 3.</p>
   <div class="hero-stats">
     <div class="stat-card">
-      <span class="stat-num">5</span>
+      <span class="stat-num" data-rounds="1">3</span>
       <span class="stat-label">Rounds Each</span>
     </div>
     <div class="stat-card">
-      <span class="stat-num">4</span>
+      <span class="stat-num">5</span>
       <span class="stat-label">Giant Sets</span>
     </div>
     <div class="stat-card">
@@ -651,14 +651,19 @@ html[data-theme="light"] .summary-row{border-bottom-color:rgba(28,26,23,0.08);}
 <div id="panel-w2" class="week-panel"></div>
 <div id="panel-w3" class="week-panel"></div>
 <div id="panel-w4" class="week-panel"></div>
+<script src="mc-program-version.js"></script>
 <script src="pmc-s7-data.js"></script>
+<script src="pmc-data.js"></script>
+<script src="pmc-revision.js"></script>
 <script>
 (function(){
   if(!window.PMC_S7){ return; }
   ['w1','w2','w3','w4'].forEach(function(wid,i){
     var el=document.getElementById('panel-'+wid);
-    if(el){ el.innerHTML = PMC_S7.weekPanelHTML(i); }
+    if(el){ el.innerHTML = '<div style="padding:0 16px">' + MC_PMC_REVISION.warmCard('split7_ugee',i+1) + '</div>' + PMC_S7.weekPanelHTML(i); }
   });
+  // The round counts in the page's own copy follow the data.
+  document.querySelectorAll('[data-rounds]').forEach(function(el){ el.textContent = PMC_S7.rounds * (+el.dataset.rounds || 1); });
 })();
 </script>
 
@@ -672,32 +677,32 @@ html[data-theme="light"] .summary-row{border-bottom-color:rgba(28,26,23,0.08);}
     <div class="summary-rows">
       <div class="summary-row">
         <span class="summary-name">Chest</span>
-        <span class="summary-val">5 rounds · 5 exercises</span>
+        <span class="summary-val"><span data-rounds="1">3</span> rounds · 5 exercises</span>
       </div>
       <div class="summary-row">
         <span class="summary-name">Arms</span>
-        <span class="summary-val">5 rounds · 5 exercises</span>
+        <span class="summary-val"><span data-rounds="1">3</span> rounds · 5 exercises</span>
       </div>
       <div class="summary-row">
         <span class="summary-name">Back</span>
-        <span class="summary-val">5 rounds · 5 exercises</span>
+        <span class="summary-val"><span data-rounds="1">3</span> rounds · 5 exercises</span>
       </div>
       <div class="summary-row">
         <span class="summary-name">Legs</span>
-        <span class="summary-val">5 rounds · 4 exercises</span>
+        <span class="summary-val"><span data-rounds="1">3</span> rounds · 4 exercises</span>
       </div>
       <div class="summary-row">
         <span class="summary-name">Shoulders</span>
-        <span class="summary-val">5 rounds · 5 exercises</span>
+        <span class="summary-val"><span data-rounds="1">3</span> rounds · 5 exercises</span>
       </div>
     </div>
     <div class="summary-grid">
       <div class="summary-stat">
-        <span class="num">25</span>
+        <span class="num" data-rounds="5">15</span>
         <span class="lbl">Total Rounds</span>
       </div>
       <div class="summary-stat">
-        <span class="num">~400–600</span>
+        <span class="num">~800</span>
         <span class="lbl">Est. Reps</span>
       </div>
       <div class="summary-stat">

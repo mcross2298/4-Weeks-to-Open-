@@ -195,7 +195,7 @@ async function reachable(page, sel) {
   }
 
   // ── 7. the update and offline banners stay off the bars pinned at the top (issue #557) ──
-  for (const pg of ['hv-block.html?day=1', 'mm-p1.html?day=1', 'pmc-back.html']) {
+  for (const pg of ['hv-block.html?day=1', 'mm-p1.html?day=1', 'pmc-workout.html#split1_back-w1']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);

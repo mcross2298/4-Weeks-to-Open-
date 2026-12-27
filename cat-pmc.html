@@ -221,7 +221,7 @@ html[data-theme="light"] .workout-back-btn{color:#7c3aed;}
 
   <div class="header">
     <div class="header-pills">
-      <span class="header-pill">2 weeks each</span>
+      <span class="header-pill">4 weeks each</span>
       <span class="header-pill">7 splits</span>
       <span class="header-pill">Option 5 — Full Chaos</span>
     </div>
@@ -293,12 +293,14 @@ html[data-theme="light"] .workout-back-btn{color:#7c3aed;}
 </div><!-- end #view-workout -->
 
 
+<script src="mc-program-version.js"></script>
 <script src="pmc-s7-data.js"></script>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
 <script src="mc-reps.js"></script>
 <script src="mc-pm-data.js"></script>
 <script src="pmc-data.js"></script>
+<script src="pmc-revision.js"></script>
 <script>
 
 // ══════════════════════════════════════════════════════════════
@@ -328,7 +330,7 @@ const SPLITS = [
       {id:'split2_legs',  icon:'🦵', name:'Leg Day — Quad Focus',    tags:['Quads','Hamstrings'],            bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
       {id:'split2_chest', icon:'💪', name:'Chest & Biceps',          tags:['Chest','Biceps','Push'],         bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
       {id:'split2_back',  icon:'🔙', name:'Back',                    tags:['Lats','Mid Back','Traps'],       bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
-      {id:'split2_cst',   icon:'💥', name:'Calves, Shoulders & Tris',tags:['Calves','Shoulders','Tris'],     bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
+      {id:'split2_cst',   icon:'💥', name:'Chest, Shoulders & Tris', tags:['Chest','Shoulders','Tris'],     bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
       {id:'split2_legs2', icon:'🦵', name:'Leg Day 2',               tags:['Hamstrings','Glutes'],           bg:'rgba(251,113,133,0.08)', border:'rgba(251,113,133,0.25)'},
     ]},
   { id:'split3', num:3, cls:'sp3', name:'The Inferno',        color:'#f87171', bg:'#2a0a0a',
@@ -367,7 +369,7 @@ const SPLITS = [
       {id:'split6_abs',       icon:'🎯', name:'Abs Circuit',    tags:['Core','Abs'],                bg:'rgba(163,230,53,0.08)', border:'rgba(163,230,53,0.25)'},
     ]},
   { id:'split7', num:7, cls:'sp7', name:'UGEE SETS',          color:'#fb923c', bg:'#1a0800',
-    desc:'Complete 5–10 rounds per lift · 8–15 reps · no rest between exercises · giant set chaos.',
+    desc:'3 rounds per body part · 8–15 reps · no rest between exercises · giant set chaos.',
     workouts:[
       {id:'split7_ugee', icon:'⚡', name:'UGEE SETS — All Body Parts', tags:['Full Body','Giant Sets','Rounds'], bg:'rgba(251,146,60,0.08)', border:'rgba(251,146,60,0.35)', ugee:true},
     ]},
@@ -408,7 +410,7 @@ function openSplit(id){
   hdr.style.background = `linear-gradient(135deg,${split.bg || '#1a0040'},#0d0618)`;
   hdr.style.borderBottom = `1px solid ${c}22`;
   const eb = document.getElementById('splitViewEyebrow');
-  eb.textContent = `⚡ Split #${split.num} · ${split.id==='split7' ? '4-Week Rotation' : '2 Weeks'}`; eb.style.color = c;
+  eb.textContent = `⚡ Split #${split.num} · 4 Weeks`; eb.style.color = c;
   document.getElementById('splitViewTitle').textContent = split.name;
   document.getElementById('splitViewDesc').textContent  = split.desc || '';
   const badge = document.getElementById('splitViewBadge');
@@ -430,13 +432,13 @@ function backToSplit(){
 }
 
 // The workout after this one (mc-finish.js nextUp()), in this page's own order:
-// down the split, then the same list in week 2, then on to nothing.
+// down the split, then the same list next week, to the end of week 4.
 window.MC_NEXT_WORKOUT = function(){
   const s = SPLITS.find(x=>x.workouts.some(w=>w.id===currentWorkoutId));
   if(!s) return null;
   const list = s.workouts, i = list.findIndex(w=>w.id===currentWorkoutId);
   const wk = i+1<list.length ? activeWeek : activeWeek+1, n = list[(i+1)%list.length];
-  if(wk>(activeWeek>2?4:2)) return null;
+  if(wk>4) return null;
   return {t:'Split '+s.num+' · Week '+wk+' · '+n.name, href:'cat-pmc.html?resume='+encodeURIComponent(JSON.stringify({w:wk,x:n.id}))};
 };
 function showWorkout(workoutId, week){
@@ -539,6 +541,7 @@ function renderSingle(ex, wk){
     <div class="a-head"><div class="ex-name a-name">${ex.name}</div></div>${ex.note?`<button type="button" class="a-info" aria-expanded="false" aria-label="Show coaching note">ⓘ</button>`:''}<div class="a-hdr-meta">${bh.trim()?`<div class="a-badges">${bh}</div>`:''}<div class="a-reps">${aReps(ex.sets)}</div></div></div>
     <div class="a-strip"><div class="a-cell"><span class="k">Sets</span><span class="v"><span data-field="sets">${ex.sets}</span></span></div>
     <div class="a-cell"><span class="k">Rest</span><span class="v">${rest}</span></div></div>
+    ${MC_PMC_REVISION.anchorLine(ex,wk)}
     <div class="a-timerbar">${makeRestTimer(rest,ex.name)}</div>
     ${ex.note?`<div class="a-notes">📝 ${ex.note}</div>`:''}
     </div></div>`;
@@ -550,7 +553,7 @@ function renderSS(ex, wk){
   const leg=(side,who,idv,ckv)=>{
     const tempo=who.tempo?`<div class="ex-note a-ss-tempo">⏱ ${who.tempo}</div>`:'';
     const note=who.note?`<div class="ex-note">${who.note}</div>`:'';
-    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer('120 sec',who.name)}</div>`:'';
+    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer(ex.rest||'120 sec',who.name)}</div>`:'';
     const bh=badges(who.badges);
     return `<div class="ss-ex ${ckv}" data-id="${idv}" data-type="ssex">
       <div class="ss-num">${side}</div><div class="ss-content">
@@ -558,7 +561,7 @@ function renderSS(ex, wk){
       <div class="a-ss-reps">${aReps(who.sets)}</div>
       <span class="ex-sets a-ss-sets-hidden">${who.sets}</span>
       ${bh?`<div class="a-badges">${bh}</div>`:''}
-      ${tempo}${note}${rest}</div></div>`;
+      ${tempo}${note}${MC_PMC_REVISION.anchorLine(who,wk)}${rest}</div></div>`;
   };
   return `<div class="ss-card a-ss">
     <div class="ss-header"><span class="ss-label">⚡ Superset #${ex.num}</span></div>
@@ -609,7 +612,7 @@ function toggleRound(btn, rid){
 function confusionBanner(wk){
   // Which weeks are rotated is data (MC_PMC_DATA.weeks), not `wk<=2`.
   if(!MC_PMC_DATA.isRotatedWeek(wk)) return '';
-  return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · your muscles won't see it coming</span></div>`;
+  return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · ${MC_PMC_REVISION.revised?'your anchor lift stays put':'your muscles won\'t see it coming'}</span></div>`;
 }
 
 
@@ -677,10 +680,10 @@ function render(){
     const blocks = (workout.s7 && window.PMC_S7) ? PMC_S7.blocksForWeek(activeWeek) : workout.data;
     // Core and Abs are plain lists of lifts, each with its own sets to log.
     const flat = Array.isArray(blocks) && !blocks.some(b=>b && Array.isArray(b.exercises));
-    contentHtml = flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid);
+    contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + (flat ? blocks.map(e=>renderSingle(e,activeWeek)).join('') : renderBlocks(blocks, wid));
     // Split 7 cycles rep ranges across 4 weeks, so it needs the week tabs too.
     const blockWeekTabs = workout.s7 ? `<div class="week-tabs" style="border-bottom:1px solid ${_wcolor}1a;"><div class="wtabs">${tabs}</div></div>` : '';
-    document.getElementById('workoutWeekBadge').textContent = flat ? `Week ${activeWeek}` : `Week ${activeWeek} · complete 5 rounds per lift`;
+    document.getElementById('workoutWeekBadge').textContent = flat ? `Week ${activeWeek}` : `Week ${activeWeek} · complete ${window.PMC_S7 ? PMC_S7.rounds : 3} rounds per body part`;
     document.getElementById('workoutContent').innerHTML = `
       <div class="content">
         <div class="tap-hint">${flat ? 'Tap an exercise to log its sets' : 'Tap exercises to check off · tap round buttons when complete'}</div>
@@ -698,7 +701,7 @@ function render(){
         <div class="wu-sub" style="color:${workout.color}cc">max reps · full hang · no kipping</div></div>
       </div>` : '';
 
-    contentHtml = warmupHtml + confusionBanner(activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
+    contentHtml = MC_PMC_REVISION.warmCard(currentWorkoutId,activeWeek) + warmupHtml + confusionBanner(activeWeek) + MC_PMC_REVISION.chaosCard(currentWorkoutId,activeWeek) + exercises.map(e=>renderEx(e,activeWeek)).join('');
 
     document.getElementById('workoutContent').innerHTML = `
       <div class="content">
@@ -864,10 +867,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   // last workout to resume (onBadgeTap below).
   badgeLabel: (function () { try { return localStorage.getItem(LAST_WORKOUT_KEY) ? 'Resume last workout' : ''; } catch (e) { return ''; } })(),
   name: 'Project Muscle Confusion',
-  tagline: 'Supersets, pyramids, drop sets, AMRAP, and tempo',
+  tagline: 'Chaos with an anchor',
   whatsInside: [
-    { icon: 'chevron', title: 'A new stimulus every 2 weeks' },
-    { icon: 'bars', title: 'Supersets, pyramids, drop sets, tempo and AMRAP rotate through all 7 splits.' }
+    { icon: 'chevron', title: 'One anchor lift per workout stays for 4 weeks, so you can beat it' },
+    { icon: 'bars', title: 'Everything around it keeps changing: supersets, pyramids, drop sets, tempo and AMRAP, across 7 splits.' }
   ],
   ctaLabel: 'Browse splits',
   backHref: 'index.html',

@@ -452,6 +452,9 @@ jobs:
         # estimated minutes. modality-matrix-revision-roadmap.md.
         run: node tools/test-mm-data.js
 
+      - name: Project Muscle Confusion data
+        run: node tools/test-pmc-data.js
+
       - name: Single rest-timer check (no orphan/duplicate/missing implementation — audit G5.0)
         # 27 pages once carried a dead second rest timer that never ran; 7 more
         # carried a LIVE second one (no mc-timer.js at all). Both are
