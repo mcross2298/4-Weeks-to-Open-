@@ -128,7 +128,7 @@ const ss = G.buildSS();
 ok('Strength & Supersets is generated from cat-strength.html: 6 weeks, 5-on 2-off, 5 training days',
    ss.weeks === 6 && ss.perWeek === 7 && JSON.stringify(ss.rest) === '[6,7]' && ss.days.length === 5);
 ok('…its day hero sets equal what the logger builds for week 1 (D-28; a rep total like "200 reps" is one row, value stream row 37)',
-   ss.days[0].sets === 30 && ss.days[2].sets === 36 && ss.days[3].sets === 35,
+   ss.days[0].sets === 31 && ss.days[2].sets === 37 && ss.days[3].sets === 36,
    'got ' + ss.days.map(function (d) { return d.id + ' ' + d.sets; }).join(', '));
 ok('…and each other week carries its own size, the deload\'s as built (value stream row 42)',
    ss.days[0].weeks['6'] === 18 && ss.days[1].weeks['6'] === 20);

@@ -140,8 +140,18 @@ const logger = require('../mc-setlog.js');
 const long = l => /^(AMRAP|\d+ reps|1 set|8×8$|10,12,15,20,20)/.test(l.sets);
 Object.keys(S).forEach(id => WEEKS.forEach(w => {
   const x = ssTrained(id, w, 'expert'), a = ssTrained(id, w, 'advanced'), where = id + ' week ' + w;
-  check('Expert ' + where + ' is the program', JSON.stringify(x) === JSON.stringify(ssDay(id, w, true)));
-  const X = lifts(x), A = lifts(a);
+  // Expert alone gets the back-off sets (flagship-strength-roadmap.md); the rest is the program.
+  const plan = ssDay(id, w, true), want = id === 'cardio_calves' || w === 6 ? 0 : w < 3 ? 1 : 2;
+  const rest = want ? [x[0]].concat(x.slice(2)) : x, unnumbered = d => JSON.stringify(d.map(e => Object.assign({}, e, { num: 0 })));
+  check('Expert ' + where + ' is the program', unnumbered(rest) === unnumbered(plan));
+  check('Expert ' + where + ' cards are numbered in order', x.every((e, i) => e.num === i + 1));
+  const backs = [x, a, S[id].data[w]].map(d => lifts(d).filter(l => / \(back-off\)$/.test(l.name)).length);
+  check(where + ' has back-off sets at Expert only', backs.join() === (want ? '1,0,0' : '0,0,0'), backs);
+  if (want) {
+    check('Expert ' + where + ' backs off its first lift', x[1].type === 'single' && x[1].name === x[0].name + ' (back-off)' && x[1].sets === want + '×5', x[1]);
+    check('Expert ' + where + ' back-off rests and says how light', x[1].rest === '120 sec' && /^10–15% lighter/.test(x[1].note), x[1]);
+  }
+  const X = lifts(rest), A = lifts(a);
   check('Advanced ' + where + ' keeps every lift', X.length === A.length && X.every((l, i) => l.name === A[i].name || long(l)), A.map(l => l.name));
   X.forEach((l, i) => {
     const got = logger.setCount(A[i].sets), was = logger.setCount(l.sets), off = w === 6 && l.sets === '6×4' ? 2 : 1;
