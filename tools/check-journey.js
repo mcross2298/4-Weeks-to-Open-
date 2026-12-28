@@ -486,7 +486,7 @@ async function runInsetPass(ctx, entry) {
 
 async function runJourney(ctx, entry, vpName) {
   const pg = await ctx.newPage();
-  const errors = [];
+  const errors = errorsOf(pg);
   pg.on('pageerror', e => errors.push(String(e).slice(0, 140)));
   pg.on('console', m => {
     if (m.type() !== 'error') return;
@@ -765,7 +765,7 @@ async function subsysReveal(pg) {
 async function runFocusPass(ctx, entry) {
   const fail = [];
   const pg = await ctx.newPage();
-  const errors = [];
+  const errors = errorsOf(pg);
   pg.on('pageerror', e => errors.push(String(e && e.message || e)));
   try {
     await gotoPaced(pg, baseUrl + '/' + entry.page, { waitUntil: 'domcontentloaded', timeout: 25000 });
@@ -902,7 +902,7 @@ async function runFocusPass(ctx, entry) {
 async function runIntervalPass(ctx) {
   const fail = [];
   const pg = await ctx.newPage();
-  const errors = [];
+  const errors = errorsOf(pg);
   pg.on('pageerror', e => errors.push(String(e && e.message || e)));
   try {
     const url = baseUrl + '/conditioning-timer.html?id=' + INTERVAL_ROUTINE;
@@ -1035,19 +1035,34 @@ async function journeyContext(browser, viewport) {
    settle step, right after this gate's parallel passes). A page served as a 429
    is GitHub's error page, not the app, and a pass then reports a missing element
    as a defect. So every load goes through here: if the page or any file it loads
-   came back 429, wait 15 s and load it again, for up to 10 minutes. Nothing
-   changes when no 429 is seen, which is every run against CI's local server. */
+   came back 429, wait 15 s and load it again, for up to 10 minutes. It watches
+   until the page's `load` event, not just the caller's domcontentloaded: a module
+   added by script (mc-voice.js) is asked for after that, and its 429 read as a
+   module that threw. And errors an abandoned load caused are dropped with it: the
+   page that is tested is the one that loaded (both #599).
+   Nothing changes when no 429 is seen, which is every run against CI's local server. */
+const PAGE_ERRORS = new WeakMap();   // page -> the errors its pass has collected
+function errorsOf(pg) {
+  if (!PAGE_ERRORS.has(pg)) PAGE_ERRORS.set(pg, []);
+  return PAGE_ERRORS.get(pg);
+}
 async function loadPaced(pg, load, what) {
   for (let i = 1; ; i++) {
     let limited = false;
+    const errors = errorsOf(pg), before = errors.length;
     const seen = (r) => { if (r.status() === 429) limited = true; };
     pg.on('response', seen);
     let resp;
-    try { resp = await load(); } finally { pg.off('response', seen); }
+    try {
+      resp = await load();
+      // A page that never settles is the pass's own finding, not this one's.
+      await pg.waitForLoadState('load', { timeout: 15000 }).catch(() => {});
+    } finally { pg.off('response', seen); }
     if (!limited && !(resp && resp.status() === 429)) return resp;
     if (i >= 40) throw new Error(what + ' still answered 429 after 10 minutes of waiting');
     console.log('  rate-limited (HTTP 429) loading ' + what + '; waiting 15 s (try ' + i + ')');
     await pg.waitForTimeout(15000);
+    errors.length = before;
   }
 }
 const gotoPaced = (pg, url, opts) => loadPaced(pg, () => pg.goto(url, opts), url.replace(baseUrl, ''));
