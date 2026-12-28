@@ -27,8 +27,8 @@ const ctx = vm.createContext({
   localStorage: { getItem: k => (k in store ? store[k] : null) }
 });
 vm.runInContext(read('mc-data.js') + read('mc-engine.js').replace("'use strict';", '') +
-  '\n;globalThis.T = { S: MC_SPLITS, U: MC_SPLIT_UPDATES, setCount, dayOf, isRevised, trainedDay, warmupOf, levelNow, NOV: MC_SPLIT_NOVICE, week(w) { activeWeek = w; } };', ctx);
-const { S, U, setCount, dayOf, isRevised } = ctx.T;
+  '\n;globalThis.T = { S: MC_SPLITS, U: MC_SPLIT_UPDATES, H: MC_SPLIT_HEAVY, setCount, dayOf, isRevised, trainedDay, warmupOf, levelNow, NOV: MC_SPLIT_NOVICE, week(w) { activeWeek = w; } };', ctx);
+const { S, U, H, setCount, dayOf, isRevised } = ctx.T;
 
 const WEEKS = [1, 2, 3, 4];
 const lifts = day => day.reduce((a, e) => a.concat(e.type === 'ss' ? [e.a, e.b] : [e]), []);
@@ -146,6 +146,32 @@ Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e
   check('Revised ' + id + ' week ' + w + ' card ' + e.num + ' is one station',
     !(n.some(x => /seated cable row/i.test(x)) && n.some(x => /pulldown|cable curl/i.test(x))), n);
 })));
+// ---- flagship-strength-roadmap.md: Expert's heavy squats, and a 5x5 out of its superset ----
+let squats = 0, alone = 0;
+Object.keys(S).forEach(id => WEEKS.forEach(w => {
+  const at = 'Expert ' + id + ' week ' + w, was = dayOf(id, w, true), now = dayOf(id, w, true, true);
+  const sq = (H.squat[id] || []).indexOf(w) >= 0, al = (H.alone[id] || []).indexOf(w) >= 0;
+  if (!sq && !al) return check(at + ' is unchanged', JSON.stringify(now) === JSON.stringify(was));
+  check(at + ' cards are numbered in order', now.every((e, i) => e.num === i + 1), now.map(e => e.num));
+  const names = d => lifts(d).filter(l => !ruleCard(l)).map(l => l.name).sort().join('|');
+  check(at + ' keeps every lift', names(now) === names(was), names(now));
+  if (sq) {
+    squats++;
+    check(at + ' opens with a 5x5 squat, 2 minutes', now[0].name === 'Barbell Squat' && now[0].sets === '5x5' && now[0].rest === '120 sec', now[0]);
+    check(at + ' then its back-off set', now[1].name === 'Barbell Squat (back-off)' && now[1].sets === '1x12');
+    check(at + ' changes nothing else', JSON.stringify(lifts(now).slice(2).map(l => [l.name, l.sets, l.note])) === JSON.stringify(lifts(was).slice(1).map(l => [l.name, l.sets, l.note])));
+  } else {
+    alone++;
+    check(at + ' has one card more, no superset with a 5x5', now.length === was.length + 1 && !now.some(e => e.type === 'ss' && /^5x5/.test(e.a.sets + ' ' + e.b.sets) ), now.map(e => e.name));
+    const set = d => lifts(d).map(l => l.name + ' ' + l.sets).sort().join('|');
+    check(at + ' keeps every set and rep', set(now) === set(was));
+    const pair = was.find(e => e.type === 'ss' && [e.a, e.b].some(l => l.sets === '5x5')), five = pair.a.sets === '5x5' ? pair.a : pair.b, i = now.findIndex(e => e.name === five.name);
+    check(at + ' does the 5x5 alone, then its partner', i === pair.num - 1 && now[i].type === 'single' && now[i].rest === '120 sec' && now[i + 1].name === (five === pair.a ? pair.b : pair.a).name);
+    check(at + ' notes name no shared station', !/same (incline|barbell|cable|bench)|pre-staged/i.test(now[i].note + now[i + 1].note), [now[i].note, now[i + 1].note]);
+  }
+}));
+check('6 heavy squats, 11 supersets split', squats === 6 && alone === 11, [squats, alone]);
+WEEKS.slice(2).forEach(w => [1, 2, 3, 4, 5].forEach(n => check('split ' + n + ' week ' + w + ' has a 5x5 squat', inSplit(n).some(id => lifts(dayOf(id, w, true, true)).some(l => /squat/i.test(l.name) && l.sets === '5x5')))));
 [[undefined, true], ['{}', true], ['{"mc":"revised"}', true], ['{"mc":"original"}', false], ['not json', true], ['null', true]
 ].forEach(([v, want]) => {
   if (v === undefined) delete store.mc_program_version_v1; else store.mc_program_version_v1 = v;
@@ -168,16 +194,16 @@ Object.keys(S).forEach(id => [2, 3, 4].forEach(w => dayOf(id, w, true).forEach(e
   Object.keys(S).forEach(id => WEEKS.forEach(w => {
     week(w); const at = id + ' week ' + w;
     lv('expert'); const full = trainedDay(S[id]);
-    check('Expert ' + at + ' is the program as written', JSON.stringify(full) === JSON.stringify(dayOf(id, w, true)));
-    lv('advanced'); const adv = trainedDay(S[id]), a = lifts(adv), f = lifts(full);
+    check('Expert ' + at + ' is the program as written', JSON.stringify(full) === JSON.stringify(dayOf(id, w, true, true)));
+    lv('advanced'); const adv = trainedDay(S[id]), a = lifts(adv), plan = dayOf(id, w, true), f = lifts(plan);
     check('Advanced ' + at + ' keeps every lift', a.length === f.length && a.every((l, i) => f[i].name.indexOf(l.name) === 0));
     a.forEach((l, i) => {
       check('Advanced ' + at + ' ' + l.name + ' is one set fewer', setCount(l.sets) === Math.max(1, setCount(f[i].sets) - 1), f[i].sets + ' -> ' + l.sets);
       if (/failure/.test(l.sets)) check('Advanced ' + at + ' ' + l.name + ' has a row per set', logger.setCount(l.sets) === setCount(l.sets), l.sets);
       check('Advanced ' + at + ' ' + l.name + ' note fits the sets', !/undefined|2 sets (each|out)|each set to|failure (each|set)/i.test(l.sets + l.note), l.note);
     });
-    check('Advanced ' + at + ' rests as Expert does', adv.every((e, i) => e.rest === full[i].rest));
-    check('Advanced ' + at + ' keeps one failure set', fails(adv).length === Math.min(1, fails(full).length), fails(adv));
+    check('Advanced ' + at + ' rests as Expert does', adv.every((e, i) => e.rest === plan[i].rest));
+    check('Advanced ' + at + ' keeps one failure set', fails(adv).length === Math.min(1, fails(plan).length), fails(adv));
     fails(adv).forEach(l => check('Advanced ' + at + ' ends on it', /^\d.*, failure$/.test(l.sets), l.sets));
     check('Advanced ' + at + ' warm-up is easy', !/AMRAP|max/i.test(JSON.stringify(warmupOf(S[id]) || '')));
   }));

@@ -88,7 +88,7 @@ function advancedDay(day){
 function trainedDay(rec){
   const lv=levelNow();
   if(lv==='novice'&&MC_SPLIT_NOVICE[rec.id]) return MC_SPLIT_NOVICE[rec.id];
-  const day=dayOf(rec.id,activeWeek,isRevised());
+  const day=dayOf(rec.id,activeWeek,isRevised(),lv==='expert');
   return lv==='expert'?day:advancedDay(day);
 }
 // The max-rep pull-up warm-up is a set to failure: Expert only.
@@ -99,20 +99,35 @@ function warmupOf(rec){
 }
 // The Original skips a workout only the Revised split has.
 function nextOf(rec){ return isRevised()&&rec.nextRevised||rec.nextWorkout; }
-// One day as it is trained today: [{type,num,name,sets,rest,…}].
-function dayOf(id,week,revised){
+// A lift out of its superset keeps its note, less the words about sharing a station.
+function standAlone(l){
+  return Object.assign({type:'single'},l,{ note:(l.note||'').split(' · ').filter(t=>!/^(same |seated at same|DBs pre-staged)/i.test(t)).join(' · ') });
+}
+// One day as it is trained today: [{type,num,name,sets,rest,…}]. `expert`
+// adds MC_SPLIT_HEAVY; Advanced is built from the day without them.
+function dayOf(id,week,revised,expert){
   const rec=MC_SPLITS[id], base=rec.data[week]||rec.data[1];
   if(!revised) return base;
   const u=(MC_SPLIT_UPDATES[id]||{})[week]||{}, swap=u.swap||{};
-  const day=base.map(function(ex){
+  const on=k=>!!expert&&(MC_SPLIT_HEAVY[k][id]||[]).indexOf(week)>=0;
+  let day=base.map(function(ex){
     if(ex.type==='ss') return Object.assign({},ex,{ a:swap[ex.num+'A']||ex.a, b:swap[ex.num+'B']||ex.b });
     return Object.assign({},ex,swap[ex.num]||{});
   });
+  if(on('squat')) Object.assign(day[0],{sets:'5x5',b:['tb-lowrep'],note:'Low rep · heavy · full depth'});
   // The first 5x5 done on its own is followed by one lighter set of 12, weeks 2 to 4
   // (ironclad-roadmap.md). Week 1 has its own back-off cards, written in the program.
   const heavy=week>1?day.findIndex(ex=>ex.type==='single'&&/^5x5$/.test(ex.sets)):-1;
   if(heavy>=0){
     day.splice(heavy+1,0,{type:'single',name:day[heavy].name+' (back-off)',sets:'1x12',b:['tb-midset'],note:'One lighter set · full range · every rep clean'});
+    day.forEach(function(ex,i){ ex.num=i+1; });
+  }
+  // After the back-off rule: a 5x5 taken out of a superset gets no extra set.
+  if(on('alone')){
+    day=day.reduce(function(a,ex){
+      const h=ex.type==='ss'&&['a','b'].find(s=>/^5x5$/.test(ex[s].sets));
+      return a.concat(h?[standAlone(ex[h]),standAlone(ex[h==='a'?'b':'a'])]:[ex]);
+    },[]);
     day.forEach(function(ex,i){ ex.num=i+1; });
   }
   (u.add||[]).forEach(function(x){ day.push(Object.assign({type:'single',num:day.length+1},x)); });

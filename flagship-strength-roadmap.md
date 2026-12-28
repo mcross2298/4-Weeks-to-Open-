@@ -19,8 +19,8 @@ changes and approved four: **1, 2, 3 and 5**. The other six are not approved.
 
 | Phase | Program | Change | State |
 |---|---|---|---|
-| 1 | Project Muscle Confusion | Change 1: the heavy anchor is the first lift | built |
-| 2 | Mike Cross | Change 3: squat 5x5 in weeks 3 and 4. Change 5: a 5x5 stands alone | next |
+| 1 | Project Muscle Confusion | Change 1: the heavy anchor is the first lift | PR #600 |
+| 2 | Mike Cross | Change 3: squat 5x5 in weeks 3 and 4. Change 5: a 5x5 stands alone | built |
 | 3 | Strength & Supersets | Change 2: back-off sets after the first heavy lift | open |
 
 ### 1. Project Muscle Confusion: the anchor goes first
@@ -40,6 +40,11 @@ changes and approved four: **1, 2, 3 and 5**. The other six are not approved.
   Split 5 legs weeks 3 and 4. The engine's own rule then adds its back-off set.
 - **Change 5.** Where a superset has a 5x5 in it, the 5x5 stands alone and its
   partner follows: 11 workouts. The 6 arm-day pairs stay.
+- A 5x5 taken out of a superset gets no back-off set: the owner approved the lift
+  and its partner, not an extra set. About 4 to 6 minutes more in each of the 17
+  workouts, by estimate; the longest of them is about 71.
+- Split 3 and Split 4 legs both open with a 5x5 squat in weeks 3 and 4 now. Their
+  leg press sets still differ (CI-MC-009).
 
 ### 3. Strength & Supersets
 
