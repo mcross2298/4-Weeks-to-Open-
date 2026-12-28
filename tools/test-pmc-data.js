@@ -90,6 +90,12 @@ std(revWin).forEach(id => [1, 2, 3, 4].forEach(k => {
   check('the anchor is on the card once ' + id + ' ' + k, list.filter(ex => sides(ex).some(s => s[1].name === LIFT[id])).length === 1);
   if (k < 3) check('week ' + k + ' and ' + (k + 2) + ' share their lifts ' + id, list.map(ex => sides(ex).map(s => s[1].name)).join() === wk(revWin, id, k + 2).map(ex => sides(ex).map(s => s[1].name)).join());
 }));
+// Expert does the heavy anchor first (flagship-strength-roadmap.md); arm days keep their order.
+std(revWin).forEach(id => [1, 2, 3, 4].forEach(k => {
+  const at = wk(revWin, id, k).findIndex(ex => sides(ex).some(s => s[1].anchor));
+  if (ARM_DAYS.indexOf(id) < 0) check('the anchor comes first ' + id + ' ' + k, at === 0, at);
+  else check('the arm anchor stays where it was ' + id + ' ' + k, at === R.ANCHORS[id][k % 2 ? 'w1' : 'w2'], at);
+}));
 same('the odd ones the owner picked', [LIFT.split3_back, LIFT.split4_shoulders, LIFT.split4_legs2], ['Barbell Row', 'Barbell or DB Shoulder Press', 'Barbell Squat (neutral stance)']);
 
 // ---- nothing is cut, and every new lift is an approved one ----
@@ -188,7 +194,7 @@ const bench = LIFT.split1_back, logged = load({ mc_setlog_v1: JSON.stringify({
     { d: ago(7), sets: { 1: { w: '185', r: '6', wk: 'page:pmc-workout|1' }, 2: { w: '185', r: '8', wk: 'page:pmc-workout|1' } } },
     { d: ago(1), sets: { 1: { w: '225', r: '5', wk: 'page:pmc-workout|2' } } },
     { d: ago(60), sets: { 1: { w: '315', r: '5', wk: 'page:pmc-workout|1' } } }] }) });
-const line = (w, k) => { const ex = wk(w, 'split1_back', k)[1]; return w.MC_PMC_REVISION.anchorLine(ex, k); };
+const line = (w, k) => { const ex = wk(w, 'split1_back', k)[0]; return w.MC_PMC_REVISION.anchorLine(ex, k); };
 check('the anchor shows the best earlier week of this split', /best so far 185 lb × 8 in week 1/.test(line(logged, 2)), line(logged, 2));
 check('and moves on', /225 lb × 5 in week 2/.test(line(logged, 3)));
 check('nothing logged claims nothing', !/best/.test(line(revWin, 2)));
@@ -220,12 +226,19 @@ std(revWin).forEach(id => [1, 2, 3, 4].forEach(k => {
 // ---- Advanced (levels-roadmap.md): one set fewer, two all-out sets at most ----
 const L = lv => ({ mc_program_level_v1: JSON.stringify({ pmc: lv }) });
 const advWin = load(L('advanced')), adv = lifts(advWin), count = s => SL.setCount(SL.stripDrop(s));
+// Advanced keeps the anchor where it was, so Expert is lined up with it slot by slot.
+const lined = {};
+std(revWin).forEach(id => [1, 2, 3, 4].forEach(k => {
+  const list = wk(revWin, id, k), a = R.ANCHORS[id], to = k % 2 ? a.w1 : a.w2;
+  if (!a.arm) list.splice(to, 0, list.shift());
+  list.forEach((ex, i) => sides(ex).forEach(s => { lined[[id, k, i, s[0]].join('|')] = Object.assign({}, s[1], { shown: ex.rest || '' }); }));
+}));
 same('Expert is the program as written', lifts(load(L('expert'))), rev);
 same('a novice level changes nothing here', lifts(load(L('novice'))), rev);
 same('the owner\'s Original has no level', lifts(load(Object.assign({ mc_program_version_v1: V, mc_pm_owner_seen: '1' }, L('advanced')))), ori);
-same('Advanced keeps every lift and rest', diff(rev, adv, 'name').concat(diff(rev, adv, 'shown')), []);
+same('Advanced keeps every lift and rest', diff(lined, adv, 'name').concat(diff(lined, adv, 'shown')), []);
 Object.keys(adv).forEach(k => {
-  const x = adv[k], was = rev[k];
+  const x = adv[k], was = lined[k];
   if (x.name === 'Walking Lunges') return check('the optional lunges stay ' + k, x.sets === was.sets);
   check('Advanced has one set fewer ' + k, count(x.sets) === count(was.sets) - 1, [was.sets, x.sets]);
   if (x.anchor) check('the anchor skips its last set ' + k, was.sets.indexOf(x.sets + ',') === 0, x.sets);

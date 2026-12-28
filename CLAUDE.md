@@ -592,6 +592,7 @@ copied below word for word, not summarized.
 | Ironclad flagships | [`ironclad-roadmap.md`](ironclad-roadmap.md) |
 | Flagship titles | [`flagship-titles-roadmap.md`](flagship-titles-roadmap.md) |
 | Built to Last | [`built-to-last-roadmap.md`](built-to-last-roadmap.md) |
+| Flagship strength | [`flagship-strength-roadmap.md`](flagship-strength-roadmap.md) |
 | Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 

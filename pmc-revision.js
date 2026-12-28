@@ -218,6 +218,14 @@
     });
   }
 
+  // Expert does the heavy anchor first, while fresh (flagship-strength-roadmap.md).
+  // After the shuffle, so moving it changes no style. Arm days keep their order.
+  function anchorFirst(list) {
+    var i = list.findIndex(function (ex) { return ex.anchor === 'heavy'; });
+    if (i < 1) return list;
+    return [list[i]].concat(list.slice(0, i), list.slice(i + 1)).map(function (ex, n) { return Object.assign({}, ex, { num: n + 1 }); });
+  }
+
   // ── Chaos card: today's styles, dealt again to the lifts around the anchor ──
   // The workout keeps its own hand of styles; only who gets which changes. The
   // rotation's safety rules hold: no max reps or 20s on a big barbell lift.
@@ -390,7 +398,7 @@
       var d = base(workout, week);
       if (!d) return d;
       var list = finish(d.exercises, workout.id, +week || 1);
-      return { exercises: level === 'advanced' ? advanced(list) : list, warmup: d.warmup };
+      return { exercises: level === 'advanced' ? advanced(list) : anchorFirst(list), warmup: d.warmup };
     };
     // Core and abs are plain lists.
     if (level === 'advanced') Object.keys(D.splits).forEach(function (id) {
