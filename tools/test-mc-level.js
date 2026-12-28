@@ -30,6 +30,11 @@ async function page(browser, seed) {
 const small = (p) => p.evaluate(() => [...document.querySelectorAll('#mcLevel button')].filter((b) => {
   const r = b.getBoundingClientRect(); return r.height < 48 || r.width < 48 || r.right > innerWidth; }).length);
 const lifts = (p) => p.evaluate(() => [...document.querySelectorAll('.ex-card, .ss-ex')].filter((c) => c.querySelector('.mcl-strip')).map((c) => MCSetlogUtil.plannedSetCount(c)));
+// Expert may do a heavy lift earlier than Advanced (flagship-strength-roadmap.md), so
+// their lifts are paired by name: [Expert's sets, Advanced's], or undefined if one is missing.
+const names = (p) => p.evaluate(() => [...document.querySelectorAll('.ex-card, .ss-ex')].filter((c) => c.querySelector('.mcl-strip')).map((c) => c.querySelector('.ex-name, .ss-name').textContent.trim()));
+const paired = (full, fullNames, adv, advNames) => ({ full, adv: fullNames.map((n) => adv[advNames.indexOf(n)]),
+  same: new Set(fullNames).size === fullNames.length && fullNames.slice().sort().join('|') === advNames.slice().sort().join('|') });
 const level = (l) => ({ mc_program_level_v1: JSON.stringify({ mc: l }) });
 
 async function newcomer(browser) {
@@ -75,12 +80,12 @@ async function regular(browser) {
   check(/Level: Expert/.test(await p.box()), 'someone already training is not asked', await p.box());
   await p.go('mc-s1-legs.html');
   await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(400);
-  const full = await lifts(p);
+  const all = await lifts(p), allNames = await names(p);
   const q = await page(browser, level('advanced'));
   await q.go('mc-s1-legs.html');
   await q.waitForSelector('.mcl-strip', { state: 'attached' }); await q.waitForTimeout(400);
-  const adv = await lifts(q);
-  check(adv.length === full.length && adv.every((n, i) => n === full[i] - 1), 'Advanced logs one set fewer on every lift', [full, adv]);
+  const { full, adv, same } = paired(all, allNames, await lifts(q), await names(q));
+  check(same && adv.length === full.length && adv.every((n, i) => n === full[i] - 1), 'Advanced logs one set fewer on every lift', [full, adv]);
   check(!q.errs.length && !p.errs.length, 'no page errors', p.errs.concat(q.errs));
 }
 async function owner(browser) {
@@ -269,8 +274,8 @@ async function pmcAdvanced(browser) {
   check(/Level: Expert/.test(await p.box()), 'pmc: someone already training is not asked', await p.box());
   // `off` drop sets come off too, a row each.
   for (const [id, w, off] of [['split1_chest', 1, 0], ['split6_deltsarms', 4, 2], ['split4_chesttris', 3, 0]]) {
-    const full = await pmcSets(p, id, w), adv = await pmcSets(q, id, w);
-    check(adv.length === full.length && adv.every((n, i) => n < full[i]) && full.reduce((a, n, i) => a + n - adv[i], 0) === full.length + off, 'pmc: Advanced logs one set fewer on every lift, ' + id + ' week ' + w, [full, adv]);
+    const { full, adv, same } = paired(await pmcSets(p, id, w), await names(p), await pmcSets(q, id, w), await names(q));
+    check(same && adv.length === full.length && adv.every((n, i) => n < full[i]) && full.reduce((a, n, i) => a + n - adv[i], 0) === full.length + off, 'pmc: Advanced logs one set fewer on every lift, ' + id + ' week ' + w, [full, adv]);
   }
   check(/Advanced/.test(await q.evaluate(() => document.querySelector('.eyebrow').textContent)), 'pmc: the workout names the level');
   check(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pmc: nothing off the side');
