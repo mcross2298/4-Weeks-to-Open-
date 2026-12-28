@@ -66,6 +66,8 @@ Judgment calls made while building, each reported to the owner:
   day, dropped a deadlift, or cost arm day its heavy triceps lift (Split 1 Bis &
   Tris, Split 3 Chest, Split 3 Back/Bis, Split 4 Legs & Back, Split 4 Leg Day 2).
 - The anchor sits in week 1's position every week, so the numbers compare.
+  (Expert since 2026-12-27: a heavy anchor is first every week,
+  `flagship-strength-roadmap.md`.)
 - Split 4 Shoulders had no main press in week 1. It is added; nothing is removed.
 - Two swaps avoid the same lift twice in a day: a stiff-leg deadlift in Split 5
   Legs, and a rear delt fly where an incline row was already there.

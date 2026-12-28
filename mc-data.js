@@ -698,6 +698,14 @@ const MC_SPLIT_UPDATES = (function () {
   };
 })();
 
+// Expert and Revised only (flagship-strength-roadmap.md, owner 2026-12-27). Weeks by workout.
+const MC_SPLIT_HEAVY = {
+  // The opening Barbell Squat is 5x5, so every split has a heavy squat in weeks 3 and 4.
+  squat: { 's1-legs2':[3], 's2-legs':[3], 's3-legs':[3,4], 's5-legs':[3,4] },
+  // The 5x5 leaves its superset and is done on its own; its partner follows. Arm days keep theirs.
+  alone: { 's1-legs':[1], 's2-back':[2], 's2-cst':[1], 's2-legs2':[1], 's3-back-bis-forearms':[2,3,4], 's3-legs-back':[1], 's5-pull':[2,3,4] },
+};
+
 // The Novice level (levels-roadmap.md, owner 2026-12-27): Split 5 only, three
 // workouts that stay the same for eight weeks. Hit every rep, then add weight.
 // Machines, dumbbells and cables; one superset at one station; no failure.
