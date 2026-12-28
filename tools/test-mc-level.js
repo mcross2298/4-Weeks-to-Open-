@@ -143,7 +143,10 @@ async function ssAdvanced(browser) {
   const p = await page(browser, { 'mc_setlog_v1': JSON.stringify({ 'cat-strength|x-barbell-squat-1': [{ d: '2026-12-01', sets: { 1: { w: '100', r: '5', ts: 1 } } }] }) });
   await p.go('cat-strength.html');
   check(/Level: Expert/.test(await p.box()), 'ss: someone already training is not asked', await p.box());
-  const full = await ssSets(p, 'day=legs&week=1'), q = await page(browser, ssLevel('advanced')), adv = await ssSets(q, 'day=legs&week=1');
+  const all = await ssSets(p, 'day=legs&week=1'), q = await page(browser, ssLevel('advanced')), adv = await ssSets(q, 'day=legs&week=1');
+  // Expert's second card is the back-off set, which only Expert has.
+  check(/ \(back-off\)$/.test((await names(p))[1]) && all[1] === 1 && !(await names(q)).some((n) => /back-off/.test(n)), 'ss: only Expert has the back-off set', all);
+  const full = all.filter((n, i) => i !== 1);
   check(adv.length === full.length && adv.every((n, i) => n === Math.max(1, full[i] - 1)), 'ss: Advanced logs one set fewer on every lift', [full, adv]);
   check(/25–50 reps/.test(await q.evaluate(() => document.getElementById('workoutContent').textContent)), 'ss: the finisher is half');
   // Another level's stored week opens the days of this one.

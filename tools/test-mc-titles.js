@@ -69,7 +69,7 @@ function check(ok, name, why) { ok ? pass++ : fail++; console.log((ok ? '  ok   
     return { hv: D.daySize(day('hv', 'hv-w1-1'), 1).sets, legs: D.daySize(day('ss', 'legs'), 2).ex, muscles: D.daySize(day('ss', 'legs'), 2).muscles };
   });
   check(size.hv === 25, 'High-Volume at Advanced shows 25 sets on week 1 Chest', String(size.hv));
-  check(size.legs === 9 && String(size.muscles) === 'legs', 'Strength & Supersets Legs week 2 is 9 lifts, legs only', JSON.stringify(size));
+  check(size.legs === 10 && String(size.muscles) === 'legs', 'Strength & Supersets Legs week 2 is 10 cards at Expert (its back-off set is one), legs only', JSON.stringify(size));
 
   // A finished workout keeps its own title.
   p = await open('workout-detail.html?id=t1', { mc_workout_log_v1: [{ id: 't1', date: new Date().toISOString(), pageId: 'cat-pmc', workoutName: 'Project Muscle Confusion', split: 'Back', sets: [{ name: 'Barbell Row', key: 'x-barbell-row', setNum: 1, weight: '100', reps: '10' }] }] });

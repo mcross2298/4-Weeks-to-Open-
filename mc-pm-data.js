@@ -78,36 +78,36 @@
               "Hamstrings",
               "Glutes"
             ],
-            "ex": 8,
-            "sets": 30,
-            "min": 75,
+            "ex": 9,
+            "sets": 31,
+            "min": 80,
             "muscles": [
               "calves",
               "legs"
             ],
             "byWeek": {
               "2": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "legs"
                 ]
               },
               "3": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "calves",
                   "legs"
                 ]
               },
               "4": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "calves",
                   "legs"
                 ]
               },
               "5": {
-                "ex": 8,
+                "ex": 9,
                 "muscles": [
                   "legs"
                 ]
@@ -120,9 +120,10 @@
               }
             },
             "weeks": {
-              "2": 35,
-              "3": 35,
-              "4": 35,
+              "2": 36,
+              "3": 37,
+              "4": 37,
+              "5": 32,
               "6": 18
             }
           },
@@ -134,15 +135,15 @@
               "Chest",
               "Push"
             ],
-            "ex": 8,
-            "sets": 32,
-            "min": 80,
+            "ex": 9,
+            "sets": 33,
+            "min": 85,
             "muscles": [
               "chest"
             ],
             "byWeek": {
               "5": {
-                "ex": 8,
+                "ex": 9,
                 "muscles": [
                   "chest",
                   "triceps"
@@ -157,8 +158,9 @@
               }
             },
             "weeks": {
-              "3": 30,
-              "5": 30,
+              "3": 32,
+              "4": 34,
+              "5": 32,
               "6": 20
             }
           },
@@ -171,16 +173,16 @@
               "Delts",
               "Pull"
             ],
-            "ex": 9,
-            "sets": 36,
-            "min": 90,
+            "ex": 10,
+            "sets": 37,
+            "min": 95,
             "muscles": [
               "back",
               "shoulders"
             ],
             "byWeek": {
               "4": {
-                "ex": 8,
+                "ex": 9,
                 "muscles": [
                   "back",
                   "shoulders"
@@ -196,8 +198,10 @@
               }
             },
             "weeks": {
-              "2": 34,
-              "4": 30,
+              "2": 35,
+              "3": 38,
+              "4": 32,
+              "5": 38,
               "6": 17
             }
           },
@@ -210,8 +214,8 @@
               "Triceps",
               "Forearms"
             ],
-            "ex": 9,
-            "sets": 35,
+            "ex": 10,
+            "sets": 36,
             "min": 90,
             "muscles": [
               "back",
@@ -221,7 +225,7 @@
             ],
             "byWeek": {
               "2": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "biceps",
                   "forearms",
@@ -229,7 +233,7 @@
                 ]
               },
               "3": {
-                "ex": 8,
+                "ex": 9,
                 "muscles": [
                   "biceps",
                   "forearms",
@@ -237,7 +241,7 @@
                 ]
               },
               "4": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "biceps",
                   "forearms",
@@ -245,7 +249,7 @@
                 ]
               },
               "5": {
-                "ex": 9,
+                "ex": 10,
                 "muscles": [
                   "biceps",
                   "forearms",
@@ -262,10 +266,10 @@
               }
             },
             "weeks": {
-              "2": 40,
-              "3": 29,
-              "4": 40,
-              "5": 32,
+              "2": 41,
+              "3": 31,
+              "4": 42,
+              "5": 34,
               "6": 23
             }
           },

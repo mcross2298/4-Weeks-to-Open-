@@ -906,11 +906,20 @@ function ssAdvancedLift(l, week){
     : l.sets.replace(/^\d+/,n=>Math.max(1,n-1));
   return Object.assign({},l,{sets:sets, note:(l.note||'').replace('×4 sets','×3 sets').replace('all 8 sets','all 4 sets').replace('8×8','4×8')});
 }
+// Expert only (flagship-strength-roadmap.md): the day's first heavy lift is followed
+// by lighter sets of 5, one in weeks 1 and 2 and two in weeks 3 to 5. None in week 6,
+// the easy week, or on the calf day. The name keeps its own history.
+function ssBackOff(day, id, week){
+  if(week===6 || id==='cardio_calves') return day;
+  const first=day[0], back={type:'single',name:first.name+' (back-off)',sets:(week<3?1:2)+'×5',rest:'120 sec',badges:['tb-lowrep'],
+    note:'10–15% lighter than your heaviest set · every rep clean'};
+  return [first,back].concat(day.slice(1)).map((ex,i)=>Object.assign({},ex,{num:i+1}));
+}
 // One day as this level trains it. A Novice day is only ever its own.
 function ssTrained(id, week, level){
   if(SS_NOVICE[id]) return SS_NOVICE[id].data[week]||SS_NOVICE[id].data[1];
   const day=ssDay(id,week,true);
-  if(level==='expert') return day;
+  if(level==='expert') return ssBackOff(day,id,week);
   return day.map(ex=>ex.type==='superset'
     ? Object.assign({},ex,{a:ssAdvancedLift(ex.a,week), b:ssAdvancedLift(ex.b,week)}) : ssAdvancedLift(ex,week));
 }
