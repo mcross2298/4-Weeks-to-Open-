@@ -110,12 +110,13 @@ if (require.main === module) (async () => {
   if (keys.size !== all.length) throw new Error('two workouts share a name');
   const lock = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : { data: {}, screens: {} };
   const pick = (o) => (only ? Object.fromEntries(Object.entries(o).filter(([k]) => (k + ' |').startsWith(only))) : o);
-  const data = Object.fromEntries(all.map((w) => [w.key, hash(w.d.groups)]));
+  all.forEach((w) => w.d.groups.forEach((g) => g.lifts.forEach((x) => { delete x.badges; })));
+  const data = Object.fromEntries(all.map((w) => [w.key, hash(w.d.groups)]));   // badges are labels, held by test-level-rules.js
   const mine = all.filter((w, i) => part < 0 || i % 2 === part);
   const shown = base ? await screens(mine) : null;
   if (update) {
     if (!base || only || broken || part >= 0 || !shown.ok) { console.error('--update needs a <baseUrl>, every program, and no page errors'); process.exit(2); }
-    fs.writeFileSync(FILE, JSON.stringify({ data, screens: shown.got }, null, 1) + '\n');
+    fs.writeFileSync(FILE, JSON.stringify({ data, screens: Object.fromEntries(all.map((w) => [w.key, shown.got[w.key]])) }, null, 1) + '\n');
     return console.log('recorded ' + all.length + ' workouts');
   }
   let ok = compare('data', pick(lock.data), data);
