@@ -111,7 +111,7 @@
     }).join('') + '</div>';
   }
 
-  function row(name, sets, tempo, restAfterStr, id, idx, isLast) {
+  function row(name, sets, tempo, coach, restAfterStr, id, idx, isLast) {
     var ex = document.createElement('div');
     ex.className = 'ss-ex';
     ex.setAttribute('data-type', 'ssex');
@@ -150,6 +150,12 @@
       note.className = 'ex-note a-ss-tempo';
       note.textContent = '⏱ ' + tempo;
       content.appendChild(note);
+    }
+    if (coach) {
+      var said = document.createElement('div');
+      said.className = 'a-notes';
+      said.textContent = coach;
+      content.appendChild(said);
     }
     // One rest timer, on the final row — carries the LONG "after" rest so the
     // logger's auto-countdown after the last set is the real round/exercise rest.
@@ -214,7 +220,7 @@
     var dividerLabel = (tri ? '× TRISET ×' : '× SUPERSET ×');
     members.forEach(function (m, i) {
       var isLast = (i === members.length - 1);
-      ssCard.appendChild(row(m.name, m.sets, m.tempo, afterStr, idBase + '-' + i, i, isLast));
+      ssCard.appendChild(row(m.name, m.sets, m.tempo, m.note, afterStr, idBase + '-' + i, i, isLast));
       if (!isLast) {
         var dv = document.createElement('div');
         dv.className = 'ss-divider';
@@ -350,7 +356,7 @@
     var rawName = cardName(card);
     var idBase = groupIdBase(card, rawName);
     var rowMembers = members.map(function (m) {
-      return { name: cardName(m), sets: cardSets(m), tempo: cardTempos(m)[0] || '' };
+      return { name: cardName(m), sets: cardSets(m), tempo: cardTempos(m)[0] || '', note: txt(m.querySelector('.a-notes')) };
     });
 
     var ssCard = buildGroup(rowMembers, tri, restRaw, idBase);

@@ -189,7 +189,12 @@ function attachEv(){
     c.addEventListener('click',e=>{if(e.target.closest(window.MC_CARD_TAP_IGNORE||'button,a,input,select,textarea'))return;e.stopPropagation();const id=c.dataset.id;checkState[id]=!checkState[id];c.classList.toggle('checked');}));
 }
 
+// With no argument it redraws the open workout: Resume, a reload and a saved
+// edit all ask for that after changing the week or a lift.
+let openRec=null;
 function render(rec){
+  const again=!rec;
+  rec=openRec=rec||openRec;
   var wm='';
   const revised=isRevised(), ex=trainedDay(rec), lv=levelNow(), wu=warmupOf(rec);
   if(revised){
@@ -206,6 +211,7 @@ function render(rec){
     '<div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+wm+
     ex.map(e=>rEx(e,activeWeek)).join('')+'</div>';
   attachEv();
+  if(again) renderSummary(rec);
 }
 
 // Sets a prescription asks for, a second block included: "5x5 then 5x10" is 10,

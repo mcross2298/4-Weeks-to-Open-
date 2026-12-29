@@ -2505,6 +2505,11 @@
     var clusterRestLabel = card.dataset.mcClusterRest || '';
 
     var dropTag = '', dropTitle = '';
+    // Kitchen Sink writes its clusters "15, 12, 12 → 3×10", the shape of a drop.
+    // The card says which it is.
+    if (drop.is && drop.kind === 'drop' && card.classList.contains('is-cluster')) drop.kind = 'cluster';
+    var extra = !drop.is || dropAmrap && !card.classList.contains('is-drop') ? '' : drop.kind === 'cluster' || drop.kind === 'drop' ? drop.kind : '';
+    if (extra) card.dataset.mcExtra = extra; else delete card.dataset.mcExtra;   // its colour (base.css)
     if (drop.is && drop.kind === 'cluster') {
       dropTag = '+ ' + nd + ' CLUSTER';
       dropTitle = 'Cluster — ' + nd + ' mini-set' + (nd > 1 ? 's' : '') +
@@ -2766,9 +2771,9 @@
     // rather than after — a prefill the athlete never touched must not
     // survive a reload disguised as something they typed.
     Array.prototype.forEach.call(wrap.querySelectorAll('.mcl-w, .mcl-r:not(.mcl-rmini)'), function (inp) {
-      if (inp.dataset.ghost) {
-        inp.addEventListener('focus', function () { try { inp.select(); } catch (e) {} }, { once: true });
-      }
+      // Asked on every focus: a weight carried down from set 1 becomes a ghost
+      // later, and typing over it unselected made 70 into "7750".
+      inp.addEventListener('focus', function () { if (inp.dataset.ghost) { try { inp.select(); } catch (e) {} } });
       function persistDraft() {
         _draftQueue.delete(persistDraft);
         var row = inp.closest('.mcl-row');

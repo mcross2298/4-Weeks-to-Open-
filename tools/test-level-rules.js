@@ -24,6 +24,13 @@ function check(name, ok, got) {
   console.log('  FAIL ' + name + (got === undefined ? '' : ': ' + JSON.stringify(got)));
 }
 
+// ---- a rep badge says what the main sets say -------------------------------
+const REP_BADGE = { 'tb-highrep12': [12, 15], 'tb-highrep20': [20, 30] };
+['ss', 'pmc'].forEach((p) => ['advanced', 'expert'].forEach((l) => load(p, l).forEach((d) => d.groups.forEach((g) => g.lifts.forEach((x) => (x.badges || []).forEach((b) => {
+  const r = REP_BADGE[b], reps = String(x.sets).split(/ drop /)[0].replace(/\d+\s*[×x]\s*/g, '').match(/\d+/g) || [];
+  if (r) check([p, l, d.id, 'week ' + d.week, x.name, b].join(' '), reps.every((n) => +n >= r[0] && +n <= r[1]), x.sets);
+}))))));
+
 // ---- 1. stations ------------------------------------------------------------
 // The one fixed piece of equipment a lift needs, or '' when it comes to you. A light
 // fixed or EZ bar can be carried to a bench (archetype B); a loaded bar cannot.

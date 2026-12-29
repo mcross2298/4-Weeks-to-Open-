@@ -856,6 +856,12 @@ initResumeBanner();
 <script src="mc-resume.js"></script>
 <script src="mc-program-hero.js"></script>
 <script>
+// A finished workout is not something to resume.
+document.addEventListener('mc:workout-finished', function () {
+  try { localStorage.removeItem(LAST_WORKOUT_KEY); } catch (e) {}
+  document.querySelectorAll('#programHero .pl-tier-pill').forEach(function (b) { b.parentNode.remove(); });
+  document.getElementById('resumeBanner').classList.remove('visible');
+});
 MCProgramHero.mount(document.getElementById('programHero'), {
   variant: 'trimmed',
   accent: '#7F77DD',

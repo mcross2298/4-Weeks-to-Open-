@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4365
-     mc-classify.js @ line 5055
-     mc-suggest.js @ line 5197
-     mc-chart.js @ line 5868
-     mc-exercise-trends.js @ line 6155
-     mc-cues-data.js @ line 6500
-     mc-cues.js @ line 6650
-     mc-rep-progress.js @ line 6740
-     mc-superset-hop.js @ line 6887
+     mc-session.js @ line 4370
+     mc-classify.js @ line 5060
+     mc-suggest.js @ line 5202
+     mc-chart.js @ line 5873
+     mc-exercise-trends.js @ line 6160
+     mc-cues-data.js @ line 6505
+     mc-cues.js @ line 6655
+     mc-rep-progress.js @ line 6745
+     mc-superset-hop.js @ line 6892
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2886,6 +2886,11 @@ try {
     var clusterRestLabel = card.dataset.mcClusterRest || '';
 
     var dropTag = '', dropTitle = '';
+    // Kitchen Sink writes its clusters "15, 12, 12 → 3×10", the shape of a drop.
+    // The card says which it is.
+    if (drop.is && drop.kind === 'drop' && card.classList.contains('is-cluster')) drop.kind = 'cluster';
+    var extra = !drop.is || dropAmrap && !card.classList.contains('is-drop') ? '' : drop.kind === 'cluster' || drop.kind === 'drop' ? drop.kind : '';
+    if (extra) card.dataset.mcExtra = extra; else delete card.dataset.mcExtra;   // its colour (base.css)
     if (drop.is && drop.kind === 'cluster') {
       dropTag = '+ ' + nd + ' CLUSTER';
       dropTitle = 'Cluster — ' + nd + ' mini-set' + (nd > 1 ? 's' : '') +
@@ -3147,9 +3152,9 @@ try {
     // rather than after — a prefill the athlete never touched must not
     // survive a reload disguised as something they typed.
     Array.prototype.forEach.call(wrap.querySelectorAll('.mcl-w, .mcl-r:not(.mcl-rmini)'), function (inp) {
-      if (inp.dataset.ghost) {
-        inp.addEventListener('focus', function () { try { inp.select(); } catch (e) {} }, { once: true });
-      }
+      // Asked on every focus: a weight carried down from set 1 becomes a ghost
+      // later, and typing over it unselected made 70 into "7750".
+      inp.addEventListener('focus', function () { if (inp.dataset.ghost) { try { inp.select(); } catch (e) {} } });
       function persistDraft() {
         _draftQueue.delete(persistDraft);
         var row = inp.closest('.mcl-row');
@@ -6938,13 +6943,13 @@ try {
     s.id = 'sshop-styles';
     s.textContent = [
       '.ss-ex{scroll-margin-top:84px;scroll-margin-bottom:140px;}',
-      '.ss-ex.sshop-target{background:rgba(168,85,247,0.10);transition:background .3s;}',
+      '.ss-ex.sshop-target{background:rgba(var(--st-rgb,168,85,247),0.10);transition:background .3s;}',
       '.sshop-pulse{animation:sshopPulse 1.6s ease-out 1;}',
-      '@keyframes sshopPulse{0%{box-shadow:inset 0 0 0 2px rgba(168,85,247,0.9);}' +
-        '70%{box-shadow:inset 0 0 0 2px rgba(168,85,247,0);}' +
-        '100%{box-shadow:inset 0 0 0 2px rgba(168,85,247,0);}}',
+      '@keyframes sshopPulse{0%{box-shadow:inset 0 0 0 2px rgba(var(--st-rgb,168,85,247),0.9);}' +
+        '70%{box-shadow:inset 0 0 0 2px rgba(var(--st-rgb,168,85,247),0);}' +
+        '100%{box-shadow:inset 0 0 0 2px rgba(var(--st-rgb,168,85,247),0);}}',
       '.mcl-row.sshop-nextset,.sl-row.sshop-nextset{' +
-        'box-shadow:inset 0 0 0 1.5px rgba(168,85,247,0.85);border-radius:8px;}',
+        'box-shadow:inset 0 0 0 1.5px rgba(var(--st-rgb,168,85,247),0.85);border-radius:8px;}',
       // --z-timer-float (base.css): this is a rest bar, so it sits where the
       // rest bar sits. It was a bare 1000, which beat --z-modal and covered
       // the Finish sheet's buttons whenever a round rest was still counting
@@ -6952,7 +6957,7 @@ try {
       '.sshop-buffer{position:fixed;left:0;right:0;bottom:0;z-index:var(--z-timer-float,100);' +
         'padding:14px 18px calc(14px + env(safe-area-inset-bottom));' +
         'background:rgba(13,6,24,0.97);backdrop-filter:blur(16px);' +
-        '-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(168,85,247,0.45);' +
+        '-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(var(--st-rgb,168,85,247),0.45);' +
         'box-shadow:0 -6px 28px rgba(0,0,0,0.6);transform:translateY(120%);' +
         'transition:transform .28s cubic-bezier(.22,1,.36,1);' +
         'display:flex;align-items:center;gap:14px;}',
@@ -6967,26 +6972,26 @@ try {
       'body.sshop-open.mc-in-session.mc-has-nav{padding-bottom:104px !important;}',
       '.sshop-ring{position:relative;width:46px;height:46px;flex:0 0 46px;}',
       '.sshop-ring svg{transform:rotate(-90deg);display:block;}',
-      '.sshop-ring-bg{stroke:rgba(168,85,247,0.18);}',
-      '.sshop-ring-fg{stroke:#a855f7;stroke-linecap:round;' +
+      '.sshop-ring-bg{stroke:rgba(var(--st-rgb,168,85,247),0.18);}',
+      '.sshop-ring-fg{stroke:var(--st,#c084fc);stroke-linecap:round;' +
         'transition:stroke-dashoffset 1s linear;}',
       '.sshop-count{position:absolute;inset:0;display:flex;align-items:center;' +
-        'justify-content:center;font-size:16px;font-weight:800;color:#e9d5ff;}',
+        'justify-content:center;font-size:16px;font-weight:800;color:#fff;}',
       '.sshop-txt{flex:1;min-width:0;}',
       '.sshop-lead{font-size:var(--fs-sm,13px);font-weight:800;letter-spacing:0.02em;' +
-        'color:#c084fc;margin-bottom:3px;}',
+        'color:var(--st,#c084fc);margin-bottom:3px;}',
       '.sshop-next{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;' +
         'overflow:hidden;text-overflow:ellipsis;}',
-      '.sshop-skip{flex:0 0 auto;min-height:48px;min-width:48px;background:rgba(168,85,247,0.18);' +
-        'border:1px solid rgba(168,85,247,0.5);color:#e9d5ff;font-weight:800;' +
+      '.sshop-skip{flex:0 0 auto;min-height:48px;min-width:48px;background:rgba(var(--st-rgb,168,85,247),0.18);' +
+        'border:1px solid rgba(var(--st-rgb,168,85,247),0.5);color:#fff;font-weight:800;' +
         'font-size:13px;letter-spacing:0.04em;padding:11px 18px;border-radius:10px;' +
         'cursor:pointer;-webkit-tap-highlight-color:transparent;}',
       '.sshop-skip:active{transform:scale(0.96);}',
       // round-break (long "after" rest) gets a stronger tint than a quick hop
-      '.sshop-buffer.sshop-rest{border-top-color:rgba(168,85,247,0.85);' +
+      '.sshop-buffer.sshop-rest{border-top-color:rgba(var(--st-rgb,168,85,247),0.85);' +
         'box-shadow:0 -6px 30px rgba(88,28,135,0.55);}',
-      '.sshop-rest .sshop-lead{color:#d8b4fe;}',
-      '.sshop-rest .sshop-ring-fg{stroke:#c084fc;}'
+      '.sshop-rest .sshop-lead{color:var(--st,#c084fc);}',
+      '.sshop-rest .sshop-ring-fg{stroke:var(--st,#c084fc);}'
     ].join('');
     (document.head || document.documentElement).appendChild(s);
   }
@@ -7138,6 +7143,7 @@ try {
     var setIdx = firstUndoneIdx(target);
     if (leadEl) leadEl.textContent = info.boundary ? '⚡ Round rest · next round' : '⚡ Next up · get set';
     buffer.classList.toggle('sshop-rest', !!info.boundary);
+    buffer.classList.toggle('is-tri', !!target.closest('.ss-card.is-tri'));
     nextEl.textContent = exName(target) + (setIdx >= 0 ? ' · Set ' + (setIdx + 1) : '');
     activeSecs = info.secs || BUFFER_SECS;
     remaining = activeSecs;

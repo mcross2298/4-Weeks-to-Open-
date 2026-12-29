@@ -114,6 +114,9 @@ shard_layout() {
   # and Sand: Start on screen above the nav with no scroll, the actions
   # gold, the block track present (home-finish-roadmap.md).
   gate check-home-hero tools/check-home-hero.js "$URL"
+  # Superset violet, tri-set amber, cluster cyan, drop set rose: every
+  # flagship workout page, dark and light.
+  gate check-set-colors tools/check-set-colors.js "$URL"
   # App audit B-02: every page that logs sets, at 320px, at rest and
   # with ?day=1 — boxes at least 44px wide, every logger control on
   # screen. pmc-s7-giant.html shipped with 10px boxes and an
