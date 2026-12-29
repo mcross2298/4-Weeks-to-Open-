@@ -116,7 +116,7 @@ node tools/test-mc-biomech.js          # substitute-picker movement-pattern cove
 node tools/test-mc-catalog-integrity.js # exercise-catalog.js equipment/master field corrections (audit F-08)
 node tools/test-mc-day-key.js          # dated set-log day key + the legacy-label upgrade (Phase 5.1, FIX-06)
 # these need a static server + Playwright (see verify.yml)
-# CI runs them through tools/ci-browser-gates.sh <shard> <url> (6 parallel shards + 3 for the minified tree; `all` runs every full-tree one)
+# CI runs them through tools/ci-browser-gates.sh <shard> <url> (9 parallel shards + 3 for the minified tree; `all` runs every full-tree one)
 node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys name the exercise, not its position (Phase 2.1, EN-1/EN-8); whole-name keys, readable History, planned-load prefill (R4)
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
@@ -176,6 +176,8 @@ node tools/test-mc-splits-data.js     # Mike Cross splits: the approved fixes ho
 node tools/test-ss-splits-data.js     # Strength & Supersets: the approved fixes hold in both versions; updates in Revised only (strength-supersets-revision-roadmap.md)
 node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved fixes hold in both versions; updates in Revised only (kitchen-sink-revision-roadmap.md)
 node tools/test-level-rules.js         # the shared rules, all seven programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
+node tools/original-lock.js           # the seven flagship programs, every level and week, are as written; with a url, as a phone shows them too, on the live site included; --update only for a program change the owner approved (training-styles-roadmap.md)
+node tools/test-style-workouts.js http://localhost:8080 --rehearse   # a workout trained in every training style; --rehearse proves it catches planted faults (training-styles-roadmap.md)
 node tools/test-day-muscles.js         # a day trains only the muscles in its name, at every level and on Original (owner, 2026-12-27, ironclad-roadmap.md)
 node tools/test-lift-notes.js          # a note describes the lift it is on: no delt cue on a leg press, no AMRAP the sets do not have, at every level and on Original (flagship-titles-roadmap.md)
 node tools/test-other-titles.js       # the 33 workout pages outside the flagships: every lift on a day that names its muscle, every muscle named is trained, no lift twice (flagship-titles-roadmap.md)
@@ -217,8 +219,8 @@ workflow below, so a green CI run does not exercise them.
 **Workflows** (`.github/workflows/`):
 - **`verify.yml`** — the canonical gate list. **Its browser gates run as
   parallel shards** (2026-12): `tools/ci-browser-gates.sh` holds every browser
-  gate grouped into six shards (`journeys`, `layout`, `durability-a`,
-  `durability-b`, `flagship`, `contrast`) plus three for the minified tree,
+  gate grouped into nine shards (`journeys`, `layout`, `durability-a`,
+  `durability-b`, `flagship`, `contrast`, `originals-a`, `originals-b`, `styles`) plus three for the minified tree,
   and `verify.yml` runs each as its own job. Serially they made every PR wait
   ~29.5 min. `test-mc-session-durability.js` (~5 min, run on both trees) runs
   in two halves, `--part=a` and `--part=b`, on separate shards; CONTROL runs
@@ -595,6 +597,7 @@ copied below word for word, not summarized.
 | Flagship titles | [`flagship-titles-roadmap.md`](flagship-titles-roadmap.md) |
 | Built to Last | [`built-to-last-roadmap.md`](built-to-last-roadmap.md) |
 | Flagship strength | [`flagship-strength-roadmap.md`](flagship-strength-roadmap.md) |
+| Training styles | [`training-styles-roadmap.md`](training-styles-roadmap.md) |
 | Levels plan | [`levels-roadmap.md`](levels-roadmap.md) |
 | Value stream review | [`value-stream-roadmap.md`](value-stream-roadmap.md) |
 
@@ -652,6 +655,12 @@ JavaScript. `check-design-tokens.js` now fails on it; it is a **source**
 check, for the same reason `check-topbar-inset.js` is.
 
 **Continuous QA.**
+
+**Original programs and training styles (2026-12-29).** `original-lock` runs
+before every deploy and, with a workout in every style, on the live site after
+it (`live-qa.yml`, job `originals`). After merging anything that touches a
+flagship page, an engine or a style, also run the `verify-original` skill:
+it sends agents to use the live app. Its report goes to the owner.
 
 **Continuous QA (2026-10-28).** Two layers keep running it against the
 DEPLOYED app: `.github/workflows/live-qa.yml` (after every successful deploy
