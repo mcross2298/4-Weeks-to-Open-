@@ -144,6 +144,45 @@ jobs:
               | bash tools/qa-issue.sh setup "Live QA: could not run"
           fi
 
+  # training-styles-roadmap.md: the flagship programs as written, on the site that was
+  # just published, and a workout trained in every training style. Its own job, so it
+  # runs beside the gates above and has its own issue.
+  originals:
+    name: Original programs and training styles on the live site
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BASE: ${{ github.event.inputs.base || 'https://mcross2298.github.io/4-Weeks-to-Open-' }}
+    steps:
+      # The commit that was deployed: a program change merged since has its own record.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Set up Playwright (pinned, Ubuntu packages cached)
+        uses: ./.github/actions/setup-playwright
+      - name: Check the live programs, then train every style
+        id: run
+        env:
+          NODE_PATH: /tmp/pw-ci/node_modules
+        run: |
+          FAILED=""
+          check() { echo "::group::$*"; node "$@" 2>&1 | tee -a /tmp/found.txt; [ "${PIPESTATUS[0]}" = 0 ] || FAILED="$FAILED|$*"; echo "::endgroup::"; }
+          check tools/original-lock.js "$BASE"
+          check tools/original-lock.js "$BASE" --part=broken
+          check tools/test-style-workouts.js "$BASE"
+          [ -z "$FAILED" ] || { echo "FAILED: $FAILED"; exit 1; }
+      - name: Open or update the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { printf '**Needs you today.** On the live app, a flagship program may no longer be as written, or a training style failed a test workout.\n\n```\n'
+            grep -E '✗|FAILED' /tmp/found.txt 2>/dev/null | cut -c1-300 | head -30 || echo 'The checks did not start; look at the run.'
+            printf '```\n\nRun: %s\n\nTo undo: revert the last merge to main, which deploys the version before it. Close this once a run passes.' "$RUN_URL"
+          } | bash tools/qa-issue.sh originals "Live QA: a flagship program or training style is wrong on the live site"
+
   # Fleet audit B-CI-004: nothing noticed when GitHub skipped a scheduled run.
   # This reports how late the two clocks that matter ran, and opens one
   # `schedule` issue only for a real miss: no scheduled field-report sync in

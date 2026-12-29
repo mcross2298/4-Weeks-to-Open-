@@ -3,8 +3,9 @@
    programs' own files (levels-roadmap.md). Each program stores its lifts differently, so
    a rule meant for all of them needs one place that reads them.
 
-     load('mm', 'novice') -> [{ week, id, day, groups: [{ kind, rest, rounds, lifts: [{ name, sets, note }] }] }]
+     load('mm', 'novice') -> [{ week, id, n, day, groups: [{ kind, rest, rounds, lifts: [{ name, sets, note }] }] }]
 
+   `n` is the day's number in its week, for the programs whose address takes ?day=.
    A group is what is done back to back before resting; a lift on its own is a group of one. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
@@ -64,15 +65,15 @@ const LOAD = {
       if (level === 'novice' && n !== 5) return;
       const D = literal(f + '.html', 'DATA', '}');
       world('ks', level, ['mc-program-version.js', 'ks-revision.js']).win.MC_KS_REVISION.apply(D, n);
-      D.weeks.forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: f, day: d.session, groups: byTag(d.exercises) }); }));
+      D.weeks.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: f, n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
     });
     return out;
   },
   mm(level) {
     const { win } = world('mm', level, ['mc-program-version.js', 'mm-data.js', 'mc-log-read.js', 'mc-pm-data.js', 'mc-program-progress.js', 'mm-revision.js']), out = [];
     win.MC_MM_REVISION.apply(win.MM_DATA);
-    Object.keys(win.MM_DATA.PROGRAMS).forEach((id) => win.MM_DATA.PROGRAMS[id].days.forEach((d) => { if (d.exercises) d.exercises[0].w.forEach((_, w) =>
-      out.push({ week: w + 1, id, day: d.session, groups: byTag(d.exercises.map((e) => Object.assign({ name: e.name }, e.w[w], { tag: /SET$/.test(e.w[w].tag || e.tag || '') && /TRI|SUPER/.test(e.w[w].tag || e.tag) ? e.w[w].tag || e.tag : '' }))) })); }));
+    Object.keys(win.MM_DATA.PROGRAMS).forEach((id) => win.MM_DATA.PROGRAMS[id].days.forEach((d, n) => { if (d.exercises) d.exercises[0].w.forEach((_, w) =>
+      out.push({ week: w + 1, id, n: n + 1, day: d.session, groups: byTag(d.exercises.map((e) => Object.assign({ name: e.name }, e.w[w], { tag: /SET$/.test(e.w[w].tag || e.tag || '') && /TRI|SUPER/.test(e.w[w].tag || e.tag) ? e.w[w].tag || e.tag : '' }))) })); }));
     return out;
   },
   pmc(level) {
@@ -89,12 +90,12 @@ const LOAD = {
   hv(level) {
     const W = literal('hv-block.html', 'WEEKS', ']'), M = literal('hv-block.html', 'WEEK_META', ']'), out = [];
     world('hv', level, ['mc-program-version.js', 'hv-revision.js']).win.MC_HV_REVISION.apply(W, M);
-    W.forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', day: d.session, groups: byTag(d.exercises) }); }));
+    W.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
     return out;
   },
   btl(level) {
     const out = [];
-    require('../btl-data.js').weeks(level).forEach((w, i) => w.days.forEach((d) => { if (d.exercises) out.push({ week: i + 1, id: 'btl', day: d.session, groups: byTag(d.exercises) }); }));
+    require('../btl-data.js').weeks(level).forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'btl', n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
     return out;
   }
 };

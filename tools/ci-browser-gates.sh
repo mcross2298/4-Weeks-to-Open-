@@ -46,7 +46,7 @@ gate() {
   fi
 }
 
-SHARDS="journeys layout durability-a durability-b flagship contrast"
+SHARDS="journeys layout durability-a durability-b flagship contrast originals-a originals-b styles"
 MIN_SHARDS="min-journeys min-durability-a min-durability-b"
 
 shard_journeys() {
@@ -303,6 +303,24 @@ shard_contrast() {
 # test-mc-exercise-identity.js runs in min-durability-a, not here: it is not a
 # journey, but min-journeys was the slowest shard once session durability
 # was split, and it fits there.
+# Every flagship workout as an athlete's phone shows it when no training style is
+# picked, against the record of the original (training-styles-roadmap.md).
+shard_originals-a() { # half of the screens
+  gate "original-lock --part=a" tools/original-lock.js "$URL" --part=a
+}
+
+shard_originals-b() { # the other half
+  gate "original-lock --part=b" tools/original-lock.js "$URL" --part=b
+}
+
+# A workout trained in every training style. The rehearsal proves the test still
+# catches planted faults; the other two say so and pass until styles are built.
+shard_styles() {
+  gate "test-style-workouts --rehearse" tools/test-style-workouts.js "$URL" --rehearse
+  gate test-style-workouts tools/test-style-workouts.js "$URL"
+  gate "original-lock --part=broken" tools/original-lock.js "$URL" --part=broken
+}
+
 shard_min-journeys() {
   for g in tools/smoke-test-pages.js tools/check-journey.js \
            tools/check-tap-intent.js tools/test-mc-overlay-stack.js; do
@@ -323,7 +341,7 @@ shard_min-durability-b() {
 case "${1:-}" in
   --list) echo "$SHARDS"; echo "$MIN_SHARDS"; exit 0 ;;
   all) for s in $SHARDS; do "shard_$s"; done ;;
-  journeys|layout|durability-a|durability-b|flagship|contrast|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
+  journeys|layout|durability-a|durability-b|flagship|contrast|originals-a|originals-b|styles|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
   *) echo "usage: $0 <shard|all|--list> [url]   shards: $SHARDS $MIN_SHARDS" >&2; exit 2 ;;
 esac
 exit $EXIT
