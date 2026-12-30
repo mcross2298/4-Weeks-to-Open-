@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+'use strict';
+/* test-style-data.js: every workout of a program in every training style, at every level and
+   week (training-styles-roadmap.md). Reads the program's own files through the page's engine.
+
+     1. same lifts, same order, same groups; the same sets, or one more in High volume
+     2. drops, clusters, failure, warm-ups, tests and bodyweight work are as written
+     3. each style does what it says (reps, small lifts never under 8, tempo mix, rest)
+     4. no workout over 90 minutes, or longer than it is as written if that is more
+     5. no note or badge names reps or a speed the lift no longer has
+     6. As written, Novice, the owner's Original and an unreadable choice are untouched
+     7. mc-style.js's own estimate of the time agrees with the one this repo is held to */
+const L = require('./level-programs'), SL = require('../mc-setlog.js');
+global.localStorage = { getItem: () => null, setItem() {} };
+require('../mc-style.js');
+const S = globalThis.MC_STYLE, STYLES = S.ORDER.slice(1);
+let n = 0; const bad = [];
+const ok = (what, pass, got) => { n++; if (!pass) bad.push(what + (got === undefined ? '' : ': ' + JSON.stringify(got))); };
+const PROTECTED = /amrap|fail|max|drop|cluster|→|\+|ladder|back-off|\(test\)|each|sec\b|push-?up|pull-?up/i;
+const SMALL = /raise|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight arm|upright row|rear delt|good morning|crossover|pec deck/i;
+const reps = (s) => Array.from({ length: SL.setCount(s) }, (_, i) => +SL.repFor(s.replace(/ @.*/, ''), i));
+const flat = (d) => d.groups.reduce((a, g) => a.concat(g.lifts.map((l) => ({ l, g }))), []);
+const same = (a, b) => JSON.stringify(a.map((d) => d.groups)) === JSON.stringify(b.map((d) => d.groups));
+const report = [];
+
+for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) {
+  const plain = L.load(prog, level);
+  ok(prog + ' ' + level + ': a choice nobody offers is as written', same(plain, L.loadStyle(prog, level, 'no-such-style')));
+  ok(prog + ' ' + level + ': As written is as written', same(plain, L.loadStyle(prog, level, 'written')));
+  plain.forEach((d) => ok(prog + ' ' + level + ' ' + d.id + ' week ' + d.week + ': the two time estimates agree', Math.abs(S.minutes(d.groups) - L.minutes(d)) < 1.5, [S.minutes(d.groups), L.minutes(d)]));
+  for (const style of STYLES) {
+    const days = L.loadStyle(prog, level, style); let changed = 0, all = 0, still = 0, longest = 0, extra = 0;
+    if (level === 'novice') { ok(prog + ' novice is as written in ' + style, same(plain, days)); continue; }
+    days.forEach((d, i) => {
+      const at = [prog, level, style, d.id, 'week', d.week].join(' '), was = flat(plain[i]), now = flat(d), m = L.minutes(d), m0 = L.minutes(plain[i]); let here = 0, both = 0;
+      longest = Math.max(longest, m); extra += m - m0;
+      ok(at + ': same lifts in the same groups', JSON.stringify(plain[i].groups.map((g) => [g.kind, g.lifts.map((l) => l.name)])) === JSON.stringify(d.groups.map((g) => [g.kind, g.lifts.map((l) => l.name)])));
+      ok(at + ': 90 minutes or less', m <= Math.max(90, m0), m);
+      now.forEach(({ l, g }, j) => {
+        const o = was[j].l, a = reps(o.sets), b = reps(l.sets), it = at + ', ' + l.name + ' (' + o.sets + ' -> ' + l.sets + ')', sm = SMALL.test(l.name); all++;
+        if (PROTECTED.test(o.sets + ' ' + o.name)) return ok(it + ' is as written', JSON.stringify(o) === JSON.stringify(l));
+        ok(it + ': its sets', style === 'volume' ? b.length - a.length === 0 || b.length - a.length === 1 : b.length === a.length);
+        if (o.sets === l.sets) return ok(it + ': an untouched lift keeps its note', o.note === l.note);
+        changed++; here++;
+        ok(it + ': reads as reps', b.every((x) => x > 0));
+        ok(it + ': no small lift goes under 8', !sm || Math.min(...b) >= Math.min(8, ...a), b);
+        const top = Math.max(...b), low = Math.min(...b), tempo = / @ (\d)-(\d)-1$/.exec(l.sets);
+        if (style === 'low') { ok(it + ': low reps', sm ? top <= 12 : top <= 6); ok(it + ': no more reps than written', b.every((x, k) => x <= Math.max(a[k], a[a.length - 1 - k])), b); if (!sm) ok(it + ': 2 minutes of rest', parseInt(g.rest) >= 120, g.rest); }
+        if (style === 'pyramid') ok(it + ': fewer reps each step', b[0] > b[b.length - 1] && b.every((x, k) => !k || x <= b[k - 1]), b);
+        if (style === 'tempo') { ok(it + ': a tempo, same reps', !!tempo && JSON.stringify(a) === JSON.stringify(b)); if (tempo && tempo[1] === '3' && tempo[2] === '2') { both++; ok(it + ': slow and paused only on small lifts', sm || /calf/i.test(l.name)); } ok(it + ': the note says how', tempo && (tempo[1] === '3') === /^3 sec down/.test(l.note) && (tempo[2] === '2') === /2 sec pause at the bottom/.test(l.note), l.note); }
+        if (style === 'volume') ok(it + ': the extra set is one more of the last', b[b.length - 1] === a[a.length - 1] && JSON.stringify(b.slice(0, -1)) === JSON.stringify(a));
+        if (style === 'highreps') ok(it + ': high reps', top === low && (top === 15 || top === 20), b);
+        if (style === 'heavylight') ok(it + ': sets of 5 or 15', top === low && (top === 5 || top === 15), b);
+        if (style !== 'tempo' && style !== 'volume') {
+          ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheavy\b/i.test(l.note), l.note);
+          const want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
+          ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
+        }
+        if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);
+      });
+      ok(at + ': two lifts at most are slow and paused', both <= 2, both);
+      if (!here) still++;
+    });
+    report.push([prog, level, style.padEnd(10), Math.round(changed / all * 100) + '% of lifts', (extra / days.length >= 0 ? '+' : '') + (extra / days.length).toFixed(1) + ' min', 'longest ' + longest.toFixed(0), still + ' of ' + days.length + ' workouts unchanged'].join('  '));
+    if (process.argv[2] === '--show' && process.argv[3] === style) days.forEach((d, i) => { console.log('\n' + level + ' ' + d.id + ' w' + d.week + ' ' + L.minutes(d).toFixed(0) + ' min'); flat(d).forEach(({ l, g }, j) => console.log('  ' + l.name + ' | ' + flat(plain[i])[j].l.sets + ' -> ' + l.sets + ' | ' + g.rest + ' | ' + l.note + ' | ' + l.badges)); });
+  }
+}
+report.forEach((r) => console.log('  ' + r));
+bad.slice(0, 40).forEach((b) => console.error('  ✗ ' + b));
+console.log('test-style-data: ' + (bad.length ? bad.length + ' FAILED of ' + n : 'all ' + n + ' checks passed'));
+process.exit(bad.length ? 1 : 0);

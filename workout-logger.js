@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4370
-     mc-classify.js @ line 5060
-     mc-suggest.js @ line 5202
-     mc-chart.js @ line 5873
-     mc-exercise-trends.js @ line 6160
-     mc-cues-data.js @ line 6505
-     mc-cues.js @ line 6655
-     mc-rep-progress.js @ line 6745
-     mc-superset-hop.js @ line 6892
+     mc-session.js @ line 4372
+     mc-classify.js @ line 5062
+     mc-suggest.js @ line 5204
+     mc-chart.js @ line 5875
+     mc-exercise-trends.js @ line 6162
+     mc-cues-data.js @ line 6507
+     mc-cues.js @ line 6657
+     mc-rep-progress.js @ line 6747
+     mc-superset-hop.js @ line 6894
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -759,6 +759,8 @@ try {
     if (unit) entry.u = unit;          // r is seconds or minutes, not reps
     if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
+    // The training style, unless the program is trained as written (mc-style.js).
+    if (window.MC_STYLE && MC_STYLE.on !== 'written') entry.st = MC_STYLE.on;
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
     // week-1 tick also painted on week 2's same lift. Repainting reads this.

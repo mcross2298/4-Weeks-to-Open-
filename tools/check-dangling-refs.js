@@ -99,6 +99,7 @@ const FOREIGN_GLOBALS = new Map([
    whose "when unset" is "nothing happens" does not belong here; that is the
    defect this gate is for. */
 const OPTIONAL_HOOKS = new Map([
+  ['MC_STYLE', 'mc-style.js — training styles, loaded only where a program offers them; published as root.MC_STYLE, and unset means the program as written'],
   ['MC_WEEK', 'program-overrides.js — a page may declare its current week; unset falls back to the ?w=N query parameter'],
   ['MC_TEMPO_OPTIONS', 'mc-card-actions.js — a page may replace the Add Tempo menu; unset uses the module\'s own eight-entry default'],
 ]);

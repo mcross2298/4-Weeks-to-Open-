@@ -87,9 +87,23 @@ function advancedDay(day){
 // workout reached by an old link opens at Advanced.
 function trainedDay(rec){
   const lv=levelNow();
-  if(lv==='novice'&&MC_SPLIT_NOVICE[rec.id]) return MC_SPLIT_NOVICE[rec.id];
+  if(lv==='novice'&&MC_SPLIT_NOVICE[rec.id]) return MC_SPLIT_NOVICE[rec.id];   // never in a style
   const day=dayOf(rec.id,activeWeek,isRevised(),lv==='expert');
-  return lv==='expert'?day:advancedDay(day);
+  return styledDay(rec,lv==='expert'?day:advancedDay(day));
+}
+// ---- the training style (training-styles-roadmap.md) ------------------------
+// Anything but "As written" is laid over the day by mc-style.js. If that file is
+// missing or fails, the athlete gets the day as written.
+function styledDay(rec,day){
+  const S=window.MC_STYLE;
+  if(!S) return day;
+  try{
+    const style=!isRevised()||levelNow()==='novice'?(S.on='written'):S.use('mc',(/^s(\d)/.exec(rec.id)||[])[1],'mc-'+rec.id,activeWeek);
+    if(style==='written') return day;
+    return S.day(day.map(e=>({rest:e.rest,lifts:e.type==='ss'?[e.a,e.b]:[e]})),style).map(function(g,i){
+      return day[i].type==='ss'?Object.assign({},day[i],{rest:g.rest,a:g.lifts[0],b:g.lifts[1]}):Object.assign({},g.lifts[0],{rest:g.rest});
+    });
+  }catch(e){ S.on='written'; return day; }
 }
 // The max-rep pull-up warm-up is a set to failure: Expert only.
 function warmupOf(rec){
@@ -206,7 +220,7 @@ function render(rec){
     '<div class="header"><a href="'+withWeek(rec.backHref,activeWeek)+'" class="back-link">← Back</a>'+
     '<div class="header-inner"><div class="eyebrow">'+rec.eyebrow+'</div>'+
     '<div class="title">'+rec.pageTitle+'</div>'+
-    '<div><span class="week-badge">Week '+activeWeek+(revised?{novice:' · Novice',advanced:' · Advanced'}[lv]||'':' · Original')+'</span></div></div></div>'+
+    '<div><span class="week-badge">Week '+activeWeek+(revised?{novice:' · Novice',advanced:' · Advanced'}[lv]||'':' · Original')+(window.MC_STYLE&&window.MC_STYLE.on!=='written'?' · '+window.MC_STYLE.NAME[window.MC_STYLE.on].replace('&','&amp;'):'')+'</span></div></div></div>'+
 
     '<div class="content"><div class="tap-hint">Tap an exercise to log its sets</div>'+wm+
     ex.map(e=>rEx(e,activeWeek)).join('')+'</div>';

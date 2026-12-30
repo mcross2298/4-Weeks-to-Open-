@@ -175,6 +175,7 @@
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase',
     'mc_program_level_v1':      'dictBase',   // { progId: 'novice' | 'advanced' | 'expert' }
+    'mc_program_style_v1':      'dictBase',   // { progId or 'progId/split': style }
     'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 

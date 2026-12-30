@@ -277,6 +277,7 @@ function render(){
       <p class="hero-sub">${formatDate(log.date)}${log.time?' · '+esc(log.time):''}</p>
       <div class="hero-tags">
         <span class="hero-tag gold">${esc(prog.name)}</span>
+        ${MC_LOG.styleName(log)?`<span class="hero-tag gold">${esc(MC_LOG.styleName(log))}</span>`:''}
         ${MC_LOG.prLifts(log)?`<span class="hero-tag gold">🏆 ${MC_LOG.prLifts(log)} weight PR${MC_LOG.prLifts(log)>1?'s':''}</span>`:''}
       </div>
     </div>

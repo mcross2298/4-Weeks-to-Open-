@@ -13,8 +13,7 @@
    The estimate is the one the program tests use: 3 seconds a rep unless a tempo says
    otherwise, the written rest, 2 minutes to set up each block and a 7-minute warm-up.
    It is not a measured time.                                                          */
-const { load, LEVELS } = require('./level-programs');
-const SL = require('../mc-setlog.js');
+const { load, LEVELS, minutes } = require('./level-programs');
 
 let failed = 0, checks = 0;
 function check(name, ok, got) {
@@ -72,23 +71,7 @@ const allOut = (l) => /AMRAP|∞|failure|\bdrop\b(?!\s*(set )?\d)/i.test(l.sets)
 // All-out sets in one workout. Expert has no limit: finishing to failure is the program.
 const LIMIT = { novice: 0, advanced: 2 };
 
-// ---- 4 -----------------------------------------------------------------------
-function work(l) {
-  const t = /@ (\d)-(\d)-(\d)/.exec(l.sets), per = t ? +t[1] + +t[2] + +t[3] : 3, each = /each/.test(l.sets) ? 2 : 1;
-  const s = l.sets.replace(/ @ [\d-]+/, ''), d = SL.parseDrop(l.name, s), core = SL.stripDrop(s), n = SL.setCount(core);
-  if (/ladder/.test(s)) { const top = +/(\d+)\D*$/.exec(s)[1]; return { n: 1, secs: top * (top + 1) / 2 * per }; }
-  let secs = 0;
-  for (let i = 0; i < n; i++) { const r = String(SL.repFor(core, i)); secs += (parseInt(r, 10) || 15) * (/sec/.test(s) ? 1 : per) * each; }
-  if (d.is) d.drops.forEach((r) => { secs += 15 + (parseInt(r, 10) || 12) * 3 * each; });
-  return { n, secs };
-}
-const rest = (r) => (parseInt(r, 10) || 0) * (/min/.test(r) ? 60 : 1);
-function minutes(d) {
-  return d.groups.reduce((t, g) => {
-    const x = g.lifts.map(work), n = Math.max(...x.map((y) => y.n));
-    return t + 120 + (n - 1) * rest(g.rest) + n * (g.lifts.length - 1) * 10 + x.reduce((a, y) => a + y.secs, 0);
-  }, 7 * 60) / 60;
-}
+// ---- 4 is minutes(), in level-programs.js: the training styles are held to it too ---
 
 // ---- 5 -----------------------------------------------------------------------
 const BODY = {

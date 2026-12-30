@@ -1,8 +1,9 @@
-# Training styles: As written, Low reps, Pyramid, Tempo
+# Training styles
 
 Opened 2026-12-29. Mockups and the full plan: https://claude.ai/artifact/H6gp4Q7hQvjNCd1dxPmdYC
 (private to the owner). The checks came first. **Approved for all seven programs on
-2026-12-29**, with a check-in between phases. Athletes see no styles yet.
+2026-12-29**, with a check-in between phases. **Live for Mike Cross** (step 2 below); the other six
+programs have no style row yet.
 
 ## The owner's rule
 
@@ -69,6 +70,22 @@ No lift, set, rep or rest changed. These were display faults:
 
 1. The two weight fixes: Tempo's weights apart from the original's, and a long run in other styles
    never pushes out the original's last weight.
-2. Mike Cross: the row, three styles, split choice, History. The owner trains with it.
+2. Mike Cross: the row, all six styles, split choice, History. The owner trains with it. **Built
+   2026-12-30**, with step 1.
 3. Strength & Supersets, Kitchen Sink, Project Muscle Confusion.
 4. High-Volume, Modality Matrix, Built to Last; then the guides and Quick Tour.
+
+## How it is built
+
+- **`mc-style.js` holds everything about a style**: the choice, what each style does to a workout,
+  the 90-minute limit, and the row. `PROGRAMS` in it lists the programs that offer styles; adding one
+  there puts it under every check above and under `tools/test-style-data.js`.
+- **The program's data is never edited.** `mc-engine.js` passes the day it is about to draw through
+  `MC_STYLE.day()`. If that fails, or the file is missing, it draws the day as written.
+- **A set saved in a style carries `st`, and its finished workout `style`.** Absent means as written, so
+  nothing saved before styles needed changing. The open workout's style is read back from its own sets,
+  which is how a change half way waits for the next workout, on a second phone too.
+- **`tools/test-style-data.js`** checks every Mike Cross workout in every style, both levels, all weeks.
+  Longest by the repo's own estimate: 89 minutes (High volume, Expert).
+- A small lift is one-joint work, plus good mornings (never under 8 reps).
+- What an estimate cannot tell: whether sets of 15 on a deadlift feel right. The owner trains it first.

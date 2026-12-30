@@ -301,6 +301,7 @@
       setsChecked:g?sets.length:getCheckedSets()
     };
     if(filed!==when)entry.endedAt=when.toISOString();
+    if(g&&g.style)entry.style=g.style;   // trained in a style (mc-style.js); absent is as written
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).

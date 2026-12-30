@@ -7,21 +7,20 @@
      as written, finished -> the style picked by tapping the row -> the same workout,
      finished -> another phone -> back to as written -> a style changed half way.
 
-   What must hold: the lifts, their order and their set counts never move; protected cards
-   never move; no set is lost, doubled or left out; as written comes back exactly, with its
+   What must hold: the lifts, their order and their set counts never move (High volume may
+   add one set to a lift); protected cards never move; no set is lost, doubled or left out; as written comes back exactly, with its
    own weights; a workout under way keeps the style it began with; nothing errors.
 
      node tools/test-style-workouts.js <baseUrl> [--only "mc expert tempo"]
      node tools/test-style-workouts.js <baseUrl> --rehearse    prove the test itself, against
-                                                   tools/style-stand-in.js (Mike Cross only)
+                                                   the faults in tools/style-stand-in.js
 
    The page contract it drives (a style row works like the level row):
      #mcStyle                          the row, on a program's page and on a split's page
      [data-style-pick]                 opens the choices
-     [data-style="written|low|pyramid|tempo"]   makes the choice and reloads
+     [data-style="written|low|..."]    makes the choice and reloads
      mc_program_style_v1               { mc: 'pyramid', 'mc/2': 'tempo' }: a program, a split
-   Until mc-style.js exists there is nothing to train, and the test says so. */
-const fs = require('fs'), path = require('path');
+   Only the programs in MC_STYLE.PROGRAMS are trained. */
 const { chromium } = require('playwright');
 const { FakeCloud } = require('./fake-cloud');
 const args = process.argv.slice(2); let base = (args[0] || '').replace(/\/$/, '');
@@ -29,7 +28,8 @@ const rehearse = args.includes('--rehearse');
 if (!/^http/.test(base)) { console.error('usage: node tools/test-style-workouts.js <baseUrl> [--only "mc expert tempo"] [--rehearse]'); process.exit(2); }
 const oi = args.indexOf('--only'), only = oi >= 0 ? args[oi + 1] : '';
 
-const NAME = { low: 'Low reps', pyramid: 'Pyramid', tempo: 'Tempo' };
+require('../mc-style.js');
+const S = globalThis.MC_STYLE, NAME = Object.fromEntries(S.ORDER.slice(1).map((s) => [s, S.NAME[s]]));
 const HUB = { mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html', btl: 'cat-btl.html' };
 // Six different workouts a program, so its splits, weeks and days each get trained.
 const PAGES = {
@@ -113,14 +113,15 @@ async function train(prog, level, style, url) {
   await open(a, url);
   const now = await cards(a);
   ok(who + ': same lifts, same order', now.map((x) => x.name), was.map((x) => x.name));
-  ok(who + ': same number of sets on every lift', now.map((x) => x.n), was.map((x) => x.n));
+  ok(who + ': same number of sets on every lift', now.map((x, i) => x.n - was[i].n).filter((d) => d && !(style === 'volume' && d === 1)), []);
+  const total2 = now.reduce((n, x) => n + x.n, 0), last = was.map((x, i) => i).filter((i) => was[i].text !== now[i].text && was[i].sets !== now[i].sets);
   ok(who + ': the workout shows the style', now.some((x, i) => x.text !== was[i].text), true);
   const safe = was.map((x, i) => (PROTECTED.test(x.sets + ' ' + x.name) ? i : -1)).filter((i) => i >= 0);
   ok(who + ': protected lifts are as written', safe.map((i) => now[i].sets), safe.map((i) => was[i].sets));
-  ok(who + ': every set ticks', await tick(a, 200, 60), total);
+  ok(who + ': every set ticks', await tick(a, 200, 60), total2);
   await finish(a);
-  ok(who + ': two workouts, every set in both', await logs(a), [total, total]);
-  ok(who + ': the cloud has every set', await until(() => c.rows.length, total * 2), total * 2);
+  ok(who + ': two workouts, every set in both', (await logs(a)).sort((x, y) => x - y), [total, total2]);
+  ok(who + ': the cloud has every set', await until(() => c.rows.length, total + total2), total + total2);
   await a.open('workout-logs.html', 900);
   ok(who + ': History names the style, once', await a.page.evaluate((n) => [...document.querySelectorAll('.log-card')].filter((x) => (x.querySelector('.log-header') || x).textContent.includes(n)).length, NAME[style]), 1);
 
@@ -129,7 +130,7 @@ async function train(prog, level, style, url) {
 
   await a.at(ET('05')); await choose(a, HUB[prog], 'written'); await open(a, url);
   ok(who + ': as written comes back exactly', show(await cards(a)), show(was));
-  const w = await weightOn(a, was.map((x, i) => i).filter((i) => was[i].text !== now[i].text));
+  const w = await weightOn(a, last);
   ok(who + ': with its own last weight', w >= 100 ? 'its own' : w, 'its own');
 
   // Changed half way: today's workout ends in the style it began with.
@@ -137,9 +138,10 @@ async function train(prog, level, style, url) {
   ok(who + ': a workout under way keeps its style', show(await cards(a)), show(was));
   ok(who + ': and its ticks', await a.page.evaluate(() => document.querySelectorAll('.mcl-ck.done').length), 3);
   await tick(a, 200, 100); await finish(a);
-  ok(who + ': it finishes as one whole workout', (await logs(a)).sort((x, y) => x - y), [total, total, total]);
+  ok(who + ': it finishes as one whole workout', (await logs(a)).sort((x, y) => x - y), [total, total, total2]);
   await a.at(ET('06')); await open(a, url);
   ok(who + ': the next workout has the new style', show(await cards(a)), show(now));
+  const w2 = await weightOn(a, last); ok(who + ': with the style\'s own last weight', w2 && w2 < 100 ? 'its own' : w2, 'its own');
   ok(who + ': no page errors', a.errors.concat(b.errors), []);
   await a.ctx.close(); await b.ctx.close();
 }
@@ -159,13 +161,12 @@ async function split([prog, page, inside, outside]) {
 }
 
 (async () => {
-  if (!rehearse && !fs.existsSync(path.join(__dirname, '..', 'mc-style.js'))) return console.log('test-style-workouts: training styles are not built yet, so there is nothing to train');
   const LEVELS = require('./level-programs').LEVELS, jobs = [];
-  Object.keys(LEVELS).forEach((p) => LEVELS[p].filter((l) => l !== 'novice').forEach((l, i) => Object.keys(NAME).forEach((s, j) => {
+  Object.keys(S.PROGRAMS).forEach((p) => LEVELS[p].filter((l) => l !== 'novice').forEach((l, i) => Object.keys(NAME).forEach((s, j) => {
     if (p === 'ks' && s === 'pyramid') return;           // already pyramids: not offered
-    jobs.push([[p, l, s].join(' '), () => train(p, l, s, PAGES[p][i * 3 + j])]);
+    jobs.push([[p, l, s].join(' '), () => train(p, l, s, PAGES[p][(i * 3 + j) % 6])]);
   })));
-  SPLITS.forEach((s) => jobs.push([s[0] + ' split', () => split(s)]));
+  SPLITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' split', () => split(s)]));
   const run = jobs.filter(([n]) => (only ? n === only : !rehearse || /^mc expert/.test(n)));
   if (!run.length) { console.error('nothing is called ' + only); process.exit(2); }
   browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});

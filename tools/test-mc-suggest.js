@@ -265,6 +265,10 @@ check('VS no lighter step within a quarter: no deload (10 lb)', suggest.deloadWe
   const K = global.window.MC_LOG.keepSessions, days = ['A', 'B', 'C', 'D', 'E', 'F', 'A', 'B'].map((x, i) => s('2026-02-' + (28 - i), 50, [5], x));
   check('VS the newest of each scheme is kept past five', K(days).length, 6);
   check('VS one scheme still keeps five', K(days.map(x => s(x.d, 50, [5], 'A'))).length, 5);
+  // training-styles-roadmap.md, weight fix 2: ten styled workouts since the last as-written one.
+  const styled = days.concat(days.slice(0, 2)).map((x, i) => { const y = s('2026-03-' + (28 - i), 50, [5], 'S' + i); Object.values(y.sets).forEach((e) => { e.st = 'low'; }); return y; });
+  check('VS a run of styled workouts never pushes out one trained as written', K(styled.concat(days)).filter((x) => !Object.values(x.sets).some((e) => e.st)).map((x) => x.d).join(), K(days).map((x) => x.d).join());
+  check('VS styled workouts have their own limit', K(styled).length, 8);
   global.window = keep;
 })();
 

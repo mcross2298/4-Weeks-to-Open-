@@ -4,9 +4,11 @@
    are (levels-roadmap.md). The layout, contrast and touch gates open each page with no
    level chosen, which is Expert, so a level's own workouts were never measured.
 
+   The training styles (mc-style.js) are measured the same way, as "mc expert pyramid".
+
    Per version: the program page, the level picker, and a workout with a set ticked.
      320px   every weight and reps box is 44px wide, nothing is off screen (check-set-rows.js)
-             and the page does not scroll sideways
+             no text runs under a card's ⋯ button, and the page does not scroll sideways
      390px   dark and light: no text under WCAG AA (check-contrast.js), and no kind of
              small control or small text that Expert does not have (check-touch-targets.js)
 
@@ -17,6 +19,7 @@ const ROWS = require('./check-set-rows'), TOUCH = require('./check-touch-targets
 const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base) { console.error('usage: node tools/check-level-screens.js <baseUrl> [--only "ks novice"]'); process.exit(2); }
 const at = process.argv.indexOf('--only'), only = at > 0 ? process.argv[at + 1] : '';
+require('../mc-style.js');
 const HUB = { mc: 'cat-mc.html', ss: 'cat-strength.html', ks: 'cat-ks.html', mm: 'cat-mm.html', pmc: 'cat-pmc.html', hv: 'cat-hv.html', btl: 'cat-btl.html' };
 // One workout of every shape a level gives: pairs, tri-sets, clusters, drops, late weeks.
 const WORKOUTS = {
@@ -29,6 +32,19 @@ const WORKOUTS = {
   'pmc advanced': ['pmc-workout.html#split1_chest-w1', 'pmc-workout.html#split1_legs-w4', 'pmc-s7-giant.html'], 'hv advanced': ['hv-block.html?week=1&day=1', 'hv-block.html?week=4&day=1', 'hv-block.html?week=2&day=3'],
   'btl advanced': ['btl-block.html?week=1&day=1', 'btl-block.html?week=4&day=5', 'btl-block.html?week=8&day=2']
 };
+// The first is a part's own page, the rest its workouts.
+const STYLED = { mc: ['mc-split1.html', 'mc-s1-legs.html?w=1', 'mc-s4-bis-tris.html?w=2'] };
+Object.keys(globalThis.MC_STYLE.PROGRAMS).forEach((p) => ['pyramid', 'tempo', 'highreps'].forEach((s) => { WORKOUTS[p + ' expert ' + s] = STYLED[p]; }));
+// Text that runs under a card's own ⋯ button.
+const UNDER = () => [...document.querySelectorAll('.mc-meatball')].reduce((bad, btn) => {
+  const B = btn.getBoundingClientRect(), w = document.createTreeWalker(btn.parentElement, 4); let n;
+  while (B.width && (n = w.nextNode())) {
+    if (!n.data.trim() || btn.contains(n)) continue;
+    const R = document.createRange(); R.selectNodeContents(n);
+    if ([...R.getClientRects()].some((q) => q.right > B.left + 1 && q.left < B.right && q.bottom > B.top + 1 && q.top < B.bottom - 1)) bad.push(n.data.trim().slice(0, 30));
+  }
+  return bad;
+}, []);
 let checks = 0; const fails = [];
 const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got === undefined ? '' : ': ' + JSON.stringify(got))); };
 
@@ -40,14 +56,15 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
     try {
       await ctx.route((u) => !base.includes(u.host), (r) => r.abort());
       await fonts.install(ctx);
-      await ctx.addInitScript(([l, t]) => {
+      const [lv, style] = level.split(' ');
+      await ctx.addInitScript(([l, t, s]) => {
         sessionStorage.setItem('mc_launched', '1'); localStorage.setItem('mc_program_level_v1', l); localStorage.setItem('mc_theme_mode', t);
-        localStorage.setItem('mc_prefs_v1', '{"autoRest":false}');
-      }, [JSON.stringify({ [prog]: level }), theme]);
+        localStorage.setItem('mc_prefs_v1', '{"autoRest":false}'); if (s) localStorage.setItem('mc_program_style_v1', s);
+      }, [JSON.stringify({ [prog]: lv }), theme, style && JSON.stringify({ [prog]: style })]);
       const p = await ctx.newPage(), errs = [];
       p.on('pageerror', (e) => errs.push(e.message)); p.setDefaultTimeout(12000);
       await p.goto(base + '/' + url, { waitUntil: 'load' });
-      if (act === 'pick') { await p.click('[data-lv="pick"]'); await p.waitForTimeout(400); }
+      if (act === 'pick') { await p.click(style ? '[data-style-pick]' : '[data-lv="pick"]'); await p.waitForTimeout(400); }
       else if (act === 'train') {
         await p.waitForSelector('.mcl-strip', { state: 'attached' }); await p.waitForTimeout(700);
         await p.evaluate(() => {
@@ -71,20 +88,20 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
     const k = [prog, act, theme].join();
     return seen[k] || (seen[k] = (async () => {
       let all = [];
-      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'] : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
+      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).slice(1)) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
       return all;
     })());
   };
 
   const jobs = [];
   Object.keys(WORKOUTS).filter((v) => !only || v === only).forEach((v) => {
-    const [prog, level] = v.split(' ');
-    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, 'train'])).forEach(([url, act]) => {
+    const prog = v.split(' ')[0], level = v.slice(prog.length + 1);
+    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, /split\d/.test(u) ? '' : 'train'])).forEach(([url, act]) => {
       const who = v + ' ' + url + (act === 'pick' ? ', picker open' : '');
       jobs.push([who, () => screen(prog, level, url, 320, 'dark', act, async (p) => {
         const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         check(who + ' does not scroll sideways at 320px', wide <= 1, wide);
-        if (act === 'train') { const r = await p.evaluate(ROWS.PROBE, { W: 320, MIN_INPUT: ROWS.MIN_INPUT }); check(who + ' fits a 320px phone', r.rows > 0 && !r.bad.length, r); }
+        if (act === 'train') { const r = await p.evaluate(ROWS.PROBE, { W: 320, MIN_INPUT: ROWS.MIN_INPUT }); check(who + ' fits a 320px phone', r.rows > 0 && !r.bad.length, r); const u = await p.evaluate(UNDER); check(who + ' keeps its text clear of the ⋯ button', !u.length, u); }
       })]);
       ['dark', 'light'].forEach((theme) => jobs.push([who + ' ' + theme, async () => {
         const mine = await screen(prog, level, url, 390, theme, act, async (p) => {

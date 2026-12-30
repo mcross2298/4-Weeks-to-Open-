@@ -12,11 +12,11 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const LEVELS = { mc: ['novice', 'advanced', 'expert'], ss: ['novice', 'advanced', 'expert'], ks: ['novice', 'advanced', 'expert'],
   mm: ['novice', 'advanced', 'expert'], pmc: ['advanced', 'expert'], hv: ['advanced', 'expert'], btl: ['advanced', 'expert'] };
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
-const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '', badges: l.badges || [] });
+const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '', badges: l.badges || l.b || [] });
 
-let original = false;
+let original = false, style = '';
 function world(prog, level, files, extra) {
-  const store = Object.assign({ mc_program_level_v1: JSON.stringify({ [prog]: level }) },
+  const store = Object.assign({ mc_program_level_v1: JSON.stringify({ [prog]: level }) }, style ? { mc_program_style_v1: JSON.stringify({ [prog]: style }) } : {},
     original ? { mc_pm_owner_seen: '1', mc_program_version_v1: JSON.stringify({ [prog]: 'original' }) } : {}), win = {};
   const ctx = vm.createContext(Object.assign({ window: win, console, location: { search: '' }, URLSearchParams, buildTimerFloat() {},
     document: { addEventListener() {}, querySelector: () => null }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem() {} } }, extra));
@@ -46,6 +46,7 @@ const pairs = (list) => list.map((e) => ({ kind: e.type === 'single' || !e.a ? '
 const LOAD = {
   mc(level) {
     const { ctx } = world('mc', level);
+    vm.runInContext(read('mc-style.js'), ctx);
     vm.runInContext(read('mc-data.js') + read('mc-engine.js').replace("'use strict';", '') +
       '\n;globalThis.T = { S: MC_SPLITS, NOV: MC_SPLIT_NOVICE, trainedDay, week(w) { activeWeek = w; } };', ctx);
     const { S, NOV, trainedDay, week } = ctx.T, out = [];
@@ -102,7 +103,29 @@ const LOAD = {
 const load = (prog, level) => LOAD[prog](level);
 // The owner's Original, for the programs that lay their updates over the page's data.
 function loadOriginal(prog) { original = true; try { return load(prog, 'expert'); } finally { original = false; } }
-module.exports = { load, loadOriginal, LEVELS };
+// The same program in a training style (mc-style.js).
+function loadStyle(prog, level, s) { style = s; try { return load(prog, level); } finally { style = ''; } }
+
+// How long a day takes, by estimate: 3 seconds a rep unless a tempo says otherwise, the
+// written rest, 2 minutes to set up each block and a 7-minute warm-up.
+const SL = require('../mc-setlog.js');
+function work(l) {
+  const t = /@ (\d)-(\d)-(\d)/.exec(l.sets), per = t ? +t[1] + +t[2] + +t[3] : 3, each = /each/.test(l.sets) ? 2 : 1;
+  const s = l.sets.replace(/ @ [\d-]+/, ''), d = SL.parseDrop(l.name, s), core = SL.stripDrop(s), n = SL.setCount(core);
+  if (/ladder/.test(s)) { const top = +/(\d+)\D*$/.exec(s)[1]; return { n: 1, secs: top * (top + 1) / 2 * per }; }
+  let secs = 0;
+  for (let i = 0; i < n; i++) { const r = String(SL.repFor(core, i)); secs += (parseInt(r, 10) || 15) * (/sec/.test(s) ? 1 : per) * each; }
+  if (d.is) d.drops.forEach((r) => { secs += 15 + (parseInt(r, 10) || 12) * 3 * each; });
+  return { n, secs };
+}
+const rest = (r) => (parseInt(r, 10) || 0) * (/min/.test(r) ? 60 : 1);
+function minutes(d) {
+  return d.groups.reduce((t, g) => {
+    const x = g.lifts.map(work), n = Math.max(...x.map((y) => y.n));
+    return t + 120 + (n - 1) * rest(g.rest) + n * (g.lifts.length - 1) * 10 + x.reduce((a, y) => a + y.secs, 0);
+  }, 7 * 60) / 60;
+}
+module.exports = { load, loadOriginal, loadStyle, minutes, LEVELS };
 if (require.main === module) load(process.argv[2], process.argv[3]).forEach((d) => {
   console.log(d.id + ' w' + d.week + ' ' + d.day);
   d.groups.forEach((g) => console.log('  ' + g.kind + ' [' + g.rest + '] ' + g.lifts.map((l) => l.name + ' ' + l.sets).join(' + ')));

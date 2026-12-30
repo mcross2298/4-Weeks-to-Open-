@@ -1108,6 +1108,8 @@ html[data-theme="light"] :is(.a-pill:is(.grp,.superset,.triset,.cluster,.drop,.d
 .ss-card.a-ss .ss-ex.checked{opacity:0.72;}
 /* the per-station meatball mc-card-actions injects into .ss-content */
 .ss-card.a-ss .ss-content .mc-meatball{top:0;right:0;}
+/* Five numbers (15 · 12 · 10 · 10 · 8) stay clear of it on a 320px phone. */
+@media(max-width:360px){.ss-card.a-ss .a-leg:has(.a-rep ~ .a-rep ~ .a-rep ~ .a-rep ~ .a-rep){gap:4px;}}
 /* MARKET:STRIP influencer-refs START */
 /* ==== /STNDR superset stations ==== */
 /* MARKET:STRIP influencer-refs END */

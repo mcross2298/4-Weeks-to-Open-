@@ -48,7 +48,7 @@
   // back to the per-lift comparison.
   function dayKeyOf(e) {
     if (!e || !e.split) return '';
-    return lc(e.prog || e.pageId) + '|' + lc(e.split);
+    return lc(e.prog || e.pageId) + '|' + lc(e.split) + '|' + (e.style || '');
   }
 
   // Per lift in one workout: top set (heaviest, then most reps), set count,
@@ -82,16 +82,19 @@
     var list = (entries || []).filter(function (e) { return e && typeof e === 'object'; })
       .slice().sort(function (a, b) { return tsOf(a) - tsOf(b); });
     var lastByDay = {};     // dayKey -> { entry, lifts }
-    var lastByLift = {};    // lc name -> { entry, lift }
+    // Sets of 5 against sets of 20 is not progress or a setback: a workout is
+    // compared with the last one in its own training style.
+    var lastByLift = {};    // lc name|style -> { entry, lift }
     var rec = {};           // lc name -> { maxW, maxVol, reps: [[w, r]...] }
     var out = {};
     list.forEach(function (e) {
+      var st = e.style ? '|' + e.style : '';
       var L2 = liftsIn(setsOf(e, L)), dk = dayKeyOf(e), dayRef = dk ? lastByDay[dk] : null;
       var res = { ref: dayRef ? dayRef.entry : null, refKind: dayRef ? 'day' : null, lifts: {} };
       L2.order.forEach(function (k) {
         var g = L2.by[k], vs = null, ref = null;
         if (dayRef && dayRef.lifts.by[k]) { ref = dayRef.lifts.by[k]; vs = dayRef.entry; }
-        else if (lastByLift[k]) { ref = lastByLift[k].lift; vs = lastByLift[k].entry; }
+        else if (lastByLift[k + st]) { ref = lastByLift[k + st].lift; vs = lastByLift[k + st].entry; }
         var d = direction(g, ref) || {};
         var prs = [], r = rec[k], repSet = null;
         if (r) {
@@ -118,7 +121,7 @@
         if (g.top.w > r.maxW) r.maxW = g.top.w;
         if (g.vol > r.maxVol) r.maxVol = g.vol;
         g.pairs.forEach(function (p) { r.reps.push(p); });
-        lastByLift[k] = { entry: e, lift: g };
+        lastByLift[k + st] = { entry: e, lift: g };
       });
       if (dk) lastByDay[dk] = { entry: e, lifts: L2 };
     });
