@@ -35,7 +35,8 @@
     mc: { split: 'Split', splits: 5 },
     ss: { note: 'Your main lifts stay as written too, so you can keep beating them. High volume leaves week 6, the easy week, alone.' },
     // Every working lift here is a pyramid already, so that style would change nothing.
-    ks: { split: 'Split', splits: 6, without: 'pyramid', note: 'Pyramid is not listed: these lifts are pyramids already.' }
+    ks: { split: 'Split', splits: 6, without: 'pyramid', note: 'Pyramid is not listed: these lifts are pyramids already.' },
+    pmc: { split: 'Split', splits: 6, note: 'Your anchor lift stays as written too, so you can keep beating it. So do Split 7\u2019s giant sets and the core workouts. The Chaos card is off while a style is on.' }
   };
 
   // ---- the choice ----------------------------------------------------------
@@ -92,7 +93,7 @@
   // ---- the lifts -----------------------------------------------------------
   // Small: one joint, or a hinge that loads the low back at arm's length.
   function small(n) {
-    return /lateral(?! lunge)|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning/i.test(n);
+    return /\blateral(?! lunge)|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning|french press/i.test(n);
   }
   // Work no style touches: drops, clusters, failure, warm-ups, tests, bodyweight and
   // explosive lifts, anything counted another way, and what its program marks `keep`.
@@ -214,7 +215,8 @@
       if (stays(l, style)) return;
       var r = REPS[style](reps(l.sets), small(l.name));
       if (!r || write(r) === write(reps(l.sets))) return;
-      l.sets = write(r); l.note = trimNote(l.note, ABOUT_REPS); l.b = badge(l.b, r); l.heavy = !small(l.name) && top(r) <= 6;
+      // A lift that already has a speed keeps it: only the reps change.
+      l.sets = write(r) + (/ @ [\d-]+/.exec(l.sets) || [''])[0]; l.note = trimNote(l.note, ABOUT_REPS); l.b = badge(l.b, r); l.heavy = !small(l.name) && top(r) <= 6;
     });
     out.forEach(function (g) {
       if (g.lifts.some(function (l) { return l.heavy; }) && secs(g.rest) < 120) g.rest = '120 sec';

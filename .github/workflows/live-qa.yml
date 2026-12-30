@@ -151,7 +151,7 @@ jobs:
     name: Original programs and training styles on the live site
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       BASE: ${{ github.event.inputs.base || 'https://mcross2298.github.io/4-Weeks-to-Open-' }}
     steps:

@@ -17,12 +17,13 @@ const S = globalThis.MC_STYLE, STYLES = S.ORDER.slice(1);
 let n = 0; const bad = [];
 const ok = (what, pass, got) => { n++; if (!pass) bad.push(what + (got === undefined ? '' : ': ' + JSON.stringify(got))); };
 const PROTECTED = /amrap|fail|max|drop|cluster|→|\+|ladder|back-off|\(test\)|\beach\b|\d sec\b(?! pause)|push-?up|pull-?up|fwd/i;
-const SMALL = /raise|pull-through|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
+const SMALL = /raise|french press|\blateral(?! lunge)|pull-through|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
 const reps = (s) => Array.from({ length: SL.setCount(s) }, (_, i) => +SL.repFor(s.replace(/ @.*/, ''), i));
 // What a program keeps on top of the shared rules, said here apart from the page's own code.
 const MAIN = { back_shoulders: 2, arms_forearms: 2 };
 const KEEPS = { ss: (d, o, i, style) => i < (MAIN[d.id] || 1) + (MAIN[d.id] && / \(back-off\)/.test(d.groups[1].lifts[0].name) ? 1 : 0) ||
-  d.groups.some((g) => /^[12]0 sec/.test(g.rest) && g.lifts.includes(o)) || (style === 'volume' && d.week === 6) };
+  d.groups.some((g) => /^[12]0 sec/.test(g.rest) && g.lifts.includes(o)) || (style === 'volume' && d.week === 6),
+  pmc: (d, o) => /^Anchor lift| Anchor lift/.test(o.note) || d.groups.some((g) => /^20 sec/.test(g.rest) && g.lifts.includes(o)) };
 const flat = (d) => d.groups.reduce((a, g) => a.concat(g.lifts.map((l) => ({ l, g }))), []);
 const same = (a, b) => JSON.stringify(a.map((d) => d.groups)) === JSON.stringify(b.map((d) => d.groups));
 const report = [];
@@ -32,7 +33,8 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
   const plain = L.loadStyle(prog, level, 'written'), bare = (days) => days.map((d) => ({ groups: d.groups.map((g) => g.lifts) }));
   ok(prog + ' ' + level + ': a choice nobody offers is as written', same(plain, L.loadStyle(prog, level, 'no-such-style')));
   ok(prog + ' ' + level + ': As written is as written', same(bare(L.load(prog, level)), bare(plain)));
-  plain.forEach((d) => ok(prog + ' ' + level + ' ' + d.id + ' week ' + d.week + ': the two time estimates agree', Math.abs(S.minutes(d.groups) - L.minutes(d)) < 1.5, [S.minutes(d.groups), L.minutes(d)]));
+  // Forearms & Core is timed work no style touches, and mc-style.js never times it.
+  plain.filter((d) => d.id !== 'split5_core').forEach((d) => ok(prog + ' ' + level + ' ' + d.id + ' week ' + d.week + ': the two time estimates agree', Math.abs(S.minutes(d.groups) - L.minutes(d)) < 1.5, [S.minutes(d.groups), L.minutes(d)]));
   for (const style of STYLES.filter((s) => s !== S.PROGRAMS[prog].without)) {
     const days = L.loadStyle(prog, level, style); let changed = 0, all = 0, still = 0, longest = 0, extra = 0;
     if (level === 'novice') { ok(prog + ' novice is as written in ' + style, same(plain, days)); continue; }
@@ -61,7 +63,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
         if (style !== 'tempo' && style !== 'volume') {
           ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheav(y|iest)\b/i.test(l.note.replace(/^REVERSE PYRAMID — /, '')), l.note);
           let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
-          if (prog === 'ss') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
+          if (prog === 'ss' || prog === 'pmc') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
           if (prog !== 'ks') ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
         }
         if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec(?! rest)/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);

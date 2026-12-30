@@ -83,9 +83,10 @@ const LOAD = {
     return out;
   },
   pmc(level) {
-    const { win } = world('pmc', level, ['mc-program-version.js', 'pmc-s7-data.js', 'pmc-data.js', 'mc-log-read.js', 'pmc-revision.js']), D = win.MC_PMC_DATA, out = [];
+    const { win } = world('pmc', level, ['mc-program-version.js', 'pmc-s7-data.js', 'pmc-data.js', 'mc-log-read.js', 'pmc-revision.js'].concat(style ? ['mc-style.js'] : [])), D = win.MC_PMC_DATA, out = [];
+    const week = (id, w) => { const l = D.getWeekData(D.splits[id], w).exercises; return style ? win.MC_PMC_REVISION.styled(l, win.MC_STYLE.get('pmc', id[5]), win.MC_STYLE) : l; };
     Object.keys(D.splits).filter((id) => D.splits[id].type === 'standard').forEach((id) => range(4).forEach((w) =>
-      out.push({ week: w, id, day: id, groups: pairs(D.getWeekData(D.splits[id], w).exercises.filter((e) => e.name !== 'Walking Lunges')) })));   // lunges are optional
+      out.push({ week: w, id, day: id, groups: pairs(week(id, w).filter((e) => e.name !== 'Walking Lunges')) })));   // lunges are optional
     // Forearms & Core and Abs / Calves / Forearms are plain lists, the same every week.
     Object.keys(D.splits).filter((id) => D.splits[id].type === 'blocks' && D.splits[id].data.length).forEach((id) =>
       out.push({ week: 1, id, day: id, groups: D.splits[id].data.map((e) => ({ kind: 'single', rest: '', lifts: [pick(e)] })) }));

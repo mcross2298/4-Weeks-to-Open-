@@ -116,7 +116,7 @@ node tools/test-mc-biomech.js          # substitute-picker movement-pattern cove
 node tools/test-mc-catalog-integrity.js # exercise-catalog.js equipment/master field corrections (audit F-08)
 node tools/test-mc-day-key.js          # dated set-log day key + the legacy-label upgrade (Phase 5.1, FIX-06)
 # these need a static server + Playwright (see verify.yml)
-# CI runs them through tools/ci-browser-gates.sh <shard> <url> (9 parallel shards + 3 for the minified tree; `all` runs every full-tree one)
+# CI runs them through tools/ci-browser-gates.sh <shard> <url> (11 parallel shards + 3 for the minified tree; `all` runs every full-tree one)
 node tools/test-mc-exercise-identity.js http://localhost:8080   # history keys name the exercise, not its position (Phase 2.1, EN-1/EN-8); whole-name keys, readable History, planned-load prefill (R4)
 node tools/test-mc-pr-scope.js http://localhost:8080            # a PR belongs to the LIFT, not the page it was logged on (go-live assessment)
 node tools/test-mc-trained-days.js http://localhost:8080       # a set logged on any kind of page marks the day; streak, Stats and calendar also count days with saved sets (value stream row 20)
@@ -221,8 +221,8 @@ workflow below, so a green CI run does not exercise them.
 **Workflows** (`.github/workflows/`):
 - **`verify.yml`** — the canonical gate list. **Its browser gates run as
   parallel shards** (2026-12): `tools/ci-browser-gates.sh` holds every browser
-  gate grouped into nine shards (`journeys`, `layout`, `durability-a`,
-  `durability-b`, `flagship`, `contrast`, `originals-a`, `originals-b`, `styles`) plus three for the minified tree,
+  gate grouped into eleven shards (`journeys`, `layout`, `durability-a`,
+  `durability-b`, `flagship`, `contrast`, `originals-a`, `originals-b`, `styles-a`, `styles-b`, `styles-c`) plus three for the minified tree,
   and `verify.yml` runs each as its own job. Serially they made every PR wait
   ~29.5 min. `test-mc-session-durability.js` (~5 min, run on both trees) runs
   in two halves, `--part=a` and `--part=b`, on separate shards; CONTROL runs

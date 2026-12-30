@@ -18,6 +18,11 @@
     var dash = opts.dash == null ? ' — ' : opts.dash;
     var week = 1;
     window.MC_WEEK = week;
+    // This split's own training style, under the week tabs (mc-style.js). The chips
+    // name the styles the program was written with, so a chosen style hides them.
+    var sp = (/pmc-split(\d)/.exec(location.pathname) || [])[1], S = window.MC_STYLE;
+    if (!sp || window.MC_PROGRAM_VERSION && !MC_PROGRAM_VERSION.isRevised('pmc')) S = null;
+    var plain = !S || S.get('pmc', sp) === 'written';
 
     function render() {
       document.getElementById('content').innerHTML =
@@ -27,9 +32,9 @@
             '<div class="wc-tag">' + w.tag + '</div>' +
             '<div class="wc-name">' + w.name + '</div>' +
             '<div class="wc-focus">' + w.focus + (week > 1 ? dash + 'Week ' + week : '') + '</div>' +
-            '<div class="wc-criteria">' +
+            (plain ? '<div class="wc-criteria">' +
             w.criteria.map(function (c) { return '<span class="crit">' + c + '</span>'; }).join('') +
-            '</div>' +
+            '</div>' : '') +
             '<div class="wc-arrow">→</div></a>';
         }).join('');
     }
@@ -49,6 +54,7 @@
       });
     });
     render();
+    if (S) S.mount('pmc', document.querySelector('.week-tabs'), sp);
   }
 
   window.MC_PMC_SPLIT_HUB = { mount: mount };

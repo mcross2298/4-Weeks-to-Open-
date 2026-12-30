@@ -64,6 +64,8 @@ html[data-theme="light"] .ex-note{color:#5a5348 !important}
 <script src="mc-reps.js"></script>
 <script src="mc-pm-data.js"></script>
 <script src="pmc-data.js"></script>
+<script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script src="pmc-revision.js"></script>
 <script>
 buildTimerFloat();
@@ -169,7 +171,7 @@ function toggleRound(btn, rid){
 // ── CONFUSION BANNER ──────────────────────────────────────────────
 function confusionBanner(wk){
   // Which weeks are rotated is data (MC_PMC_DATA.weeks), not `wk<=2`.
-  if(!MC_PMC_DATA.isRotatedWeek(wk)) return '';
+  if(!MC_PMC_DATA.isRotatedWeek(wk) || MC_PMC_REVISION.styleOn()) return '';
   return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · ${MC_PMC_REVISION.revised?'your anchor lift stays put':'your muscles won\'t see it coming'}</span></div>`;
 }
 
@@ -196,6 +198,7 @@ function applyTheme(workout){
 function render(){
   const workout = MC_PMC_DATA.splits[currentWorkoutId];
   if(!workout){ renderNotFound(); return; }
+  if(window.MC_STYLE) MC_STYLE.on='written';   // shown() below sets it; core and giant sets have no styles
 
   // Shipping-checklist rule: the week list is derived from the block's own
   // theme data, never hardcoded (see MC_PMC_DATA.weeks).
@@ -229,7 +232,7 @@ function render(){
         ${contentHtml}
       </div>`;
   } else {
-    const weekData = MC_PMC_DATA.getWeekData(workout, activeWeek);
+    const weekData = MC_PMC_REVISION.shown(workout, activeWeek);
     const exercises = weekData ? weekData.exercises : [];
     const showWarmup = weekData ? weekData.warmup : false;
 
@@ -248,7 +251,7 @@ function render(){
         <div class="header-inner">
           <div class="eyebrow">${workout.icon} PMC · ${workout.split}${MC_PMC_REVISION.tag}</div>
           <div class="title">${workout.title}</div>
-          <span class="week-badge">Week ${activeWeek}</span>
+          <span class="week-badge">${MC_PMC_REVISION.weekName(activeWeek)}</span>
         </div>
       </div>
       <div class="week-tabs" style="border-bottom:1px solid ${workout.color}1a;">
