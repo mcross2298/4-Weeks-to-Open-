@@ -47,7 +47,8 @@ const PAGES = {
 };
 // A split that trains its own style: [program, its page, a workout in it, a workout in another split].
 const SPLITS = [['mc', 'mc-split2.html', 'mc-s2-legs.html?w=1', 'mc-s1-legs.html?w=1'], ['ks', 'kitchen-sink-s3.html', 'kitchen-sink-s3.html?week=1&day=1', 'kitchen-sink.html?week=1&day=1'],
-  ['pmc', 'pmc-split2.html', 'pmc-workout.html#split2_legs-w1', 'pmc-workout.html#split1_legs-w1']];
+  ['pmc', 'pmc-split2.html', 'pmc-workout.html#split2_legs-w1', 'pmc-workout.html#split1_legs-w1'],
+  ['mm', 'mm-p2.html', 'mm-p2.html?week=1&day=1', 'mm-p1.html?week=1&day=1']];
 // Work no style may touch, by what the card itself says.
 const PROTECTED = /amrap|fail|max|drop|cluster|→|\+|ladder|back-off|\(test\)|anchor/i;
 
@@ -167,7 +168,7 @@ async function split([prog, page, inside, outside]) {
 }
 
 // Several workouts on one page: one under way in a style does not hold the others to it.
-const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1'], ['hv', 'hv-block.html?week=1&day=1', 'hv-block.html?week=1&day=2']];
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1'], ['hv', 'hv-block.html?week=1&day=1', 'hv-block.html?week=1&day=2'], ['mm', 'mm-p1.html?week=1&day=1', 'mm-p1.html?week=1&day=2']];
 async function days([prog, first, second]) {
   const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   await open(a, second); const plain = await cards(a);
@@ -181,7 +182,7 @@ async function days([prog, first, second]) {
 }
 
 // Trained again the same day, on another phone, and with two styles that ask for the same reps.
-const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight'], ['hv', 'hv-block.html?week=2&day=2', 'low', 'heavylight']];
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight'], ['hv', 'hv-block.html?week=2&day=2', 'low', 'heavylight'], ['mm', 'mm-p1.html?week=1&day=2', 'low', 'heavylight']];
 async function again([prog, url, one, two]) {
   const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
   const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
@@ -218,7 +219,7 @@ async function again([prog, url, one, two]) {
 }
 
 // "Tap any field to edit": what the athlete typed beats the style, and only a change is saved.
-const EDITS = [['ks', 'kitchen-sink.html?week=1&day=1'], ['hv', 'hv-block.html?week=1&day=1']];
+const EDITS = [['ks', 'kitchen-sink.html?week=1&day=1'], ['hv', 'hv-block.html?week=1&day=1'], ['mm', 'mm-p2.html?week=1&day=1']];
 async function edits([prog, url]) {
   const who = prog + ' edits', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   const type = (i, v) => a.page.evaluate(([i, v]) => { document.querySelectorAll('.editable[data-field="sets"]')[i].click(); const b = document.querySelector('.edit-input'), was = b.value; if (v) b.value = v; b.dispatchEvent(new Event('blur')); return was; }, [i, v]);

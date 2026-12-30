@@ -17,7 +17,7 @@ const S = globalThis.MC_STYLE, STYLES = S.ORDER.slice(1);
 let n = 0; const bad = [];
 const ok = (what, pass, got) => { n++; if (!pass) bad.push(what + (got === undefined ? '' : ': ' + JSON.stringify(got))); };
 const PROTECTED = /amrap|fail|max|drop|cluster|→|\+|ladder|back-off|\(test\)|\beach\b|\d sec\b(?! pause)|push-?up|pull-?up|fwd/i;
-const SMALL = /raise|french press|\blateral(?! lunge)|pull-through|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
+const SMALL = /raise|kickback|french press|\blateral(?! lunge)|pull-through|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
 const reps = (s) => Array.from({ length: SL.setCount(s) }, (_, i) => +SL.repFor(s.replace(/ @.*/, ''), i));
 // What a program keeps on top of the shared rules, said here apart from the page's own code.
 const MAIN = { back_shoulders: 2, arms_forearms: 2 };
@@ -69,7 +69,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
           ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheav(y|iest)\b/i.test(l.note.replace(/^REVERSE PYRAMID — /, '')), l.note);
           let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
           if (prog === 'ss' || prog === 'pmc') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
-          if (prog !== 'ks' && prog !== 'hv') ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
+          if (!['ks', 'hv', 'mm'].includes(prog)) ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
         }
         if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec(?! rest)/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);
       });

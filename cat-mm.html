@@ -261,10 +261,12 @@ html[data-theme="light"] .mps-strip .mps-arrow{color:#4338ca;}
 <script src="mc-program-status.js"></script>
 <script src="mc-program-version.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 // The level question comes before Start.
 var NOVICE = MC_LEVEL.get('mm') === 'novice';
 MC_LEVEL.mount('mm', document.getElementById('programHero'));
+if (window.MC_STYLE) MC_STYLE.mount('mm', document.getElementById('mcLevel'));
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: 'The Modality Matrix',
   accent: '#6366f1',
