@@ -86,6 +86,8 @@ html[data-theme="light"] .editable{color:#1c1a17;}
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
 <script src="mc-program-version.js"></script>
+<script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script src="ks-revision.js"></script>
 <script>
 buildTimerFloat();
@@ -476,7 +478,7 @@ function renderDay(day,dIdx){
     </div>`;
   }
   let lastTag=null;
-  const exHtml=day.exercises.map((ex,eIdx)=>{
+  const exHtml=MC_KS_REVISION.shown(day,dIdx,activeWeek,2).map((ex,eIdx)=>{
     let banner='';
     if(ex.tag!==lastTag){banner=groupBanner(ex.tag);lastTag=ex.tag;}
     return banner+renderExercise(ex,dIdx,eIdx);
@@ -523,6 +525,7 @@ function render(){
       <div class="hint">${openDayIdx===null?'Pick a session to start training':'Tap field to edit \u00B7 Back returns to the session list'}</div>
       ${days}
     </div>`;
+  MC_KS_REVISION.row(2);
   bindEvents(week);
 }
 
@@ -552,9 +555,10 @@ function bindEvents(week){
       const field=el.dataset.field;const dIdx=el.dataset.d;const eIdx=el.dataset.e;
       const day=week.days[dIdx];const ex=day.exercises[eIdx];
       const input=document.createElement('input');
-      input.value=ex[field];input.className='edit-input';
+      const shown=el.textContent;
+      input.value=shown;input.className='edit-input';
       el.replaceWith(input);input.focus();
-      const save=()=>{if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;render();};
+      const save=()=>{if(input.value===shown){render();return;}if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;render();};
       input.addEventListener('blur',save);
       input.addEventListener('keydown',ev=>{if(ev.key==='Enter')input.blur();});
     });

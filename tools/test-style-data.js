@@ -17,7 +17,7 @@ const S = globalThis.MC_STYLE, STYLES = S.ORDER.slice(1);
 let n = 0; const bad = [];
 const ok = (what, pass, got) => { n++; if (!pass) bad.push(what + (got === undefined ? '' : ': ' + JSON.stringify(got))); };
 const PROTECTED = /amrap|fail|max|drop|cluster|→|\+|ladder|back-off|\(test\)|\beach\b|\d sec\b(?! pause)|push-?up|pull-?up|fwd/i;
-const SMALL = /raise|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
+const SMALL = /raise|pull-through|\bfl(y|ies)\b|curl|tricep(?! or close)|skull|extension|pushdown|shrug|face pull|straight.arm|pullover|wrist|twist|upright row|rear delt|good morning|crossover|pec+k? deck|calf|calves|abductor|adductor/i;
 const reps = (s) => Array.from({ length: SL.setCount(s) }, (_, i) => +SL.repFor(s.replace(/ @.*/, ''), i));
 // What a program keeps on top of the shared rules, said here apart from the page's own code.
 const MAIN = { back_shoulders: 2, arms_forearms: 2 };
@@ -33,7 +33,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
   ok(prog + ' ' + level + ': a choice nobody offers is as written', same(plain, L.loadStyle(prog, level, 'no-such-style')));
   ok(prog + ' ' + level + ': As written is as written', same(bare(L.load(prog, level)), bare(plain)));
   plain.forEach((d) => ok(prog + ' ' + level + ' ' + d.id + ' week ' + d.week + ': the two time estimates agree', Math.abs(S.minutes(d.groups) - L.minutes(d)) < 1.5, [S.minutes(d.groups), L.minutes(d)]));
-  for (const style of STYLES) {
+  for (const style of STYLES.filter((s) => s !== S.PROGRAMS[prog].without)) {
     const days = L.loadStyle(prog, level, style); let changed = 0, all = 0, still = 0, longest = 0, extra = 0;
     if (level === 'novice') { ok(prog + ' novice is as written in ' + style, same(plain, days)); continue; }
     days.forEach((d, i) => {
@@ -52,19 +52,19 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
         ok(it + ': reads as reps', b.every((x) => x > 0));
         ok(it + ': no small lift goes under 8', !sm || Math.min(...b) >= Math.min(8, ...a), b);
         const top = Math.max(...b), low = Math.min(...b), tempo = / @ (\d)-(\d)-1$/.exec(l.sets);
-        if (style === 'low') { ok(it + ': low reps', sm ? top <= 12 : top <= 6); ok(it + ': no more reps than written', b.every((x, k) => x <= Math.max(a[k], a[a.length - 1 - k])), b); if (!sm) ok(it + ': 2 minutes of rest', parseInt(g.rest) >= 120, g.rest); }
+        if (style === 'low') { ok(it + ': low reps', sm ? top <= 12 : top <= 6); ok(it + ': no more reps than written', b.every((x, k) => x <= Math.max(a[k], a[a.length - 1 - k])), b); if (!sm) ok(it + ': 2 minutes of rest', L.secs(g.rest) >= 120, g.rest); }
         if (style === 'pyramid') ok(it + ': fewer reps each step', b[0] > b[b.length - 1] && b.every((x, k) => !k || x <= b[k - 1]), b);
-        if (style === 'tempo') { ok(it + ': a tempo, same reps', !!tempo && JSON.stringify(a) === JSON.stringify(b)); if (tempo && tempo[1] === '3' && tempo[2] === '2') { both++; ok(it + ': slow and paused only on small lifts', sm || /calf/i.test(l.name)); } ok(it + ': the note says how', tempo && (tempo[1] === '3') === /^(⚡[^·]* · )?3 sec down/.test(l.note) && (tempo[2] === '2') === /2 sec pause at the bottom/.test(l.note), l.note); }
+        if (style === 'tempo') { ok(it + ': a tempo, same reps', !!tempo && JSON.stringify(a) === JSON.stringify(b)); if (tempo && tempo[1] === '3' && tempo[2] === '2') { both++; ok(it + ': slow and paused only on small lifts', sm || /calf/i.test(l.name)); } ok(it + ': the note says how', tempo && (tempo[1] === '3') === /^(⚡[^·]* · |REVERSE PYRAMID — )?3 sec down/.test(l.note) && (tempo[2] === '2') === /2 sec pause at the bottom/.test(l.note), l.note); }
         if (style === 'volume') ok(it + ': the extra set is one more of the last', b[b.length - 1] === a[a.length - 1] && JSON.stringify(b.slice(0, -1)) === JSON.stringify(a));
         if (style === 'highreps') ok(it + ': high reps', top === low && (top === 15 || top === 20), b);
         if (style === 'heavylight') ok(it + ': sets of 5 or 15', top === low && (top === 5 || top === 15), b);
         if (style !== 'tempo' && style !== 'volume') {
-          ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheavy\b/i.test(l.note), l.note);
+          ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheav(y|iest)\b/i.test(l.note.replace(/^REVERSE PYRAMID — /, '')), l.note);
           let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
           if (prog === 'ss') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
-          ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
+          if (prog !== 'ks') ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
         }
-        if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);
+        if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec(?! rest)/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);
       });
       ok(at + ': two lifts at most are slow and paused', both <= 2, both);
       if (!here) still++;

@@ -63,7 +63,7 @@ async function open(d, url) {
   await d.open(url, 300); await d.page.waitForSelector('.mcl-strip', { state: 'attached' }); await sleep(900);
 }
 // Read by the same code as the lock: name, sets, how many, rest, note.
-const cards = async (d) => (await d.page.evaluate(require('./original-lock').READ)).map((c) => ({ name: c[0], sets: c[1], n: c[2], text: c.join(' | ') }));
+const cards = async (d) => (await d.page.evaluate(require('./original-lock').READ)).map((c) => ({ name: c[0], sets: c[1], n: c[2], note: c[4], text: c.join(' | ') }));
 const show = (cs) => cs.map((c) => c.text);
 async function tick(d, n, lb) {
   let i = 0;
@@ -114,7 +114,8 @@ async function train(prog, level, style, url) {
   const now = await cards(a);
   ok(who + ': same lifts, same order', now.map((x) => x.name), was.map((x) => x.name));
   ok(who + ': same number of sets on every lift', now.map((x, i) => x.n - was[i].n).filter((d) => d && !(style === 'volume' && d === 1)), []);
-  const total2 = now.reduce((n, x) => n + x.n, 0), last = was.map((x, i) => i).filter((i) => was[i].text !== now[i].text && was[i].sets !== now[i].sets);
+  // Kitchen Sink shows a tempo beside the sets, not in them, so there the note tells.
+  const total2 = now.reduce((n, x) => n + x.n, 0), last = was.map((x, i) => i).filter((i) => was[i].sets !== now[i].sets || (prog === 'ks' && was[i].note !== now[i].note));
   ok(who + ': the workout shows the style', now.some((x, i) => x.text !== was[i].text), true);
   const safe = was.map((x, i) => (PROTECTED.test(x.sets + ' ' + x.name) ? i : -1)).filter((i) => i >= 0);
   ok(who + ': protected lifts are as written', safe.map((i) => now[i].sets), safe.map((i) => was[i].sets));
@@ -161,7 +162,7 @@ async function split([prog, page, inside, outside]) {
 }
 
 // Several workouts on one page: one under way in a style does not hold the others to it.
-const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1']];
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2']];
 async function days([prog, first, second]) {
   const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   await open(a, second); const plain = await cards(a);
@@ -175,7 +176,7 @@ async function days([prog, first, second]) {
 }
 
 // Trained again the same day, on another phone, and with two styles that ask for the same reps.
-const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight']];
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight']];
 async function again([prog, url, one, two]) {
   const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
   const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
@@ -211,14 +212,34 @@ async function again([prog, url, one, two]) {
   await a.ctx.close(); await b.ctx.close();
 }
 
+// "Tap any field to edit": what the athlete typed beats the style, and only a change is saved.
+const EDITS = [['ks', 'kitchen-sink.html?week=1&day=1']];
+async function edits([prog, url]) {
+  const who = prog + ' edits', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
+  const type = (i, v) => a.page.evaluate(([i, v]) => { document.querySelectorAll('.editable[data-field="sets"]')[i].click(); const b = document.querySelector('.edit-input'), was = b.value; if (v) b.value = v; b.dispatchEvent(new Event('blur')); return was; }, [i, v]);
+  await open(a, url); const was = await cards(a);
+  await choose(a, HUB[prog], 'low'); await open(a, url); const low = await cards(a);
+  const seen = (await type(1, '')).replace(/\D+/g, ' ');
+  ok(who + ': the box opens with what the card says', low[1].sets.replace(/\D+/g, ' ').startsWith(seen), true);
+  ok(who + ': closed without a change, nothing is saved', await a.get('mc_ex_edits_v1'), null);
+  await type(1, '7, 7, 7, 7'); await open(a, url); const mine = await cards(a);
+  ok(who + ': what was typed stays', mine[1].sets.replace(/\D+/g, ' ').trim(), '7 7 7 7');
+  ok(who + ': the other lifts keep the style', show(mine.filter((x, i) => i !== 1)), show(low.filter((x, i) => i !== 1)));
+  await choose(a, HUB[prog], 'written'); await open(a, url); const back = await cards(a);
+  ok(who + ': as written, only the typed lift differs', back.map((x, i) => (x.text === was[i].text ? -1 : i)).filter((i) => i >= 0), [1]);
+  ok(who + ': no page errors', a.errors, []);
+  await a.ctx.close();
+}
+
 (async () => {
   const LEVELS = require('./level-programs').LEVELS, jobs = [];
   Object.keys(S.PROGRAMS).forEach((p) => LEVELS[p].filter((l) => l !== 'novice').forEach((l, i) => Object.keys(NAME).forEach((s, j) => {
-    if (p === 'ks' && s === 'pyramid') return;           // already pyramids: not offered
+    if (s === S.PROGRAMS[p].without) return;             // not offered: it would change nothing
     jobs.push([[p, l, s].join(' '), () => train(p, l, s, PAGES[p][(i * 3 + j) % 6])]);
   })));
   SPLITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' split', () => split(s)]));
   DAYS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' days', () => days(s)]));
+  EDITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' edits', () => edits(s)]));
   SAME.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' again', () => again(s)]));
   const run = jobs.filter(([n]) => (only ? n === only : !rehearse || /^mc expert/.test(n)));
   if (!run.length) { console.error('nothing is called ' + only); process.exit(2); }

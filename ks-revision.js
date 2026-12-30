@@ -276,5 +276,57 @@
       '<div style="font-size:var(--fs-sm);color:var(--muted);margin-top:3px;">Then 2 or 3 lighter sets of ' + name + '</div></div>';
   }
 
-  window.MC_KS_REVISION = { revised: on, apply: apply, restText: restText, warmCard: warmCard };
+  // ---- the training style (training-styles-roadmap.md) -----------------------
+  // One day's lifts in the style chosen, for the screen only: DATA stays as written.
+  // The program writes sentences and "12, 12, 12" where mc-style.js reads " \u00b7 " and
+  // "3x12". A lift the athlete typed over keeps what they typed.
+  function styled(list, style, S) {
+    var groups = [], n = { 'TRI-SET': 3, SUPERSET: 2 }, i, g;
+    for (i = 0; i < list.length; i += g.length) {
+      g = list.slice(i, i + (n[list[i].tag] || 1));
+      groups.push({ rest: g[g.length - 1].rest, lifts: g.map(function (e) {
+        return { name: e.name, sets: e.sets, tempo: e.tempo, keep: !!e.__mcAuthored && ['sets', 'rest'].some(function (f) { return f in e.__mcAuthored && e.__mcAuthored[f] !== e[f]; }),
+          note: String(e.note || '').replace(/^REVERSE PYRAMID \u2014 /, '').replace(/, start heavy/, '').replace(/ \u00b7 /g, ' \u2219 ').replace(/([.])\s+/g, '$1 \u00b7 ') };
+      }) });
+    }
+    var out = S.day(groups, style), at = 0, all = [];
+    out.forEach(function (x, gi) {
+      x.lifts.forEach(function (l, li) {
+        var e = list[at++], old = groups[gi].lifts[li], single = x.lifts.length === 1, c = {}, k, t = / @ ([\d-]+)$/.exec(l.sets);
+        for (k in e) c[k] = e[k];
+        // A pair or tri-set keeps the rest its banner states.
+        if (single && !old.keep) c.rest = x.rest;
+        if (l.sets !== old.sets) {
+          var m = /^(\d+)x(\d+)$/.exec(l.sets.replace(/ @ .*/, '')), sets = m ? Array(+m[1] + 1).join(m[2] + ', ').slice(0, -2) : l.sets.replace(/ @ .*/, '').replace(/,\s*/g, ', ');
+          var r = sets.split(', ').map(Number);
+          c.sets = sets; if (t) c.tempo = t[1];
+          c.note = l.note.split(' \u00b7 ').filter(Boolean).map(function (s) { return s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.'); }).join(' ').replace(/ \u2219 /g, ' \u00b7 ');
+          if (/^REVERSE PYRAMID/.test(e.note || '') && r[0] < r[r.length - 1]) c.note = 'REVERSE PYRAMID \u2014 ' + c.note.replace(/^[A-Z](?=[a-z])/, function (a) { return a.toLowerCase(); });
+        }
+        all.push(c);
+      });
+    });
+    return all;
+  }
+  // The lifts of the open day. Anything wrong with the style file and it is as written.
+  function shown(day, dIdx, week, split) {
+    var S = window.MC_STYLE;
+    if (!S) return day.exercises;
+    try {
+      if (!on || level === 'novice') { S.on = 'written'; return day.exercises; }
+      var st = S.use('ks', split, location.pathname.split('/').pop().replace('.html', ''), parseInt(String(week).slice(1), 10), 'd' + dIdx);
+      return st === 'written' ? day.exercises : styled(day.exercises, st, S);
+    } catch (e) { S.on = 'written'; return day.exercises; }
+  }
+  // The style row, on the list of days, and the style named beside the open week.
+  function row(split) {
+    var S = window.MC_STYLE, bar = document.querySelector('.tabs-bar'), head = document.querySelector('.phase-note strong'), listed = !document.querySelector('[data-mc-day-back]');
+    var box = document.querySelector('.sum-grid'), st = S && on && level !== 'novice' ? (listed ? S.get('ks', split) : S.on) : 'written';
+    if (box) box.style.display = st === 'written' ? '' : 'none';     // totals of the program as written
+    if (!S || !on || level === 'novice') return;
+    if (listed) S.mount('ks', bar, split);
+    else if (head && st !== 'written') head.textContent = head.textContent.replace(/:$/, ' \u00b7 ' + S.NAME[st] + ':');
+  }
+
+  window.MC_KS_REVISION = { styled: styled, shown: shown, row: row, revised: on, apply: apply, restText: restText, warmCard: warmCard };
 })();

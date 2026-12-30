@@ -33,7 +33,9 @@
   // `note` is what this program keeps as written on top of the shared rules.
   var PROGRAMS = {
     mc: { split: 'Split', splits: 5 },
-    ss: { note: 'Your main lifts stay as written too, so you can keep beating them. High volume leaves week 6, the easy week, alone.' }
+    ss: { note: 'Your main lifts stay as written too, so you can keep beating them. High volume leaves week 6, the easy week, alone.' },
+    // Every working lift here is a pyramid already, so that style would change nothing.
+    ks: { split: 'Split', splits: 6, without: 'pyramid', note: 'Pyramid is not listed: these lifts are pyramids already.' }
   };
 
   // ---- the choice ----------------------------------------------------------
@@ -42,8 +44,9 @@
     catch (e) { return {}; }
   }
   function known(v) { return ORDER.indexOf(v) >= 0 ? v : ''; }
-  function own(prog, split) { return split ? known(read(KEY)[prog + '/' + split]) : ''; }
-  function get(prog, split) { return PROGRAMS[prog] && (own(prog, split) || known(read(KEY)[prog])) || 'written'; }
+  function saved(prog, key) { var v = known(read(KEY)[key]); return v === PROGRAMS[prog].without ? '' : v; }
+  function own(prog, split) { return split ? saved(prog, prog + '/' + split) : ''; }
+  function get(prog, split) { return PROGRAMS[prog] && (own(prog, split) || saved(prog, prog)) || 'written'; }
 
   // ---- the workout under way -----------------------------------------------
   function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -60,7 +63,7 @@
         Object.keys(s.sets).forEach(function (n) {
           var e = s.sets[n], at = e && (e.t || s.ts) || 1;
           if (!e || at < last || (s.d === night && now - at > 3 * 3600 * 1000)) return;
-          var tag = String(e.wk || '').split('|').pop(), w = parseInt(tag, 10), p = /~(?!r\d+$)([^~]+)/.exec(tag);
+          var tag = String(e.wk || '').split('|').pop(), w = parseInt(tag.replace(/^w/, ''), 10), p = /~(?!r\d+$)([^~]+)/.exec(tag);
           if (week && w && w !== +week || part && p && p[1] !== part) return;
           done = done || finished(page);
           if (done[k.split('|')[1] + '|' + n] >= at) return;
@@ -89,7 +92,7 @@
   // ---- the lifts -----------------------------------------------------------
   // Small: one joint, or a hinge that loads the low back at arm's length.
   function small(n) {
-    return /lateral|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning/i.test(n);
+    return /lateral(?! lunge)|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning/i.test(n);
   }
   // Work no style touches: drops, clusters, failure, warm-ups, tests, bodyweight and
   // explosive lifts, anything counted another way, and what its program marks `keep`.
@@ -145,14 +148,18 @@
   function secs(rest) { return (parseInt(rest, 10) || 0) * (/min/.test(rest) ? 60 : 1); }
   function work(l) {
     var s = String(l.sets), t = /@ (\d)-(\d)-(\d)/.exec(s), per = t ? +t[1] + +t[2] + +t[3] : 3, each = /each/.test(s) ? 2 : 1;
+    // "15, 12 → 3×10" and "12, 10, 8 → AMRAP, AMRAP": extra rows 15 seconds apart.
+    var tail = /\s→\s*(.*)$/.exec(s), rep = tail && /^(\d+)\s*[x×]\s*(\d+)/.exec(tail[1]), more = !tail ? [] : rep ? fill(+rep[1], +rep[2]) : tail[1].split(',').map(function (x) { return parseInt(x, 10) || 12; });
+    if (tail) s = s.slice(0, tail.index);
     var core = s.replace(/ @ [\d-]+/, ''), drop = /\bdrop\b\s*(\d+)?/i.exec(core), list = core.replace(/\s*\bdrop\b.*$/i, '');
     var m = /^\s*(\d+)\s*[x×]\s*(\d+)?/.exec(list), up = /(\d+)\D*$/.exec(s);
     if (/ladder/.test(s) && up) return { n: 1, secs: up[1] * (+up[1] + 1) / 2 * per };
     if (!/\d/.test(list)) list = '3 sets';                         // a bare AMRAP is logged as 3
+    list = list.replace(/^\s*AMRAP\s*[x×]\s*(\d+)\s*$/i, '$1 sets');
     m = m || /^\s*(\d+)\s*sets?\b/.exec(list);
     var r = m ? fill(+m[1], +m[2] || 15) : list.split(',').map(function (x) { return parseInt(x, 10) || 15; });
     var total = r.reduce(function (a, x) { return a + x * (/sec/.test(s) ? 1 : per) * each; }, 0);
-    return { n: r.length, secs: total + (drop ? 15 + (+drop[1] || 12) * 3 * each : 0) };
+    return { n: r.length, secs: more.reduce(function (a, x) { return a + 15 + x * 3 * each; }, total) + (drop ? 15 + (+drop[1] || 12) * 3 * each : 0) };
   }
   function minutes(groups) {
     return groups.reduce(function (t, g) {
@@ -164,8 +171,8 @@
 
   // ---- labels --------------------------------------------------------------
   // A note that names a rep target, a load or a speed the style changed is taken off.
-  var ABOUT_REPS = /\d reps\b|(low|high) ?reps?\b|pyramid|high sets|high volume|\bheav(y|ier)\b|light(er)?\b|moderate weight|increase weight|pump|burnout|endurance|beat week/i;
-  var ABOUT_SPEED = /\d sec|slow|explosive|pause|controlled|control the|tempo|eccentric|negative|continuous|constant tension|\d:\d:\d/i;
+  var ABOUT_REPS = /\d reps\b|(low|high) ?reps?\b|pyramid|high sets|high volume|\bheav(y|ier|iest)\b|\blight(er|est)?\b|moderate weight|increase weight|pump|burnout|endurance|beat week/i;
+  var ABOUT_SPEED = /\d sec(?! rest)|slow|explosive|pause|controlled|control the|tempo|eccentric|negative|continuous|constant tension|\d:\d:\d/i;
   function trimNote(note, re) {
     var out = String(note || '').split(' · ').filter(function (t) { return t && !re.test(t); }).join(' · ');
     return re === ABOUT_REPS ? out.replace(/\d+(?:[–-]\d+)? per (leg|arm)/g, 'per $1') : out;
@@ -261,6 +268,7 @@
     if (L.isNew(prog)) return void document.addEventListener('mc:level-chosen', function () { mount(prog, after, split); }, { once: true });
     if (L.get(prog) === 'novice') return;
     var box = document.createElement('section'), key = split ? prog + '/' + split : prog;
+    if (L.look) L.look();
     box.id = 'mcStyle'; box.setAttribute('aria-label', 'Your training style');
     after.after(box);
     function btn(v, name, what, on) { return '<button type="button" class="mclv-b" data-style="' + v + '" aria-pressed="' + on + '">' + name + '<span>' + what + '</span></button>'; }
@@ -272,7 +280,7 @@
     function focus() { var h = box.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
       // Clear of the week tabs, which stay at the top of the screen.
       var bar = 0, at = box.getBoundingClientRect();
-      document.querySelectorAll('.week-tabs,.topbar,.week-bar,.week-tab-bar').forEach(function (x) { if (/sticky|fixed/.test(getComputedStyle(x).position)) bar = Math.max(bar, x.offsetHeight); });
+      document.querySelectorAll('.week-tabs,.topbar,.week-bar,.week-tab-bar,.tabs-bar').forEach(function (x) { if (/sticky|fixed/.test(getComputedStyle(x).position)) bar = Math.max(bar, x.offsetHeight); });
       if (at.top < bar + 8 || at.bottom > innerHeight) window.scrollBy(0, at.top - bar - 8);
     }
     function pick() {
@@ -283,7 +291,7 @@
         '<p>Same lifts, same order. Drop sets, clusters and sets to failure stay as written. A workout you have started finishes the way it began. ' +
         'Each style remembers its own weights.' + (P.note ? ' ' + P.note : '') + (split || !P.splits ? '' : ' A split can have its own style, on its page. ' + apart.join(' ')) + '</p>' +
         (split ? btn('', 'Same as the program', esc(NAME[get(prog)]) + ' right now.', !mine) : '') +
-        ORDER.map(function (s) { return btn(s, esc(NAME[s]), WHAT[s], s === on); }).join('') +
+        ORDER.filter(function (s) { return s !== P.without; }).map(function (s) { return btn(s, esc(NAME[s]), WHAT[s], s === on); }).join('') +
         '<button type="button" class="mclv-t" data-style-cancel>Cancel</button>';
       focus();
     }

@@ -74,7 +74,7 @@ No lift, set, rep or rest changed. These were display faults:
    never pushes out the original's last weight.
 2. Mike Cross: the row, all six styles, split choice, History. The owner trains with it. **Built
    2026-12-30**, with step 1.
-3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink, Project Muscle Confusion.
+3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink (**built 2026-12-30**), Project Muscle Confusion.
 4. High-Volume, Modality Matrix, Built to Last; then the guides and Quick Tour.
 
 ## How it is built
@@ -106,4 +106,10 @@ No lift, set, rep or rest changed. These were display faults:
   weight in an empty box as a hint, whatever its sets and reps, and the full-screen button offered it, but a
   tap saved a blank weight. The lookup is gone (owner's rule: never done at these sets and reps, suggest
   nothing), and a suggested weight is always in the box itself.
+- **Kitchen Sink:** `styled()` and `shown()` in `ks-revision.js`, for all six splits. The style is laid on the
+  open day as it is drawn; `DATA` stays as written, so a hand edit is saved against the program's own words. A
+  lift whose sets or rest were typed over keeps what was typed. No Pyramid (`without` in `PROGRAMS`): every
+  working lift is one already. Pairs and tri-sets keep the rest their banner states. Longest: 88 minutes.
+- **Notes trimmed too much, fixed with Kitchen Sink.** "Slight incline" was dropped because it contains
+  "light", and "20 sec rest between sets" was taken for a rep speed.
 - A small lift is one-joint work, plus good mornings (never under 8 reps).
