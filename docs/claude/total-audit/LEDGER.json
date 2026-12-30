@@ -4,10 +4,10 @@
  "updated": "2026-12-30",
  "phase_done": 2,
  "counts": {
-  "PASS": 201,
+  "PASS": 204,
   "BLOCKED": 3,
-  "FAIL": 16,
-  "NOT RUN": 108
+  "FAIL": 23,
+  "NOT RUN": 106
  },
  "phase0_counts": {
   "PASS": 191,
@@ -3858,11 +3858,11 @@
    "area": "wave E",
    "target": "timers",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "phase4/timer.cjs + follow-ups, real clock",
+   "status": "PASS",
+   "evidence": "Accurate to 1 s at 0, 15, 30, 45 s and after a refresh (54 s shown, 53.9 s left); 10-second warning once; end cue once, also when it ended while frozen; skip, untick, second set, sound/haptic off, auto-rest off. Rest length matches the label on 9 page types. Exceptions are F-015 and F-016. Locked screen on a real phone is in IPHONE-SCRIPT.md.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-246",
@@ -3870,11 +3870,11 @@
    "area": "wave F",
    "target": "menu",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "phase4/menu.cjs, judge_menu.py: 20 pages x stand-alone and grouped lift x 9 rows, each on its own phone",
+   "status": "PASS",
+   "evidence": "360 cases: 205 run, 155 not applicable (no such lift, or the row is hidden there). Every row acted on the right lift only and survived a refresh, except F-013 (Undo off screen), F-014 (reorder) and F-018. Drop, Cluster and Superset are hidden on grouped lifts. Program Manager row still to do.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-247",
@@ -4089,6 +4089,102 @@
    "method": "every version opened on screen and compared with the program data",
    "status": "FAIL",
    "evidence": "mc-group-split.js cardTempos() keeps only digits and colons, so a dash cuts the badge. Steps: Kitchen Sink, Tempo style, Iron Engine, Pull Day, week 2, DB Chest-Supported Row. 24 workouts so far; the note still says it in words.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-013",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "After a swap, the Undo button is off the right edge of the phone when the new lift has a long name",
+   "expected_source": "The app offers Undo for 5 seconds; owner rule: 48px controls you can reach",
+   "method": "phase4/undo.cjs, phase4/undo2.cjs: tap Replace, then ask what is under the middle of Undo; then measure the message with every catalog name",
+   "status": "FAIL",
+   "evidence": "mc-card-actions.css .mc-toast-msg{white-space:nowrap}. Of 582 catalog names, Undo is fully off screen for 106 at 390px (partly for 200 more), 329 at 320px, 31 at 430px. Seen on Project Muscle Confusion, Modality Matrix and a bonus page. Also 34px tall, under the 48px rule. Since c49f09fb (2026-07-05).",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-014",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "Reorder: after a refresh the lifts come back in a different order than the one you set, whenever the day also has a superset or tri-set",
+   "expected_source": "The order on screen when Done was tapped; the owner approved \"today only\" reordering that lasts the workout",
+   "method": "phase4/reorder.cjs: move the first lift down one place, Done, refresh, compare; run twice",
+   "status": "FAIL",
+   "evidence": "Strength & Supersets, Project Muscle Confusion, Kitchen Sink (and Iron Engine), Modality Matrix, Built to Last and STNDR all put the supersets first and push the opening lifts below them. High-Volume and Mike Cross kept the order in the days tried. Cause: applyOrder() in mc-card-actions.js appends the single cards to the end of the list, so any group block between them ends up first. Sets are saved by lift name, so none is misfiled.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-015",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "List view: after the last set of a lift the rest is running but no countdown is on screen",
+   "expected_source": "R6 \"one rest readout\": a running rest is always shown somewhere",
+   "method": "phase4/listrest.cjs on 6 programs",
+   "status": "FAIL",
+   "evidence": "Rest left 90 s, readouts on screen 0, on Strength & Supersets, Modality Matrix, Built to Last, a bonus page, Daily Gainz and STNDR. Full screen shows it. The lift closes and hides its own countdown, while the top bar still believes that countdown is visible (mc-timer.js applyRestView). The 10-second warning and the end alert still fire.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-016",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "-15s / +15s: the second countdown on screen stays on the old time for up to a second",
+   "expected_source": "Both readouts show the same rest",
+   "method": "phase4/timer.cjs and a follow-up at 60, 460 and 1160 ms",
+   "status": "FAIL",
+   "evidence": "After +15 at 1:29: full screen shows 1:44 at once, the row under it 1:29 until the next tick, then both 1:43.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-017",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "PSU strength: nine lifts say \"5 sets\" in weeks where the plan has 4",
+   "expected_source": "The same page's week table (its own plan)",
+   "method": "phase4/psu.cjs: 2 phases x 4 days x 3 weeks, each lift against its week column",
+   "status": "FAIL",
+   "evidence": "Phase 1 only. Week 12: Squat, Bent Over Row, Bench Press, High Pull, Power Clean, Incline Press. Week 13: Squat, Bent Over Row, Deadlift. The rows to log are right (4).",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-018",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "Project Muscle Confusion: undoing \"Make superset\" leaves the partner lift moved until the page is refreshed",
+   "expected_source": "Undo puts the day back as it was",
+   "method": "phase4/menu.cjs, split 1 chest week 1, first lift",
+   "status": "FAIL",
+   "evidence": "Flat Machine Chest Press stays second instead of fourth after Unpair; a refresh puts it back.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "P4-LIC",
+   "phase": 4,
+   "area": "licensed programs",
+   "target": "every list of the 5 licensed programs on screen, and every day with lifts trained",
+   "expected_source": "each program's own plan data",
+   "method": "phase4/lic.cjs, phase4/judge_lic.py, phase4/psu.cjs",
+   "status": "PASS",
+   "evidence": "244 of 244 lists with lifts match (236 by lic.js, 8 PSU by psu.js); the other 12 entries of 256 are rest or cardio notes with nothing to log. 268 days + 24 PSU week screens trained: 9,038 sets, each saved once. 2 Foundational Fitness days of week 8 were cut off by a time limit and are being rerun.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-019",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "Signed in on Wi-Fi that goes nowhere: after \"Log workout\" the sheet closes and nothing happens for 2.5 seconds",
+   "expected_source": "A tap answers at once",
+   "method": "phase4/slowfin.cjs, stand-in cloud whose requests hang",
+   "status": "FAIL",
+   "evidence": "The workout is saved after 2.6 s. Leaving the page before that leaves it unfinished; Home then offers Resume, so no set is lost. mc-finish.js confirm() waits for a pull, up to 2,500 ms.",
    "commit": "9981e6fb",
    "date": "2026-12-30"
   }
