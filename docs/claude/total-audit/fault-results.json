@@ -1,0 +1,1224 @@
+[
+ {
+  "id": "M1",
+  "group": "bonus and custom workouts",
+  "file": "chest-tri-pump.html",
+  "what": "4x14 on a 4x4 lift",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M2",
+  "group": "colors",
+  "file": "base.css",
+  "what": "Tempo badge is red",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M3",
+  "group": "badges",
+  "file": "cat-strength.html",
+  "what": "5x5 squat says Tempo",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M4",
+  "group": "conditioning",
+  "file": "conditioning-data.js",
+  "what": "Sprint lasts 20 s, not 30",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M5",
+  "group": "menu actions",
+  "file": "mc-card-actions.js",
+  "what": "Notes missing from the menu",
+  "where": "",
+  "fast": [],
+  "browser": [
+   "check-sheets-open"
+  ]
+ },
+ {
+  "id": "M6",
+  "group": "timers",
+  "file": "mc-timer.js",
+  "what": "+15s adds 5 s",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M7",
+  "group": "timers",
+  "file": "mc-timer.js",
+  "what": "10-second warning never fires",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M8",
+  "group": "licensed programs",
+  "file": "psu-strength.html",
+  "what": "Hang Clean 9 reps, not 3",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "M9",
+  "group": "sets and reps",
+  "file": "cat-strength.html",
+  "what": "RDL 4x16, not 4x6",
+  "where": "",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Strength & Supersets holds the approved revision"
+  ],
+  "browser": []
+ },
+ {
+  "id": "M10",
+  "group": "badges",
+  "file": "mc-pm-data.js",
+  "what": "Low Rep badge says High Rep",
+  "where": "",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C01",
+  "group": "sets and reps",
+  "file": "btl-data.js",
+  "what": "Built to Last week 4: the heavy lift stays at 5×5 instead of moving to 6×4",
+  "where": "btl-block.html?week=4&day=1",
+  "fast": [
+   "Built to Last holds the approved plan",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Program schedule records match their source data (roadmap F5)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C02",
+  "group": "sets and reps",
+  "file": "cat-strength.html",
+  "what": "Strength & Supersets: every 15-rep volume lift says 10–15 reps instead of 12–15",
+  "where": "cat-strength.html?day=chest&week=1",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Strength & Supersets holds the approved revision"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C03",
+  "group": "sets and reps",
+  "file": "mc-data.js",
+  "what": "Mike Cross Split 2 Legs week 2: DB RDLs ask for 4 sets of 2 instead of 12",
+  "where": "mc-s2-legs.html?w=2",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C04",
+  "group": "sets and reps",
+  "file": "mm-revision.js",
+  "what": "Modality Matrix phase 2 week 1: the second lift of each day has 4 sets instead of 5",
+  "where": "mm-p2.html?week=1&day=1",
+  "fast": [
+   "Deload-week eligibility rule (audit F-03)",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Program schedule records match their source data (roadmap F5)",
+   "The Modality Matrix holds the approved revision"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C05",
+  "group": "sets and reps",
+  "file": "mc-setlog.js",
+  "what": "Every pyramid's log is missing its first set: 12,10,8,8 offers three rows starting at 10",
+  "where": "mc-s1-bis-tris.html?w=1",
+  "fast": [
+   "Deload-week eligibility rule (audit F-03)",
+   "High-Volume holds the approved revision",
+   "Mike Cross splits hold the approved revision",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "PMC week-3/4 intensifier rotation (roadmap Phase 2.5)",
+   "Program schedule records match their source data (roadmap F5)",
+   "Project Muscle Confusion data",
+   "Set-row prescription parser (mc-setlog.js) + fleet-wide scheme contract",
+   "Weight-math regression tests (real source, not a duplicated copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C06",
+  "group": "sets and reps",
+  "file": "chest-tri-pump.html",
+  "what": "Daily Pump Chest & Triceps W3: heavy Bench asks for 4 sets of 14 instead of 4",
+  "where": "chest-tri-pump.html (tab W3)",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C07",
+  "group": "rest",
+  "file": "ks-revision.js",
+  "what": "Kitchen Sink: supersets rest 60 sec on the timer while the banner says 2 min",
+  "where": "kitchen-sink.html?week=1&day=1",
+  "fast": [
+   "Kitchen Sink splits hold the approved revision",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C08",
+  "group": "rest",
+  "file": "mc-engine.js",
+  "what": "Mike Cross: a heavy 5x5 done on its own rests 20 sec instead of 120",
+  "where": "mc-s1-back.html?w=1",
+  "fast": [
+   "Mike Cross splits hold the approved revision",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C09",
+  "group": "rest",
+  "file": "mm-revision.js",
+  "what": "Modality Matrix phase 2: the heaviest barbell lift rests 60 sec while the week text says 2 min",
+  "where": "mm-p2.html?week=1&day=1",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "The Modality Matrix holds the approved revision"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C10",
+  "group": "rest",
+  "file": "pmc-revision.js",
+  "what": "Project Muscle Confusion: superset rests are swapped (ordinary pairs 120 sec, the anchor's pair 90)",
+  "where": "pmc-workout.html#split1_legs",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Project Muscle Confusion data"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C11",
+  "group": "rest",
+  "file": "mc-timer.js",
+  "what": "Every rest written in minutes counts down a tenth of it: a '2 min' rest lasts 12 seconds",
+  "where": "btl-block.html?week=2&day=1",
+  "fast": [],
+  "browser": [
+   "original-lock"
+  ]
+ },
+ {
+  "id": "C12",
+  "group": "rest",
+  "file": "ff-data.js",
+  "what": "Foundational Fitness weeks 5-8: the rest timer runs 15 sec instead of 2-3 min",
+  "where": "foundational-fitness.html?week=5&day=2",
+  "fast": [
+   "Foundational Fitness data matches the plan; schedule record current"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C13",
+  "group": "notes",
+  "file": "btl-data.js",
+  "what": "Built to Last: the heavy deadlift carries the squat/bench safeties note instead of the flat-back floor cue",
+  "where": "btl-block.html?week=2&day=5",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C14",
+  "group": "notes",
+  "file": "hv-revision.js",
+  "what": "High-Volume: DB Romanian Deadlifts carry a chest-press cue",
+  "where": "hv-block.html?week=1&day=4",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C15",
+  "group": "notes",
+  "file": "pmc-workout.html",
+  "what": "Project Muscle Confusion: superset lifts show no coaching note at all",
+  "where": "pmc-workout.html#split1_legs",
+  "fast": [],
+  "browser": [
+   "original-lock"
+  ]
+ },
+ {
+  "id": "C16",
+  "group": "notes",
+  "file": "cat-strength.html",
+  "what": "Strength & Supersets calf finisher: the note says 5–10 reps while the card says 50–100",
+  "where": "cat-strength.html?day=cardio_calves&week=1",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C17",
+  "group": "notes",
+  "file": "ks-revision.js",
+  "what": "Kitchen Sink: the stretch finish says hold 100 sec instead of 10",
+  "where": "kitchen-sink.html?week=1&day=1",
+  "fast": [
+   "Kitchen Sink splits hold the approved revision",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C18",
+  "group": "notes",
+  "file": "mc-pump-engine.js",
+  "what": "Bonus/pump workouts: coaching notes vanish, so the per-set tempo changes are never shown",
+  "where": "legs-pump.html",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C19",
+  "group": "badges",
+  "file": "mc-engine.js",
+  "what": "Mike Cross: every High Set badge reads 'undefined'",
+  "where": "mc-s1-back.html?w=1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C20",
+  "group": "badges",
+  "file": "mm-engine.js",
+  "what": "Modality Matrix: the drop-set lift shows an empty badge and loses its rose drop styling",
+  "where": "mm-p1.html?week=1&day=1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C21",
+  "group": "badges",
+  "file": "cat-strength.html",
+  "what": "Strength & Supersets: lifts of 10–12 reps are badged '12–15 Reps'",
+  "where": "cat-strength.html?day=legs&week=2",
+  "fast": [
+   "Every level keeps the shared program rules"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C22",
+  "group": "badges",
+  "file": "pmc-data.js",
+  "what": "PMC Split 1 Legs week 1: the slow-tempo split squats are badged Drop Set with no drop",
+  "where": "pmc-workout.html#split1_legs",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C23",
+  "group": "badges",
+  "file": "hv-block.html",
+  "what": "High-Volume week 3 Day 6: the cluster set is badged Drop Set",
+  "where": "hv-block.html?week=3&day=6",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C24",
+  "group": "badges",
+  "file": "weeks-to-open.html",
+  "what": "Weeks to Open: a 3:0:1:0 tempo badge breaks into four meaningless ones (3, 0, 1, 0)",
+  "where": "weeks-to-open.html?week=1&day=2",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C25",
+  "group": "set grouping",
+  "file": "ks-engine.js",
+  "what": "Kitchen Sink: tri-sets group only two lifts and leave the third on its own card",
+  "where": "kitchen-sink.html?week=1&day=1",
+  "fast": [],
+  "browser": [
+   "original-lock"
+  ]
+ },
+ {
+  "id": "C26",
+  "group": "set grouping",
+  "file": "mm-engine.js",
+  "what": "Modality Matrix week 5: lifts 3 and 4 pair up and lift 5 stands alone, against the card text",
+  "where": "mm-p1.html?week=5&day=1",
+  "fast": [],
+  "browser": [
+   "original-lock"
+  ]
+ },
+ {
+  "id": "C27",
+  "group": "set grouping",
+  "file": "hv-block.html",
+  "what": "High-Volume week 2: pairs ending in a drop or cluster split into two separate cards",
+  "where": "hv-block.html?week=2&day=1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "C28",
+  "group": "set grouping",
+  "file": "btl-data.js",
+  "what": "Built to Last Lower 1: short-rest block order reversed, lunges get 3×15 and the machine note",
+  "where": "btl-block.html?week=2&day=2",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "C29",
+  "group": "set grouping",
+  "file": "mc-engine.js",
+  "what": "Mike Cross: every superset lists lift A twice and never shows lift B",
+  "where": "mc-s1-bis-tris.html?w=1",
+  "fast": [],
+  "browser": [
+   "original-lock",
+   "test-mc-level",
+   "test-mc-level-workout"
+  ]
+ },
+ {
+  "id": "C30",
+  "group": "set grouping",
+  "file": "push-pull-legs.html",
+  "what": "Push Pull Legs phase 2 Day 1: a tri-set collapses to a superset with two lifts fused in one name",
+  "where": "push-pull-legs.html?phase=2&day=1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E01",
+  "group": "timers",
+  "file": "mc-timer.js",
+  "what": "A 90 second rest reads 2:30 instead of 1:30; the minutes are one too high for the second half of every minute.",
+  "where": "mm-p1.html: open a day, tick a set on a lift with 90 sec rest, read the rest countdown.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E02",
+  "group": "timers",
+  "file": "mc-timer.js",
+  "what": "With Sound off the rest-over beep still plays, and turning Vibrate off silences it instead.",
+  "where": "Any workout page: Rest cues, turn Sound off (Vibrate on), let a rest run to zero.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E03",
+  "group": "timers",
+  "file": "mc-timer.js",
+  "what": "Adding 15 seconds just after the rest hits zero gives a countdown that ends with no beep, buzz or Rest over bar.",
+  "where": "Any workout page: let a rest reach zero, tap +15s within 4 seconds, wait for zero again.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E04",
+  "group": "timers",
+  "file": "mc-interval.js",
+  "what": "Pausing the guided interval timer does not stop the current timed station: on Resume the paused time is gone from it.",
+  "where": "conditioning-timer.html?id=sprint-30-10: Start, get to a timed station, Pause 10 seconds, Resume.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E05",
+  "group": "timers",
+  "file": "boxing-camp.js",
+  "what": "Resuming a paused boxing round restarts it from its full length.",
+  "where": "boxing-camp.html: start a round timer, pause part way, start again.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E06",
+  "group": "timers",
+  "file": "mc-superset-hop.js",
+  "what": "In a superset the long rest comes between the two exercises and the short get-set buffer comes after the round.",
+  "where": "cat-strength.html: open a day, tick set 1 of superset leg A, then of leg B, and read the bottom countdown each time.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E07",
+  "group": "menu actions",
+  "file": "mc-card-actions.js",
+  "what": "Opening Notes on a lift that already has a note shows an empty box, and Save then deletes the note.",
+  "where": "Any workout page: menu > Notes, type, Save; menu > Notes again.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E08",
+  "group": "menu actions",
+  "file": "mc-card-actions.js",
+  "what": "Replacing an exercise is permanent on that page even with Keep this swap off; it should last today only.",
+  "where": "Any workout page: menu > Replace exercise, leave the switch off, pick one; the message says swapped on this page and it is still swapped tomorrow.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E09",
+  "group": "menu actions",
+  "file": "mc-card-actions.js",
+  "what": "Exercises moved with the Up and Down arrows go back to the old order after a refresh.",
+  "where": "Any workout page: menu > Reorder exercises, move one down, Done, reload.",
+  "fast": [],
+  "browser": [
+   "test-mc-session-durability (part b)"
+  ]
+ },
+ {
+  "id": "E10",
+  "group": "menu actions",
+  "file": "mc-card-actions.js",
+  "what": "Tapping Cluster set in the menu opens the Drop set form and adds a drop set.",
+  "where": "Any flagship workout page: menu > Cluster set.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E11",
+  "group": "menu actions",
+  "file": "program-overrides.js",
+  "what": "Unpair superset does nothing: a superset the person made cannot be undone.",
+  "where": "Flagship workout page: menu on a single lift > Make superset, then menu > Unpair superset.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E12",
+  "group": "menu actions",
+  "file": "mc-setlog.js",
+  "what": "+ Set works once; a second tap adds no more sets.",
+  "where": "Any workout page: open a lift's log, tap + Set twice and count the rows.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E13",
+  "group": "logging and saving",
+  "file": "mc-log-read.js",
+  "what": "A workout that runs past midnight is split in two: sets ticked before midnight disappear from the open workout.",
+  "where": "Any workout page: tick sets at 23:50, reload or tick another at 00:05.",
+  "fast": [],
+  "browser": [
+   "test-mc-journal-midnight"
+  ]
+ },
+ {
+  "id": "E14",
+  "group": "logging and saving",
+  "file": "mc-setlog.js",
+  "what": "After a refresh, a set typed but not ticked has the weight in the reps box (or an empty reps box).",
+  "where": "Any workout page: type weight 100 and reps 8 on a set, do not tick, reload.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E15",
+  "group": "logging and saving",
+  "file": "mc-finish.js",
+  "what": "Exit & discard with exactly one logged set throws it away with no confirmation.",
+  "where": "Any workout page: tick one set, End workout / Finish, Exit & discard.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E16",
+  "group": "logging and saving",
+  "file": "mc-setlog.js",
+  "what": "Unticking a set does not remove it from the saved sets: it is back after a refresh and is saved in History on Finish.",
+  "where": "Any workout page: tick two sets, untick one, Finish, open History.",
+  "fast": [],
+  "browser": [
+   "test-mc-rehearsal",
+   "test-mc-session-durability",
+   "test-mc-crash-journal",
+   "fa-repro",
+   "restore-fidelity"
+  ]
+ },
+ {
+  "id": "E17",
+  "group": "logging and saving",
+  "file": "mc-setlog.js",
+  "what": "Half-pound weights are changed when the set is ticked: 22.5 becomes 23.",
+  "where": "Any workout page: type 22.5 in the weight box and tick the set.",
+  "fast": [
+   "Set-row prescription parser (mc-setlog.js) + fleet-wide scheme contract"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E18",
+  "group": "logging and saving",
+  "file": "mc-log-read.js",
+  "what": "A cluster set of 5+5+5 is saved on Finish as 5 reps, so History and the pounds moved are too low.",
+  "where": "mm-p1.html: menu > Cluster set on lift 1, reps 5+5+5, Save, reload; tick a set with a weight, Finish, read lb moved and the set in History.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E19",
+  "group": "weight suggestions and PRs",
+  "file": "mc-suggest.js",
+  "what": "A pyramid lift (12,10,8,8) never gets a heavier suggestion even when every rep target was hit.",
+  "where": "cat-strength.html with a past session of Hack Squat (feet together) at 12,10,8,8 all hit; read Suggested.",
+  "fast": [
+   "Weight-math regression tests (real source, not a duplicated copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E20",
+  "group": "weight suggestions and PRs",
+  "file": "mc-setlog.js",
+  "what": "Lifting the same weight as last time is announced as a new best: New best - 100 lb, up from 100.",
+  "where": "Any workout page: tick a set at exactly the best weight from an earlier session.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E21",
+  "group": "weight suggestions and PRs",
+  "file": "mc-maxout.js",
+  "what": "The first max attempt is far lighter than the warm-ups that lead to it.",
+  "where": "max-out.html with lifts in History: pick a lift, compare Attempts with Last warm-up.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "E22",
+  "group": "weight suggestions and PRs",
+  "file": "mc-strain.js",
+  "what": "Calories burned are nearly five times too high.",
+  "where": "Finish a workout of a few minutes with weights logged; read kcal on Session Complete.",
+  "fast": [
+   "Numeric boundary contract (TEST 4)",
+   "Session energy/strain math regression tests (real source, not a duplicated copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E23",
+  "group": "weight suggestions and PRs",
+  "file": "mc-streak.js",
+  "what": "The streak drops back at every planned rest day.",
+  "where": "dashboard.html with an active scheduled program (such as Modality Matrix) trained past its first rest day.",
+  "fast": [
+   "Adherence streak (roadmap Phase 4 step 1, audit EN-4)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E24",
+  "group": "weight suggestions and PRs",
+  "file": "mc-readiness.js",
+  "what": "Muscles trained a couple of hours ago already read fully recovered.",
+  "where": "stats.html with a workout finished two hours ago: the Recovery numbers.",
+  "fast": [
+   "Muscle readiness math regression tests (real source, not a duplicated copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E25",
+  "group": "colors",
+  "file": "base.css",
+  "what": "In the Day look, drop sets are cyan like cluster sets instead of rose.",
+  "where": "mm-p1.html in the Day look: the Drop Set badge on lift 9.",
+  "fast": [],
+  "browser": [
+   "check-set-colors"
+  ]
+ },
+ {
+  "id": "E26",
+  "group": "colors",
+  "file": "base.css",
+  "what": "Cluster sets are amber like tri-sets instead of cyan, in dark and light.",
+  "where": "mm-p1.html: the Cluster card, lift 8.",
+  "fast": [],
+  "browser": [
+   "check-set-colors"
+  ]
+ },
+ {
+  "id": "E27",
+  "group": "colors",
+  "file": "base.css",
+  "what": "The Mid Set badge is dark purple on near-black and cannot be read in the dark look.",
+  "where": "A Mike Cross split page (mc-s1-legs.html) in dark: any Mid Set badge.",
+  "fast": [
+   "Design-token scale (premium-design-roadmap.md P0)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "E28",
+  "group": "colors",
+  "file": "base.css",
+  "what": "In the Day look, Superset badges and labels are pale lilac on cream and hard to read.",
+  "where": "cat-strength.html in the Day look: any Superset badge.",
+  "fast": [],
+  "browser": [
+   "check-contrast",
+   "check-readable",
+   "check-level-screens"
+  ]
+ },
+ {
+  "id": "E29",
+  "group": "colors",
+  "file": "base.css",
+  "what": "In the Day look, gold links, active tabs and tempo labels are pale gold on cream and hard to read.",
+  "where": "mm-p1.html in the Day look: back link, exercise numbers, tempo label.",
+  "fast": [],
+  "browser": [
+   "check-contrast",
+   "check-readable",
+   "check-level-screens"
+  ]
+ },
+ {
+  "id": "E30",
+  "group": "colors",
+  "file": "mc-setlog.css",
+  "what": "A ticked set's row turns red instead of green in the dark look.",
+  "where": "Any workout page in dark: tick a set.",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V01",
+  "group": "levels",
+  "file": "mc-level.js",
+  "what": "A beginner with one high answer (like training 5 days a week) is told to start at Expert",
+  "where": "cat-mc.html as a new user: answer Less than 6 months, Machines and light dumbbells, 5 or more. It suggests Expert, not Novice",
+  "fast": [],
+  "browser": [
+   "test-mc-level"
+  ]
+ },
+ {
+  "id": "V02",
+  "group": "levels",
+  "file": "cat-strength.html",
+  "what": "Strength & Supersets Novice, Full Body C opens with Romanian deadlifts for 18 reps, not 8",
+  "where": "cat-strength.html with mc_program_level_v1={ss:'novice'}, open Full Body C (any week)",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V03",
+  "group": "levels",
+  "file": "mm-revision.js",
+  "what": "The Modality Matrix at Advanced gives one MORE set on straight-set lifts, not one fewer",
+  "where": "mm-p1.html, mm-p2.html or mm-p3.html with mc_program_level_v1={mm:'advanced'}, any training day",
+  "fast": [
+   "Every level keeps the shared program rules",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Program schedule records match their source data (roadmap F5)",
+   "The Modality Matrix holds the approved revision"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V04",
+  "group": "levels",
+  "file": "pmc-revision.js",
+  "what": "Project Muscle Confusion at Advanced drops the one drop set it should keep and keeps the ones it should remove",
+  "where": "Project Muscle Confusion with mc_program_level_v1={pmc:'advanced'}: the first workout with 'Seated Hamstring Curl 12,10,8 drop 15' loses its drop set",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)",
+   "Project Muscle Confusion data"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V05",
+  "group": "levels",
+  "file": "ks-revision.js",
+  "what": "Kitchen Sink Novice gets cluster sets from week 1, four weeks before the program introduces them",
+  "where": "kitchen-sink-s5.html with mc_program_level_v1={ks:'novice'}, week 1, Day 1, lift 5",
+  "fast": [
+   "Kitchen Sink splits hold the approved revision",
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V06",
+  "group": "levels",
+  "file": "mc-data.js",
+  "what": "Mike Cross Novice leg day gives 20 seconds rest between dumbbell deadlift sets, not 2 minutes",
+  "where": "mc-s5-legs.html with mc_program_level_v1={mc:'novice'}, exercise 3",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V07",
+  "group": "styles",
+  "file": "mc-style.js",
+  "what": "High reps turns deadlifts into sets of 15, though the style promises to leave deadlifts as written",
+  "where": "cat-strength.html or a Mike Cross leg/back page with mc_program_style_v1={ss:'highreps'} or {mc:'highreps'}: a deadlift or RDL that is not a main lift",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V08",
+  "group": "styles",
+  "file": "mc-style.js",
+  "what": "High volume adds sets past the 90-minute limit on long days",
+  "where": "mm-p2.html with mc_program_style_v1={mm:'volume'}, week 4 of the phase (3 days change) or week 3 (2 days); also mm-p1.html weeks 3 and 4",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V09",
+  "group": "styles",
+  "file": "mc-style.js",
+  "what": "Tempo style shows 1-0-3 (fast down, slow up) on lifts whose note says 3 sec down",
+  "where": "an mc-s1-*.html page with mc_program_style_v1={mc:'tempo'}: compare the tempo and the note",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V10",
+  "group": "styles",
+  "file": "mc-style.js",
+  "what": "A style chosen for one split is ignored when the whole program has a style",
+  "where": "mc_program_style_v1={mc:'pyramid','mc/2':'tempo'}, open mc-split2.html or an mc-s2-*.html page: it shows Pyramid, not Tempo",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V11",
+  "group": "styles",
+  "file": "btl-data.js",
+  "what": "Built to Last's four main lifts change with the style, though the app says they stay as written",
+  "where": "btl-block.html with mc_program_style_v1={btl:'pyramid'}, week 2, Day 1, bench press",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V12",
+  "group": "styles",
+  "file": "ks-revision.js",
+  "what": "Kitchen Sink lifts lose one set in the High reps and Heavy & light styles",
+  "where": "kitchen-sink.html with mc_program_style_v1={ks:'highreps'}, any training day, lifts 1 and 2",
+  "fast": [
+   "Original lock (no flagship workout changed; training-styles-roadmap.md)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V13",
+  "group": "conditioning",
+  "file": "battle-ropes.html",
+  "what": "Battle Ropes Intermediate rests 10 seconds between rope sets, while its text says 30",
+  "where": "battle-ropes.html, pick Intermediate, start and finish or skip the first rope set",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V14",
+  "group": "conditioning",
+  "file": "hell-week.html",
+  "what": "Hell Week Inter. II gives 12 seconds of rest between rounds, not 2 minutes",
+  "where": "hell-week.html, Inter. II, get to the end of round 1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V15",
+  "group": "conditioning",
+  "file": "mc-cond.js",
+  "what": "The slowest time is shown as the personal best on timed workouts",
+  "where": "two finished the-500 entries in mc_cond_log_v1 (40:00 and 50:00), then the-500.html or dashboard.html?tab=conditioning",
+  "fast": [],
+  "browser": [
+   "test-mc-conditioning"
+  ]
+ },
+ {
+  "id": "V16",
+  "group": "conditioning",
+  "file": "mc-interval.js",
+  "what": "Pausing the sprint timer does not stop the countdown: after Resume the paused seconds are gone",
+  "where": "conditioning-timer.html?id=sprint-30-10, Start, Pause for 10 seconds, Resume",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V17",
+  "group": "conditioning",
+  "file": "boxing-camp-data.js",
+  "what": "Boxing Camp weeks 9-12 say 5 rope and 5 bag rounds, but the session runs only 4",
+  "where": "boxing-camp.html?phase=3, compare the strip at the top with the Jump Rope and Heavy Bag cards",
+  "fast": [
+   "Boxing camp data vs. the camp brief"
+  ],
+  "browser": []
+ },
+ {
+  "id": "V18",
+  "group": "conditioning",
+  "file": "full-body-pyramid.html",
+  "what": "The timed Full Body Pyramid has 30 seconds of jump rope, not 5 minutes",
+  "where": "full-body-pyramid.html, Timed format, Jump Rope in round 1",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V19",
+  "group": "licensed programs",
+  "file": "ff-data.js",
+  "what": "Foundational Fitness changes blocks a week early: week 4 shows the strength lifts, and week 10 lift days are empty",
+  "where": "foundational-fitness.html, week 4 and week 10, Legs",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V20",
+  "group": "licensed programs",
+  "file": "push-pull-legs.html",
+  "what": "STNDR Push Pull Legs: a heavy 5×5 dumbbell press with 6 second lowers reads 5×15",
+  "where": "push-pull-legs.html, the push day with Hammer Grip DB Press",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V21",
+  "group": "licensed programs",
+  "file": "s4-push.html",
+  "what": "Daily Pump Push: the last set of a pyramid asks for 16 reps, not 6",
+  "where": "s4-push.html, first workout, Seated DB Military Press",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V22",
+  "group": "licensed programs",
+  "file": "5on-2off.html",
+  "what": "Daily Gainz 5-on-2-off: heavy deadlifts ask for 14-16 reps, not 4-6",
+  "where": "5on-2off.html?day=1, Deadlifts",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V23",
+  "group": "licensed programs",
+  "file": "bro-split.html",
+  "what": "STNDR Bro Split: 2 seconds of rest after each decline press set, not 2 minutes",
+  "where": "bro-split.html, Phase 1, Day 1 (Chest)",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V24",
+  "group": "licensed programs",
+  "file": "mc-pump-engine.js",
+  "what": "Daily Pump pages show and start a 6 second rest on every lift, not 60",
+  "where": "legs-pump.html or hams-glutes-pump.html, any lift",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V25",
+  "group": "bonus and custom workouts",
+  "file": "run-workout.html",
+  "what": "A custom workout swaps sets and reps: 3 sets of 10 becomes 10 sets of 3",
+  "where": "build-workout.html, add a lift at 3 sets of 10, create it and open it in run-workout.html",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V26",
+  "group": "bonus and custom workouts",
+  "file": "mc-schedule.js",
+  "what": "Tapping a day of a custom program opens the day before it, and Day 1 does not open the right workout",
+  "where": "save a program with 3 different days, open cat-custom.html?prog=<id>, tap Day 2",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V27",
+  "group": "bonus and custom workouts",
+  "file": "import.html",
+  "what": "An imported shared workout keeps one digit of the reps: 12 becomes 1",
+  "where": "share a workout with 3×12 lifts, open the import link, Import, then run it",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V28",
+  "group": "bonus and custom workouts",
+  "file": "mc-quick-pump.js",
+  "what": "Quick Pump pairs the wrong lifts: the first lift of a pair joins the one above it and its partner stands alone",
+  "where": "quick-pump.html, generate any 30 minute workout and open it",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V29",
+  "group": "bonus and custom workouts",
+  "file": "bonus-pump-cst.html",
+  "what": "Bonus chest workout W2: the opening press asks for 5 reps, not 15",
+  "where": "bonus-pump-cst.html, W2 tab, first lift",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "V30",
+  "group": "bonus and custom workouts",
+  "file": "mc-program-builder.js",
+  "what": "Program Builder saves every rest longer than a minute as 60 seconds",
+  "where": "build-program.html, set a lift's rest to 2 or 3 minutes, save, open that day",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "N01",
+  "group": "navigation",
+  "file": "mc-pm-data.js",
+  "what": "Phase 2 and 3 days open on the wrong week: the block week (7) is passed to a page that only has weeks 1-5",
+  "where": "Modality Matrix active and on block week 7 (Phase 2, week 2): Home > Start, or the Programs tab's Continue, opens mm-p2.html?day=1&week=7 instead of week=2",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "N02",
+  "group": "navigation",
+  "file": "mc-nav.js",
+  "what": "The Conditioning tab in the bottom bar lands on Home (or the last tab) instead of Conditioning",
+  "where": "any workout or category page, e.g. cat-mc.html: tap Conditioning in the bottom bar",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "N03",
+  "group": "navigation",
+  "file": "split-hub.js",
+  "what": "Picking week 3 on a Mike Cross split and tapping a workout opens week 1",
+  "where": "mc-split2.html?w=3, tap any workout card",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "N04",
+  "group": "navigation",
+  "file": "mc-drawer.js",
+  "what": "Max-Out Calculator in the side menu is a dead link (page not found)",
+  "where": "dashboard.html: open the side menu, tap Max-Out Calculator",
+  "fast": [
+   "Side menu (hub screens only, the owner's items, every link a real page)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "N05",
+  "group": "navigation",
+  "file": "mc-data.js",
+  "what": "Back from Split 3 Shoulders & Triceps goes to Split 2 instead of Split 3",
+  "where": "mc-s3-shoulders-tris.html opened directly: tap ← Back",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "N06",
+  "group": "navigation",
+  "file": "dashboard.html",
+  "what": "After browsing ahead in Home's week bar, Start opens today's workout in the browsed week, not the current one",
+  "where": "dashboard.html with Strength & Supersets active in week 1: step the week bar to week 3, then tap Start",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "S01",
+  "group": "sync",
+  "file": "mc-sync.js",
+  "what": "When two phones hold the same custom workout, body or max entry, the older version wins and the newer edit is lost",
+  "where": "edit a custom workout on phone A, sync, open phone B holding the earlier copy: B keeps the old version and pushes it back",
+  "fast": [
+   "Cross-app bridge regression tests (mc-bridge.js read layer + mc-sync.js merge logic)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "S02",
+  "group": "sync",
+  "file": "mc-sync.js",
+  "what": "A workout deleted with no signal comes back at the next sync",
+  "where": "delete a workout from History offline, close the app, reopen it signed in with signal: it is back in History",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "S03",
+  "group": "sync",
+  "file": "mc-sync.js",
+  "what": "Two phones open at once overwrite each other: the second to save wipes the first one's changes instead of merging them",
+  "where": "both phones pull, phone A logs a workout and syncs, phone B logs another and syncs without pulling: A's workout is gone from the cloud row",
+  "fast": [
+   "Sync runtime cycle tests (mc-sync.js pull/push/reload, real cycle not a copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "S04",
+  "group": "sync",
+  "file": "mc-sync.js",
+  "what": "Signing in with a different account on a shared phone silently uploads the first person's workouts into the second account, with no question asked",
+  "where": "sign in as A and train, sign out leaving A's data on the phone, sign in as B: B's cloud copy receives A's workouts",
+  "fast": [
+   "Sync runtime cycle tests (mc-sync.js pull/push/reload, real cycle not a copy)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "S05",
+  "group": "sync",
+  "file": "mc-export.js",
+  "what": "Restoring an old backup overwrites newer notes, tempo, active program and program progress on this phone",
+  "where": "workout-settings.html or the account sheet: import a backup whose mc_ex_notes / mc_active_prog differ from newer values on the device",
+  "fast": [
+   "Cross-app bridge regression tests (mc-bridge.js read layer + mc-sync.js merge logic)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "S06",
+  "group": "sync",
+  "file": "mc-sync.js",
+  "what": "A weight corrected on this phone reverts to the older cloud copy of that set at the next pull",
+  "where": "tick a set at 100 lb and sync, change it to 110 lb offline, reopen with signal: it shows 100 again",
+  "fast": [],
+  "browser": []
+ },
+ {
+  "id": "O01",
+  "group": "offline",
+  "file": "sw.js",
+  "what": "Offline, any link carrying a day, week or tab shows the You're offline page although the page is saved",
+  "where": "go offline and open dashboard.html?tab=conditioning, or mm-p1.html?day=3&week=2 after having visited mm-p1.html",
+  "fast": [
+   "Service-worker strategy test (stale-while-revalidate — audit LS-4)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "O02",
+  "group": "offline",
+  "file": "sw.js",
+  "what": "After an app update, workout pages from the old version are shown on the first visit as if they were the new ones",
+  "where": "visit mc-s1-back.html on one deploy, let a new sw.js version activate, open the page online: the old copy is served",
+  "fast": [
+   "Service-worker strategy test (stale-while-revalidate — audit LS-4)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "O03",
+  "group": "offline",
+  "file": "sw.js",
+  "what": "Pages opened online are no longer saved, so a workout opened at home will not open at the gym with no signal",
+  "where": "open pmc-split3.html online with the service worker active, go offline, reopen it: You're offline",
+  "fast": [
+   "Service-worker strategy test (stale-while-revalidate — audit LS-4)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "O04",
+  "group": "offline",
+  "file": "mc-offline-prefetch.js",
+  "what": "The automatic download of the active program skips its workout pages, so none of them open with no signal",
+  "where": "dashboard.html online with Mike Cross active, wait for the download, go offline, open a workout never visited, e.g. mc-s2-back.html",
+  "fast": [
+   "Offline program-prefetch test (mc-offline-prefetch.js)"
+  ],
+  "browser": []
+ },
+ {
+  "id": "O05",
+  "group": "offline",
+  "file": "mc-sw-update.js",
+  "what": "An app update reloads the page in the middle of a conditioning workout and its timers and rounds are lost",
+  "where": "boxing-routine.html or the-500.html: start the workout, then let a new service worker install",
+  "fast": [],
+  "browser": [
+   "test-mc-cond-update-hold"
+  ]
+ },
+ {
+  "id": "O06",
+  "group": "offline",
+  "file": "mc-supabase.js",
+  "what": "With no signal, only the last set of each exercise waits to be sent; the earlier sets never reach the cloud",
+  "where": "signed in and offline on any workout page: tick sets 1-3 of one lift, then reconnect: only set 3 arrives in workout_logs",
+  "fast": [
+   "Offline per-set write outbox (mc-supabase.js, flagship readiness R3 / D-19)"
+  ],
+  "browser": []
+ }
+]

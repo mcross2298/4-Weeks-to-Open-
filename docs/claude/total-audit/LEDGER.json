@@ -4,10 +4,10 @@
  "updated": "2026-12-30",
  "phase_done": 2,
  "counts": {
-  "PASS": 204,
-  "BLOCKED": 3,
-  "FAIL": 23,
-  "NOT RUN": 106
+  "PASS": 210,
+  "BLOCKED": 6,
+  "FAIL": 57,
+  "NOT RUN": 67
  },
  "phase0_counts": {
   "PASS": 191,
@@ -3342,11 +3342,11 @@
    "area": "planted fault",
    "target": "chest-tri-pump.html: 4x4 to 4x14",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M2",
@@ -3354,11 +3354,11 @@
    "area": "planted fault",
    "target": "base.css: tempo badge recoloured red",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M3",
@@ -3366,11 +3366,11 @@
    "area": "planted fault",
    "target": "cat-strength.html: 5x5 squat badged Tempo",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M4",
@@ -3378,11 +3378,11 @@
    "area": "planted fault",
    "target": "conditioning-data.js: sprint 30 s to 20 s",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M5",
@@ -3390,11 +3390,11 @@
    "area": "planted fault",
    "target": "mc-card-actions.js: Notes removed from the menu",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "PASS",
+   "evidence": "CAUGHT by check-sheets-open",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M6",
@@ -3402,11 +3402,11 @@
    "area": "planted fault",
    "target": "mc-timer.js: +15s adds 5 s",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M7",
@@ -3414,11 +3414,11 @@
    "area": "planted fault",
    "target": "mc-timer.js: 10-second warning never fires",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M8",
@@ -3426,11 +3426,11 @@
    "area": "planted fault",
    "target": "psu-strength.html: Hang Clean 3X to 9X",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M9",
@@ -3438,11 +3438,11 @@
    "area": "planted fault",
    "target": "cat-strength.html: RDL 4x6 to 4x16",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "PASS",
+   "evidence": "CAUGHT by Original lock; Strength & Supersets holds the approved revision",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M10",
@@ -3450,11 +3450,11 @@
    "area": "planted fault",
    "target": "mc-pm-data.js: Low Rep label becomes High Rep",
    "expected_source": "owner prompt section 4.1",
-   "method": "plant in a scratch copy, run every gate",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "planted on a scratch copy; all fast and browser checks run",
+   "status": "FAIL",
+   "evidence": "MISSED by every check in the merge and deploy path",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G1",
@@ -3463,10 +3463,10 @@
    "target": "original-lock ignores badges",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. tools/original-lock.js:113 deletes badges before recording. Of 8 planted badge faults, 3 were caught, by other checks",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G2",
@@ -3475,10 +3475,10 @@
    "target": "original-lock was recorded from the app",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Recorded from the app; #604 rewrote 216 lines of the lock in the same change that altered the screens. 25 of the 418 escaped bugs had been recorded as correct by a budget, lock or test",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G3",
@@ -3487,10 +3487,10 @@
    "target": "rep-badge rule covers 2 badges in 2 programs",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED for the written programs: the rule holds 12-15 and 20-30 in ss and pmc only. Low, Mid and High Set are unchecked there (F-005, F-006, F-007). test-style-data.js does check rep badges, for styles",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G4",
@@ -3499,10 +3499,10 @@
    "target": "check-set-colors opens 15 addresses",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 15 addresses of 6,777 versions",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G5",
@@ -3511,10 +3511,10 @@
    "target": "(kept in the private report)",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "see the private report",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G6",
@@ -3523,10 +3523,10 @@
    "target": "smoke test opens 40 of 152 pages",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 40 addresses listed, of 154 pages",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G7",
@@ -3535,10 +3535,10 @@
    "target": "check-journey drives 10 pages",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 10 pages",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G8",
@@ -3547,10 +3547,10 @@
    "target": "no WebKit run",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. No WebKit in any workflow or gate script. This audit ran WebKitGTK 2.52 (P4-250)",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G9",
@@ -3559,10 +3559,10 @@
    "target": "ratchets hold old debt",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Allowed debt: 369 light and 479 dark contrast findings, 10,302 touch and text findings summed over page and look",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G10",
@@ -3571,10 +3571,10 @@
    "target": "visual ratchet covers Kitchen Sink only",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Six Kitchen Sink images",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G11",
@@ -3583,10 +3583,10 @@
    "target": "empty catch blocks",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 1,535 empty catch blocks in app files (bundles, tools and vendor files left out). Counted, not judged one by one",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G12",
@@ -3595,10 +3595,10 @@
    "target": "menu rows with no gate",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. No gate in the merge path names int-drop, int-cluster or int-ss; one GO_LIVE script does and nothing runs it. Planted: E10 (Cluster opens Drop) and E11 (Unpair does nothing) were missed",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-G13",
@@ -3607,10 +3607,10 @@
    "target": "README workflow count",
    "expected_source": "owner prompt section 4.2",
    "method": "prove with a planted fault",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. README.md:74 says 5, there are 9",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N1",
@@ -3619,10 +3619,10 @@
    "target": "Contrast budgets are far looser than the app: CI measures 155 light findings against 369 allowed and 125 dark against 479, with slack on 38 and 43 pages",
    "expected_source": "to be set in phase 2 or 3",
    "method": "plant a new low-contrast element on a page with slack",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Light 151 found against 369 allowed; dark 125 against 479",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N2",
@@ -3632,9 +3632,9 @@
    "expected_source": "to be set in phase 2 or 3",
    "method": "repeat S-08 without the retry; decide if a user can meet it",
    "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "evidence": "OPEN. The scenario now retries (fa-offline-sw.js:169). Whether a real phone can hit the same gap is not known",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N3",
@@ -3643,10 +3643,10 @@
    "target": "Two live QA session-durability failures (26 and 27 Dec) were never explained: WEEK-TICK and RELOAD-DAY",
    "expected_source": "to be set in phase 2 or 3",
    "method": "repeat both checks many times on the live site",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "BLOCKED",
+   "evidence": "OPEN. Cause unknown: the logs no longer hold the failing lines",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N4",
@@ -3655,10 +3655,10 @@
    "target": "The deploy drift check goes red when raw.githubusercontent.com answers 503: 5 of the last 100 deploys",
    "expected_source": "to be set in phase 2 or 3",
    "method": "read the retry options in verify.yml",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED from the run history: 5 of the last 100 deploys",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N5",
@@ -3667,10 +3667,10 @@
    "target": "15 Dec deploy red twice on text-size budgets: looks like two PRs that passed alone and failed together",
    "expected_source": "to be set in phase 2 or 3",
    "method": "compare the two PRs with the merged tree",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "BLOCKED",
+   "evidence": "LIKELY, not proven: read from the run history",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N6",
@@ -3679,10 +3679,10 @@
    "target": "Gates run in CI with live program_overrides loaded from Supabase, so what they check can depend on the live database",
    "expected_source": "to be set in phase 2 or 3",
    "method": "render a gated page with an override present",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "BLOCKED",
+   "evidence": "LIKELY, not proven: this container cannot reach the live database, so the two cases could not be compared",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-N7",
@@ -3691,10 +3691,10 @@
    "target": "28 GO_LIVE scenario scripts are run by nothing, including one that drives every workout page",
    "expected_source": "to be set in phase 2 or 3",
    "method": "run them, then decide which should be gates",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 28 scripts",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "P3-238",
@@ -3703,10 +3703,10 @@
    "target": "GATES.md, a verdict for every gate",
    "expected_source": "owner prompt",
    "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "PASS",
+   "evidence": "GATES.md: 173 checks. STRONG 57, PARTIAL 109, ADVISORY 5, BLIND 2. One more is in the private report. Every verdict rests on a planted fault, apart from the 5 advisory ones and the deploy step that could not be planted against",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "P3-239",
@@ -3715,10 +3715,10 @@
    "target": "100+ planted faults, 5+ per group",
    "expected_source": "owner prompt",
    "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "PASS",
+   "evidence": "FAULTS.md: 118 blind faults in 18 groups (6 to 8 each) plus 35 aimed inside single checks. 62 of 118 caught, 56 missed. A 19th group is in the private report",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "P3-240",
@@ -3727,10 +3727,10 @@
    "target": "escape analysis of fixes since 2026-10-01",
    "expected_source": "owner prompt",
    "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "PASS",
+   "evidence": "ESCAPE-ANALYSIS.md: 418 bugs since 2026-10-01",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C1",
@@ -3739,10 +3739,10 @@
    "target": "Mid-set and 20s Rest violet vs Superset",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Superset 192,132,252 (hue 270) against Mid Set and 20s Rest 167,139,250 (hue 255): near neighbours. Measured in the Night look; phase4/badges.cjs",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C2",
@@ -3751,10 +3751,10 @@
    "target": "12-15 Reps amber vs Tri-set",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. 12-15 Reps and Tri-set are both 251,191,36. Measured in the Night look; phase4/badges.cjs",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C3",
@@ -3763,10 +3763,10 @@
    "target": "Tempo cyan vs Cluster",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Tempo 34,211,238 (hue 188) against Cluster 103,232,249 (hue 187). Measured in the Night look; phase4/badges.cjs",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C4",
@@ -3775,34 +3775,34 @@
    "target": "Pyramid vs 20-30 Reps",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. Pyramid and 20-30 Reps are both 251,146,60. Measured in the Night look; phase4/badges.cjs",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C5",
-   "phase": 4,
+   "phase": 3,
    "area": "badge colour",
    "target": "Cluster amber on run-program and run-workout",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. run-program.html:21 and run-workout.html:23 paint Cluster 251,191,36, the tri-set amber",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-C6",
-   "phase": 4,
+   "phase": 3,
    "area": "badge colour",
    "target": "Rest cyan on those pages vs Cluster",
    "expected_source": "one colour per set type (owner rule, base.css)",
    "method": "measure on rendered pages, dark and light",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "FAIL",
+   "evidence": "CONFIRMED. The same two pages paint Rest 103,232,249, exactly the cluster cyan used on every other page",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-241",
@@ -3834,11 +3834,11 @@
    "area": "wave C",
    "target": "badges and colours",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "labels and rules: the full crawl (6,777 versions); colour and contrast: phase4/badges.cjs, 14 workouts that between them show every badge, in all 5 looks",
+   "status": "PASS",
+   "evidence": "Labels match the program data on every version. The four set types are superset violet, tri-set amber, cluster cyan, drop rose in every look. Exceptions: F-003, F-005, F-006, F-007, F-020, F-021 and the shared colours in LEAD-C1..C6, which are Mike's call.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-244",
@@ -4062,7 +4062,7 @@
    "expected_source": "rule: a session that did not hit its reps holds the weight (R4, D-21)",
    "method": "phase4/math.js",
    "status": "FAIL",
-   "evidence": "3×10 at 60 lb with reps on set 1 only gives 65 lb; so does 10, 4 with no weight, 10. Whether a tap can store such a set is not checked yet",
+   "evidence": "3×10 at 60 lb with reps on set 1 only gives 65 lb; so does 10, 4 with no weight, 10. CONFIRMED on screen: a set ticks with both boxes empty, no question asked, and is saved with no weight and no reps (phase4/misc.cjs)",
    "commit": "9981e6fb",
    "date": "2026-12-30",
    "where": "mc-suggest.js classifySession()",
@@ -4185,6 +4185,54 @@
    "method": "phase4/slowfin.cjs, stand-in cloud whose requests hang",
    "status": "FAIL",
    "evidence": "The workout is saved after 2.6 s. Leaving the page before that leaves it unfinished; Home then offers Resume, so no set is lost. mc-finish.js confirm() waits for a pull, up to 2,500 ms.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-020",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "The AMRAP badge is too faint in the Night looks",
+   "expected_source": "WCAG AA 4.5:1, the owner's rule",
+   "method": "phase4/badges.cjs, judge_badges.py: every badge in 5 looks",
+   "status": "FAIL",
+   "evidence": "4.10:1 in the default Night look and High contrast, 3.34:1 in Graphite, red 239,68,68 on 65,24,24; also on the Project Muscle Confusion badge key. check-contrast stays green because the page budgets already include it.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-021",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "The badge key on the Project Muscle Confusion page does not match the cards",
+   "expected_source": "The cards themselves; \"matches the legend\"",
+   "method": "phase4/badges.cjs",
+   "status": "FAIL",
+   "evidence": "Key shows \"High Rep\"; the cards say \"12-15 Reps\" and \"20-30 Reps\". Finisher and Optional are on cards and not in the key. In the Day look the key's Superset and Drop Set are near-black while the cards are violet and rose (same cause as F-003).",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-022",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "Replace offers \"1-18 Push-up Ladder\" and \"100-Rep Barbell Bench\" first for heavy presses",
+   "expected_source": "CLAUDE.md: the picker shows \"the top 3 closest matches\"",
+   "method": "phase4/misc.cjs and menu.cjs: first pick offered on 9 pages",
+   "status": "FAIL",
+   "evidence": "The push-up ladder is the first offer for a flat barbell bench, a decline DB press and a flat DB press; for Barbell Flat Bench it is a 100-rep set. Ties look sorted by name, so names starting with a digit win (inferred from the offers, not traced). Product judgment: Mike to say what a good first offer is.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-023",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "In Reorder mode the reorder bar covers \"Log workout\", so the workout cannot be saved until you notice the bar's own Done button",
+   "expected_source": "CLAUDE.md: \"A dialog covers every bar\"",
+   "method": "phase4/rbar.cjs: tap Reorder, tap End workout, look at what is under the finger",
+   "status": "FAIL",
+   "evidence": "8 of 8 (4 programs x before and after a set, iPhone 13 size), and in Safari's engine. All of the button is covered. mc-card-actions.css puts .mc-reorder-bar at z-index 1190; the Finish sheet is at 175. Way out: tap Done on the bar first. test-mc-overlay-stack.js does not open Reorder.",
    "commit": "9981e6fb",
    "date": "2026-12-30"
   }
