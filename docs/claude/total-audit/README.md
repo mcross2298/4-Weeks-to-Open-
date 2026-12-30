@@ -6,6 +6,11 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | File | What it is |
 |---|---|
 | `LEDGER.json` | One row per test unit: what, expected source, method, status, evidence, commit, date |
+| `THE-APP.md` | The whole app in plain language. Written by `the_app_build.js` from `THE-APP.template.md`; edit the template |
+| `inventory.json` | Every program, version, lift, page, control, storage key, module, function and automation, with each total's query |
+| `EXCLUSIONS.md` | What the inventory leaves out or could not reach, and why |
+| `inventory_*.js` | The scripts that make `inventory.json` |
+| `repro/` | Scripts that reproduce findings against a local copy and a fake cloud |
 | `run_gates.py` | Runs every gate CI runs, once, against a clean copy |
 
 ## Where it stands
@@ -13,8 +18,22 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | Phase | State |
 |---|---|
 | 0 Baseline | Done, 2026-12-30, at `7f84920c` |
-| 1 Explain everything | Not started. Waiting for the owner's reply |
+| 1 Explain everything | Done, 2026-12-30, at `7f84920c`. Waiting for the owner's reply |
 | 2 to 7 | Not started |
+
+## To rebuild the inventory (about 5 minutes)
+
+`W` is a scratch folder. Serve a clean clone first: `python3 -m http.server 8090`.
+
+```
+node inventory_static.js <repo> W
+node inventory_crawl.js <clone> http://localhost:8090 W/crawl1.json --shard 1/2   # both shards at once
+node inventory_crawl.js <clone> http://localhost:8090 W/crawl2.json --shard 2/2
+node inventory_colors.js http://localhost:8090 W/colors.json
+node inventory_build.js W inventory.json && node the_app_build.js
+```
+
+`W/agents.json` is the `automations.agents` list in `inventory.json`; it comes from the owner's account, not from source.
 
 ## To resume
 
