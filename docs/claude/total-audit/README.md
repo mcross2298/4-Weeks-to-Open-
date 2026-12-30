@@ -1,7 +1,7 @@
 # Total audit
 
 Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in the app.
-`docs` is on the scratch list, so nothing here deploys.
+`docs` is on the scratch list, so nothing here reaches the live GitHub Pages site.
 
 | File | What it is |
 |---|---|

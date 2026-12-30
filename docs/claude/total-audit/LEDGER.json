@@ -2399,11 +2399,11 @@
    "id": "P0-F-027",
    "phase": 0,
    "area": "prompt fact",
-   "target": "docs does not deploy",
+   "target": "docs does not deploy to the live GitHub Pages site",
    "expected_source": "content-manifest.json and the live site",
    "method": "read the list, request a live docs file",
    "status": "PASS",
-   "evidence": "Listed as scratch, pages.yml deletes scratch before upload, live docs file answers 404.",
+   "evidence": "Listed as scratch, pages.yml deletes scratch before upload, live docs file answers 404. Covers GitHub Pages only.",
    "commit": "7f84920c",
    "date": "2026-12-30"
   },
