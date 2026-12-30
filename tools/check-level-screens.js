@@ -96,7 +96,7 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
   const jobs = [];
   Object.keys(WORKOUTS).filter((v) => !only || v === only).forEach((v) => {
     const prog = v.split(' ')[0], level = v.slice(prog.length + 1);
-    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, /split\d/.test(u) ? '' : 'train'])).forEach(([url, act]) => {
+    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, /split\d\.html/.test(u) ? '' : 'train'])).forEach(([url, act]) => {
       const who = v + ' ' + url + (act === 'pick' ? ', picker open' : '');
       jobs.push([who, () => screen(prog, level, url, 320, 'dark', act, async (p) => {
         const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
