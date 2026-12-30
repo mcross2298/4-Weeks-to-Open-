@@ -4,10 +4,10 @@
  "updated": "2026-12-30",
  "phase_done": 2,
  "counts": {
-  "PASS": 198,
+  "PASS": 200,
   "BLOCKED": 3,
-  "FAIL": 12,
-  "NOT RUN": 108
+  "FAIL": 14,
+  "NOT RUN": 109
  },
  "phase0_counts": {
   "PASS": 191,
@@ -3884,7 +3884,7 @@
    "expected_source": "owner prompt",
    "method": "split into one row per unit when the phase starts",
    "status": "NOT RUN",
-   "evidence": "",
+   "evidence": "split into G-01 to G-03",
    "commit": "",
    "date": ""
   },
@@ -4003,6 +4003,70 @@
    "evidence": "as the page is, the count was requested 0 times in 2 runs; with the cloud module loaded first the red chip showed in 2 of 2. Unused code",
    "where": "dashboard.html:2980 runs before mc-supabase.js at :3227",
    "why_no_gate": "no test asks whether a feature on Home ever runs"
+  },
+  {
+   "id": "G-01",
+   "phase": 4,
+   "area": "wave G math",
+   "target": "suggested weight, 1RM, volume, streak and nutrition: 43 hand-worked answers",
+   "expected_source": "hand arithmetic from the written rules, Epley, Mifflin-St Jeor, Atwater",
+   "method": "phase4/math.js",
+   "status": "PASS",
+   "evidence": "40 of 43 match. The two real misses are F-010; the third is a notation (\"4×12,10,8,6\") the programs never use",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "G-02",
+   "phase": 4,
+   "area": "wave G math",
+   "target": "suggested weight on every distinct prescription",
+   "expected_source": "an athlete who does exactly what is written moves up; one rep short holds",
+   "method": "phase4/suggest_sweep.js",
+   "status": "PASS",
+   "evidence": "1,249 distinct prescriptions: 901 single-lift ones right both ways, 0 wrong; 48 two- and three-lift cards left for the screen; 300 (AMRAP, failure, timed, \"each\") not judged by this script",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "G-03",
+   "phase": 4,
+   "area": "wave G math",
+   "target": "readiness, and figures as shown on screen",
+   "expected_source": "hand arithmetic",
+   "method": "browser",
+   "status": "NOT RUN",
+   "evidence": "",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-009",
+   "phase": 4,
+   "area": "finding P1 (provisional)",
+   "target": "Workout calories are about 50% too high, and the extra is added to the day's eating goal",
+   "expected_source": "Compendium of Physical Activities 2024, code 02050, vigorous weight training: 6.0 METs",
+   "method": "phase4/math.js",
+   "status": "FAIL",
+   "evidence": "four ordinary workouts (30x12 at 30 lb up to 25x5 at 200 lb) all give 9.0 METs, the cap: 735 kcal for 60 minutes at 180 lb against 490. The scale adds 1 MET per 25 lb lifted a minute, so 100 lb a minute already reaches the cap. Screen not checked yet",
+   "commit": "9981e6fb",
+   "date": "2026-12-30",
+   "where": "mc-strain.js sessionMET(); mc-macros.js trainDayBonusKcal()",
+   "why_no_gate": "test-mc-strain.js checks the app's own formula, not a published figure"
+  },
+  {
+   "id": "F-010",
+   "phase": 4,
+   "area": "finding P2 (provisional)",
+   "target": "The app says add weight when some sets have no reps, or no weight and too few reps",
+   "expected_source": "rule: a session that did not hit its reps holds the weight (R4, D-21)",
+   "method": "phase4/math.js",
+   "status": "FAIL",
+   "evidence": "3×10 at 60 lb with reps on set 1 only gives 65 lb; so does 10, 4 with no weight, 10. Whether a tap can store such a set is not checked yet",
+   "commit": "9981e6fb",
+   "date": "2026-12-30",
+   "where": "mc-suggest.js classifySession()",
+   "why_no_gate": "the unit test never logs a set with a blank"
   }
  ]
 }
