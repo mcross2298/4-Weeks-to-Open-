@@ -49,7 +49,7 @@ const seen = {}, CAP = 2;   // the same control, supplied by a shared module, is
       const open = async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     await ctx.route((u) => u.origin !== new URL(BASE).origin, (r) => r.abort().catch(() => {}));
-    await ctx.addInitScript((d) => { try { if (sessionStorage.getItem('aud')) return; localStorage.clear(); Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])); sessionStorage.setItem('mc_launched', '1'); sessionStorage.setItem('aud', '1'); } catch (e) {} }, data);
+    await ctx.addInitScript((d) => { try { if (sessionStorage.getItem('mc_launched')) return; localStorage.clear(); Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])); sessionStorage.setItem('mc_launched', '1'); } catch (e) {} }, data);
         cur.add(ctx); ctx.on('close', () => cur.delete(ctx)); const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('dialog', (d) => d.dismiss().catch(() => {})); p.on('pageerror', (e) => { if (!r.errors.includes(e.message)) r.errors.push(e.message); }); await p.goto(BASE + '/' + pg, { waitUntil: 'load' }); await p.waitForTimeout(400); return p; };
       const shut = (p) => p.context().close().catch(() => {});
       const tap = async (p, c) => { const before = await p.evaluate(STATE); let how = 'tap'; if (c.off) return { did: ['off until something else is done'] }; const el = p.locator('[data-aud="' + c.i + '"]');
