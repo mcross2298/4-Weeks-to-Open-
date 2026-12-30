@@ -76,6 +76,60 @@ function check(ok, name, why) { ok ? pass++ : fail++; console.log((ok ? '  ok   
   const title = await p.locator('.hero-title').innerText();
   check(title === 'Back', 'the finished workout is titled by its day', title);
 
+  // ...and carries no empty checkbox: there is nothing to check off in a finished workout.
+  const box = await p.evaluate(() => getComputedStyle(document.querySelector('.ex-card'), '::after').content);
+  check(box === 'none', 'a finished workout shows no empty checkbox', box);
+
+  // Strength & Supersets: a superset's header carries the number its notes do, and every week opens from the list.
+  p = await open('cat-strength.html', { mc_program_version_v1: { ss: 'original' } });
+  const wrong = await p.evaluate(() => {
+    const bad = []; let seen = 0;
+    SS_DEF.order.forEach((id) => { for (let w = 1; w <= 6; w++) {
+      showWorkout(id, w);
+      document.querySelectorAll('.ss-card').forEach((c) => {
+        const head = c.querySelector('.ss-label').textContent, note = /Superset (\d)/.exec(c.querySelector('.ex-note') ? c.querySelector('.ex-note').textContent : '');
+        seen++;
+        if (/#/.test(head) || (note && head !== '⚡ Superset ' + note[1])) bad.push(id + ' w' + w + ': ' + head);
+      });
+    } });
+    return { seen, bad };
+  });
+  check(wrong.seen > 0 && !wrong.bad.length, 'Strength & Supersets: superset headers match their notes (' + wrong.seen + ')', wrong.bad.slice(0, 5).join('; '));
+  p = await open('cat-strength.html');
+  await p.click('[data-mpt-tab="list"]');
+  const days = [];
+  for (let w = 1; w <= 6; w++) {
+    if (w > 1) await p.click('.mpt-wk[data-by="1"]');
+    days.push(await p.evaluate(() => document.querySelector('.mpt-listbar-t').textContent + '/' + document.querySelectorAll('.mpt-row').length + '/' + document.querySelector('.mpt-row-m').textContent.split(' · ')[0]));
+  }
+  check(days.every((d, i) => d === 'Week ' + (i + 1) + ' of 6/5/Day ' + (i * 7 + 1)), 'the list steps through all six weeks', days.join(', '));
+  check(await p.locator('.mpt-wk[data-by="1"]').isDisabled(), 'and stops at week 6', 'still enabled');
+  await p.click('.mpt-row');
+  check(await p.evaluate(() => activeWeek) === 6, 'a workout tapped in week 6 opens in week 6', 'it did not');
+
+  // Full screen counts every lift, the ones already finished included.
+  p = await open('cat-strength.html?day=chest&week=1');
+  await p.waitForSelector('.mcl-strip', { state: 'attached' });
+  await p.evaluate(() => document.querySelectorAll('.mch-dismiss,.mc-hint').forEach((n) => n.remove()));
+  const total = await p.evaluate(() => [...document.querySelectorAll('#workoutContent .ex-card, #workoutContent .ss-card')].filter((u) => u.querySelector('.mcl-strip')).length);
+  const seen = [];
+  await p.evaluate(() => MC_FOCUS.open(document.querySelector('#workoutContent .mcl-strip').closest('.ss-card, .ex-card')));
+  for (let i = 0; i < 200; i++) {
+    const s = await p.evaluate(() => {
+      if (!document.body.classList.contains('mcf-on')) return null;
+      if (window.TMR && TMR.stop) TMR.stop();
+      const cur = document.querySelector('.mcf-cur');
+      cur.querySelectorAll('.mcl-w,.mcl-r').forEach((f) => { if (!/^\d+$/.test(f.value)) { f.value = '10'; f.dispatchEvent(new Event('input', { bubbles: true })); } });
+      const t = document.querySelector('.mcf-pos').textContent;
+      document.querySelector('.mcf-log').click();
+      return t;
+    });
+    if (!s) break;
+    if (seen[seen.length - 1] !== s) seen.push(s);
+    await p.waitForTimeout(320);
+  }
+  check(total > 3 && seen.length === total && seen.every((s, i) => s === 'Exercise ' + (i + 1) + ' / ' + total), 'full screen counts 1 to ' + total + ' through a whole workout, then ends', seen.join(', '));
+
   await browser.close();
   console.log('test-mc-titles: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

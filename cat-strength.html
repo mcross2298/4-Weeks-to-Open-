@@ -1161,7 +1161,7 @@ function renderSS(ex, wk){
       ${tempo}${note}${rest}</div></div>`;
   };
   return `<div class="ss-card a-ss">
-    <div class="ss-header"><span class="ss-label">⚡ Superset #${ex.num}</span></div>
+    <div class="ss-header"><span class="ss-label">⚡ Superset${(/⚡ Superset( \d)/.exec(ex.a.note)||['',''])[1]}</span></div>
     ${leg('A',ex.a,ida,cka)}
     <div class="ss-divider"><span class="ss-x">× SUPERSET ×</span></div>
     ${leg('B',ex.b,idb,ckb)}
@@ -1533,6 +1533,7 @@ const ssTabs = window.MC_PROGRAM_TABS && MC_PROGRAM_TABS.mount(document.getEleme
     else if (action === 'logs') location.href = 'workout-logs.html';
     else if (action === 'calendar') location.href = 'dashboard.html?tab=calendar';
   },
+  pickWeek: true,   // every week of the block can be opened from the list
   onOpen: function (workoutId, week) { showWorkout(workoutId, week); },
   onLog: function (workoutId, logId) { location.href = 'workout-detail.html?id=' + encodeURIComponent(logId); }
 });

@@ -49,6 +49,7 @@
        guide: { href, label },       // <id>-instructions.html entry point
        groups: [ { id, name, desc, meta, icon, days:[dayId,...] } ],
        dayMeta: fn(dayId) -> { title, icon, tags[], ex, sets, min },
+       pickWeek,                     // true: ‹ Week 2 of 6 › steps through the block
        onOpen: fn(dayId, week),      // tap a day row
        onLog:  fn(dayId, logId)      // tap a completed day row's log
      })
@@ -292,7 +293,11 @@
       '<span class="mpt-row-arrow" aria-hidden="true">›</span></button>';
   }
 
-  function listHtml(cfg, model, week, canReorder) {
+  function weekStep(by, off) {
+    return '<button type="button" class="mpt-wk" data-mpt-act="week" data-by="' + by + '" aria-label="' +
+      (by < 0 ? 'Previous' : 'Next') + ' week"' + (off ? ' disabled' : '') + '>' + (by < 0 ? '‹' : '›') + '</button>';
+  }
+  function listHtml(cfg, model, week, canReorder, weeks) {
     var out = '';
     if (model.header) {
       out += '<div class="mpt-ctx">' +
@@ -304,7 +309,9 @@
     }
     if (model.level === 'days' && canReorder) {
       out += '<div class="mpt-listbar">' +
-        '<span class="mpt-listbar-t">Week ' + week + '</span>' +
+        (cfg.pickWeek && weeks > 1
+          ? weekStep(-1, week <= 1) + '<span class="mpt-listbar-t" aria-live="polite">Week ' + week + ' of ' + weeks + '</span>' + weekStep(1, week >= weeks)
+          : '<span class="mpt-listbar-t">Week ' + week + '</span>') +
         '<button type="button" class="mpt-reorder" data-mpt-act="reorder">Reorder days</button>' +
         '</div>';
     }
@@ -380,7 +387,7 @@
       // record actually schedules these days.
       var canReorder = !!(P && state.rec && model.level === 'days' &&
         model.rows.some(function (r) { return r.day; }));
-      pList.innerHTML = listHtml(cfg, model, state.week, canReorder);
+      pList.innerHTML = listHtml(cfg, model, state.week, canReorder, (state.rec && state.rec.weeks) || (cfg.def && cfg.def.weeks));
     }
     function showTab(key) {
       if (!pList) return;                       // Overview-only: nothing to switch
@@ -408,6 +415,13 @@
         var a = act.getAttribute('data-mpt-act');
         if (a === 'back') { state.openGroup = null; drawList(); }
         else if (a === 'reorder') { openReorder(); }
+        else if (a === 'week') {
+          var by = +act.getAttribute('data-by');
+          state.week += by;
+          drawList();
+          var again = pList.querySelector('.mpt-wk[data-by="' + by + '"]:not([disabled])') || pList.querySelector('.mpt-wk:not([disabled])');
+          if (again) again.focus({ preventScroll: true });
+        }
         return;
       }
       var grp = t.closest('[data-mpt-group]');
@@ -466,7 +480,7 @@
     function saveView() {
       try {
         var all = readViews();
-        all[viewKey()] = { tab: state.tab, group: state.openGroup, y: Math.round(window.scrollY || 0) };
+        all[viewKey()] = { tab: state.tab, group: state.openGroup, week: cfg.pickWeek && state.week, y: Math.round(window.scrollY || 0) };
         sessionStorage.setItem(VIEW_KEY, JSON.stringify(all));
       } catch (e) {}
     }
@@ -476,6 +490,7 @@
       if (!nav || (nav.type !== 'back_forward' && nav.type !== 'reload')) return;
       var v = readViews()[viewKey()];
       if (!v) return;
+      if (cfg.pickWeek && v.week && pList) { state.week = v.week; drawList(); }
       if (v.group && pList) { state.openGroup = v.group; drawList(); }
       if (v.tab === 'list' && pList) showTab('list');
       if (v.y > 0) {
