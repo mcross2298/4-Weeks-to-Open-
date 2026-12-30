@@ -934,6 +934,7 @@
       }
       if (s.dy) { g.day = s.dy; g.prog = String(s.wk).split('|')[0]; g.week = parseInt(part, 10); }
       if (s.sl && !g.split) g.split = s.sl;
+      if (s.st) g.style = s.st;
       if (s.t) { if (!g.first || s.t < g.first) g.first = s.t; if (s.t > g.last) g.last = s.t; }
       g.sets.push(e);
       return true;
@@ -945,6 +946,7 @@
         order.push(g); return;
       }
       Array.prototype.push.apply(to.sets, g.sets);
+      if (g.style && !to.style) to.style = g.style;
       if (g.first && (!to.first || g.first < to.first)) to.first = g.first;
       if (g.last > to.last) to.last = g.last;
     });
@@ -1076,15 +1078,26 @@
   // A lift keeps its newest five sessions, plus the newest one of each other
   // scheme (eight at most): a five-week block that changes scheme every week
   // would otherwise lose week 1 before week 1 comes round again.
+  // Sessions trained in a style (mc-style.js) are counted on their own, so any
+  // number of them never pushes out a session trained as written.
   function keepSessions(list) {
-    var seen = {}, out = [];
-    (list || []).forEach(function (s) {
-      var k = sessionScheme(s);
-      if (out.length < 5 || (k && !seen[k] && out.length < 8)) out.push(s);
-      if (k) seen[k] = 1;
+    var as = { written: { n: 0, seen: {} }, styled: { n: 0, seen: {} } };
+    return (list || []).filter(function (s) {
+      var k = sessionScheme(s), c = as[sessionStyle(s) ? 'styled' : 'written'];
+      var keep = c.n < 5 || (k && !c.seen[k] && c.n < 8);
+      if (keep) c.n++;
+      if (k) c.seen[k] = 1;
+      return keep;
     });
-    return out;
   }
+  function sessionStyle(sess) {
+    var sets = (sess && sess.sets) || {};
+    for (var k in sets) if (sets[k] && sets[k].st) return sets[k].st;
+    return '';
+  }
+  // The style a finished workout was trained in, in words; '' as written.
+  var STYLE_NAME = { low: 'Low reps', pyramid: 'Pyramid', tempo: 'Tempo', volume: 'High volume', highreps: 'High reps', heavylight: 'Heavy & light' };
+  function styleName(entry) { return (entry && Object.prototype.hasOwnProperty.call(STYLE_NAME, entry.style) && STYLE_NAME[entry.style]) || ''; }
   // PRs in one finished workout: each lift once, however many of its sets
   // passed the old best. An entry with no sets keeps the count it was saved with.
   function prLifts(entry) {
@@ -1115,6 +1128,7 @@
     window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;
     window.MC_LOG.keepSessions = keepSessions;
+    window.MC_LOG.styleName = styleName;
     window.MC_LOG.prLifts = prLifts;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;

@@ -378,6 +378,8 @@
     if (unit) entry.u = unit;          // r is seconds or minutes, not reps
     if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
+    // The training style, unless the program is trained as written (mc-style.js).
+    if (window.MC_STYLE && MC_STYLE.on !== 'written') entry.st = MC_STYLE.on;
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
     // week-1 tick also painted on week 2's same lift. Repainting reads this.

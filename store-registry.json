@@ -375,6 +375,13 @@
       "export": true,
       "note": "The level trained, per program id ({ mc: 'novice' | 'advanced' | 'expert' }; unset is Expert, the program as written). mc-engine.js reads it for Mike Cross (levels-roadmap.md)."
     },
+    "mc_program_style_v1": {
+      "owner": "mc-style.js",
+      "storage": "local",
+      "sync": "dictBase",
+      "export": true,
+      "note": "The training style, per program id or 'program/split' ({ mc: 'pyramid', 'mc/2': 'tempo' }; unset or unreadable is As written, '' on a split is the same as its program). mc-engine.js reads it for Mike Cross (training-styles-roadmap.md)."
+    },
     "mc_program_version_v1": {
       "owner": "mc-program-version.js",
       "storage": "local",

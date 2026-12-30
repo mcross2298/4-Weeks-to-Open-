@@ -163,7 +163,7 @@
       var lv = b.getAttribute('data-lv'), a = b.getAttribute('data-ans'), s = b.getAttribute('data-set');
       if (s) return save(prog, s);
       if (a !== null) { answers.push(+a); return answers.length < ASK.length ? ask(true) : suggest(); }
-      if (lv === 'skip') { if (!chosen(prog)) set(prog, 'expert'); label(true); }
+      if (lv === 'skip') { if (!chosen(prog)) set(prog, 'expert'); label(true); document.dispatchEvent(new Event('mc:level-chosen')); }
       if (lv === 'pick') pick();
       if (lv === 'ask') { answers = []; ask(true); }
       if (lv === 'label') label(true);

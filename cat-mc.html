@@ -344,10 +344,12 @@
 <script src="mc-program-status.js"></script>
 <script src="mc-program-version.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 // The level question comes before Start. A novice starts at Split 5.
 var NOVICE = MC_LEVEL.get('mc') === 'novice';
 MC_LEVEL.mount('mc', document.getElementById('programHero'));
+MC_STYLE.mount('mc', document.getElementById('mcLevel'));
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: "Mike Cross' Favorite Splits",
   accent: '#d4af37',

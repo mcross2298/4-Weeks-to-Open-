@@ -147,6 +147,13 @@ check('one line per lift, top set', SM.lines.map(l => l.name + ' ' + l.w + 'x' +
 check('PR marks match the card (Press, Fly)', SM.lines.map(l => l.pr).join() === 'true,true,false' && SM.prs === 2, SM.lines);
 check('sets counted', SM.sets === 4);
 
+console.log('training styles (training-styles-roadmap.md)');
+const st = [w('t1', 1, 'Chest', [['Press', [[200, 5]]]]), w('t2', 8, 'Chest', [['Press', [[100, 20]]]]), w('t3', 15, 'Chest', [['Press', [[205, 5]]]])];
+st[1].style = 'highreps';
+const hs = H.annotate(st, L);
+check('high reps is not compared with sets of 5', !hs.t2.ref, hs.t2.ref);
+check('as written is compared with the last as-written one', hs.t3.ref && hs.t3.ref.id === 't1', hs.t3.ref);
+
 console.log('cluster sets (value-stream-roadmap.md)');
 const cl = w('cl', 20, 'Chest', [['Press', [[200, '5+5+6']]]]);
 const cr = H.liftReport([cl], 'Press', L);

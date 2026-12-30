@@ -47,6 +47,7 @@
     'mc_program_progress_v1',       // program-day-view-roadmap.md D0
     'mc_notify_v1',                 // settings-pathways-roadmap.md SP2
     'mc_program_level_v1',          // Novice / Advanced / Expert, levels-roadmap.md
+    'mc_program_style_v1',          // As written / Low reps / ..., training-styles-roadmap.md
     'mc_program_version_v1',        // Original / Revised, mike-cross-revision-roadmap.md
     // export-only: per-exercise personalization. Real user decisions worth
     // restoring, but not synced yet — these dicts carry no per-entry

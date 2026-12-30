@@ -229,6 +229,7 @@ const KNOWN_MODULES = [
   'mc-interval.js',
   'mc-layout.js',
   'mc-live-tracker.js',
+  'mc-style.js',   // user-facing: a program's training style; the guide's Your Training Style and the tour
   'mc-level.js',   // user-facing: a program's level; documented in that program's guide
   'mc-lift-history.js',
   'mc-log-read.js',

@@ -592,6 +592,7 @@ function renderSessionCard(kind, idx, prog, inActive){
   const sameAsProg = title.trim().toLowerCase()===String(progLabel(prog)).trim().toLowerCase();
   let sub = inActive ? chip(dayChip(log)) : (sameAsProg ? '' : chip(progLabel(prog)));
   // D9: the card's comparison is the same program day, last time it was trained.
+  sub += chip(MC_LOG.styleName(log));
   if(ann.ref) sub += chip('vs ' + refName(ann.ref));
   return `
     <div class="log-card" data-kind="finished" data-idx="${idx}" data-logid="${escH(MC_LOG.workoutKey(log))}" style="--prog-color:${prog.color}" tabindex="0" role="link" aria-label="${escH(title)}, ${escH(shortDate(ts))}">

@@ -179,6 +179,7 @@ node tools/test-ks-splits-data.js     # Kitchen Sink, six splits: the approved f
 node tools/test-level-rules.js         # the shared rules, all seven programs at every level: one station per group, no barbell or failure for a novice, the all-out limit, 90 minutes, the whole body each Novice week (levels-roadmap.md)
 node tools/original-lock.js           # the seven flagship programs, every level and week, are as written; with a url, as a phone shows them too, on the live site included; --update only for a program change the owner approved (training-styles-roadmap.md)
 node tools/test-style-workouts.js http://localhost:8080 --rehearse   # a workout trained in every training style; --rehearse proves it catches planted faults (training-styles-roadmap.md)
+node tools/test-style-data.js          # every workout in every training style, both levels: same lifts, protected work untouched, 90 minutes at most (training-styles-roadmap.md)
 node tools/test-day-muscles.js         # a day trains only the muscles in its name, at every level and on Original (owner, 2026-12-27, ironclad-roadmap.md)
 node tools/test-lift-notes.js          # a note describes the lift it is on: no delt cue on a leg press, no AMRAP the sets do not have, at every level and on Original (flagship-titles-roadmap.md)
 node tools/test-other-titles.js       # the 33 workout pages outside the flagships: every lift on a day that names its muscle, every muscle named is trained, no lift twice (flagship-titles-roadmap.md)

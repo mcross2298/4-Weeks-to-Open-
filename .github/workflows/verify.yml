@@ -457,7 +457,7 @@ jobs:
         run: node tools/test-level-rules.js
 
       - name: Original lock (no flagship workout changed; training-styles-roadmap.md)
-        run: node tools/original-lock.js
+        run: node tools/original-lock.js && node tools/test-style-data.js
       - name: Day muscles (a day trains only the muscles in its name)
         run: node tools/test-day-muscles.js
       - name: Lift notes (a note describes the lift it is on)

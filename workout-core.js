@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 302
-     mc-strain.js @ line 1480
-     mc-finish.js @ line 1795
-     mc-supabase.js @ line 2938
-     mc-sync.js @ line 4058
-     mc-biometric.js @ line 5481
-     program-overrides.js @ line 5585
-     mc-hints.js @ line 6631
-     mc-card-actions.js @ line 6759
-     program-manager.js @ line 8012
-     mc-live-tracker.js @ line 9918
+     mc-strain.js @ line 1494
+     mc-finish.js @ line 1809
+     mc-supabase.js @ line 2953
+     mc-sync.js @ line 4073
+     mc-biometric.js @ line 5497
+     program-overrides.js @ line 5601
+     mc-hints.js @ line 6647
+     mc-card-actions.js @ line 6775
+     program-manager.js @ line 8028
+     mc-live-tracker.js @ line 9934
 */
 
 /* ---- mc-replace.js ---- */
@@ -1235,6 +1235,7 @@ try {
       }
       if (s.dy) { g.day = s.dy; g.prog = String(s.wk).split('|')[0]; g.week = parseInt(part, 10); }
       if (s.sl && !g.split) g.split = s.sl;
+      if (s.st) g.style = s.st;
       if (s.t) { if (!g.first || s.t < g.first) g.first = s.t; if (s.t > g.last) g.last = s.t; }
       g.sets.push(e);
       return true;
@@ -1246,6 +1247,7 @@ try {
         order.push(g); return;
       }
       Array.prototype.push.apply(to.sets, g.sets);
+      if (g.style && !to.style) to.style = g.style;
       if (g.first && (!to.first || g.first < to.first)) to.first = g.first;
       if (g.last > to.last) to.last = g.last;
     });
@@ -1377,15 +1379,26 @@ try {
   // A lift keeps its newest five sessions, plus the newest one of each other
   // scheme (eight at most): a five-week block that changes scheme every week
   // would otherwise lose week 1 before week 1 comes round again.
+  // Sessions trained in a style (mc-style.js) are counted on their own, so any
+  // number of them never pushes out a session trained as written.
   function keepSessions(list) {
-    var seen = {}, out = [];
-    (list || []).forEach(function (s) {
-      var k = sessionScheme(s);
-      if (out.length < 5 || (k && !seen[k] && out.length < 8)) out.push(s);
-      if (k) seen[k] = 1;
+    var as = { written: { n: 0, seen: {} }, styled: { n: 0, seen: {} } };
+    return (list || []).filter(function (s) {
+      var k = sessionScheme(s), c = as[sessionStyle(s) ? 'styled' : 'written'];
+      var keep = c.n < 5 || (k && !c.seen[k] && c.n < 8);
+      if (keep) c.n++;
+      if (k) c.seen[k] = 1;
+      return keep;
     });
-    return out;
   }
+  function sessionStyle(sess) {
+    var sets = (sess && sess.sets) || {};
+    for (var k in sets) if (sets[k] && sets[k].st) return sets[k].st;
+    return '';
+  }
+  // The style a finished workout was trained in, in words; '' as written.
+  var STYLE_NAME = { low: 'Low reps', pyramid: 'Pyramid', tempo: 'Tempo', volume: 'High volume', highreps: 'High reps', heavylight: 'Heavy & light' };
+  function styleName(entry) { return (entry && Object.prototype.hasOwnProperty.call(STYLE_NAME, entry.style) && STYLE_NAME[entry.style]) || ''; }
   // PRs in one finished workout: each lift once, however many of its sets
   // passed the old best. An entry with no sets keeps the count it was saved with.
   function prLifts(entry) {
@@ -1416,6 +1429,7 @@ try {
     window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;
     window.MC_LOG.keepSessions = keepSessions;
+    window.MC_LOG.styleName = styleName;
     window.MC_LOG.prLifts = prLifts;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
@@ -2095,6 +2109,7 @@ try {
       setsChecked:g?sets.length:getCheckedSets()
     };
     if(filed!==when)entry.endedAt=when.toISOString();
+    if(g&&g.style)entry.style=g.style;   // trained in a style (mc-style.js); absent is as written
     // History redesign H1: the split this session trained ("Chest", "Push"),
     // so History can title the card by the day lifted, not the page. Extra
     // fields ride along in sync and the archive (R7's lossless compact form).
@@ -4232,6 +4247,7 @@ try {
     // hold. push-notify and weekly-checkin read the synced copy.
     'mc_notify_v1':             'dictBase',
     'mc_program_level_v1':      'dictBase',   // { progId: 'novice' | 'advanced' | 'expert' }
+    'mc_program_style_v1':      'dictBase',   // { progId or 'progId/split': style }
     'mc_program_version_v1':    'dictBase'    // { progId: 'original' | 'revised' }
   }; }
 
