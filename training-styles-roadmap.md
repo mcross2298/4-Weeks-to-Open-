@@ -2,8 +2,8 @@
 
 Opened 2026-12-29. Mockups and the full plan: https://claude.ai/artifact/H6gp4Q7hQvjNCd1dxPmdYC
 (private to the owner). The checks came first. **Approved for all seven programs on
-2026-12-29**, with a check-in between phases. **Live for Mike Cross; built for Strength & Supersets**
-(steps 2 and 3 below). The other five programs have no style row yet. On 2026-12-30 the owner
+2026-12-29**, with a check-in between phases. **Built for all seven programs**
+(steps 2 to 4 below). On 2026-12-30 the owner
 approved going through the rest in order, one pull request each, without a check-in between.
 
 ## The owner's rule
@@ -76,7 +76,8 @@ No lift, set, rep or rest changed. These were display faults:
    2026-12-30**, with step 1.
 3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink (**built 2026-12-30**), Project Muscle Confusion
    (**built 2026-12-30**).
-4. High-Volume (**built 2026-12-30**), Modality Matrix (**built 2026-12-30**), Built to Last; then the guides and Quick Tour.
+4. High-Volume (**built 2026-12-30**), Modality Matrix (**built 2026-12-30**), Built to Last (**built 2026-12-30**).
+   Each program's guide has its section, and the Quick Tour names the row.
 
 ## How it is built
 
@@ -124,6 +125,9 @@ No lift, set, rep or rest changed. These were display faults:
 - **Modality Matrix:** `styled()` and `shown()` in `mm-revision.js`. Clusters, drops, supersets with all-out rounds
   and the finisher are as written; the other lifts keep the style every week, so the week theme gives way to the
   style's name. The seven-styles-a-day rule is for As written. Each phase can have its own style (owner). Longest: 88 minutes.
+- **Built to Last:** `styled()` and `shown()` in `btl-data.js`. The four main lifts, the tests and all of week 8 are
+  as written; High volume leaves week 7 alone. The page says As written gives the fairest test. Longest: 68 minutes.
+- **A workout no style touches** (week 8, a circuit) is saved as written, or its last weights would not be found.
 - **A stray "per $1"** showed in Tempo on a lift with no note of its own, on four programs. Caught before it
   shipped; `test-style-data.js` now holds every note to words.
 - **Notes trimmed too much, fixed with Kitchen Sink.** "Slight incline" was dropped because it contains

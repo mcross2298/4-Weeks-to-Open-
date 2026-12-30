@@ -281,8 +281,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
 </script>
 <script src="mc-log-read.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 MC_LEVEL.mount('btl', document.getElementById('programHero'));
+if (window.MC_STYLE) MC_STYLE.mount('btl', document.getElementById('mcLevel'));
 </script>
 </body>
 </html>
