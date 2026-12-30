@@ -349,8 +349,10 @@ MCProgramHero.mount(document.getElementById('programHero'), {
 <script src="mc-log-read.js"></script>
 <script src="mc-program-version.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 MC_LEVEL.mount('hv', document.getElementById('programHero'));
+if (window.MC_STYLE) MC_STYLE.mount('hv', document.getElementById('mcLevel'));
 if (MC_LEVEL.get('hv') === 'advanced') document.querySelectorAll('.hv-static').forEach(function (el) { el.textContent = '4×20'; });
 </script>
 </body>

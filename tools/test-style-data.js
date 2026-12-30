@@ -23,7 +23,10 @@ const reps = (s) => Array.from({ length: SL.setCount(s) }, (_, i) => +SL.repFor(
 const MAIN = { back_shoulders: 2, arms_forearms: 2 };
 const KEEPS = { ss: (d, o, i, style) => i < (MAIN[d.id] || 1) + (MAIN[d.id] && / \(back-off\)/.test(d.groups[1].lifts[0].name) ? 1 : 0) ||
   d.groups.some((g) => /^[12]0 sec/.test(g.rest) && g.lifts.includes(o)) || (style === 'volume' && d.week === 6),
-  pmc: (d, o) => /^Anchor lift| Anchor lift/.test(o.note) || d.groups.some((g) => /^20 sec/.test(g.rest) && g.lifts.includes(o)) };
+  pmc: (d, o) => /^Anchor lift| Anchor lift/.test(o.note) || d.groups.some((g) => /^20 sec/.test(g.rest) && g.lifts.includes(o)),
+  hv: (d, o) => d.groups.some((g) => g.kind === 'circuit' && g.lifts.includes(o)) };
+// High-Volume's notes name the partner's sets, which may be what changed: only words may go.
+const cut = (o, l) => /, paired with|static/.test(o.note) && l.note.split(' · ').every((t) => o.note.includes(t));
 const flat = (d) => d.groups.reduce((a, g) => a.concat(g.lifts.map((l) => ({ l, g }))), []);
 const same = (a, b) => JSON.stringify(a.map((d) => d.groups)) === JSON.stringify(b.map((d) => d.groups));
 const report = [];
@@ -45,10 +48,12 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
       ok(at + ': 90 minutes or less', m <= Math.max(90, m0), m);
       now.forEach(({ l, g }, j) => {
         const o = was[j].l, a = reps(o.sets), b = reps(l.sets), it = at + ', ' + l.name + ' (' + o.sets + ' -> ' + l.sets + ')', sm = SMALL.test(l.name); all++;
-        if (PROTECTED.test(o.sets + ' ' + o.name) || (KEEPS[prog] && KEEPS[prog](plain[i], o, j, style))) return ok(it + ' is as written', JSON.stringify(o) === JSON.stringify(l));
+        if (PROTECTED.test(o.sets + ' ' + o.name) || (KEEPS[prog] && KEEPS[prog](plain[i], o, j, style))) return ok(it + ' is as written', JSON.stringify(o) === JSON.stringify(prog === 'hv' && cut(o, l) ? Object.assign({}, l, { note: o.note }) : l));
         if (style === 'highreps' && /deadlift|\bRDL/i.test(l.name)) return ok(it + ': High reps leaves deadlifts, and their rest, as written', JSON.stringify(o) === JSON.stringify(l) && g.rest === was[j].g.rest);
         ok(it + ': its sets', style === 'volume' ? b.length - a.length === 0 || b.length - a.length === 1 : b.length === a.length);
-        if (o.sets === l.sets) return ok(it + ': an untouched lift keeps its note', o.note === l.note);
+        if (o.sets === l.sets) return ok(it + ': an untouched lift keeps its note', o.note === l.note ||
+(prog === 'hv' && cut(o, l)), [o.note, l.note]);
+        ok(it + ': the note is words', !/\$|undefined|null/.test(l.note), l.note);
         changed++; here++;
         ok(it + ': the note is words', !/\$|undefined|null/.test(l.note), l.note);
         ok(it + ': reads as reps', b.every((x) => x > 0));
@@ -64,7 +69,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
           ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheav(y|iest)\b/i.test(l.note.replace(/^REVERSE PYRAMID — /, '')), l.note);
           let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
           if (prog === 'ss' || prog === 'pmc') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
-          if (prog !== 'ks') ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
+          if (prog !== 'ks' && prog !== 'hv') ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
         }
         if (style === 'tempo') ok(it + ': no second speed', (l.note.match(/\d sec(?! rest)/g) || []).length === (tempo[1] === '3') + (tempo[2] === '2') && !/slow|explosive|\d:\d/i.test(l.note), l.note);
       });
