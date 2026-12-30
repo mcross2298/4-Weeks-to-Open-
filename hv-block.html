@@ -109,6 +109,7 @@ html[data-theme="light"] .a-pill.grp.circuit{--st:#9a3412;}
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
 <script src="mc-program-version.js"></script>
+<script src="mc-style.js"></script>
 <script src="hv-revision.js"></script>
 <script>
 
@@ -417,6 +418,9 @@ function repsChipsHtml(sets){
   }).join("") + '</div>';
 }
 
+// A training style's speed: seconds down, paused, up.
+function tempoPill(ex){ return ex.tempo ? '<span class="a-pill tempo">⏱ '+esc(ex.tempo)+'</span>' : ''; }
+
 function renderExercise(ex, wIdx, dIdx, eIdx){
   const tag = ex.tag;
   const isSS = tag === "SUPERSET";
@@ -429,7 +433,7 @@ function renderExercise(ex, wIdx, dIdx, eIdx){
 
   const pillCls = isSS?"grp":isCL?"grp cluster":isDR?"grp drop":isCC?"grp circuit":"grp";
   const pillLabel = isSS?"⚡ Superset":isCL?"◈ Cluster":isDR?"↘ Drop Set":isCC?"🔁 Circuit":"";
-  const badgeHtml = tag ? '<div class="a-badges"><span class="a-pill '+pillCls+'">'+pillLabel+'</span></div>' : "";
+  const badgeHtml = tag || ex.tempo ? '<div class="a-badges">'+(tag?'<span class="a-pill '+pillCls+'">'+pillLabel+'</span>':'')+tempoPill(ex)+'</div>' : "";
   const noteHtml = ex.note ? '<div class="a-notes">'+esc(ex.note)+'</div>' : "";
 
   return '<div class="ex-card a-card a-hdr-card'+ssCls+'" data-w="'+wIdx+'" data-d="'+dIdx+'" data-e="'+eIdx+'">' +
@@ -496,7 +500,7 @@ function renderSSMember(ex, wIdx, dIdx, eIdx, side, isLast){
   const isDR = ex.tag === "DROP";
   const pillCls = isCL?"grp cluster":isDR?"grp drop":"";
   const pillLabel = isCL?"◈ Cluster":isDR?"↘ Drop Set":"";
-  const badgeHtml = pillLabel ? '<div class="a-badges"><span class="a-pill '+pillCls+'">'+pillLabel+'</span></div>' : "";
+  const badgeHtml = pillLabel || ex.tempo ? '<div class="a-badges">'+(pillLabel?'<span class="a-pill '+pillCls+'">'+pillLabel+'</span>':'')+tempoPill(ex)+'</div>' : "";
   const noteHtml = ex.note ? '<div class="a-notes">'+esc(ex.note)+'</div>' : "";
   const restHtml = isLast ? '<div class="a-timerbar">'+makeRestTimer(ex.rest||'60 sec', ex.name)+'</div>' : "";
   return '<div class="ss-ex" data-id="ssex-'+wIdx+'-'+dIdx+'-'+eIdx+'" data-type="ssex" data-w="'+wIdx+'" data-d="'+dIdx+'" data-e="'+eIdx+'">' +
@@ -588,13 +592,16 @@ function renderDay(day, wIdx, dIdx){
     if(openDayIdx !== null) return "";
     return '<div class="rest-card"><span style="font-size:20px">😴</span><div><div class="rest-label">REST DAY</div><div class="rest-sub">Full Recovery &amp; Growth</div></div></div>';
   }
-  const exHtml = groupExerciseBlocks(day.exercises, wIdx, dIdx);
+  const shown = MC_HV_REVISION.shown(day, dIdx, wIdx);
+  const exHtml = groupExerciseBlocks(shown, wIdx, dIdx);
+  // The counts and rests in `meta` are the day as written.
+  const meta = shown === day.exercises ? day.meta : MC_HV_REVISION.styleName();
   return backBtn() + '<div class="day-card open" data-w="'+wIdx+'" data-d="'+dIdx+'">' +
     '<div class="day-header" onclick="toggleDay(this.parentElement,\''+wIdx+'-'+dIdx+'\')">' +
       '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+day.icon+'</div>' +
       '<div class="day-info">' +
         '<div class="day-session">'+esc(day.session)+'</div>' +
-        '<div class="day-meta">'+dayNo(day, wIdx, dIdx)+' · '+day.exCount+' exercises · '+esc(day.meta)+'</div>' +
+        '<div class="day-meta">'+dayNo(day, wIdx, dIdx)+' · '+day.exCount+' exercises · '+esc(meta)+'</div>' +
       '</div>' +
       '<div class="day-toggle" id="tog-'+wIdx+'-'+dIdx+'">▲</div>' +
     '</div>' +
@@ -670,17 +677,23 @@ function switchWeek(w){
 /* ─────────────────────────────────────────────────
    MAIN RENDER
 ───────────────────────────────────────────────── */
+// What the week is, or the style it is trained in. Circuits are as written in every style.
+function weekText(meta){
+  const day = openDayIdx===null ? null : WEEKS[currentWeek].days[openDayIdx], st = MC_HV_REVISION.styleName(!day);
+  if(!st || (day && day.exercises[0].tag==="CIRCUIT")) return meta.text;
+  return 'Style: '+st+'. Same lifts, same order. Drop sets, cluster sets'+(currentWeek===3?', circuits':'')+' and warm-ups are as written.';
+}
 function render(){
   const week = WEEKS[currentWeek];
   const meta = WEEK_META[currentWeek];
   const daysHtml = week.days.map((d,i)=>renderDay(d,currentWeek,i)).join("");
-  const themeBar = meta ? '<div class="week-theme-bar"><span class="wtb-icon">'+meta.icon+'</span><div><div class="wtb-label">'+esc(meta.label)+(REVISED?'':' · Original')+'</div><div class="wtb-text">'+esc(meta.text)+'</div></div></div>' : '';
+  const themeBar = meta ? '<div class="week-theme-bar"><span class="wtb-icon">'+meta.icon+'</span><div><div class="wtb-label">'+esc(meta.label)+(REVISED?'':' · Original')+'</div><div class="wtb-text">'+esc(weekText(meta))+'</div></div></div>' : '';
   document.getElementById("app").innerHTML =
     '<div class="header"><a href="cat-hv.html" class="back-link">← High-Volume Training Template</a>' +
     '<div class="header-inner">' +
       '<div class="eyebrow">💥 High-Volume Training Template'+MC_HV_REVISION.tag+'</div>' +
       '<div class="title">4-Week Program Block</div>' +
-      '<span class="schedule">Mostly 15–25 Reps · Trisets Banned</span>' +
+      '<span class="schedule">'+(MC_HV_REVISION.styleName(openDayIdx===null)?'':'Mostly 15–25 Reps · ')+'Trisets Banned</span>' +
       '<div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:8px;">✍️ Designed by Mike Cross</div>' +
     '</div></div>' +
     '<div class="week-selector" id="weekSel">'+renderWeekTabs()+'</div>' +
@@ -703,11 +716,13 @@ function bindEditable(){
       const eIdx = parseInt(el.dataset.e);
       const ex = WEEKS[wIdx].days[dIdx].exercises[eIdx];
       const input = document.createElement("input");
-      input.value = field==="name" ? ex.name : ex[field];
+      const shown = el.textContent;                  // a training style shows other sets than ex holds
+      input.value = shown;
       input.className = "edit-input";
       el.replaceWith(input);
       input.focus();
       const save = ()=>{
+        if(input.value===shown){ render(); return; }
         if(window.MC_REPLACE&&MC_REPLACE.edit)MC_REPLACE.edit(ex,field,input.value);else ex[field]=input.value;
         render();
       };

@@ -109,6 +109,52 @@
     return true;
   }
 
+  // ── The training style (training-styles-roadmap.md) ──
+  // One day's lifts in the style chosen, for the screen only: WEEKS stays as written.
+  // A circuit is as written, and so is a lift the athlete typed over.
+  function styled(list, style, S) {
+    if (!list.length || list[0].tag === 'CIRCUIT') return list;
+    var groups = [], i, g;
+    for (i = 0; i < list.length; i += g.length) {
+      g = list.slice(i, i + (list[i].tag === 'SUPERSET' ? 2 : 1));
+      groups.push({ rest: g[g.length - 1].rest, lifts: g.map(function (e) {
+        return { name: e.name, sets: e.sets, note: e.note, keep: !!e.__mcAuthored && ['sets', 'rest'].some(function (f) { return f in e.__mcAuthored && e.__mcAuthored[f] !== e[f]; }) };
+      }) });
+    }
+    var all = [];
+    S.day(groups, style).forEach(function (x, gi) {
+      var was = groups[gi], touched = x.lifts.some(function (l, li) { return l.sets !== was.lifts[li].sets; });
+      x.lifts.forEach(function (l, li) {
+        var c = Object.assign({}, list[all.length]), t = / @ ([\d-]+)$/.exec(l.sets), sets = l.sets.replace(/ @ .*/, '');
+        if (x.rest !== was.rest) c.rest = x.rest + (/ after superset/.exec(was.rest) || [''])[0];
+        if (l.sets !== was.lifts[li].sets) { c.sets = sets.replace(/x/, '\u00d7').replace(/,\s*/g, ', '); c.note = l.note; if (t) c.tempo = t[1]; }
+        // Its partner's reps are named in a lift's note, so both go when either changes.
+        if (touched && style !== 'tempo') c.note = String(c.note || '').split(' \u00b7 ').map(function (s) { return s.replace(/, paired with .*/, ''); })
+          .filter(function (s) { return s && !/^static|\d\u00d7\d|\d-set |as reps drop/.test(s); }).join(' \u00b7 ');
+        all.push(c);
+      });
+    });
+    return all;
+  }
+  // The lifts of the open day. Anything wrong with the style file and it is as written.
+  function shown(day, dIdx, wIdx) {
+    var S = window.MC_STYLE;
+    if (!S) return day.exercises;
+    try {
+      if (!on) { S.on = 'written'; return day.exercises; }
+      var st = S.use('hv', '', 'hv-block', wIdx + 1, 'd' + dIdx);
+      var list = st === 'written' ? day.exercises : styled(day.exercises, st, S);
+      // A workout no style touches is as written, and its sets are saved that way.
+      if (list === day.exercises) S.on = 'written';
+      return list;
+    } catch (e) { S.on = 'written'; return day.exercises; }
+  }
+  // The style's name for the open day, or for the list of days; '' as written.
+  function styleName(list) {
+    var S = window.MC_STYLE, st = S && on ? (list ? S.get('hv') : S.on) : 'written';
+    return st === 'written' ? '' : S.NAME[st];
+  }
+
   function warmCard(day) {
     var e = day && day.exercises && day.exercises[0];
     if (!on || !e) return '';
@@ -119,7 +165,7 @@
   }
 
   window.MC_HV_REVISION = {
-    revised: on, apply: apply, warmCard: warmCard,
+    revised: on, apply: apply, warmCard: warmCard, styled: styled, shown: shown, styleName: styleName,
     level: level, tag: level === 'advanced' ? ' · Advanced' : '', rounds: level === 'advanced' ? 4 : 5
   };
 })();

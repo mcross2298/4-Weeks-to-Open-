@@ -96,8 +96,10 @@ const LOAD = {
   },
   hv(level) {
     const W = literal('hv-block.html', 'WEEKS', ']'), M = literal('hv-block.html', 'WEEK_META', ']'), out = [];
-    world('hv', level, ['mc-program-version.js', 'hv-revision.js']).win.MC_HV_REVISION.apply(W, M);
-    W.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
+    const { win } = world('hv', level, ['mc-program-version.js', 'hv-revision.js'].concat(style ? ['mc-style.js'] : [])), R = win.MC_HV_REVISION, S = win.MC_STYLE;
+    R.apply(W, M);
+    const day = (d) => (!style ? d.exercises : R.styled(d.exercises, S.get('hv'), S).map((e) => (e.tempo ? Object.assign({}, e, { sets: e.sets + ' @ ' + e.tempo }) : e)));
+    W.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'hv', n: n + 1, day: d.session, groups: byTag(day(d)) }); }));
     return out;
   },
   btl(level) {

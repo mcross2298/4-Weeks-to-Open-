@@ -36,7 +36,8 @@
     ss: { note: 'Your main lifts stay as written too, so you can keep beating them. High volume leaves week 6, the easy week, alone.' },
     // Every working lift here is a pyramid already, so that style would change nothing.
     ks: { split: 'Split', splits: 6, without: 'pyramid', note: 'Pyramid is not listed: these lifts are pyramids already.' },
-    pmc: { split: 'Split', splits: 6, note: 'Your anchor lift stays as written too, so you can keep beating it. So do Split 7\u2019s giant sets and the core workouts. The Chaos card is off while a style is on.' }
+    pmc: { split: 'Split', splits: 6, note: 'Your anchor lift stays as written too, so you can keep beating it. So do Split 7\u2019s giant sets and the core workouts. The Chaos card is off while a style is on.' },
+    hv: { note: 'The circuits stay as written too. This program is built on high reps and short rests, so Low reps works against its goal.' }
   };
 
   // ---- the choice ----------------------------------------------------------
@@ -152,6 +153,9 @@
     // "15, 12 → 3×10" and "12, 10, 8 → AMRAP, AMRAP": extra rows 15 seconds apart.
     var tail = /\s→\s*(.*)$/.exec(s), rep = tail && /^(\d+)\s*[x×]\s*(\d+)/.exec(tail[1]), more = !tail ? [] : rep ? fill(+rep[1], +rep[2]) : tail[1].split(',').map(function (x) { return parseInt(x, 10) || 12; });
     if (tail) s = s.slice(0, tail.index);
+    // "4×6, + Cluster 6/6/6" and "4×8, 2× Drop AMRAP": High-Volume's extra rows.
+    var add = /,\s*\+\s*Cluster\s+([\d\/]+)|,\s*(\d+)×\s*Drop AMRAP/i.exec(s);
+    if (add) { more = add[1] ? add[1].split('/').map(Number) : fill(+add[2], 12); s = s.slice(0, add.index); }
     var core = s.replace(/ @ [\d-]+/, ''), drop = /\bdrop\b\s*(\d+)?/i.exec(core), list = core.replace(/\s*\bdrop\b.*$/i, '');
     var m = /^\s*(\d+)\s*[x×]\s*(\d+)?/.exec(list), up = /(\d+)\D*$/.exec(s);
     if (/ladder/.test(s) && up) return { n: 1, secs: up[1] * (+up[1] + 1) / 2 * per };

@@ -118,8 +118,9 @@ async function train(prog, level, style, url) {
   const now = await cards(a);
   ok(who + ': same lifts, same order', now.map((x) => x.name), was.map((x) => x.name));
   ok(who + ': same number of sets on every lift', now.map((x, i) => x.n - was[i].n).filter((d) => d && !(style === 'volume' && d === 1)), []);
-  // Kitchen Sink shows a tempo beside the sets, not in them, so there the note tells.
-  const total2 = now.reduce((n, x) => n + x.n, 0), last = was.map((x, i) => i).filter((i) => was[i].sets !== now[i].sets || (prog === 'ks' && was[i].note !== now[i].note));
+  // Kitchen Sink and High-Volume show a tempo beside the sets, not in them, so there the note tells.
+  // In other styles a note can change on a lift that stays as written.
+  const total2 = now.reduce((n, x) => n + x.n, 0), last = was.map((x, i) => i).filter((i) => was[i].sets !== now[i].sets || (style === 'tempo' && ['ks', 'hv'].includes(prog) && was[i].note !== now[i].note));
   ok(who + ': the workout shows the style', now.some((x, i) => x.text !== was[i].text), true);
   const safe = was.map((x, i) => (PROTECTED.test(x.sets + ' ' + x.name) ? i : -1)).filter((i) => i >= 0);
   ok(who + ': protected lifts are as written', safe.map((i) => now[i].sets), safe.map((i) => was[i].sets));
@@ -166,7 +167,7 @@ async function split([prog, page, inside, outside]) {
 }
 
 // Several workouts on one page: one under way in a style does not hold the others to it.
-const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1']];
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1'], ['hv', 'hv-block.html?week=1&day=1', 'hv-block.html?week=1&day=2']];
 async function days([prog, first, second]) {
   const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   await open(a, second); const plain = await cards(a);
@@ -180,7 +181,7 @@ async function days([prog, first, second]) {
 }
 
 // Trained again the same day, on another phone, and with two styles that ask for the same reps.
-const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight']];
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight'], ['hv', 'hv-block.html?week=2&day=2', 'low', 'heavylight']];
 async function again([prog, url, one, two]) {
   const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
   const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
@@ -217,7 +218,7 @@ async function again([prog, url, one, two]) {
 }
 
 // "Tap any field to edit": what the athlete typed beats the style, and only a change is saved.
-const EDITS = [['ks', 'kitchen-sink.html?week=1&day=1']];
+const EDITS = [['ks', 'kitchen-sink.html?week=1&day=1'], ['hv', 'hv-block.html?week=1&day=1']];
 async function edits([prog, url]) {
   const who = prog + ' edits', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   const type = (i, v) => a.page.evaluate(([i, v]) => { document.querySelectorAll('.editable[data-field="sets"]')[i].click(); const b = document.querySelector('.edit-input'), was = b.value; if (v) b.value = v; b.dispatchEvent(new Event('blur')); return was; }, [i, v]);

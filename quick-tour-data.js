@@ -89,7 +89,7 @@
         {tx:"Pick a <b>split / day</b> to open that workout, ready to log."},
         {tx:"Can't decide? Most category pages have a <span class='tap'>🎲 Surprise Me</span> button near the top — tap it to jump straight into a random split or workout from that program."},
         {tx:"New to <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Kitchen Sink</b> or <b>The Modality Matrix</b>? The program's page asks three short questions and sets your level: <b>Novice</b>, <b>Advanced</b> or <b>Expert</b>. <b>Project Muscle Confusion</b>, <b>High-Volume</b> and <b>Built to Last</b> have Advanced and Expert. Tap <span class='tap'>Change</span> there any time."},
-        {tx:"Like to train a certain way? On <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Everything Under the Kitchen Sink</b> and <b>Project Muscle Confusion</b>, the row under your level sets your <b>style</b>: <b>As written</b>, <b>Low reps</b>, <b>Pyramid</b>, <b>Tempo</b>, <b>High volume</b>, <b>High reps</b> or <b>Heavy & light</b>. The lifts stay the same, and As written always brings the program back."}
+        {tx:"Like to train a certain way? On <b>Mike Cross' Favorite Splits</b>, <b>Strength & Supersets</b>, <b>Everything Under the Kitchen Sink</b>, <b>Project Muscle Confusion</b> and <b>High-Volume</b>, the row under your level sets your <b>style</b>: <b>As written</b>, <b>Low reps</b>, <b>Pyramid</b>, <b>Tempo</b>, <b>High volume</b>, <b>High reps</b> or <b>Heavy & light</b>. The lifts stay the same, and As written always brings the program back."}
       ],
       cta:{ico:'🏋️',label:'Try it now',name:'Browse all the programs',href:'dashboard.html?tab=programs'}
     },
