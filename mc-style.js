@@ -38,7 +38,8 @@
     ks: { split: 'Split', splits: 6, without: 'pyramid', note: 'Pyramid is not listed: these lifts are pyramids already.' },
     pmc: { split: 'Split', splits: 6, note: 'Your anchor lift stays as written too, so you can keep beating it. So do Split 7\u2019s giant sets and the core workouts. The Chaos card is off while a style is on.' },
     hv: { note: 'The circuits stay as written too. This program is built on high reps and short rests, so Low reps works against its goal.' },
-    mm: { split: 'Phase', splits: 3, note: 'Supersets with all-out rounds and the finisher stay as written too. With a style on, the other lifts keep it every week instead of changing by the week.' }
+    mm: { split: 'Phase', splits: 3, note: 'Supersets with all-out rounds and the finisher stay as written too. With a style on, the other lifts keep it every week instead of changing by the week.' },
+    btl: { note: 'Your four main lifts, the tests and all of week 8 stay as written too. High volume leaves week 7, the easy week, alone. As written gives the fairest test in week 8.' }
   };
 
   // ---- the choice ----------------------------------------------------------
@@ -95,7 +96,7 @@
   // ---- the lifts -----------------------------------------------------------
   // Small: one joint, or a hinge that loads the low back at arm's length.
   function small(n) {
-    return /\blateral(?! lunge)|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning|french press/i.test(n);
+    return /\blateral(?! lunge)|raise|fl(y|ies|yes)\b|flye|crossover|pec+k? deck|curl|tricep(?! or close)|skull|kickback|pushdown|extension|calf|calves|shrug|face pull|adduct|abduct|pullover|straight.?arm|upright row|pull-through|wrist|rear delt|twist|crunch|good morning|french press|crunch/i.test(n);
   }
   // Work no style touches: drops, clusters, failure, warm-ups, tests, bodyweight and
   // explosive lifts, anything counted another way, and what its program marks `keep`.

@@ -108,6 +108,7 @@ html[data-theme="light"] .btl-page .day-session,html[data-theme="light"] .btl-pa
 <div class="app btl-page" id="app"></div>
 <script src="mc-timer.js"></script>
 <script src="mc-haptics.js"></script>
+<script src="mc-style.js"></script>
 <script src="btl-data.js"></script>
 <script>
 /* Built to Last: eight weeks, built from btl-data.js (built-to-last-roadmap.md).
@@ -186,17 +187,23 @@ function renderDay(day, d) {
   if (openDayIdx !== d) return '';
   return '<button type="button" class="mc-day-back" onclick="showDayList()">\u2190 All days</button>' +
     '<div class="day-card open" data-w="' + currentWeek + '" data-d="' + d + '">' + header(day, d, off ? icon(off.icon) : day.icon, off ? off.sub : exText(day) + ' · ' + esc(day.focus), '▲') +
-    '<div class="exercises">' + (off ? off.html : warm(day) + cards(day.exercises, d)) + '</div></div>';
+    '<div class="exercises">' + (off ? off.html : warm(day) + cards(MC_BTL.shown(day, currentWeek + 1, d), d)) + '</div></div>';
+}
+// The style in use, for the open workout or for the list. Week 8 is as written in all of them.
+function styleText() {
+  const S = window.MC_STYLE, day = openDayIdx === null ? null : WEEKS[currentWeek].days[openDayIdx];
+  const st = !S || currentWeek === 7 || (day && !day.exercises) ? 'written' : day ? S.on : S.get('btl');
+  return st === 'written' || (st === 'volume' && currentWeek === 6) ? '' : ' Style: ' + S.NAME[st] + ', on the lifts after your two main ones.';
 }
 function render() {
-  const m = META[currentWeek];
+  const m = META[currentWeek], days = WEEKS[currentWeek].days.map(renderDay).join('');
   document.getElementById('app').innerHTML =
     '<div class="header"><a href="cat-btl.html" class="back-link">← Built to Last</a><div class="header-inner">' +
       '<div class="eyebrow">Built to Last' + (LEVEL === 'advanced' ? ' · Advanced' : '') + '</div><div class="title">Get strong, then prove it</div>' +
       '<span class="schedule">8 weeks · 4 lifting days</span></div></div>' +
     '<div class="week-selector" id="weekSel">' + META.map((x, i) => '<button type="button" class="wtab' + (i === currentWeek ? ' active' : '') + '" aria-pressed="' + (i === currentWeek) + '" onclick="switchWeek(' + i + ')">W' + (i + 1) + '<span class="wt-label">' + x.short + '</span></button>').join('') + '</div>' +
-    '<div class="content"><div class="week-theme-bar"><div><div class="wtb-label">' + esc(m.label) + '</div><div class="wtb-text">' + esc(m.text) + '</div></div></div>' +
-      WEEKS[currentWeek].days.map(renderDay).join('') + '</div>';
+    '<div class="content"><div class="week-theme-bar"><div><div class="wtb-label">' + esc(m.label) + '</div><div class="wtb-text">' + esc(m.text + styleText()) + '</div></div></div>' +
+      days + '</div>';
   buildTimerFloat();
   if (window.MC_BTL_COACH) MC_BTL_COACH.paint();
 }

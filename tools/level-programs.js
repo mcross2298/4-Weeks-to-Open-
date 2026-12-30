@@ -104,7 +104,8 @@ const LOAD = {
   },
   btl(level) {
     const out = [];
-    require('../btl-data.js').weeks(level).forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'btl', n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
+    const B = require('../btl-data.js'), S = style && world('btl', level, ['mc-style.js']).win.MC_STYLE;
+    B.weeks(level).forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: 'btl', n: n + 1, day: d.session, groups: byTag(style ? B.styled(d.exercises, i + 1, S.get('btl'), S) : d.exercises) }); }));
     return out;
   }
 };

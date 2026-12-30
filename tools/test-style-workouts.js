@@ -168,7 +168,7 @@ async function split([prog, page, inside, outside]) {
 }
 
 // Several workouts on one page: one under way in a style does not hold the others to it.
-const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1'], ['hv', 'hv-block.html?week=1&day=1', 'hv-block.html?week=1&day=2'], ['mm', 'mm-p1.html?week=1&day=1', 'mm-p1.html?week=1&day=2']];
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1'], ['hv', 'hv-block.html?week=1&day=1', 'hv-block.html?week=1&day=2'], ['mm', 'mm-p1.html?week=1&day=1', 'mm-p1.html?week=1&day=2'], ['btl', 'btl-block.html?week=2&day=1', 'btl-block.html?week=2&day=2']];
 async function days([prog, first, second]) {
   const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   await open(a, second); const plain = await cards(a);
@@ -181,8 +181,23 @@ async function days([prog, first, second]) {
   await a.ctx.close();
 }
 
+// A workout no style touches: the cards are as written, and its sets are saved that way,
+// so its last weights, and a strength test, are found again.
+const PLAIN = [['hv', 'hv-block.html?week=4&day=1'], ['btl', 'btl-block.html?week=8&day=1'], ['pmc', 'pmc-workout.html#split5_core-w1']];
+async function plain([prog, url]) {
+  const who = prog + ' plain', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
+  await open(a, url); const was = await cards(a);
+  await choose(a, HUB[prog], 'low'); await open(a, url);
+  ok(who + ': as written with a style on', show(await cards(a)), show(was));
+  await tick(a, 1, 100); await sleep(300);
+  const st = await a.page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}')).flat().flatMap((s) => Object.values((s && s.sets) || {})).map((s) => s.st || ''));
+  ok(who + ': saved as written', st, ['']);
+  ok(who + ': no page errors', a.errors, []);
+  await a.ctx.close();
+}
+
 // Trained again the same day, on another phone, and with two styles that ask for the same reps.
-const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight'], ['hv', 'hv-block.html?week=2&day=2', 'low', 'heavylight'], ['mm', 'mm-p1.html?week=1&day=2', 'low', 'heavylight']];
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight'], ['hv', 'hv-block.html?week=2&day=2', 'low', 'heavylight'], ['mm', 'mm-p1.html?week=1&day=2', 'low', 'heavylight'], ['btl', 'btl-block.html?week=2&day=1', 'low', 'heavylight']];
 async function again([prog, url, one, two]) {
   const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
   const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
@@ -246,6 +261,7 @@ async function edits([prog, url]) {
   SPLITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' split', () => split(s)]));
   DAYS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' days', () => days(s)]));
   EDITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' edits', () => edits(s)]));
+  PLAIN.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' plain', () => plain(s)]));
   SAME.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' again', () => again(s)]));
   const run = jobs.filter(([n], i) => (part && !rehearse ? i % 3 === PARTS.indexOf(part) : only ? n === only : !rehearse || /^mc expert/.test(n)));
   if (!run.length) { console.error('nothing is called ' + only); process.exit(2); }

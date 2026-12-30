@@ -99,12 +99,44 @@
     });
   }
 
+  // The training style (training-styles-roadmap.md): one day's lifts, for the screen only.
+  // The four main lifts and the tests are as written, and so is all of week 8. The easy
+  // week never gets more sets.
+  function styled(list, week, style, S) {
+    if (week === 8 || (week === 7 && style === 'volume')) return list;
+    var groups = [], i, g, all = [];
+    for (i = 0; i < list.length; i += g.length) {
+      g = list.slice(i, i + (list[i].tag === 'SUPERSET' ? 2 : 1));
+      groups.push({ rest: g[g.length - 1].rest, lifts: g.map(function (e) { return { name: e.name, sets: e.sets, note: e.note, keep: !!e.coach }; }) });
+    }
+    S.day(groups, style).forEach(function (n) {
+      n.lifts.forEach(function (l) {
+        var e = Object.assign({}, list[all.length], { rest: n.rest });
+        if (l.sets !== e.sets) { e.sets = l.sets.replace(/^(\d+)x/, '$1\u00d7').replace(/,\s*/g, ', '); e.note = l.note; }
+        all.push(e);
+      });
+    });
+    return all;
+  }
+  // The open day's lifts. `week` from 1, `d` from 0. Anything wrong with the style file and it is as written.
+  function shown(day, week, d) {
+    var S = window.MC_STYLE;
+    if (!S) return day.exercises;
+    try {
+      var st = S.use('btl', '', 'btl-block', week, 'd' + d);
+      var list = st === 'written' ? day.exercises : styled(day.exercises, week, st, S);
+      // A workout no style touches is as written, and its sets are saved that way.
+      if (list === day.exercises) S.on = 'written';
+      return list;
+    } catch (e) { S.on = 'written'; return day.exercises; }
+  }
+
   function level() {
     try { return (JSON.parse(localStorage.getItem('mc_program_level_v1') || '{}') || {}).btl === 'advanced' ? 'advanced' : 'expert'; }
     catch (e) { return 'expert'; }
   }
 
-  var API = { weeks: weeks, level: level, META: META, LIFTS: LIFTS, deloadWeeks: [7], testWeeks: [8] };
+  var API = { weeks: weeks, level: level, styled: styled, shown: shown, META: META, LIFTS: LIFTS, deloadWeeks: [7], testWeeks: [8] };
   if (typeof window !== 'undefined') window.MC_BTL = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })();
