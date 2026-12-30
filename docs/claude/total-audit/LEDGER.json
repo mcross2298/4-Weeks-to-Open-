@@ -6,7 +6,7 @@
  "counts": {
   "PASS": 201,
   "BLOCKED": 3,
-  "FAIL": 15,
+  "FAIL": 16,
   "NOT RUN": 108
  },
  "phase0_counts": {
@@ -4077,6 +4077,18 @@
    "method": "phase4/body_math.js",
    "status": "FAIL",
    "evidence": "20 chest sets 30 hours ago, then 1 more set 29 hours ago: the app reads 73% recovered; the model's own formula for the big session alone gives 39%. The other 5 hand cases are right.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-012",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "Iron Engine, Tempo style: a lift inside a group shows only the first digit of its tempo, \"⏱ 3\" instead of \"⏱ 3-0-1\"",
+   "expected_source": "mc-tempo style data (sets text \"@ 3-0-1\") and the same lift outside a group",
+   "method": "every version opened on screen and compared with the program data",
+   "status": "FAIL",
+   "evidence": "mc-group-split.js cardTempos() keeps only digits and colons, so a dash cuts the badge. Steps: Kitchen Sink, Tempo style, Iron Engine, Pull Day, week 2, DB Chest-Supported Row. 24 workouts so far; the note still says it in words.",
    "commit": "9981e6fb",
    "date": "2026-12-30"
   }
