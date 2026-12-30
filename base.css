@@ -642,7 +642,8 @@ html[data-theme="light"] .mc-drawer-btn{background:rgba(28,26,23,.05);border-col
    page and in both themes. --st is the card's, bar's or badge's own type;
    nothing else in the app sets these four. tools/check-set-colors.js opens
    the pages and fails on any other colour. */
-:root{--set-superset:#c084fc;--set-superset-rgb:168,85,247;--set-triset:#fbbf24;--set-triset-rgb:245,158,11;
+/* The next-lift bar is dark in both themes, so it keeps the dark set. */
+:root,.sshop-buffer{--set-superset:#c084fc;--set-superset-rgb:168,85,247;--set-triset:#fbbf24;--set-triset-rgb:245,158,11;
   --set-cluster:#67e8f9;--set-cluster-rgb:34,211,238;--set-drop:#fb7185;--set-drop-rgb:244,63,94;}
 html[data-theme="light"]{--set-superset:#6d28d9;--set-triset:#854d0e;--set-cluster:#155e75;--set-drop:#9f1239;}
 html[data-theme="light"] :is(.a-pill,.group-banner).finisher{--st:#065f46;}
