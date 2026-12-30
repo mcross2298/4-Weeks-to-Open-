@@ -54,24 +54,11 @@
 .day-card.open .exercises{display:block;}
 
 .group-banner{font-size:var(--fs-sm);font-weight:900;letter-spacing:0.18em;padding:6px 12px;text-transform:uppercase;border-radius:6px;margin:10px 0 4px;}
-.group-banner.triset{background:rgba(20,184,166,0.12);color:#2dd4bf;border:1px solid rgba(20,184,166,0.2);}
-.group-banner.superset{background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.2);}
-.group-banner.cluster{background:rgba(249,115,22,0.12);color:#fb923c;border:1px solid rgba(249,115,22,0.2);}
-.group-banner.dropset{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.2);}
-.group-banner.finisher{background:rgba(168,85,247,0.12);color:#c084fc;border:1px solid rgba(168,85,247,0.2);}
 
-.a-pill.triset{background:rgba(20,184,166,0.18);color:#2dd4bf;border:1px solid rgba(20,184,166,0.3);}
-.a-pill.superset{background:rgba(99,102,241,0.18);color:#818cf8;border:1px solid rgba(99,102,241,0.3);}
-.a-pill.cluster{background:rgba(249,115,22,0.18);color:#fb923c;border:1px solid rgba(249,115,22,0.3);}
-.a-pill.dropset{background:rgba(239,68,68,0.18);color:#f87171;border:1px solid rgba(239,68,68,0.3);}
-.a-pill.finisher{background:rgba(168,85,247,0.18);color:#c084fc;border:1px solid rgba(168,85,247,0.3);}
 .a-pill.rp{background:rgba(249,115,22,0.18);color:#fb923c;border:1px solid rgba(249,115,22,0.4);font-weight:900;}
 
-.is-triset,.is-ss{border-left:3px solid rgba(20,184,166,0.5)!important;}
-.is-superset{border-left:3px solid rgba(99,102,241,0.5)!important;}
-.is-cluster{border-left:3px solid rgba(249,115,22,0.6)!important;}
-.is-drop{border-left:3px solid rgba(239,68,68,0.6)!important;}
-.is-finisher{border-left:3px solid rgba(168,85,247,0.6)!important;border-style:dashed!important;}
+.a-card:is(.is-ss,.is-triset,.is-cluster,.is-drop),.ss-card.is-tri{border-left:3px solid rgba(var(--st-rgb),0.5)!important;}
+.is-finisher{border-left:3px solid rgba(16,185,129,0.6)!important;border-style:dashed!important;}
 .editable{cursor:text;border-bottom:1px dashed rgba(249,115,22,0.4);padding-bottom:1px;display:inline-block;color:#ede7d9;}
 .editable:hover{background:rgba(249,115,22,0.08);border-radius:3px;}
 
@@ -89,17 +76,7 @@ html[data-theme="light"] .sl-item b{color:#1c1a17;}
 html[data-theme="light"] .day-session{color:#1c1a17;}
 html[data-theme="light"] .day-toggle{background:rgba(28,26,23,0.05);border-color:rgba(28,26,23,0.1);}
 html[data-theme="light"] .day-card.open .day-toggle{color:#1c1a17;}
-html[data-theme="light"] .group-banner.triset,
-html[data-theme="light"] .a-pill.triset{color:#0f766e;}
-html[data-theme="light"] .group-banner.superset,
-html[data-theme="light"] .a-pill.superset{color:#4338ca;}
-html[data-theme="light"] .group-banner.cluster,
-html[data-theme="light"] .a-pill.cluster,
 html[data-theme="light"] .a-pill.rp{color:#92700c;}
-html[data-theme="light"] .group-banner.dropset,
-html[data-theme="light"] .a-pill.dropset{color:#b91c1c;}
-html[data-theme="light"] .group-banner.finisher,
-html[data-theme="light"] .a-pill.finisher{color:#7c3aed;}
 html[data-theme="light"] .editable{color:#1c1a17;}
 </style>
 <link rel="stylesheet" href="mc-light.css">

@@ -89,7 +89,7 @@ class FakeCloud {
 
   async device(browser, o) {
     const cloud = this;
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'America/New_York', locale: 'en-US' });
+    const ctx = await browser.newContext({ hasTouch: !!o.touch, viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'America/New_York', locale: 'en-US' });
     const dev = { ctx, signal: true, now: Date.parse(o.at), since: Date.now(), errors: [] };
     const base = new URL(o.base);
     await ctx.route((u) => u.host === base.host && u.pathname.endsWith('.js'), async (route) => {

@@ -99,7 +99,8 @@
     var isFN = tag === "FINISHER";
     var ssCls = isSS ? " is-ss" : (isTS ? " is-tri" : (isCL ? " is-cluster" : (isDR ? " is-drop" : "")));
 
-    var parts = String(wd.sets||"—").split("/").map(function(s){return s.trim();});
+    // "A / B" is two lifts' sets. "Cluster 12/12/12" is one lift's mini-sets.
+    var parts = (/cluster/i.test(wd.sets) ? [String(wd.sets)] : String(wd.sets||"—").split("/")).map(function(s){return s.trim();});
     var repsHtml = parts.map(function(part,pi){
       var reps = part.split(",").map(function(r){return r.trim();});
       var legTag = parts.length>1 ? '<span class="a-legtag">'+["A","B","C"][pi]+'</span>' : "";

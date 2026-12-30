@@ -398,7 +398,13 @@
       var d = base(workout, week);
       if (!d) return d;
       var list = finish(d.exercises, workout.id, +week || 1);
-      return { exercises: level === 'advanced' ? advanced(list) : anchorFirst(list), warmup: d.warmup };
+      list = level === 'advanced' ? advanced(list) : anchorFirst(list);
+      // "12–15 Reps" stays on a lift only while its main sets are 12 to 15 reps.
+      list.forEach(function (ex) { sides(ex).forEach(function (x) { x.badges = (x.badges || []).filter(function (b) {
+        var r = { 'tb-highrep12': [12, 15], 'tb-highrep20': [20, 30] }[b];
+        return !r || (String(x.sets).split(/ drop /)[0].replace(/\d+\s*[×x]\s*/g, '').match(/\d+/g) || []).every(function (n) { return +n >= r[0] && +n <= r[1]; });
+      }); }); });
+      return { exercises: list, warmup: d.warmup };
     };
     // Core and abs are plain lists.
     if (level === 'advanced') Object.keys(D.splits).forEach(function (id) {

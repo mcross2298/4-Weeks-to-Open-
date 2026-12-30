@@ -919,9 +919,16 @@ function ssBackOff(day, id, week){
 function ssTrained(id, week, level){
   if(SS_NOVICE[id]) return SS_NOVICE[id].data[week]||SS_NOVICE[id].data[1];
   const day=ssDay(id,week,true);
-  if(level==='expert') return ssBackOff(day,id,week);
+  if(level==='expert') return ssBackOff(day,id,week).map(ssRepBadge);
   return day.map(ex=>ex.type==='superset'
-    ? Object.assign({},ex,{a:ssAdvancedLift(ex.a,week), b:ssAdvancedLift(ex.b,week)}) : ssAdvancedLift(ex,week));
+    ? Object.assign({},ex,{a:ssAdvancedLift(ex.a,week), b:ssAdvancedLift(ex.b,week)}) : ssAdvancedLift(ex,week)).map(ssRepBadge);
+}
+// "12–15 Reps" stays on a lift only while its sets are 12 to 15 reps.
+const REP_RANGE={'tb-highrep12':[12,15],'tb-highrep20':[20,30]};
+function ssRepBadge(ex){
+  if(ex.type==='superset') return Object.assign({},ex,{a:ssRepBadge(ex.a),b:ssRepBadge(ex.b)});
+  const reps=(String(ex.sets).replace(/\d+\s*[×x]\s*/g,'').match(/\d+/g)||[]).map(Number);
+  return Object.assign({},ex,{badges:(ex.badges||[]).filter(b=>!REP_RANGE[b]||!reps.length||reps.every(r=>r>=REP_RANGE[b][0]&&r<=REP_RANGE[b][1]))});
 }
 /* SS-UPDATES END */
 function ssRevised(){ return !window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised('ss'); }
@@ -1630,6 +1637,12 @@ window.saveWorkout=function(){};
    shape on one screen — and the weaker, hand-passed pair would be on top.
    The hero keeps what only it has: the art, the tier, the name, the tagline
    and "What's inside". */
+// A finished workout is not something to resume.
+document.addEventListener('mc:workout-finished', function () {
+  try { localStorage.removeItem(LAST_WORKOUT_KEY); } catch (e) {}
+  document.querySelectorAll('#programHero .pl-tier-pill').forEach(function (b) { b.parentNode.remove(); });
+  document.getElementById('resumeBanner').classList.remove('visible');
+});
 MCProgramHero.mount(document.getElementById('programHero'), {
   variant: 'trimmed',
   accent: '#e11d48',

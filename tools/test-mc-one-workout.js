@@ -163,6 +163,49 @@ const CASES = {
     await a.open('hv-block.html?day=1&week=1', 1500);
     await run(a, () => { switchWeek(2); }); await a.page.reload(); await sleep(1500);
     ok('a reload keeps the week', await a.page.evaluate(() => currentWeek), 2);
+    // Mike Cross: Resume set the week but could not redraw, so it opened Week 1's lifts at 0 sets.
+    const b = await phone(new FakeCloud(), ET('02'));
+    await b.open('mc-s1-chest-shoulders.html?w=2', 1500);
+    const lifts = () => b.page.evaluate(() => [activeWeek, document.querySelector('.week-badge').textContent, [...document.querySelectorAll('.a-name,.ss-name')].map((e) => e.textContent).join()]);
+    const was = await lifts(); await tick(b, 0, 2);
+    await b.open('dashboard.html', 1200); await b.page.locator('.mcr-banner').click(); await sleep(2200);
+    ok('Mike Cross: the week and its lifts', await lifts(), was);
+    ok('Mike Cross: its ticks', await ticked(b), 2);
+    await b.open('mc-s1-chest-shoulders.html', 2200);
+    ok('Mike Cross: opened without a week', await lifts(), was);
+    ok('no page errors', b.errors, []);
+  },
+  // A weight carried down from set 1 is a suggestion: a tap selects it, so typing replaces it.
+  async overtype() {
+    const a = await new FakeCloud().device(browser, { base, at: ET('02'), seed: PREFS, touch: true });
+    await a.open('mc-s1-chest-shoulders.html?w=1', 1500);
+    await a.page.evaluate(() => { if (!document.querySelector('.mcl-wrap.open')) document.querySelector('.mcl-strip').click(); }); await sleep(600);
+    const w = a.page.locator('.mcl-wrap.open').first().locator('.mcl-w');
+    await w.nth(0).tap(); await a.page.keyboard.type('70'); await sleep(200);
+    ok('carried down', await w.nth(1).inputValue(), '70');
+    await w.nth(1).tap(); await a.page.keyboard.type('75'); await sleep(200);
+    ok('typing replaces it', await w.nth(1).inputValue(), '75');
+  },
+  // Done leaves the finished workout, which used to stay up with "End workout" on it.
+  async done() {
+    const a = await phone(new FakeCloud(), ET('02'));
+    await a.open('mc-s1-chest-shoulders.html?w=1', 1500); await tick(a, 0, 2); await finish(a);
+    await a.page.locator('#fwDone .fw-confirm').click(); await sleep(2000);
+    ok('Done goes Home', new URL(a.page.url()).pathname.split('/').pop(), 'dashboard.html');
+    ok('the workout is saved', (await log(a)).map((e) => e[1]), [2]);
+    ok('nothing to resume', await a.page.locator('.mcr-banner').count(), 0);
+    ok('no page errors', a.errors, []);
+  },
+  // A finished workout is not offered as "Resume last workout" on its own page.
+  async pill() {
+    const a = await phone(new FakeCloud(), ET('02'));
+    const pill = () => a.page.evaluate(() => !!document.querySelector('#programHero .pl-tier-pill'));
+    for (const p of ['cat-strength.html', 'cat-pmc.html']) {
+      await a.open(p, 1500); await run(a, () => showWorkout(SPLITS[0].workouts[0].id, 1)); await tick(a, 0, 1);
+      await a.open(p, 1500); ok(p + ' offers an open workout', await pill(), true);
+      await run(a, () => showWorkout(SPLITS[0].workouts[0].id, 1)); await finish(a);
+      await a.open(p, 1500); ok(p + ' not a finished one', await pill(), false);
+    }
   },
 };
 

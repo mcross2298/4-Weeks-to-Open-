@@ -142,7 +142,8 @@ Object.keys(S).forEach(id => WEEKS.forEach(w => {
   const x = ssTrained(id, w, 'expert'), a = ssTrained(id, w, 'advanced'), where = id + ' week ' + w;
   // Expert alone gets the back-off sets (flagship-strength-roadmap.md); the rest is the program.
   const plan = ssDay(id, w, true), want = id === 'cardio_calves' || w === 6 ? 0 : w < 3 ? 1 : 2;
-  const rest = want ? [x[0]].concat(x.slice(2)) : x, unnumbered = d => JSON.stringify(d.map(e => Object.assign({}, e, { num: 0 })));
+  const rest = want ? [x[0]].concat(x.slice(2)) : x, unnumbered = d => JSON.stringify(d.map(e => Object.assign({}, e, { num: 0 })))
+    .replace(/,?"tb-highrep(12|20)"/g, '').replace(/\[,/g, '[');   // dropped where the sets are not those reps (test-level-rules.js)
   check('Expert ' + where + ' is the program', unnumbered(rest) === unnumbered(plan));
   check('Expert ' + where + ' cards are numbered in order', x.every((e, i) => e.num === i + 1));
   const backs = [x, a, S[id].data[w]].map(d => lifts(d).filter(l => / \(back-off\)$/.test(l.name)).length);

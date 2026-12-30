@@ -143,6 +143,7 @@ node tools/check-touch-targets.js http://localhost:8080      # every page x dark
 node tools/check-sheets-open.js http://localhost:8080        # sheets measured OPEN (23 of them: account, search, Finish, the ⋯ menu, substitute, nutrition goals...), dark, light and High contrast: same probes plus AA contrast; ratchet in tools/sheet-budgets.json (Beyond the fixes D0.3)
 node tools/check-dock.js http://localhost:8080               # every page scrolled to the bottom, at rest and with a set ticked: no control under a bottom bar; a canary bar must be cleared by mc-dock.js (Beyond the fixes D2, dock-roadmap.md)
 node tools/check-home-hero.js http://localhost:8080         # Home at 375x667 + 390x844, dark and Sand: Start above the nav with no scroll, actions gold, block track present (Beyond the fixes D3.1, home-finish-roadmap.md)
+node tools/check-set-colors.js http://localhost:8080        # superset violet, tri-set amber, cluster cyan, drop set rose on every flagship workout page, dark and light; the colours are defined once, in base.css (training-styles-roadmap.md)
 node tools/check-set-rows.js http://localhost:8080            # every logger page at 320: weight/reps boxes >= 44px, every logger control on screen (app audit B-02)
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
@@ -242,7 +243,11 @@ workflow below, so a green CI run does not exercise them.
   (`rebaseline-visual.yml`) on the PR branch — `gh api -X POST
   repos/mcross2298/4-Weeks-to-Open-/actions/workflows/rebaseline-visual.yml/dispatches
   -f ref=<branch>`. It writes the baselines with CI's own browser, commits
-  them and re-runs PR checks. **Never add a temporary re-baseline job to
+  them and re-runs PR checks. **That run does not let the PR merge:** a bot
+  made the commit, so the PR's own run waits as `action_required` and the
+  ruleset counts none of the green ones ("3 of 3 required status checks are
+  expected"). Re-baseline before the PR's last real commit, or the owner
+  approves the waiting run in the Actions tab. **Never add a temporary re-baseline job to
   `pr.yml` again**; that was three CI rounds per change. The gate list (everything above, plus a
   headless-Chromium render smoke test, a contrast ratchet
   (`tools/check-contrast.js`, WCAG AA since Beyond the fixes D0.1: 4.5:1, large text 3:1; light-mode budgets in `tools/contrast-budgets.json`;

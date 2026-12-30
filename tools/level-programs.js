@@ -12,7 +12,7 @@ const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const LEVELS = { mc: ['novice', 'advanced', 'expert'], ss: ['novice', 'advanced', 'expert'], ks: ['novice', 'advanced', 'expert'],
   mm: ['novice', 'advanced', 'expert'], pmc: ['advanced', 'expert'], hv: ['advanced', 'expert'], btl: ['advanced', 'expert'] };
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
-const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '' });
+const pick = (l) => ({ name: l.name, sets: l.sets, note: l.note || '', badges: l.badges || [] });
 
 let original = false;
 function world(prog, level, files, extra) {
