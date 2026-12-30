@@ -272,6 +272,49 @@
     return true;
   }
 
+  // ── The training style (training-styles-roadmap.md) ──
+  // One day in one week, for the screen only: MM_DATA stays as written. Returns new
+  // exercises; `w` is replaced for that week alone. A lift typed over keeps its text.
+  function styled(list, week, style, S) {
+    var groups = [], size = { 'TRI-SET': 3, SUPERSET: 2 }, i, g, all = [];
+    for (i = 0; i < list.length; i += g.length) {
+      g = list.slice(i, i + (size[list[i].w[week].tag] || 1));
+      groups.push({ rest: g[g.length - 1].w[week].rest, lifts: g.map(function (e) {
+        var x = e.w[week], was = x.__mcAuthored;
+        return { name: e.name, sets: x.sets, note: x.note, tempo: e.tut ? 'tut' : '', keep: !!was && ['sets', 'rest'].some(function (f) { return f in was && was[f] !== x[f]; }) };
+      }) });
+    }
+    S.day(groups, style).forEach(function (n, gi) {
+      n.lifts.forEach(function (l, li) {
+        var e = list[all.length], x = Object.assign({}, e.w[week]), was = groups[gi];
+        if (n.rest !== was.rest && li === n.lifts.length - 1) x.rest = n.rest + (/ after .*/.exec(was.rest) || [''])[0];
+        if (l.sets !== was.lifts[li].sets) {
+          x.sets = l.sets.replace(/^(\d+)x/, '$1\u00d7').replace(/,\s*/g, ', ');
+          // What the week was about, and any sets a cue counts, go with the old reps.
+          x.note = l.note.split(' \u00b7 ').filter(function (s) { return !/week|\bW\d|\d\u00d7|\d\/\d|\bload\b|minimal rest|^(low|high|tempo|superset)\b/i.test(s) || /^\d sec/.test(s); }).join(' \u00b7 ');
+        }
+        var c = Object.assign({}, e); c.w = e.w.slice(); c.w[week] = x;
+        all.push(c);
+      });
+    });
+    return all;
+  }
+  // The open day's lifts. `week` counts from 0 in the phase, `wk` from 1 in the program.
+  function shown(day, dIdx, week, wk, phase) {
+    var S = window.MC_STYLE;
+    if (!S) return day.exercises;
+    try {
+      if (!on || levelNow() === 'novice') { S.on = 'written'; return day.exercises; }
+      var st = S.use('mm', phase, 'mm-p' + phase, wk, 'd' + dIdx);
+      return st === 'written' ? day.exercises : styled(day.exercises, week, st, S);
+    } catch (e) { S.on = 'written'; return day.exercises; }
+  }
+  // Each phase can have its own style, under the week tabs of its list of days.
+  function styleRow(phase) {
+    var L = window.MC_LEVEL;
+    if (window.MC_STYLE && L && on && !L.isNew('mm')) MC_STYLE.mount('mm', document.querySelector('#app .week-selector'), phase);
+  }
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function plain(n) { return n.replace(/ \([^)]*\)$/, ''); }
 
@@ -310,5 +353,6 @@
       '<b style="color:var(--text);">Signature lift</b> · ' + esc(text) + '</div>';
   }
 
-  window.MC_MM_REVISION = { revised: on, apply: apply, warmCard: warmCard, signature: signature, get LIFTS() { return LIFTS; }, get SIGNATURE() { return SIGNATURE; } };
+  window.MC_MM_REVISION = {
+    styled: styled, shown: shown, styleRow: styleRow, revised: on, apply: apply, warmCard: warmCard, signature: signature, get LIFTS() { return LIFTS; }, get SIGNATURE() { return SIGNATURE; } };
 })();

@@ -76,10 +76,10 @@ const LOAD = {
     return out;
   },
   mm(level) {
-    const { win } = world('mm', level, ['mc-program-version.js', 'mm-data.js', 'mc-log-read.js', 'mc-pm-data.js', 'mc-program-progress.js', 'mm-revision.js']), out = [];
+    const { win } = world('mm', level, ['mc-program-version.js', 'mm-data.js', 'mc-log-read.js', 'mc-pm-data.js', 'mc-program-progress.js', 'mm-revision.js'].concat(style ? ['mc-style.js'] : [])), out = [];
     win.MC_MM_REVISION.apply(win.MM_DATA);
-    Object.keys(win.MM_DATA.PROGRAMS).forEach((id) => win.MM_DATA.PROGRAMS[id].days.forEach((d, n) => { if (d.exercises) d.exercises[0].w.forEach((_, w) =>
-      out.push({ week: w + 1, id, n: n + 1, day: d.session, groups: byTag(d.exercises.map((e) => Object.assign({ name: e.name }, e.w[w], { tag: /SET$/.test(e.w[w].tag || e.tag || '') && /TRI|SUPER/.test(e.w[w].tag || e.tag) ? e.w[w].tag || e.tag : '' }))) })); }));
+    Object.keys(win.MM_DATA.PROGRAMS).forEach((id) => win.MM_DATA.PROGRAMS[id].days.forEach((d, n) => { if (d.exercises) d.exercises[0].w.forEach((_, w) => { const list = !style || level === 'novice' ? d.exercises : win.MC_MM_REVISION.styled(d.exercises, w, win.MC_STYLE.get('mm', id[1]), win.MC_STYLE);
+      out.push({ week: w + 1, id, n: n + 1, day: d.session, groups: byTag(list.map((e) => Object.assign({ name: e.name }, e.w[w], { tag: /SET$/.test(e.w[w].tag || e.tag || '') && /TRI|SUPER/.test(e.w[w].tag || e.tag) ? e.w[w].tag || e.tag : '' }))) }); }); }));
     return out;
   },
   pmc(level) {

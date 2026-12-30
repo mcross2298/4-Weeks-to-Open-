@@ -76,7 +76,7 @@ No lift, set, rep or rest changed. These were display faults:
    2026-12-30**, with step 1.
 3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink (**built 2026-12-30**), Project Muscle Confusion
    (**built 2026-12-30**).
-4. High-Volume (**built 2026-12-30**), Modality Matrix, Built to Last; then the guides and Quick Tour.
+4. High-Volume (**built 2026-12-30**), Modality Matrix (**built 2026-12-30**), Built to Last; then the guides and Quick Tour.
 
 ## How it is built
 
@@ -121,6 +121,9 @@ No lift, set, rep or rest changed. These were display faults:
   with a line saying it works against the program. A lift's note names its partner's sets, so both notes lose
   that part when either changes, and the day's counts and the week's rep ranges give way to the style's name.
   Longest: 88 minutes.
+- **Modality Matrix:** `styled()` and `shown()` in `mm-revision.js`. Clusters, drops, supersets with all-out rounds
+  and the finisher are as written; the other lifts keep the style every week, so the week theme gives way to the
+  style's name. The seven-styles-a-day rule is for As written. Each phase can have its own style (owner). Longest: 88 minutes.
 - **A stray "per $1"** showed in Tempo on a lift with no note of its own, on four programs. Caught before it
   shipped; `test-style-data.js` now holds every note to words.
 - **Notes trimmed too much, fixed with Kitchen Sink.** "Slight incline" was dropped because it contains

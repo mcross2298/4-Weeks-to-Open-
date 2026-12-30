@@ -71,7 +71,8 @@
   /* ─────────────────────────────────────────────────
      RENDER EXERCISE CARD
   ───────────────────────────────────────────────── */
-  function renderExercise(ex, dIdx, eIdx){
+  // `exs` is the day as trained: as written, or in a training style.
+  function renderExercise(ex, dIdx, eIdx, exs){
     var wd = ex.w[currentWeek];
     var tag = wd.tag;
     var note = wd.note, restText = wd.rest, wk5 = "";
@@ -83,7 +84,7 @@
       if(eIdx === 2){
         tag = null;
         // On its own it needs a rest of its own; the tri-set's sits on Ex 5.
-        restText = String(DAYS[dIdx].exercises[4].w[currentWeek].rest || "").replace(/ after.*$/, ""); note = "SUPERSET WEEK — run STANDALONE (tri-set collapses; Ex 4–5 pair as the superset) · " + note; }
+        restText = String(exs[4].w[currentWeek].rest || "").replace(/ after.*$/, ""); note = "SUPERSET WEEK — run STANDALONE (tri-set collapses; Ex 4–5 pair as the superset) · " + note; }
       else {
         tag = "SUPERSET";
         // Ex 6-7 are the next cards and a superset of their own; without a name
@@ -167,8 +168,9 @@
   // toggle path is the SAME function whether you are opening a day from the
   // list or closing one back to it -- there is no second code path to drift.
   // The day the athlete trains it, which a reordered week can move.
+  function programWeek(){ return ((parseInt(activeProgram && activeProgram.phase, 10) || 1) - 1) * (WEEK_THEMES.length || 5) + currentWeek + 1; }
   function dayNo(day, dIdx){
-    var wk = ((parseInt(activeProgram && activeProgram.phase, 10) || 1) - 1) * (WEEK_THEMES.length || 5) + currentWeek + 1;
+    var wk = programWeek();
     return window.MC_PROGRAM_DAY ? MC_PROGRAM_DAY.slotHTML('mm', wk, dIdx + 1) : '<span data-mc-slot="mm|'+wk+'|'+(dIdx+1)+'">'+esc(day.label)+'</span>';
   }
   function renderDayRow(day, dIdx){
@@ -240,16 +242,18 @@
         '</div>' +
       '</div>';
     }
-    var exHtml = day.exercises.map(function(ex,eIdx){return renderExercise(ex,dIdx,eIdx);}).join("");
+    var exs = REV ? REV.shown(day, dIdx, currentWeek, programWeek(), activeProgram.phase) : day.exercises;
+    var exHtml = exs.map(function(ex,eIdx){return renderExercise(ex,dIdx,eIdx,exs);}).join("");
+    var style = exs === day.exercises ? '' : MC_STYLE.NAME[MC_STYLE.on];
     var wt = WEEK_THEMES[currentWeek];
-    var themeBar = '<div class="week-theme-bar"><div><div class="wtb-label">'+esc(wt.label)+'</div><div class="wtb-text">'+esc(wt.text)+'</div></div></div>';
+    var themeBar = '<div class="week-theme-bar"><div><div class="wtb-label">'+esc(wt.label)+'</div><div class="wtb-text">'+(style ? 'Style: '+esc(style)+'. Clusters, drop sets, supersets with all-out rounds and the finisher are as written for this week.' : esc(wt.text))+'</div></div></div>';
     // VOC-B2: the week tabs switch schemes correctly, but a collapsed day
     // card gave no hint of what changed — the athlete had to expand it and
     // diff "5×5" against memory. A one-line note on the header (visible
     // before any tap) names this week's theme so the 4 feature lifts'
     // delta is signposted up front; the full per-week explanation stays
     // in the existing themeBar once expanded.
-    var weekNote = ' · This week: '+esc(weekShortLabel(wt));
+    var weekNote = style ? ' · Style: '+esc(style) : ' · This week: '+esc(weekShortLabel(wt));
     return backBtn() + '<div class="day-card open" data-d="'+dIdx+'">' +
       '<div class="day-header" onclick="MM.toggleDay(this.parentElement,'+dIdx+')">' +
         '<div class="day-icon" style="background:'+day.color+';box-shadow:0 2px 8px '+day.color+'55">'+dayGlyph(day)+'</div>' +
@@ -337,6 +341,7 @@
       '<div class="content"><div class="hint">'+hintText()+'</div>'+daysHtml+'</div>';
 
     askLevel();
+    if (REV && openDayIdx === null) REV.styleRow(p.phase);
     bindEditable();
     buildTimerFloat();
     // MC_REPLACE.apply() (mc-replace.js), not a local render()-wrap: this
@@ -369,11 +374,13 @@
         var ex = day.exercises[eIdx];
         var wd = ex.w[currentWeek];
         var input = document.createElement("input");
-        input.value = field==="name" ? ex.name : wd[field];
+        var was = el.textContent;                     // a training style shows other sets than wd holds
+        input.value = was;
         input.className = "edit-input";
         el.replaceWith(input);
         input.focus();
         var save = function(){
+          if(input.value === was){ render(); return; }
           if(window.MC_REPLACE && MC_REPLACE.edit) MC_REPLACE.edit(field==="name" ? ex : wd, field, input.value, ex);
           else if(field==="name") ex.name = input.value;
           else wd[field] = input.value;
