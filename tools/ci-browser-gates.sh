@@ -280,6 +280,7 @@ shard_contrast() {
   gate check-contrast tools/check-contrast.js "$URL"
   # What the 11-program rehearsal found (value-stream-roadmap.md rows 36-42).
   gate test-mc-fleet tools/test-mc-fleet.js "$URL"
+  gate test-mc-import-safety tools/test-mc-import-safety.js "$URL"
   # Dark-mode contrast ratchet (W-I3, VOC/VOA Kaizen audit) — the
   # light-mode pass's sibling, same PROBE/ratchet mechanics, dark's
   # own budgets in tools/contrast-budgets-dark.json.

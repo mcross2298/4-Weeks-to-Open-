@@ -2617,7 +2617,7 @@ function renderHero(){
   const splits=activeProg.splits||[];
   const ph=document.getElementById('heroPhases');
   ph.innerHTML=splits.map((s,i)=>
-    `<div class="phase-pill${i===nx.idx?' active':''}">${s}</div>`
+    `<div class="phase-pill${i===nx.idx?' active':''}">${esc(s)}</div>`
   ).join('');
   const tap=document.getElementById('heroTap');
   if(tap){
@@ -2767,7 +2767,7 @@ function renderCustomPrograms(){
     const col=p.color||'#34d399';
     const pub=window.MCPub&&MCPub.isPublished(p.id);
     return `<a href="cat-custom.html?prog=${p.id}" class="cat-card" style="border-color:${col}55;background:linear-gradient(135deg,${col}14,var(--surface));">
-      <span class="cat-icon">${p.icon||'🧩'}</span>
+      <span class="cat-icon">${esc(p.icon||'🧩')}</span>
       <div class="cat-tag" style="color:${col};">Custom · ${p.weeks} Weeks${pub?' · 📣 Published':''}</div>
       <div class="cat-name">${esc(p.name)}</div>
       <div class="cat-meta">${p.days.map(d=>esc(d.name)).join(' · ')}</div>
@@ -2790,7 +2790,7 @@ function renderPublishedPrograms(){
   list.innerHTML=progs.map(p=>{
     const col=p.color||'#34d399';
     return `<a href="cat-custom.html?pub=${p.id}" class="cat-card" style="border-color:${col}55;background:linear-gradient(135deg,${col}14,var(--surface));">
-      <span class="cat-icon">${p.icon||'📣'}</span>
+      <span class="cat-icon">${esc(p.icon||'📣')}</span>
       <div class="cat-tag" style="color:${col};">Published · ${p.weeks} Weeks</div>
       <div class="cat-name">${esc(p.name)}</div>
       <div class="cat-meta">${p.days.map(d=>esc(d.name)).join(' · ')}</div>
@@ -2813,7 +2813,7 @@ function buildProgCards(){
     d.setAttribute('role','option');
     d.setAttribute('tabindex','0');
     d.setAttribute('aria-selected',isSel?'true':'false');
-    d.innerHTML=`<div class="ps-icon">${p.icon}</div><div class="ps-info"><div class="ps-name">${p.name}</div><div class="ps-meta">${p.meta}</div></div><div class="ps-check" id="pschk-${p.id}">${isSel?'✓':''}</div>`;
+    d.innerHTML=`<div class="ps-icon">${esc(p.icon)}</div><div class="ps-info"><div class="ps-name">${esc(p.name)}</div><div class="ps-meta">${esc(p.meta)}</div></div><div class="ps-check" id="pschk-${p.id}">${isSel?'✓':''}</div>`;
     d.onclick=()=>selectProg(p.id);
     d.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectProg(p.id);}};
     wrap.appendChild(d);

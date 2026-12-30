@@ -170,7 +170,7 @@
       rows(s).map(function (r) {
         return '<div class="wr-row"><span class="wr-ico">' + r[0] + '</span>' +
           '<span class="wr-main">' + r[1] + '</span>' +
-          '<span class="wr-sub">' + r[2] + '</span></div>';
+          '<span class="wr-sub">' + String(r[2]).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span></div>';
       }).join('') +
       '<div class="wr-foot">Every rep counted. ⚡</div>';
     $('wrapSave').style.display = 'block';

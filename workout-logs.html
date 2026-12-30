@@ -664,10 +664,10 @@ function openDetail(kind, idx){
     : 'This session only tracks aggregate progress until "Finish Workout" is tapped — resume it to see (and complete) the full exercise-by-exercise breakdown.';
   const btnLabel = isDone ? '✓ Finish & save workout' : '▶ Resume workout';
   body.innerHTML = `
-    <div class="wl-sheet-title">${e.program||e.pid}</div>
-    <div class="wl-sheet-sub">${e.date} · ${statusLine}</div>
+    <div class="wl-sheet-title">${escH(e.program||e.pid)}</div>
+    <div class="wl-sheet-sub">${escH(e.date)} · ${statusLine}</div>
     <div class="wl-sheet-tags">
-      <span class="log-tag gold">${window.MC_ICONS?MC_ICONS.strip(prog.name):prog.name}</span>
+      <span class="log-tag gold">${escH(window.MC_ICONS?MC_ICONS.strip(prog.name):prog.name)}</span>
       <span class="log-tag">${e.exDone}/${e.exTotal} exercises</span>
       <span class="log-tag">${e.doneSets} sets</span>
       <span class="log-tag">${e.doneReps} reps</span>

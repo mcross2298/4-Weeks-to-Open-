@@ -131,6 +131,7 @@ node tools/test-mc-rehearsal.js http://localhost:8080         # a made-up athlet
 node tools/check-readable.js http://localhost:8080            # screens with training data on them, dark and light: WCAG AA, 13px on what data or a tap brings up (value stream row 33)
 node tools/test-mc-one-workout.js http://localhost:8080       # a set belongs to one workout: landing pages, tabs, a second workout the same day, two phones, discard, resume (value stream row 35)
 node tools/test-mc-fleet.js http://localhost:8080             # what the 11-program rehearsal found: every lift loggable, swaps in supersets, saved edits, rest and cardio days, Home's next workout (value stream rows 36-42)
+node tools/test-mc-import-safety.js http://localhost:8080     # names in a shared program or workout show as text on every page, never as markup
 node tools/test-mc-overlay-stack.js http://localhost:8080      # two surfaces at once: hop buffer vs Finish sheet, nav vs Session Complete, row tap vs hop (collision review)
 node tools/test-mc-setlog-concurrency.js http://localhost:8080  # two-tab set-log durability (FIX-01, L-01)
 node tools/test-mc-store-resilience.js http://localhost:8080    # corrupt-store shapes, 5 pages (FIX-04, L-03)
