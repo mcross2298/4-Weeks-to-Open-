@@ -42,8 +42,11 @@
   // bare "∞" (one per AMRAP stage, never a "2×∞" shorthand) — the base
   // "work" token before the first "drop" is never touched, only the
   // dropped-to targets themselves.
+  // Reps can come from a shared workout (import.html), so they are text, never markup.
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
   function repHTML(rep) {
-    if (!/drop/i.test(rep)) return rep;
+    if (!/drop/i.test(rep)) return esc(rep);
     var stages = rep.split(/\s*drop\s*/i);          // ['8', '8 & 12'] | ['8','8','12']
     var work = (stages.shift() || '').trim();
     var seq = work ? [work] : [];
@@ -53,8 +56,8 @@
         if (d) seq.push(/^amrap$/i.test(d) ? '∞' : d);
       });
     });
-    if (!seq.length) return rep;
-    return seq.join(ARROW);
+    if (!seq.length) return esc(rep);
+    return seq.map(esc).join(ARROW);
   }
 
   function isSpecial(rep) { return /amrap|drop/i.test(rep); }
