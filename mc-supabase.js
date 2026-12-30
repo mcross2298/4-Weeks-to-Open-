@@ -789,27 +789,6 @@
     });
   }
 
-  // Most recent weight logged for a given exercise (for cross-device pre-fill).
-  function getLastWeight(exercise) {
-    return ready.then(function (c) {
-      if (!c) return null;
-      return currentUser().then(function (u) {
-        if (!u) return null;
-        return c.from('workout_logs')
-          .select('weight_lbs')
-          .eq('user_id', u.id)
-          .eq('exercise', exercise)
-          .order('logged_at', { ascending: false })
-          .limit(1)
-          .maybeSingle()
-          .then(function (r) {
-            if (r.error) throw r.error;
-            return r.data ? r.data.weight_lbs : null;
-          });
-      });
-    });
-  }
-
   // Rolling set count per muscle group for the last N days.
   // Returns an object: { 'Chest': 24, 'Back': 18, ... }
   function getWeeklyVolume(daysBack) {
@@ -1102,7 +1081,6 @@
     unlogSet: unlogSet,               // FIX-05: the correction path
     flushOutbox: flushOutbox,         // R3 / D-19: replay sets written with no signal
     getSessionSets: getSessionSets,   // FIX-02: the durable copy, read back
-    getLastWeight: getLastWeight,
     getWeeklyVolume: getWeeklyVolume,
     getMaxWeight: getMaxWeight,
     callCoach: callCoach,

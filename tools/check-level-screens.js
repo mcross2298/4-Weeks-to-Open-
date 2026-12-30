@@ -32,8 +32,9 @@ const WORKOUTS = {
   'pmc advanced': ['pmc-workout.html#split1_chest-w1', 'pmc-workout.html#split1_legs-w4', 'pmc-s7-giant.html'], 'hv advanced': ['hv-block.html?week=1&day=1', 'hv-block.html?week=4&day=1', 'hv-block.html?week=2&day=3'],
   'btl advanced': ['btl-block.html?week=1&day=1', 'btl-block.html?week=4&day=5', 'btl-block.html?week=8&day=2']
 };
-// The first is a part's own page, the rest its workouts.
-const STYLED = { mc: ['mc-split1.html', 'mc-s1-legs.html?w=1', 'mc-s4-bis-tris.html?w=2'] };
+// A program whose parts choose their own style starts with one part's page; the rest are workouts.
+const STYLED = { mc: ['mc-split1.html', 'mc-s1-legs.html?w=1', 'mc-s4-bis-tris.html?w=2'],
+  ss: ['cat-strength.html?day=chest&week=1', 'cat-strength.html?day=back_shoulders&week=5'] };
 Object.keys(globalThis.MC_STYLE.PROGRAMS).forEach((p) => ['pyramid', 'tempo', 'highreps'].forEach((s) => { WORKOUTS[p + ' expert ' + s] = STYLED[p]; }));
 // Text that runs under a card's own ⋯ button.
 const UNDER = () => [...document.querySelectorAll('.mc-meatball')].reduce((bad, btn) => {
@@ -88,7 +89,7 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
     const k = [prog, act, theme].join();
     return seen[k] || (seen[k] = (async () => {
       let all = [];
-      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).slice(1)) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
+      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).filter((u) => !/split\d\.html/.test(u))) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
       return all;
     })());
   };

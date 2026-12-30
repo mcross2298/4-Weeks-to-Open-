@@ -101,7 +101,7 @@
   // were already doing correctly.
   var UNIT_SEL_FW='.ex-card, .ss-ex, .ex-item';
   function scopeRoots(){
-    if(!document.querySelector('.day-card'))return [document];
+    if(!document.querySelector('.day-card'))return [document.querySelector('.week-panel.active')||document];   // a page holding every week counts the open one
     var open=[].slice.call(document.querySelectorAll('.day-card.open'));
     if(open.length)return open;
     // Every day closed but sets already logged (the athlete collapsed the day

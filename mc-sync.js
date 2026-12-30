@@ -261,6 +261,23 @@
   // store_key -> the updated_at of the row that snapshot came from. An upload
   // names it, and the server writes only if the row still carries it.
   var stamps = {};
+  // What this phone and the server last agreed on, for the three-way stores. Kept
+  // on the phone: with it in memory only, a freshly opened page could not tell its
+  // own edit from the other phone's, kept its old value and uploaded it, so a level
+  // or a style changed on one phone never reached the other.
+  var BASE_KEY = 'mc_sync_base_v1';
+  function readBase() { return parse(readRaw(BASE_KEY)) || {}; }
+  function setBase(key, json) {
+    var s = STORES[key] || syncableKeys([key])[key];
+    if (!/Base$/.test(s || '')) return;
+    var all = readBase();
+    if (all[key] === json) return;
+    all[key] = json;
+    try { localStorage.setItem(BASE_KEY, JSON.stringify(all)); }
+    catch (e) { try { localStorage.removeItem(BASE_KEY); } catch (_) {} }
+  }
+  // A store this phone no longer has was cleared, not edited.
+  function baseOf(key) { var b = readRaw(key) == null ? null : readBase()[key]; return b == null ? snapshot[key] : b; }
   var pulledChange = false;
   var status = { lastPush: 0, lastPull: 0, signedIn: false };
   // S1: store keys whose last local write failed (almost always
@@ -960,7 +977,7 @@
           // same pull as the entry it deletes.
           var extra = (strategy === 'workoutLog' || strategy === 'workoutArchive')
             ? mergeDictByTs(parse(readRaw(DELETED_KEY)), remoteByKey[DELETED_KEY]) : undefined;
-          var wrote = remote == null || writeVal(key, mergeStore(strategy, local, remote, snapshot[key], extra));
+          var wrote = remote == null || writeVal(key, mergeStore(strategy, local, remote, baseOf(key), extra));
           // R7: the merged log may now be past 200; mc-log-read.js moves the
           // overflow to the archive. Without it (a page that never loads that
           // file) the log just stays longer until the next page that does.
@@ -969,7 +986,7 @@
             catch (e) { try { if (window.MC_ERRLOG) window.MC_ERRLOG.rec('storage', 'workout archive rollover failed: ' + ((e && e.message) || e)); } catch (_) {} }
           }
           if (!sameData(readRaw(key), before)) pulledChange = true;
-          if (wrote) snapshot[key] = remote != null ? JSON.stringify(remote) : null;
+          if (wrote) { snapshot[key] = remote != null ? JSON.stringify(remote) : null; if (remote != null) setBase(key, snapshot[key]); }
         }
         // FLEET-F2-002: a store this app only consumes. See CONSUME_MARKS_KEY.
         function pullConsumeKey(key) {
@@ -1120,7 +1137,7 @@
         // S4: same reasoning as pushSetlogKey() above — record the failure
         // (retried automatically next push() since snapshot[key] is
         // untouched) instead of discarding it silently.
-        if (!r.error) { snapshot[key] = cur; status.lastPush = Date.now(); }
+        if (!r.error) { snapshot[key] = cur; setBase(key, cur); status.lastPush = Date.now(); }
         else { lastError = { op: 'push', key: key, message: r.error.message || String(r.error), at: Date.now() }; failed.push(lastError); }
       }));
     });
@@ -1322,6 +1339,7 @@
     try { owner = localStorage.getItem(OWNER_KEY); } catch (e) {}
     var mark = function () { try { localStorage.setItem(OWNER_KEY, u.id); } catch (e) {} return true; };
     if (owner === u.id) return Promise.resolve(true);
+    try { localStorage.removeItem(BASE_KEY); } catch (e) {}   // another account's
     // First sync recorded on this phone (or nothing to protect): it is yours.
     if (!owner || !hasAccountData()) return Promise.resolve(mark());
     var who = u.email || 'this account';

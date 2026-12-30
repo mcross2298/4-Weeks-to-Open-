@@ -38,7 +38,7 @@
       var split=/mc-split(\d)/.exec(location.pathname)[1], S=window.MC_STYLE;
       if(S)S.mount('mc',document.getElementById('mcLevel'),split);
       // The cards name the program's own sets; a style changes some of them.
-      if(S&&!novice&&S.get('mc',split)!=='written'&&(!window.MC_PROGRAM_VERSION||MC_PROGRAM_VERSION.isRevised('mc')))document.querySelectorAll('a.wcard .wcard-meta').forEach(function(m){
+      if(S&&lv!=='novice'&&S.get('mc',split)!=='written'&&(!window.MC_PROGRAM_VERSION||MC_PROGRAM_VERSION.isRevised('mc')))document.querySelectorAll('a.wcard .wcard-meta').forEach(function(m){
         m.textContent=m.textContent.replace(/ then (lighter sets|a pyramid)| 5×5| (high sets|pyramid(?!\/)|15|20)(?=[,\s]|$)/g,'').replace('high-rep ','');
       });
       if(lv!=='expert')document.querySelectorAll('a.wcard .wcard-meta').forEach(function(m){

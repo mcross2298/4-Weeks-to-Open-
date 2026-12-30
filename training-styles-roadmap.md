@@ -2,8 +2,9 @@
 
 Opened 2026-12-29. Mockups and the full plan: https://claude.ai/artifact/H6gp4Q7hQvjNCd1dxPmdYC
 (private to the owner). The checks came first. **Approved for all seven programs on
-2026-12-29**, with a check-in between phases. **Live for Mike Cross** (step 2 below); the other six
-programs have no style row yet.
+2026-12-29**, with a check-in between phases. **Live for Mike Cross; built for Strength & Supersets**
+(steps 2 and 3 below). The other five programs have no style row yet. On 2026-12-30 the owner
+approved going through the rest in order, one pull request each, without a check-in between.
 
 ## The owner's rule
 
@@ -26,7 +27,7 @@ nothing changes until an athlete picks one.
 - **High volume:** one more set on as many normal lifts as fit in 90 minutes, small lifts first.
 - **High reps:** big lifts in sets of 15, small lifts in sets of 20. Every deadlift, Romanian
   included, stays as written with its rest (owner, 2026-12-30).
-- **Heavy & light:** big lifts in sets of 5, small lifts in sets of 15, in the same workout.
+- **Heavy & light:** big lifts in sets of 5, small lifts in sets of 12 to 15, in the same workout.
 - **Looked at and left out:** rest-pause (changes 0 to 15% of lifts), half reps, a short version
   (the app has "Short on time?").
 - **No effect, not offered:** Pyramid in Kitchen Sink ("Already pyramids").
@@ -73,7 +74,7 @@ No lift, set, rep or rest changed. These were display faults:
    never pushes out the original's last weight.
 2. Mike Cross: the row, all six styles, split choice, History. The owner trains with it. **Built
    2026-12-30**, with step 1.
-3. Strength & Supersets, Kitchen Sink, Project Muscle Confusion.
+3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink, Project Muscle Confusion.
 4. High-Volume, Modality Matrix, Built to Last; then the guides and Quick Tour.
 
 ## How it is built
@@ -86,6 +87,23 @@ No lift, set, rep or rest changed. These were display faults:
 - **A set saved in a style carries `st`, and its finished workout `style`.** Absent means as written, so
   nothing saved before styles needed changing. The open workout's style is read back from its own sets,
   which is how a change half way waits for the next workout, on a second phone too.
-- **`tools/test-style-data.js`** checks every Mike Cross workout in every style, both levels, all weeks.
+- **`tools/test-style-data.js`** checks every workout of those programs in every style, both levels, all weeks.
   Longest by the repo's own estimate: 89 minutes (High volume, Expert).
+- **Strength & Supersets:** `ssStyled()` in `cat-strength.html`. The anchors that open each day (two on
+  Back & Shoulders and on Arms), their back-off sets and the 10 and 20 second finishers are marked `keep`.
+  High volume skips week 6. Its five days share one page, so the workout under way is found by day too
+  (`part` in `MC_STYLE.use()`).
+- **Its superset rest is 2 minutes on screen, and `test-level-rules.js` counts 90 seconds.** Counted as shown,
+  Legs week 4 at Expert is about 91 minutes as written. Not changed: it is the original, so the owner decides.
+  Styles are timed with the real 2 minutes, which leaves that one workout as written in Tempo.
+- **Found by the agents on the live app (2026-12-30) and fixed with Strength & Supersets.** A second change
+  of style (or level) did not reach a phone that already had one: `mc-sync.js` kept what both sides last agreed
+  on in memory only, now `mc_sync_base_v1`. A workout trained again the same day kept the old style after it
+  was finished. Two styles asking for the same reps shared weights: a set now also records `ks` when its style
+  left the lift as written, and `MC_LOG.sameStyle()` decides which sessions compare. A lift every style leaves
+  alone (an anchor, a deadlift in High reps) shares one history on purpose.
+- **An older bug, worst on the first workout in any style.** When signed in, a cloud lookup put a lift's last
+  weight in an empty box as a hint, whatever its sets and reps, and the full-screen button offered it, but a
+  tap saved a blank weight. The lookup is gone (owner's rule: never done at these sets and reps, suggest
+  nothing), and a suggested weight is always in the box itself.
 - A small lift is one-joint work, plus good mornings (never under 8 reps).

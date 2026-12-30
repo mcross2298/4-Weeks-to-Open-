@@ -56,8 +56,10 @@ const LOAD = {
   },
   ss(level) {
     const src = read('cat-strength.html'), lit = src.match(/const PMC_SPLITS\s*=\s*(\{[\s\S]*?\n\});/), up = src.match(/\/\* SS-UPDATES START[\s\S]*?SS-UPDATES END \*\//);
-    const T = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] + ';return {S:PMC_SPLITS,ssTrained,NOV:SS_NOVICE};})()'), out = [];
-    Object.keys(level === 'novice' ? T.NOV : T.S).forEach((id) => range(6).forEach((w) => out.push({ week: w, id, day: id, groups: pairs(original ? T.S[id].data[w] : T.ssTrained(id, w, level)) })));
+    const T = vm.runInNewContext('(function(){const PMC_SPLITS=(' + lit[1] + ');' + up[0] + ';return {S:PMC_SPLITS,ssTrained,ssStyled,NOV:SS_NOVICE};})()'), out = [], MS = style && world('ss', level, ['mc-style.js']).win.MC_STYLE;
+    // In a style run a superset carries the 2 minutes the page shows (as written it states none).
+    const day = (id, w) => { const d = T.ssTrained(id, w, level); return !style ? d : (level === 'novice' ? d : T.ssStyled(d, id, w, MS.get('ss'), MS)).map((e) => e.type === 'superset' && !e.rest ? Object.assign({}, e, { rest: '120 sec' }) : e); };
+    Object.keys(level === 'novice' ? T.NOV : T.S).forEach((id) => range(6).forEach((w) => out.push({ week: w, id, day: id, groups: pairs(original ? T.S[id].data[w] : day(id, w)) })));
     return out;
   },
   ks(level) {

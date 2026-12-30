@@ -12,6 +12,8 @@ const FAULTS = `
     var out = day(groups, style), all = [].concat.apply([], out.map(function (g) { return g.lifts; }));
     if (style === 'low') all.filter(function (l) { return /failure/.test(l.sets); }).forEach(function (l) { l.sets = l.sets.replace('failure', '8'); });
     if (style === 'tempo') all.forEach(function (l) { l.sets = l.sets.replace(/ @.*/, ''); });
+    // Only the second phone, which the test opens at 8pm (01:00 UTC).
+    if (style === 'volume' && new Date().getUTCHours() === 1) return groups;
     if (style === 'highreps') all[0].name = 'Another ' + all[0].name;
     return out;
   };
@@ -27,12 +29,12 @@ async function install(ctx, base) {
 }
 const MISSING = [
   "heavylight: History names the style, once",
-  "heavylight: another phone shows the same workout",
   "highreps: same lifts, same order",
   "low: protected lifts are as written",
   "pyramid: a workout under way keeps its style",
   "pyramid: with the style's own last weight",
   "tempo: with its own last weight",
-  "tempo: with the style's own last weight"
+  "tempo: with the style's own last weight",
+  "volume: another phone shows the same workout"
 ];
 module.exports = { install, MISSING };
