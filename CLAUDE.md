@@ -243,7 +243,11 @@ workflow below, so a green CI run does not exercise them.
   (`rebaseline-visual.yml`) on the PR branch — `gh api -X POST
   repos/mcross2298/4-Weeks-to-Open-/actions/workflows/rebaseline-visual.yml/dispatches
   -f ref=<branch>`. It writes the baselines with CI's own browser, commits
-  them and re-runs PR checks. **Never add a temporary re-baseline job to
+  them and re-runs PR checks. **That run does not let the PR merge:** a bot
+  made the commit, so the PR's own run waits as `action_required` and the
+  ruleset counts none of the green ones ("3 of 3 required status checks are
+  expected"). Re-baseline before the PR's last real commit, or the owner
+  approves the waiting run in the Actions tab. **Never add a temporary re-baseline job to
   `pr.yml` again**; that was three CI rounds per change. The gate list (everything above, plus a
   headless-Chromium render smoke test, a contrast ratchet
   (`tools/check-contrast.js`, WCAG AA since Beyond the fixes D0.1: 4.5:1, large text 3:1; light-mode budgets in `tools/contrast-budgets.json`;
