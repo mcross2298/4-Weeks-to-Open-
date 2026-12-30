@@ -300,6 +300,8 @@ html[data-theme="light"] .workout-back-btn{color:#7c3aed;}
 <script src="mc-reps.js"></script>
 <script src="mc-pm-data.js"></script>
 <script src="pmc-data.js"></script>
+<script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script src="pmc-revision.js"></script>
 <script>
 
@@ -611,7 +613,7 @@ function toggleRound(btn, rid){
 // ── CONFUSION BANNER ──────────────────────────────────────────────
 function confusionBanner(wk){
   // Which weeks are rotated is data (MC_PMC_DATA.weeks), not `wk<=2`.
-  if(!MC_PMC_DATA.isRotatedWeek(wk)) return '';
+  if(!MC_PMC_DATA.isRotatedWeek(wk) || MC_PMC_REVISION.styleOn()) return '';
   return `<div class="confusion-banner">🔀 Muscle Confusion Active — Week ${wk}<br><span>Same exercises · lift type rotated · ${MC_PMC_REVISION.revised?'your anchor lift stays put':'your muscles won\'t see it coming'}</span></div>`;
 }
 
@@ -661,6 +663,7 @@ function render(){
   }
   const workout = MC_PMC_DATA.splits[currentWorkoutId];
   if(!workout){ renderNotFound(); return; }
+  if(window.MC_STYLE) MC_STYLE.on='written';   // shown() below sets it; core and giant sets have no styles
 
   const _wcolor = workout.color || '#c084fc';
   // Shipping-checklist rule: the week list is derived from the block's own
@@ -690,7 +693,8 @@ function render(){
         ${contentHtml}
       </div>`;
   } else {
-    const weekData = MC_PMC_DATA.getWeekData(workout, activeWeek);
+    const weekData = MC_PMC_REVISION.shown(workout, activeWeek);
+    document.getElementById('workoutWeekBadge').textContent = MC_PMC_REVISION.weekName(activeWeek);
     const exercises = weekData ? weekData.exercises : [];
     const showWarmup = weekData ? weekData.warmup : false;
 
@@ -890,8 +894,8 @@ MCProgramHero.mount(document.getElementById('programHero'), {
   }
 });
 </script>
-<script src="mc-level.js"></script>
-<script>MC_LEVEL.mount('pmc', document.getElementById('programHero'));</script>
+<script>MC_LEVEL.mount('pmc', document.getElementById('programHero'));
+if(window.MC_STYLE) MC_STYLE.mount('pmc', document.getElementById('mcLevel'));</script>
 <script src="mc-program-tabs.js"></script>
 <script>
 /* F1b - Overview | Program list, built from this page's OWN `SPLITS` data

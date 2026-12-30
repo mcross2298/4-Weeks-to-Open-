@@ -46,7 +46,7 @@ gate() {
   fi
 }
 
-SHARDS="journeys layout durability-a durability-b flagship contrast originals-a originals-b styles"
+SHARDS="journeys layout durability-a durability-b flagship contrast originals-a originals-b styles-a styles-b styles-c"
 MIN_SHARDS="min-journeys min-durability-a min-durability-b"
 
 shard_journeys() {
@@ -318,10 +318,17 @@ shard_originals-b() { # the other half
 
 # A workout trained in every training style. The rehearsal proves the test still
 # catches planted faults; the other two say so and pass until styles are built.
-shard_styles() {
-  gate "test-style-workouts --rehearse" tools/test-style-workouts.js "$URL" --rehearse
-  gate test-style-workouts tools/test-style-workouts.js "$URL"
+# In thirds: every program adds a dozen workouts.
+shard_styles-a() {
+  gate "test-style-workouts --part=a" tools/test-style-workouts.js "$URL" --part=a
   gate "original-lock --part=broken" tools/original-lock.js "$URL" --part=broken
+}
+shard_styles-b() {
+  gate "test-style-workouts --part=b" tools/test-style-workouts.js "$URL" --part=b
+}
+shard_styles-c() {
+  gate "test-style-workouts --part=c" tools/test-style-workouts.js "$URL" --part=c
+  gate "test-style-workouts --part=rehearse" tools/test-style-workouts.js "$URL" --part=rehearse
 }
 
 shard_min-journeys() {
@@ -344,7 +351,7 @@ shard_min-durability-b() {
 case "${1:-}" in
   --list) echo "$SHARDS"; echo "$MIN_SHARDS"; exit 0 ;;
   all) for s in $SHARDS; do "shard_$s"; done ;;
-  journeys|layout|durability-a|durability-b|flagship|contrast|originals-a|originals-b|styles|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
+  journeys|layout|durability-a|durability-b|flagship|contrast|originals-a|originals-b|styles-a|styles-b|styles-c|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
   *) echo "usage: $0 <shard|all|--list> [url]   shards: $SHARDS $MIN_SHARDS" >&2; exit 2 ;;
 esac
 exit $EXIT

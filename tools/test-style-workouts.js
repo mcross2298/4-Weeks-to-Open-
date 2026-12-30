@@ -24,7 +24,11 @@
 const { chromium } = require('playwright');
 const { FakeCloud } = require('./fake-cloud');
 const args = process.argv.slice(2); let base = (args[0] || '').replace(/\/$/, '');
-const rehearse = args.includes('--rehearse');
+// CI trains a third of the versions on each of three shards; `rehearse` is the planted faults.
+const PARTS = ['a', 'b', 'c', 'rehearse'];
+const part = (args.find((x) => x.startsWith('--part=')) || '').slice(7);
+if (part && !PARTS.includes(part)) { console.error('--part is one of ' + PARTS.join(', ')); process.exit(2); }
+const rehearse = part === 'rehearse' || args.includes('--rehearse');
 if (!/^http/.test(base)) { console.error('usage: node tools/test-style-workouts.js <baseUrl> [--only "mc expert tempo"] [--rehearse]'); process.exit(2); }
 const oi = args.indexOf('--only'), only = oi >= 0 ? args[oi + 1] : '';
 
@@ -162,7 +166,7 @@ async function split([prog, page, inside, outside]) {
 }
 
 // Several workouts on one page: one under way in a style does not hold the others to it.
-const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2']];
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1'], ['ks', 'kitchen-sink.html?week=1&day=1', 'kitchen-sink.html?week=1&day=2'], ['pmc', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split1_back-w1']];
 async function days([prog, first, second]) {
   const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
   await open(a, second); const plain = await cards(a);
@@ -176,7 +180,7 @@ async function days([prog, first, second]) {
 }
 
 // Trained again the same day, on another phone, and with two styles that ask for the same reps.
-const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight']];
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight'], ['ks', 'kitchen-sink-s3.html?week=1&day=1', 'low', 'heavylight'], ['pmc', 'pmc-workout.html#split2_chest-w1', 'low', 'heavylight']];
 async function again([prog, url, one, two]) {
   const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
   const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
@@ -241,7 +245,7 @@ async function edits([prog, url]) {
   DAYS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' days', () => days(s)]));
   EDITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' edits', () => edits(s)]));
   SAME.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' again', () => again(s)]));
-  const run = jobs.filter(([n]) => (only ? n === only : !rehearse || /^mc expert/.test(n)));
+  const run = jobs.filter(([n], i) => (part && !rehearse ? i % 3 === PARTS.indexOf(part) : only ? n === only : !rehearse || /^mc expert/.test(n)));
   if (!run.length) { console.error('nothing is called ' + only); process.exit(2); }
   browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});
   const mirror = await require('./site-mirror').open(base, (e) => fails.push(e)), count = run.length; base = mirror.url;

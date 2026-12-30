@@ -74,7 +74,8 @@ No lift, set, rep or rest changed. These were display faults:
    never pushes out the original's last weight.
 2. Mike Cross: the row, all six styles, split choice, History. The owner trains with it. **Built
    2026-12-30**, with step 1.
-3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink (**built 2026-12-30**), Project Muscle Confusion.
+3. Strength & Supersets (**built 2026-12-30**), Kitchen Sink (**built 2026-12-30**), Project Muscle Confusion
+   (**built 2026-12-30**).
 4. High-Volume, Modality Matrix, Built to Last; then the guides and Quick Tour.
 
 ## How it is built
@@ -95,8 +96,8 @@ No lift, set, rep or rest changed. These were display faults:
   (`part` in `MC_STYLE.use()`).
 - **Its superset rest is 2 minutes on screen, and `test-level-rules.js` counts 90 seconds.** Counted as shown,
   Legs week 4 at Expert came out at 91 minutes by estimate; it counts as 90 and stays as written (owner, 2026-12-30).
-- **One weight history** for a lift that is the same in two styles (owner, 2026-12-30).
   Styles are timed with the real 2 minutes, which leaves that one workout as written in Tempo.
+- **One weight history** for a lift that is the same in two styles (owner, 2026-12-30).
 - **Found by the agents on the live app (2026-12-30) and fixed with Strength & Supersets.** A second change
   of style (or level) did not reach a phone that already had one: `mc-sync.js` kept what both sides last agreed
   on in memory only, now `mc_sync_base_v1`. A workout trained again the same day kept the old style after it
@@ -111,6 +112,11 @@ No lift, set, rep or rest changed. These were display faults:
   open day as it is drawn; `DATA` stays as written, so a hand edit is saved against the program's own words. A
   lift whose sets or rest were typed over keeps what was typed. No Pyramid (`without` in `PROGRAMS`): every
   working lift is one already. Pairs and tri-sets keep the rest their banner states. Longest: 88 minutes.
+- **Project Muscle Confusion:** `styled()` and `shown()` in `pmc-revision.js`, laid over the finished week. As
+  written: the anchor, the 20 second rests, the optional lunges, Split 7's giant sets and the core workouts.
+  While a style is on there is no shuffle, so the Chaos card is hidden; a workout begun shuffled ends that way.
+  A lift that already has a speed keeps it when its reps change. "Bilateral" had made four rows count as small
+  lifts, because it contains "lateral". Longest: 89 minutes.
 - **Notes trimmed too much, fixed with Kitchen Sink.** "Slight incline" was dropped because it contains
   "light", and "20 sec rest between sets" was taken for a rep speed.
 - A small lift is one-joint work, plus good mornings (never under 8 reps).

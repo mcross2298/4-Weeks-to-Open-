@@ -274,7 +274,9 @@
     try { var v = JSON.parse(localStorage.getItem(key) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
     catch (e) { return {}; }
   }
+  var still = false;                                         // a style never takes a shuffle
   function shuffled(id, week) {
+    if (still) return 0;
     var v = read(KEY);
     return v.d === today() && v.k === id + '|' + week ? (+v.n || 0) : 0;
   }
@@ -330,6 +332,48 @@
     return list;
   }
 
+  // ── The training style (training-styles-roadmap.md) ──
+  // Laid over the finished week for the screen only. The anchor, the 20 second
+  // rests and the optional lunges are as written.
+  function styled(list, style, S) {
+    var main = list.filter(function (ex) { return ex.name !== 'Walking Lunges'; });
+    var out = S.day(main.map(function (ex) {
+      return { rest: ex.rest, lifts: sides(ex).map(function (x) {
+        return Object.assign({}, x, { b: x.badges, keep: !!x.anchor || has(x, 'tb-minrest') });
+      }) };
+    }), style), n = 0;
+    // These pages name rep badges by range, and have none for 8 to 12.
+    function back(l, was) {
+      if (l.sets === was.sets) return was;
+      var y = Object.assign({}, l, { badges: (l.b || []).filter(function (b) { return b !== 'tb-midset'; }).map(function (b) {
+        return b !== 'tb-highrep' ? b : /[x,]20/.test(l.sets) ? 'tb-highrep20' : 'tb-highrep12';
+      }) });
+      delete y.b; y.keep = was.keep;
+      return y;
+    }
+    return list.map(function (ex) {
+      if (ex.name === 'Walking Lunges') return ex;
+      var g = out[n++];
+      return ex.type === 'superset' ? Object.assign({}, ex, { a: back(g.lifts[0], ex.a), b: back(g.lifts[1], ex.b), rest: g.rest })
+        : Object.assign({}, back(g.lifts[0], ex), { rest: g.rest });
+    });
+  }
+  // What the page draws: the week as written, or in the style chosen. Anything
+  // wrong with the style file and it is as written.
+  function shown(workout, week) {
+    var S = window.MC_STYLE, st = 'written';
+    try {
+      if (S && on) st = S.use('pmc', (/^split(\d)/.exec(workout.id) || [])[1], location.pathname.split('/').pop().replace('.html', ''), week, 'x' + workout.id);
+      if (st !== 'written') {
+        still = true;
+        var d = D.getWeekData(workout, week);
+        return { exercises: styled(d.exercises, st, S), warmup: d.warmup };
+      }
+    } catch (e) { S.on = 'written'; } finally { still = false; }
+    return D.getWeekData(workout, week);
+  }
+  function styleOn() { return on && window.MC_STYLE && MC_STYLE.on !== 'written' ? MC_STYLE.NAME[MC_STYLE.on] : ''; }
+
   // ── Cards ──
   var BOX = 'border:1px solid var(--border-dim, rgba(139,127,240,0.35));border-radius:12px;padding:12px 14px;margin:0 0 12px;';
   var INK = 'color:var(--text, #ede7d9);', SOFT = 'color:var(--muted, #a8a297);';
@@ -350,6 +394,8 @@
   function chaosCard(id, week) {
     var w = D.splits[id];
     if (!on || !w || w.type !== 'standard') return '';
+    // The mark stays: paint() finds the open workout by it.
+    if (styleOn()) return '<div class="pmc-chaos" hidden data-id="' + id + '" data-w="' + week + '"></div>';
     var hot = shuffled(id, week);
     var btn = 'min-height:48px;padding:0 16px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;background:transparent;' + INK;
     return '<div class="pmc-chaos" data-id="' + id + '" data-w="' + week + '" style="' + BOX + 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;">' +
@@ -432,7 +478,8 @@
     revised: on, level: level, tag: level === 'advanced' ? ' · Advanced' : '',
     // The pull-up warm-up is max reps in Expert.
     pullups: level === 'advanced' ? ['Easy Pull-Ups', 'stop well short of failure · full hang · no kipping'] : ['Pull-Ups (AMRAP)', 'max reps · full hang · no kipping'],
-    warmCard: warmCard, chaosCard: chaosCard, anchorLine: anchorLine, deal: deal,
+    warmCard: warmCard, chaosCard: chaosCard, anchorLine: anchorLine, deal: deal, styled: styled, shown: shown,
+    weekName: function (week) { var s = styleOn(); return 'Week ' + week + (s ? ' \u00b7 ' + s : ''); }, styleOn: styleOn,
     HEAVY: HEAVY, ARMS: ARMS, ANCHORS: ANCHORS, SWAPS: SWAPS, PICKS: PICKS, LIFT: LIFT
   };
 })();

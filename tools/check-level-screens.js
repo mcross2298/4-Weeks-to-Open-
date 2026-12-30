@@ -35,7 +35,8 @@ const WORKOUTS = {
 // A program whose parts choose their own style starts with one part's page; the rest are workouts.
 const STYLED = { mc: ['mc-split1.html', 'mc-s1-legs.html?w=1', 'mc-s4-bis-tris.html?w=2'],
   ss: ['cat-strength.html?day=chest&week=1', 'cat-strength.html?day=back_shoulders&week=5'],
-  ks: ['kitchen-sink-s3.html', 'kitchen-sink.html?week=1&day=1', 'iron-engine.html?week=2&day=2'] };
+  ks: ['kitchen-sink-s3.html', 'kitchen-sink.html?week=1&day=1', 'iron-engine.html?week=2&day=2'],
+  pmc: ['pmc-split2.html', 'pmc-workout.html#split1_legs-w1', 'pmc-workout.html#split4_bistris-w2'] };
 const LIST = /split\d\.html|kitchen-sink-s3\.html$/;                 // a page that lists workouts
 Object.keys(globalThis.MC_STYLE.PROGRAMS).forEach((p) => ['pyramid', 'tempo', 'highreps'].filter((s) => s !== globalThis.MC_STYLE.PROGRAMS[p].without).forEach((s) => { WORKOUTS[p + ' expert ' + s] = STYLED[p]; }));
 // Text that runs under a card's own ⋯ button.
@@ -91,7 +92,7 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
     const k = [prog, act, theme].join();
     return seen[k] || (seen[k] = (async () => {
       let all = [];
-      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).filter((u) => !LIST.test(u))) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
+      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).filter((u) => !LIST.test(u))) : [HUB[prog]].concat((STYLED[prog] || []).filter((u) => !act && LIST.test(u)))) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
       return all;
     })());
   };
