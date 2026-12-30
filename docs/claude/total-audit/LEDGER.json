@@ -2,12 +2,12 @@
  "schema": "one row per test unit; status is PASS, FAIL, BLOCKED or NOT RUN",
  "repo_commit": "7f84920c57716237acec2791a179bcc2d76a68a6",
  "updated": "2026-12-30",
- "phase_done": 1,
+ "phase_done": 2,
  "counts": {
-  "PASS": 197,
+  "PASS": 198,
   "BLOCKED": 3,
-  "FAIL": 8,
-  "NOT RUN": 109
+  "FAIL": 12,
+  "NOT RUN": 108
  },
  "phase0_counts": {
   "PASS": 191,
@@ -2549,7 +2549,7 @@
    "expected_source": "the rest chip on screen (data-secs 120)",
    "method": "tools/level-programs.js pairs() against cat-strength, mc-s1-legs, mc-s1-chest-shoulders and pmc-workout in the browser",
    "status": "FAIL",
-   "evidence": "Strength & Supersets Expert, Legs, week 4 is 87.5 min to the check and 90.5 with the rest shown, over the 90-minute rule. Also understates 96 mc, 104 pmc and 30 ss Original workouts, none of which cross 90",
+   "evidence": "Strength & Supersets Expert, Legs, week 4 is 87.5 min to the check and 90.5 with the rest shown, over the 90-minute rule. Also understates 96 mc, 104 pmc and 30 ss Original workouts, none of which cross 90. CORRECTED 2026-12-30: Mike had already seen this number and kept the workout as written (training-styles-roadmap.md). Only the check's wrong rest remains",
    "commit": "7f84920c",
    "date": "2026-12-30",
    "where": "tools/level-programs.js:44",
@@ -2558,9 +2558,9 @@
   {
    "id": "F-003",
    "phase": 1,
-   "area": "finding P3, owner question",
+   "area": "finding P2",
    "target": "In the Day look almost every badge has the same near-black words",
-   "expected_source": "base.css light badge colors; the user rule that colors carry meaning",
+   "expected_source": "Mike, 2026-12-30: every badge keeps its color in both looks (R-041)",
    "method": "inventory_colors.js and mc-s1-legs.html in light",
    "status": "FAIL",
    "evidence": "20 of 22 badge classes measure #1c1a17; only Drop and Superset keep a color. Deliberate in 9d587c6 for contrast; the light colors in base.css are never used",
@@ -3330,11 +3330,11 @@
    "area": "rulebook",
    "target": "RULEBOOK.md",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "RULEBOOK.md",
+   "status": "PASS",
+   "evidence": "97 rules, each with a source and a gate or NONE; both rounds of questions used. 25 of 46 roadmaps read, 21 keyword-searched",
+   "commit": "7f84920c",
+   "date": "2026-12-30"
   },
   {
    "id": "LEAD-M1",
@@ -3947,6 +3947,62 @@
    "evidence": "",
    "commit": "",
    "date": ""
+  },
+  {
+   "phase": 2,
+   "commit": "7f84920c",
+   "date": "2026-12-30",
+   "status": "FAIL",
+   "id": "F-005",
+   "area": "finding P2",
+   "target": "Mike Cross at Advanced says High Set on lifts with 4 sets",
+   "expected_source": "Mike, 2026-12-30: High Set is 5 or more (R-032)",
+   "method": "badge_rules.js",
+   "evidence": "99 of 204 High Set cards as written, all Advanced; Expert 0. 231 more cards in a style",
+   "where": "mc-engine.js advancedDay(): takes a set off, keeps the badge",
+   "why_no_gate": "the meaning was never written down; original-lock ignores badges"
+  },
+  {
+   "phase": 2,
+   "commit": "7f84920c",
+   "date": "2026-12-30",
+   "status": "FAIL",
+   "id": "F-006",
+   "area": "finding P2",
+   "target": "Project Muscle Confusion says Low Rep on the week 1 anchor of 10, 8, 8, 6, 6",
+   "expected_source": "Mike, 2026-12-30: Low Rep is 8 or fewer (R-030)",
+   "method": "badge_rules.js",
+   "evidence": "48 of 462 Low Rep cards as written: 24 Expert, 24 Advanced",
+   "where": "pmc-revision.js, the week 1 anchor",
+   "why_no_gate": "the meaning was never written down"
+  },
+  {
+   "phase": 2,
+   "commit": "7f84920c",
+   "date": "2026-12-30",
+   "status": "FAIL",
+   "id": "F-007",
+   "area": "finding P2",
+   "target": "Mike Cross in a style says Mid Set on 5 sets",
+   "expected_source": "Mike, 2026-12-30: Mid Set is up to 4 (R-031)",
+   "method": "badge_rules.js",
+   "evidence": "222 of 2016 Mid Set cards: 59 in Low reps, 163 in High volume, all Expert",
+   "where": "mc-style.js",
+   "why_no_gate": "test-style-data checks rep badges, not set badges"
+  },
+  {
+   "phase": 2,
+   "commit": "7f84920c",
+   "date": "2026-12-30",
+   "status": "FAIL",
+   "id": "F-008",
+   "area": "finding P3",
+   "target": "Home carries a high-set-count warning that can never show",
+   "expected_source": "Mike, 2026-12-30: Home gives no such warning (R-091)",
+   "method": "repro/F-008-home-chip.js",
+   "evidence": "as the page is, the count was requested 0 times in 2 runs; with the cloud module loaded first the red chip showed in 2 of 2. Unused code",
+   "where": "dashboard.html:2980 runs before mc-supabase.js at :3227",
+   "why_no_gate": "no test asks whether a feature on Home ever runs"
   }
  ]
 }
