@@ -167,8 +167,8 @@
   var ABOUT_REPS = /\d reps\b|(low|high) ?reps?\b|pyramid|high sets|high volume|\bheav(y|ier)\b|light(er)?\b|moderate weight|increase weight|pump|burnout|endurance|beat week/i;
   var ABOUT_SPEED = /\d sec|slow|explosive|pause|controlled|control the|tempo|eccentric|negative|continuous|constant tension|\d:\d:\d/i;
   function trimNote(note, re) {
-    return String(note || '').split(' · ').filter(function (t) { return t && !re.test(t); }).join(' · ')
-      .replace(re === ABOUT_REPS ? /\d+(?:[–-]\d+)? per (leg|arm)/g : /$^/, 'per $1');
+    var out = String(note || '').split(' · ').filter(function (t) { return t && !re.test(t); }).join(' · ');
+    return re === ABOUT_REPS ? out.replace(/\d+(?:[–-]\d+)? per (leg|arm)/g, 'per $1') : out;
   }
   function badge(b, r) {
     var out = (b || []).filter(function (x) { return !/^tb-(lowrep|midset|highrep(12|20)?|pyramid|highset)$/.test(x); });

@@ -48,6 +48,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
         ok(it + ': its sets', style === 'volume' ? b.length - a.length === 0 || b.length - a.length === 1 : b.length === a.length);
         if (o.sets === l.sets) return ok(it + ': an untouched lift keeps its note', o.note === l.note);
         changed++; here++;
+        ok(it + ': the note is words', !/\$|undefined|null/.test(l.note), l.note);
         ok(it + ': reads as reps', b.every((x) => x > 0));
         ok(it + ': no small lift goes under 8', !sm || Math.min(...b) >= Math.min(8, ...a), b);
         const top = Math.max(...b), low = Math.min(...b), tempo = / @ (\d)-(\d)-1$/.exec(l.sets);
