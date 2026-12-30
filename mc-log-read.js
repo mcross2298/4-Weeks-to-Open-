@@ -1083,7 +1083,7 @@
   function keepSessions(list) {
     var as = { written: { n: 0, seen: {} }, styled: { n: 0, seen: {} } };
     return (list || []).filter(function (s) {
-      var k = sessionScheme(s), c = as[sessionStyle(s) ? 'styled' : 'written'];
+      var st = sessionStyle(s), k = sessionScheme(s) && st + '|' + sessionScheme(s), c = as[st ? 'styled' : 'written'];
       var keep = c.n < 5 || (k && !c.seen[k] && c.n < 8);
       if (keep) c.n++;
       if (k) c.seen[k] = 1;
@@ -1094,6 +1094,18 @@
     var sets = (sess && sess.sets) || {};
     for (var k in sets) if (sets[k] && sets[k].st) return sets[k].st;
     return '';
+  }
+  // The style a session's weights belong to. A lift its style left as written (`ks`)
+  // counts as written, so its history carries on through a change of style.
+  function weightStyle(sess) {
+    var sets = (sess && sess.sets) || {};
+    for (var k in sets) if (sets[k] && sets[k].st && !sets[k].ks) return sets[k].st;
+    return '';
+  }
+  // Is this session one to compare the open lift with? `exId` as on its card.
+  function sameStyle(sess, exId) {
+    var S = typeof window !== 'undefined' && window.MC_STYLE;
+    return weightStyle(sess) === (S && S.forLift ? S.forLift(exId) : '');
   }
   // The style a finished workout was trained in, in words; '' as written.
   var STYLE_NAME = { low: 'Low reps', pyramid: 'Pyramid', tempo: 'Tempo', volume: 'High volume', highreps: 'High reps', heavylight: 'Heavy & light' };
@@ -1128,6 +1140,7 @@
     window.MC_LOG.sessionGroups = sessionGroups;
     window.MC_LOG.sessionScheme = sessionScheme;
     window.MC_LOG.keepSessions = keepSessions;
+    window.MC_LOG.sameStyle = sameStyle;
     window.MC_LOG.styleName = styleName;
     window.MC_LOG.prLifts = prLifts;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;

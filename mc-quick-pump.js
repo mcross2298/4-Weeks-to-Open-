@@ -166,9 +166,7 @@
   // session gets a new id every generation, so it's siloed with no history
   // to read), but mc_workout_log_v1 is timestamped and keyed by exercise
   // name regardless of which page/session logged it. When there's no local
-  // match, this returns null and leaves the exercise's data-fill unset —
-  // mc-setlog.js's existing trySupabasePrefill() already fills that gap for
-  // signed-in users generically, page-agnostic, no extra call needed here.
+  // match, this returns null and the weight box stays empty.
   function lastWeightFor(name) {
     var nl = (name || '').toLowerCase();
     var log = workoutLog();

@@ -309,6 +309,7 @@
   // still counts.
   function likeSessions(exId, setsStr) {
     var L = (typeof window !== 'undefined') && window.MC_LOG, all = completedSessions(exId);
+    if (L && L.sameStyle) all = all.filter(function (s) { return L.sameStyle(s, exId); });
     var want = L && L.schemeKey ? L.schemeKey(setsStr) : '';
     if (!want) return all;
     return all.filter(function (s) { var k = L.sessionScheme(s); return !k || k === want; });
@@ -586,7 +587,8 @@
         if (!inp.dataset.fill || ((target.status === 'progress' || target.status === 'deload') && cur === target.base)) {
           inp.placeholder = target.w + ' lb' + perHand;
           inp.dataset.fill = String(target.w);
-          if (ghost) inp.value = String(target.w);
+          // In the box itself, never only as a hint: a hint looks filled in and saves blank.
+          inp.value = String(target.w); inp.dataset.ghost = '1'; inp.classList.add('mcl-ghost');
         }
       });
 

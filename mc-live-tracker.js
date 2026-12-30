@@ -205,7 +205,7 @@
     } catch (e) { return 0; }
   }
   function progress() {
-    var total = document.querySelectorAll(CARD_SEL).length;
+    var total = (document.querySelector('.week-panel.active') || document).querySelectorAll(CARD_SEL).length;
     // Prefer the setlog store when this page has it wired in (window.MCSetlogUtil
     // is set by mc-setlog.js); it's the actual weight/rep log, not a checkbox tap.
     // Falls back to the .checked DOM count on pages without the setlog engine.

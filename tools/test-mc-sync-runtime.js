@@ -529,6 +529,32 @@ function loadModule(throwOnKeys, wip, log, pullRows, opts) {
         const c = fetchCalls.find(x => /store_key=eq.mc_workout_log_v1/.test(x.url));
         ok('CAS: the goodbye upload is conditional too', !!c && c.init.method === 'PATCH' && c.init.keepalive === true && c.url.indexOf('updated_at=eq.2026-11-02T18%3A00%3A00%2B00%3A00') > 0);
     }
+    {   // A choice changed on another phone reaches a page opened fresh, and this
+        // phone's own unsent choice still wins. The base used to live in memory only.
+        const K = 'mc_program_style_v1', L = 'mc_program_level_v1', B = 'mc_sync_base_v1';
+        const run = async (mine, base, theirs, more) => {
+            const r = loadModule(new Set(), {}, [], [{ store_key: K, data: theirs, updated_at: 'T1' }],
+                { preStore: Object.assign({ mc_sync_owner_v1: 'u1', [K]: JSON.stringify(mine) }, base ? { [B]: JSON.stringify({ [K]: JSON.stringify(base) }) } : {}, more) });
+            await flush();
+            return { got: JSON.parse(r.store[K] || 'null'), sent: r.upserted.indexOf(K) >= 0, base: JSON.parse(r.store[B] || '{}')[K], r };
+        };
+        let x = await run({ mc: 'tempo' }, { mc: 'tempo' }, { mc: 'written' });
+        ok('BASE: the other phone\'s change is taken', x.got.mc === 'written' && !x.sent);
+        ok('BASE: and becomes what both agree on', x.base === '{"mc":"written"}');
+        x = await run({ mc: 'low' }, { mc: 'tempo' }, { mc: 'tempo' });
+        ok('BASE: this phone\'s unsent change is kept and sent', x.got.mc === 'low' && x.sent && x.base === '{"mc":"low"}');
+        x = await run({ mc: 'low', ss: 'tempo' }, { mc: 'tempo', ss: 'tempo' }, { mc: 'tempo', ss: 'pyramid' });
+        ok('BASE: a change on each phone, both kept', x.got.mc === 'low' && x.got.ss === 'pyramid');
+        x = await run({ mc: 'tempo' }, null, { mc: 'written' });
+        ok('BASE: with nothing agreed yet, this phone keeps its own, as before', x.got.mc === 'tempo');
+        x = await run({ mc: 'tempo' }, { mc: 'tempo' }, { mc: 'written' }, { mc_sync_owner_v1: 'someone-else' });
+        ok('BASE: another account\'s agreement is never used', x.got.mc === 'tempo');
+        const f = loadModule(new Set(), {}, [], [{ store_key: 'mc_ex_favs', data: ['Row', 'Press'], updated_at: 'T1' }],
+            { preStore: { mc_sync_owner_v1: 'u1', [B]: JSON.stringify({ mc_ex_favs: '["Row","Press"]' }) } });
+        await flush();
+        ok('BASE: a store cleared from this phone comes back from the cloud', JSON.parse(f.store.mc_ex_favs || '[]').length === 2);
+        ok('BASE: other stores are not copied', (await run({ mc: 'low' }, null, { mc: 'low' }, { mc_body_v1: '[]' })).r.store[B].indexOf('mc_body_v1') < 0);
+    }
     {   // jsonb hands keys back in its own order: the same data is not news.
         const log = [];
         const { M, upserted } = loadModule(new Set(), {}, log,

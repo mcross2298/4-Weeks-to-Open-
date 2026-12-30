@@ -215,7 +215,7 @@ function lastTime(all, log, name){
   const when = new Date(log.date||0).getTime(), want = normName(name);
   let best = null;
   all.forEach(e=>{
-    if(e === log || e.id === log.id) return;
+    if(e === log || e.id === log.id || (e.style||'') !== (log.style||'')) return;   // like with like
     const t = new Date(e.date||0).getTime();
     if(!(t < when) || (best && t <= best.t)) return;
     const mine = ((window.MC_LOG && MC_LOG.readSets) ? MC_LOG.readSets(e) : []).filter(s=>normName(s.name) === want);

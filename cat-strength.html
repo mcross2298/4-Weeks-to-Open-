@@ -28,7 +28,7 @@
 #view-workout.active{display:block;}
 #view-dashboard.hidden{display:none;}
 body:has(#view-dashboard.hidden) #programHero{display:none;}
-body:has(#view-workout.active) #mcLevel.mclv-row{display:none;}
+body:has(#view-workout.active) #mcLevel.mclv-row,body:has(#view-workout.active) #mcStyle{display:none;}
 </style>
 <link rel="stylesheet" href="base.css?v=68"/>
 <link rel="stylesheet" href="mc-nav.css"/>
@@ -330,6 +330,7 @@ window.MC_TEMPO_ENABLED = true;
 <script src="mc-program-tabs.js"></script>
 <script src="mc-program-version.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 
 // ══════════════════════════════════════════════════════════════
@@ -930,6 +931,23 @@ function ssRepBadge(ex){
   const reps=(String(ex.sets).replace(/\d+\s*[×x]\s*/g,'').match(/\d+/g)||[]).map(Number);
   return Object.assign({},ex,{badges:(ex.badges||[]).filter(b=>!REP_RANGE[b]||!reps.length||reps.every(r=>r>=REP_RANGE[b][0]&&r<=REP_RANGE[b][1]))});
 }
+// ---- the training style (training-styles-roadmap.md) ----------------------
+// Lays a style (mc-style.js) over a day as it is about to be shown. The main lifts that
+// open the day never change, nor do the 10 and 20 second finishers, nor High volume's
+// extra sets reach week 6, the easy week.
+function ssStyled(day, id, week, style, S){
+  if(style==='written' || style==='volume' && week===6) return day;
+  const main={back_shoulders:2,arms_forearms:2}[id]||1; let n=0;
+  const groups=day.map(ex=>{
+    const two=ex.type==='superset', keep=!/ \(back-off\)$/.test(ex.name||'') && n++<main || /^[12]0 sec/.test(ex.rest||'');
+    return {rest:ex.rest||(two?'120 sec':''), lifts:(two?[ex.a,ex.b]:[ex]).map(l=>Object.assign({},l,{b:l.badges,keep:keep}))};
+  });
+  // This page names its rep badges by range, and has none for 8 to 12.
+  const tag=(l)=>(l.b||[]).filter(b=>b!=='tb-midset').map(b=>b==='tb-highrep'?(/20/.test(l.sets)?'tb-highrep20':'tb-highrep12'):b);
+  const back=l=>{ const o=Object.assign({},l,{badges:tag(l),sets:String(l.sets).replace(/^(\d+)x(\d)/,'$1×$2')}); delete o.b; delete o.keep; return o; };
+  return S.day(groups,style).map((g,i)=>day[i].type==='superset'
+    ? Object.assign({},day[i],{rest:g.rest,a:back(g.lifts[0]),b:back(g.lifts[1])}) : Object.assign(back(g.lifts[0]),{rest:g.rest}));
+}
 /* SS-UPDATES END */
 function ssRevised(){ return !window.MC_PROGRAM_VERSION || MC_PROGRAM_VERSION.isRevised('ss'); }
 function ssLevel(){ return window.MC_LEVEL ? MC_LEVEL.get('ss') : 'expert'; }
@@ -1132,7 +1150,7 @@ function renderSS(ex, wk){
   const leg=(side,who,idv,ckv)=>{
     const tempo=who.tempo?`<div class="ex-note a-ss-tempo">⏱ ${who.tempo}</div>`:'';
     const note=who.note?`<div class="ex-note">${who.note}</div>`:'';
-    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer('120 sec',who.name)}</div>`:'';
+    const rest=side==='B'?`<div class="ex-rest">${makeRestTimer(ex.rest||'120 sec',who.name)}</div>`:'';
     const bh=badges(who.badges);
     return `<div class="ss-ex ${ckv}" data-id="${idv}" data-type="ssex">
       <div class="ss-num">${side}</div><div class="ss-content">
@@ -1229,7 +1247,18 @@ function getWeekData(workout, week){
 
   const wd = raw[week] || raw[1];
   const revised = ssRevised();
-  return { exercises: revised ? ssTrained(workout.id, week, ssLevel()) : getExercises(wd), warmup: revised || hasWarmup(wd) };
+  return { exercises: revised ? ssShown(workout.id, week) : getExercises(wd), warmup: revised || hasWarmup(wd) };
+}
+// The day this athlete trains, in the style they chose. If mc-style.js is missing or
+// fails, it is the day as written.
+function ssShown(id, week){
+  const day = ssTrained(id, week, ssLevel()), S = window.MC_STYLE;
+  if(!S) return day;
+  try{
+    const out = ssLevel() === 'novice' ? day : ssStyled(day, id, week, S.use('ss', '', 'cat-strength', week, 'x' + id), S);
+    if(out === day) S.on = 'written';
+    return out;
+  }catch(e){ S.on = 'written'; return day; }
 }
 
 // ── APPLY THEME ───────────────────────────────────────────────────
@@ -1247,7 +1276,7 @@ function applyTheme(workout){
   document.querySelectorAll('.wtab.active').forEach(t=>{t.style.color=ink;t.style.borderBottomColor=c;});
   document.querySelectorAll('.ex-num').forEach(n=>{n.style.background=c+'2e';n.style.color=c;n.style.borderColor=c+'44';});
   document.querySelectorAll('.ex-sets').forEach(s=>{s.style.background=c+'1a';s.style.borderColor=c+'33';});
-  document.querySelectorAll('.ex-note').forEach(n=>{n.style.color=c+'cc';});
+  document.querySelectorAll('.ex-note').forEach(n=>{n.style.color=ink;});
   document.querySelector('.tap-hint').style.color = ink;
 }
 
@@ -1322,6 +1351,7 @@ function render(){
       </div>`;
   } else {
     const weekData = getWeekData(workout, activeWeek);
+    if(window.MC_STYLE && MC_STYLE.on !== 'written') document.getElementById('workoutWeekBadge').textContent += ' · ' + MC_STYLE.NAME[MC_STYLE.on];
     const exercises = weekData ? weekData.exercises : [];
     const showWarmup = weekData ? weekData.warmup : false;
 
@@ -1681,6 +1711,7 @@ MCProgramHero.mount(document.getElementById('programHero'), {
 // The level question comes before the workouts. It also shows on a workout, since
 // Home opens those directly; the label does not (see .mclv-row in the styles).
 if (window.MC_LEVEL) MC_LEVEL.mount('ss', document.getElementById('programHero'));
+if (window.MC_STYLE) MC_STYLE.mount('ss', document.getElementById('mcLevel'));
 </script>
 </body>
 </html>

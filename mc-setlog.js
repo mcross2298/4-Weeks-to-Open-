@@ -379,7 +379,10 @@
     if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
     // The training style, unless the program is trained as written (mc-style.js).
-    if (window.MC_STYLE && MC_STYLE.on !== 'written') entry.st = MC_STYLE.on;
+    if (window.MC_STYLE && MC_STYLE.on !== 'written') {
+      entry.st = MC_STYLE.on;
+      if (!MC_STYLE.forLift(exId)) entry.ks = 1;   // the style leaves this lift as written
+    }
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
     // week-1 tick also painted on week 2's same lift. Repainting reads this.
@@ -632,6 +635,7 @@
     if (!sess || sess.d === dayStamp() || !scheme || !L || !L.schemeKey) return lset(exId, sn);
     var want = L.schemeKey(scheme), hist = histOf(exId);
     for (var i = 0; i < hist.length; i++) {
+      if (L.sameStyle && !L.sameStyle(hist[i], exId)) continue;
       var got = L.sessionScheme(hist[i]);
       if (!got || got === want) return (hist[i].sets && hist[i].sets[String(sn)]) || null;
     }
@@ -775,7 +779,9 @@
     if (p[k]) { delete p[k]; writeStore(PK, JSON.stringify(p)); }
   }
   function histText(exId, card) {
-    var sess = lsess(exId); if (!sess) return '';
+    var sess = lsess(exId), L = _mcLog(); if (!sess) return '';
+    if (L && L.sameStyle && sess.d !== dayStamp()) sess = histOf(exId).filter(function (s) { return L.sameStyle(s, exId); })[0];
+    if (!sess) return '';
     var top = null;
     Object.keys(sess.sets).forEach(function (k) {
       var w = parseFloat(sess.sets[k].w) || 0;
@@ -3322,11 +3328,12 @@
   var _stCache = null;
   function trendFor(exId) {
     var hist = (_stCache || (_stCache = st()))[ek(exId)] || [];   // newest-first, capped at 5
-    var today = dayStamp();   // FIX-06: st() already dated every sess.d above
+    var today = dayStamp(), L = _mcLog();   // FIX-06: st() already dated every sess.d above
     var tops = [];
     for (var i = 0; i < hist.length && tops.length < 3; i++) {
       var sess = hist[i];
       if (!sess || sess.d === today || !sess.sets) continue;   // skip today's in-progress session
+      if (L && L.sameStyle && !L.sameStyle(sess, exId)) continue;
       var weights = Object.keys(sess.sets).map(function (k) {
         return parseFloat(sess.sets[k].w) || 0;
       }).filter(Boolean);
@@ -3424,7 +3431,7 @@
     // lifts onto this engine by adding .ex-card alongside .lift-card, so
     // they're already picked up by the .ex-card loop above; .lift-name /
     // .lift-meta are pre-existing selectors this file reads directly
-    // (origNameOf/planFor/setsOf/trySupabasePrefill), and nameId()'s
+    // (origNameOf/planFor/setsOf), and nameId()'s
     // fallback for cards with no data-id already named PSU explicitly (see
     // run()'s top comment) — this used to be a real native-logger page
     // (.set-row: Set 1/2/3 with reps+weight+checkbox, kept deliberately
@@ -3912,30 +3919,6 @@
     }
   }
 
-  function trySupabasePrefill() {
-    if (!window.MC_SB || !MC_SB.configured || !MC_SB.getLastWeight) return;
-    document.querySelectorAll('.mcl-wrap').forEach(function (wrap) {
-      var wInputs = wrap.querySelectorAll('.mcl-row:not(.mcl-row-amrap) .mcl-w');
-      if (!wInputs.length) return;
-      // Only fetch from Supabase when localStorage has no fill for this exercise
-      var firstInput = wInputs[0];
-      if (firstInput.dataset.fill) return;
-      var card = wrap.closest('.ex-card, .ss-ex, .ex-item') || wrap.parentNode;
-      var nmEl = card && card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
-      if (!nmEl) return;
-      var name = origNameOf(nmEl);
-      MC_SB.getLastWeight(name).then(function (w) {
-        if (!w) return;
-        Array.prototype.forEach.call(wInputs, function (inp) {
-          if (!inp.dataset.fill && !inp.value) {
-            inp.dataset.fill = String(w);
-            inp.placeholder = w + ' lb';
-          }
-        });
-      }).catch(function () {});
-    });
-  }
-
   // ---- init (A-13) --------------------------------------------------------
   // Was: run(), then a [250,700,1500,2600] retry ladder, then a PRIVATE
   // body-scoped MutationObserver. Nine modules each carried their own copy of
@@ -3967,8 +3950,6 @@
     // pre-fill runs, so a restored set is a real logged set rather than a
     // ghosted suggestion the athlete has to re-check.
     setTimeout(rehydrateFromCloud, 1200);
-    // Supabase pre-fill: after initial render settles
-    setTimeout(trySupabasePrefill, 2000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

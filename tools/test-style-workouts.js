@@ -160,6 +160,57 @@ async function split([prog, page, inside, outside]) {
   await a.ctx.close();
 }
 
+// Several workouts on one page: one under way in a style does not hold the others to it.
+const DAYS = [['ss', 'cat-strength.html?day=legs&week=1', 'cat-strength.html?day=chest&week=1']];
+async function days([prog, first, second]) {
+  const who = prog + ' days', a = await phone(new FakeCloud(), prog, 'expert', ET('03'));
+  await open(a, second); const plain = await cards(a);
+  await open(a, first); const was = await cards(a); await tick(a, 2, 100);
+  await choose(a, HUB[prog], 'low'); await open(a, second);
+  ok(who + ': another workout takes the new style', JSON.stringify(show(await cards(a))) !== JSON.stringify(show(plain)), true);
+  await open(a, first);
+  ok(who + ': the one under way keeps its own', show(await cards(a)), show(was));
+  ok(who + ': no page errors', a.errors, []);
+  await a.ctx.close();
+}
+
+// Trained again the same day, on another phone, and with two styles that ask for the same reps.
+const SAME = [['mc', 'mc-s5-push.html?w=4', 'heavylight', 'low'], ['ss', 'cat-strength.html?day=chest&week=2', 'low', 'heavylight']];
+async function again([prog, url, one, two]) {
+  const who = prog + ' again', c = new FakeCloud(), a = await phone(c, prog, 'expert', ET('03')), b = await phone(c, prog, 'expert', ET('03'));
+  const key = async (d) => ((await d.get('mc_program_style_v1')) || {})[prog];
+  const sync = async (d) => { await d.open('dashboard.html', 1500); await d.page.evaluate(async () => { await MC_SYNC.pull(); await MC_SYNC.push(); }); await sleep(200); };
+  await open(a, url); const was = await cards(a);
+  await choose(a, HUB[prog], one); await sleep(1200); await sync(a);
+  await sync(b); ok(who + ': a new phone takes the choice', await key(b), one);
+  await open(a, url); const first = await cards(a); await tick(a, 200, 60); await finish(a);
+  await choose(a, HUB[prog], 'written'); await sleep(1200); await sync(a);
+  await open(a, url);
+  ok(who + ': finished, then changed: the same workout again takes the change', show(await cards(a)).join() === show(first).join(), false);
+  ok(who + ': and is as written', show(await cards(a)), show(was));
+  await sync(b);
+  ok(who + ': a second change reaches the other phone, opened fresh', await key(b), 'written');
+  ok(who + ': and the cloud keeps it', await until(() => c.sync.mc_program_style_v1 && c.sync.mc_program_style_v1.data[prog], 'written'), 'written');
+
+  await a.at(ET('04')); await choose(a, HUB[prog], two); await open(a, url); const other = await cards(a);
+  const same = other.map((x, i) => i).filter((i) => other[i].sets === first[i].sets && other[i].sets !== was[i].sets);
+  const kept = other.map((x, i) => i).filter((i) => other[i].sets === first[i].sets && other[i].sets === was[i].sets);
+  if (prog === 'mc') ok(who + ': the two styles do ask for the same on some lifts', same.length > 0, true);
+  if (same.length) ok(who + ': another style\'s weight is not offered', await weightOn(a, same), 0);
+  // A hint in an empty weight box reads as filled in, and saves blank.
+  await sleep(1800);
+  ok(who + ': an empty box shows no weight', await a.page.evaluate(() => [...document.querySelectorAll('.mcl-w')].filter((b) => !b.value && /\d/.test(b.placeholder)).length), 0);
+  if (kept.length) ok(who + ': a lift both leave as written carries on', (await weightOn(a, kept)) >= 60, true);
+  await tick(a, 200, 40); await finish(a);
+  await a.at(ET('05')); await choose(a, HUB[prog], one); await open(a, url);
+  const mine = first.map((x, i) => i).filter((i) => first[i].sets !== was[i].sets);
+  ok(who + ': back in the first style, its own weight', (await weightOn(a, mine)) >= 60, true);
+  const last = await a.page.evaluate(() => [...document.querySelectorAll('.mcl-hist')].filter((x) => x.offsetParent).map((x) => (x.textContent.match(/Last: \d+/) || ['none'])[0])[0]);
+  ok(who + ': and its own Last', last, 'Last: 60');
+  ok(who + ': no page errors', a.errors.concat(b.errors), []);
+  await a.ctx.close(); await b.ctx.close();
+}
+
 (async () => {
   const LEVELS = require('./level-programs').LEVELS, jobs = [];
   Object.keys(S.PROGRAMS).forEach((p) => LEVELS[p].filter((l) => l !== 'novice').forEach((l, i) => Object.keys(NAME).forEach((s, j) => {
@@ -167,6 +218,8 @@ async function split([prog, page, inside, outside]) {
     jobs.push([[p, l, s].join(' '), () => train(p, l, s, PAGES[p][(i * 3 + j) % 6])]);
   })));
   SPLITS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' split', () => split(s)]));
+  DAYS.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' days', () => days(s)]));
+  SAME.filter((s) => S.PROGRAMS[s[0]]).forEach((s) => jobs.push([s[0] + ' again', () => again(s)]));
   const run = jobs.filter(([n]) => (only ? n === only : !rehearse || /^mc expert/.test(n)));
   if (!run.length) { console.error('nothing is called ' + only); process.exit(2); }
   browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});

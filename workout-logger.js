@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4372
-     mc-classify.js @ line 5062
-     mc-suggest.js @ line 5204
-     mc-chart.js @ line 5875
-     mc-exercise-trends.js @ line 6162
-     mc-cues-data.js @ line 6507
-     mc-cues.js @ line 6657
-     mc-rep-progress.js @ line 6747
-     mc-superset-hop.js @ line 6894
+     mc-session.js @ line 4353
+     mc-classify.js @ line 5043
+     mc-suggest.js @ line 5185
+     mc-chart.js @ line 5858
+     mc-exercise-trends.js @ line 6145
+     mc-cues-data.js @ line 6490
+     mc-cues.js @ line 6640
+     mc-rep-progress.js @ line 6730
+     mc-superset-hop.js @ line 6877
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -760,7 +760,10 @@ try {
     if (scheme) entry.sc = scheme;     // sets x reps it was done under: lastLike()
     if (from) entry.sw = from;         // R5: swapped from — shown in History
     // The training style, unless the program is trained as written (mc-style.js).
-    if (window.MC_STYLE && MC_STYLE.on !== 'written') entry.st = MC_STYLE.on;
+    if (window.MC_STYLE && MC_STYLE.on !== 'written') {
+      entry.st = MC_STYLE.on;
+      if (!MC_STYLE.forLift(exId)) entry.ks = 1;   // the style leaves this lift as written
+    }
     // Phase T1.5: which week of a multi-week program this was ticked on.
     // The history key names the exercise, not the week (Phase 2.1), so a
     // week-1 tick also painted on week 2's same lift. Repainting reads this.
@@ -1013,6 +1016,7 @@ try {
     if (!sess || sess.d === dayStamp() || !scheme || !L || !L.schemeKey) return lset(exId, sn);
     var want = L.schemeKey(scheme), hist = histOf(exId);
     for (var i = 0; i < hist.length; i++) {
+      if (L.sameStyle && !L.sameStyle(hist[i], exId)) continue;
       var got = L.sessionScheme(hist[i]);
       if (!got || got === want) return (hist[i].sets && hist[i].sets[String(sn)]) || null;
     }
@@ -1156,7 +1160,9 @@ try {
     if (p[k]) { delete p[k]; writeStore(PK, JSON.stringify(p)); }
   }
   function histText(exId, card) {
-    var sess = lsess(exId); if (!sess) return '';
+    var sess = lsess(exId), L = _mcLog(); if (!sess) return '';
+    if (L && L.sameStyle && sess.d !== dayStamp()) sess = histOf(exId).filter(function (s) { return L.sameStyle(s, exId); })[0];
+    if (!sess) return '';
     var top = null;
     Object.keys(sess.sets).forEach(function (k) {
       var w = parseFloat(sess.sets[k].w) || 0;
@@ -3703,11 +3709,12 @@ try {
   var _stCache = null;
   function trendFor(exId) {
     var hist = (_stCache || (_stCache = st()))[ek(exId)] || [];   // newest-first, capped at 5
-    var today = dayStamp();   // FIX-06: st() already dated every sess.d above
+    var today = dayStamp(), L = _mcLog();   // FIX-06: st() already dated every sess.d above
     var tops = [];
     for (var i = 0; i < hist.length && tops.length < 3; i++) {
       var sess = hist[i];
       if (!sess || sess.d === today || !sess.sets) continue;   // skip today's in-progress session
+      if (L && L.sameStyle && !L.sameStyle(sess, exId)) continue;
       var weights = Object.keys(sess.sets).map(function (k) {
         return parseFloat(sess.sets[k].w) || 0;
       }).filter(Boolean);
@@ -3805,7 +3812,7 @@ try {
     // lifts onto this engine by adding .ex-card alongside .lift-card, so
     // they're already picked up by the .ex-card loop above; .lift-name /
     // .lift-meta are pre-existing selectors this file reads directly
-    // (origNameOf/planFor/setsOf/trySupabasePrefill), and nameId()'s
+    // (origNameOf/planFor/setsOf), and nameId()'s
     // fallback for cards with no data-id already named PSU explicitly (see
     // run()'s top comment) — this used to be a real native-logger page
     // (.set-row: Set 1/2/3 with reps+weight+checkbox, kept deliberately
@@ -4293,30 +4300,6 @@ try {
     }
   }
 
-  function trySupabasePrefill() {
-    if (!window.MC_SB || !MC_SB.configured || !MC_SB.getLastWeight) return;
-    document.querySelectorAll('.mcl-wrap').forEach(function (wrap) {
-      var wInputs = wrap.querySelectorAll('.mcl-row:not(.mcl-row-amrap) .mcl-w');
-      if (!wInputs.length) return;
-      // Only fetch from Supabase when localStorage has no fill for this exercise
-      var firstInput = wInputs[0];
-      if (firstInput.dataset.fill) return;
-      var card = wrap.closest('.ex-card, .ss-ex, .ex-item') || wrap.parentNode;
-      var nmEl = card && card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
-      if (!nmEl) return;
-      var name = origNameOf(nmEl);
-      MC_SB.getLastWeight(name).then(function (w) {
-        if (!w) return;
-        Array.prototype.forEach.call(wInputs, function (inp) {
-          if (!inp.dataset.fill && !inp.value) {
-            inp.dataset.fill = String(w);
-            inp.placeholder = w + ' lb';
-          }
-        });
-      }).catch(function () {});
-    });
-  }
-
   // ---- init (A-13) --------------------------------------------------------
   // Was: run(), then a [250,700,1500,2600] retry ladder, then a PRIVATE
   // body-scoped MutationObserver. Nine modules each carried their own copy of
@@ -4348,8 +4331,6 @@ try {
     // pre-fill runs, so a restored set is a real logged set rather than a
     // ghosted suggestion the athlete has to re-check.
     setTimeout(rehydrateFromCloud, 1200);
-    // Supabase pre-fill: after initial render settles
-    setTimeout(trySupabasePrefill, 2000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
@@ -5512,6 +5493,7 @@ try {
   // still counts.
   function likeSessions(exId, setsStr) {
     var L = (typeof window !== 'undefined') && window.MC_LOG, all = completedSessions(exId);
+    if (L && L.sameStyle) all = all.filter(function (s) { return L.sameStyle(s, exId); });
     var want = L && L.schemeKey ? L.schemeKey(setsStr) : '';
     if (!want) return all;
     return all.filter(function (s) { var k = L.sessionScheme(s); return !k || k === want; });
@@ -5789,7 +5771,8 @@ try {
         if (!inp.dataset.fill || ((target.status === 'progress' || target.status === 'deload') && cur === target.base)) {
           inp.placeholder = target.w + ' lb' + perHand;
           inp.dataset.fill = String(target.w);
-          if (ghost) inp.value = String(target.w);
+          // In the box itself, never only as a hint: a hint looks filled in and saves blank.
+          inp.value = String(target.w); inp.dataset.ghost = '1'; inp.classList.add('mcl-ghost');
         }
       });
 

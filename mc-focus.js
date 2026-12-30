@@ -123,7 +123,8 @@
   function fieldVal(row, sel) {
     var f = row.querySelector(sel);
     if (!f) return '';
-    return String(f.value || f.placeholder || '').trim();
+    // The button names what a tap will save, and a hint in a weight box is not saved.
+    return String(f.value || (sel === '.mcl-w' ? '' : f.placeholder) || '').trim();
   }
   function logLabel(unit) {
     var s = nextSet(unit);

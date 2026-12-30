@@ -173,6 +173,13 @@
       "export": false,
       "note": "The account that last synced this phone (fleet audit B-SEC-005). A different account signing in is asked to remove or adopt the local data first. Device-only by definition."
     },
+    "mc_sync_base_v1": {
+      "owner": "mc-sync.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "What this phone and the server last agreed on, for the three-way merge stores, so a freshly opened page takes a change made on another phone. Device-local bookkeeping."
+    },
     "mc_consume_marks_v1": {
       "owner": "mc-sync.js",
       "storage": "local",
