@@ -80,10 +80,16 @@
       var u = all[i];
       if (topOf(u) !== u) continue;
       if (!u.querySelector('.mcl-strip')) continue;
-      if (u !== cur && !isShown(u)) continue;
+      // Finished exercises fold behind one row in the list, but they still count here.
+      if (u !== cur && !isShown(u) && !(u.classList.contains('mcl-folded') && isShown(u.parentElement))) continue;
       out.push(u);
     }
     return out;
+  }
+  // The exercise to go on to: the next one with sets left. ‹ and › reach every one.
+  function nextUnit(unit) {
+    var us = units(), i = us.indexOf(unit);
+    return i < 0 ? null : us.slice(i + 1).filter(function (u) { return !isDone(u); })[0] || null;
   }
   function isCollapsed(unit) {
     return legsOf(unit).every(function (l) { return l.classList.contains('mcl-collapsed'); });
@@ -129,8 +135,7 @@
   function logLabel(unit) {
     var s = nextSet(unit);
     if (!s) {
-      var us = units(), i = us.indexOf(unit);
-      return { text: i >= 0 && i < us.length - 1 ? 'Next exercise' : 'Back to the list', set: null };
+      return { text: nextUnit(unit) ? 'Next exercise' : 'Back to the list', set: null };
     }
     var letter = '';
     if (s.leg !== unit) {
@@ -387,10 +392,9 @@
   // What the athlete does after this rest: the set owed in this unit, or the
   // next exercise's first open set once this one is finished.
   function upNext() {
-    var us = units(), u = cur, s = u && nextSet(u);
+    var u = cur, s = u && nextSet(u);
     if (!s) {
-      var i = us.indexOf(cur);
-      u = i >= 0 ? us[i + 1] : null;
+      u = nextUnit(cur);
       if (!u) return { name: 'Last exercise of the day', set: '' };
       s = nextSet(u);
     }
@@ -617,7 +621,10 @@
   // Prev / Next go through the exercise's own strip, the one path that
   // opens a card (setActiveCard() builds its rows and folds the others).
   function step(dir) {
-    var us = units(), i = us.indexOf(cur), t = us[i + dir];
+    var us = units();
+    goTo(us[us.indexOf(cur) + dir]);
+  }
+  function goTo(t) {
     if (!t) return;
     var s = stripOf(t);
     if (s) s.click();
@@ -643,8 +650,8 @@
       }, 60);
       return;
     }
-    var us = units(), i = us.indexOf(cur);
-    if (i >= 0 && i < us.length - 1) step(1);
+    var n = nextUnit(cur);
+    if (n) goTo(n);
     else close('x');
   }
 

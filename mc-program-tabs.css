@@ -115,6 +115,14 @@ html[data-palette="graphite"]:not([data-theme="light"]) .mpt{ --mpt-accent-text:
   font-size:11px;font-weight:900;letter-spacing:0.16em;text-transform:uppercase;
   color:var(--mpt-ink-3);
 }
+.mpt-wk{
+  min-width:48px;min-height:48px;padding:0;flex-shrink:0;
+  background:var(--mpt-surface);border:1px solid var(--mpt-line);border-radius:var(--r-pill);
+  font-family:inherit;font-size:var(--fs-xl);font-weight:800;line-height:1;
+  color:var(--mpt-ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.mpt-wk[disabled]{ opacity:0.35;cursor:default; }
+.mpt-wk + .mpt-listbar-t{ font-size:13px;letter-spacing:0.02em;text-transform:none;white-space:nowrap;color:var(--mpt-ink-2); }
 .mpt-reorder{
   margin-left:auto;min-height:44px;padding:8px 14px;
   background:var(--mpt-surface);border:1px solid var(--mpt-line);border-radius:20px;
