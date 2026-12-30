@@ -124,7 +124,8 @@ class FakeCloud {
     dev.page = await ctx.newPage();
     dev.page.setDefaultTimeout(10000);
     dev.open = async (path, wait) => {
-      await dev.page.goto(o.base + '/' + path, { waitUntil: 'load' });
+      // The live site can refuse files at first, and the mirror asks again (site-mirror.js).
+      await dev.page.goto(o.base + '/' + path, { waitUntil: 'load', timeout: 90000 });
       await dev.page.waitForTimeout(wait || 1200);
       return dev.page;
     };

@@ -231,10 +231,12 @@ html[data-theme="light"] .mps-strip .mps-arrow,html[data-theme="light"] .mc-surp
 <script src="mc-program-status.js"></script>
 <script src="mc-program-version.js"></script>
 <script src="mc-level.js"></script>
+<script src="mc-style.js"></script>
 <script>
 // The level question comes before Start. A novice trains Split 5 only.
 var NOVICE = MC_LEVEL.get('ks') === 'novice';
 MC_LEVEL.mount('ks', document.getElementById('programHero'));
+if (window.MC_STYLE) MC_STYLE.mount('ks', document.getElementById('mcLevel'));
 MCProgramStatus.mount(document.getElementById('programStatus'), {
   name: 'Everything Under the Kitchen Sink',
   accent: '#f59e0b',

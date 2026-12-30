@@ -118,9 +118,15 @@
     '.mclv-t{min-height:48px;min-width:48px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-md);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}' +
     '.mclv button:focus-visible,.mclv a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}';
 
+  // Shared with the style row, which also stands on pages with no level row.
+  function look() {
+    if (document.getElementById('mclvCss')) return;
+    var st = document.createElement('style'); st.id = 'mclvCss'; st.textContent = CSS; document.head.appendChild(st);
+  }
+
   function mount(prog, after) {
     if (!after || !applies(prog) || document.getElementById('mcLevel')) return;
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    look();
     var box = document.createElement('section'), answers = [];
     box.id = 'mcLevel'; box.setAttribute('aria-label', 'Your level');
     after.after(box);
@@ -173,5 +179,5 @@
 
   function isNew(prog) { return applies(prog) && !chosen(prog) && !trained(prog); }
 
-  window.MC_LEVEL = { get: get, mount: mount, isNew: isNew };
+  window.MC_LEVEL = { get: get, mount: mount, look: look, isNew: isNew };
 })();

@@ -67,8 +67,11 @@ const LOAD = {
     [['kitchen-sink', 1], ['iron-engine', 2], ['kitchen-sink-s3', 3], ['kitchen-sink-s4', 4], ['kitchen-sink-s5', 5], ['kitchen-sink-s6', 6]].forEach(([f, n]) => {
       if (level === 'novice' && n !== 5) return;
       const D = literal(f + '.html', 'DATA', '}');
-      world('ks', level, ['mc-program-version.js', 'ks-revision.js']).win.MC_KS_REVISION.apply(D, n);
-      D.weeks.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: f, n: n + 1, day: d.session, groups: byTag(d.exercises) }); }));
+      const { win } = world('ks', level, ['mc-program-version.js', 'ks-revision.js'].concat(style ? ['mc-style.js'] : [])), R = win.MC_KS_REVISION, S = win.MC_STYLE;
+      R.apply(D, n);
+      // A style's tempo is a field of its own here, as on the page; the shared checks read it after the sets.
+      const day = (d) => (!style || level === 'novice' ? d.exercises : R.styled(d.exercises, S.get('ks', n), S).map((e, i) => (e.tempo && e.tempo !== d.exercises[i].tempo ? Object.assign({}, e, { sets: e.sets + ' @ ' + e.tempo }) : e)));
+      D.weeks.forEach((w, i) => w.days.forEach((d, n) => { if (d.exercises) out.push({ week: i + 1, id: f, n: n + 1, day: d.session, groups: byTag(day(d)) }); }));
     });
     return out;
   },
@@ -127,7 +130,7 @@ function minutes(d) {
     return t + 120 + (n - 1) * rest(g.rest) + n * (g.lifts.length - 1) * 10 + x.reduce((a, y) => a + y.secs, 0);
   }, 7 * 60) / 60;
 }
-module.exports = { load, loadOriginal, loadStyle, minutes, LEVELS };
+module.exports = { load, loadOriginal, loadStyle, minutes, LEVELS, secs: rest };
 if (require.main === module) load(process.argv[2], process.argv[3]).forEach((d) => {
   console.log(d.id + ' w' + d.week + ' ' + d.day);
   d.groups.forEach((g) => console.log('  ' + g.kind + ' [' + g.rest + '] ' + g.lifts.map((l) => l.name + ' ' + l.sets).join(' + ')));

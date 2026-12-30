@@ -34,8 +34,10 @@ const WORKOUTS = {
 };
 // A program whose parts choose their own style starts with one part's page; the rest are workouts.
 const STYLED = { mc: ['mc-split1.html', 'mc-s1-legs.html?w=1', 'mc-s4-bis-tris.html?w=2'],
-  ss: ['cat-strength.html?day=chest&week=1', 'cat-strength.html?day=back_shoulders&week=5'] };
-Object.keys(globalThis.MC_STYLE.PROGRAMS).forEach((p) => ['pyramid', 'tempo', 'highreps'].forEach((s) => { WORKOUTS[p + ' expert ' + s] = STYLED[p]; }));
+  ss: ['cat-strength.html?day=chest&week=1', 'cat-strength.html?day=back_shoulders&week=5'],
+  ks: ['kitchen-sink-s3.html', 'kitchen-sink.html?week=1&day=1', 'iron-engine.html?week=2&day=2'] };
+const LIST = /split\d\.html|kitchen-sink-s3\.html$/;                 // a page that lists workouts
+Object.keys(globalThis.MC_STYLE.PROGRAMS).forEach((p) => ['pyramid', 'tempo', 'highreps'].filter((s) => s !== globalThis.MC_STYLE.PROGRAMS[p].without).forEach((s) => { WORKOUTS[p + ' expert ' + s] = STYLED[p]; }));
 // Text that runs under a card's own ⋯ button.
 const UNDER = () => [...document.querySelectorAll('.mc-meatball')].reduce((bad, btn) => {
   const B = btn.getBoundingClientRect(), w = document.createTreeWalker(btn.parentElement, 4); let n;
@@ -89,7 +91,7 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
     const k = [prog, act, theme].join();
     return seen[k] || (seen[k] = (async () => {
       let all = [];
-      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).filter((u) => !/split\d\.html/.test(u))) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
+      for (const url of act === 'train' ? WORKOUTS[prog + ' advanced'].concat((STYLED[prog] || []).filter((u) => !LIST.test(u))) : [HUB[prog]]) all = all.concat(kinds(await screen(prog, 'expert', url, 390, theme, act, small)));
       return all;
     })());
   };
@@ -97,7 +99,7 @@ const check = (name, ok, got) => { checks++; if (!ok) fails.push(name + (got ===
   const jobs = [];
   Object.keys(WORKOUTS).filter((v) => !only || v === only).forEach((v) => {
     const prog = v.split(' ')[0], level = v.slice(prog.length + 1);
-    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, /split\d\.html/.test(u) ? '' : 'train'])).forEach(([url, act]) => {
+    [[HUB[prog], ''], [HUB[prog], 'pick']].concat(WORKOUTS[v].map((u) => [u, LIST.test(u) ? '' : 'train'])).forEach(([url, act]) => {
       const who = v + ' ' + url + (act === 'pick' ? ', picker open' : '');
       jobs.push([who, () => screen(prog, level, url, 320, 'dark', act, async (p) => {
         const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
