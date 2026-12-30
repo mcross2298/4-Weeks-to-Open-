@@ -94,7 +94,8 @@ No lift, set, rep or rest changed. These were display faults:
   High volume skips week 6. Its five days share one page, so the workout under way is found by day too
   (`part` in `MC_STYLE.use()`).
 - **Its superset rest is 2 minutes on screen, and `test-level-rules.js` counts 90 seconds.** Counted as shown,
-  Legs week 4 at Expert is about 91 minutes as written. Not changed: it is the original, so the owner decides.
+  Legs week 4 at Expert came out at 91 minutes by estimate; it counts as 90 and stays as written (owner, 2026-12-30).
+- **One weight history** for a lift that is the same in two styles (owner, 2026-12-30).
   Styles are timed with the real 2 minutes, which leaves that one workout as written in Tempo.
 - **Found by the agents on the live app (2026-12-30) and fixed with Strength & Supersets.** A second change
   of style (or level) did not reach a phone that already had one: `mc-sync.js` kept what both sides last agreed
