@@ -6,14 +6,14 @@
      mc-log-read.js @ line 302
      mc-strain.js @ line 1480
      mc-finish.js @ line 1795
-     mc-supabase.js @ line 2935
-     mc-sync.js @ line 4055
-     mc-biometric.js @ line 5478
-     program-overrides.js @ line 5582
-     mc-hints.js @ line 6628
-     mc-card-actions.js @ line 6756
-     program-manager.js @ line 8009
-     mc-live-tracker.js @ line 9915
+     mc-supabase.js @ line 2938
+     mc-sync.js @ line 4058
+     mc-biometric.js @ line 5481
+     program-overrides.js @ line 5585
+     mc-hints.js @ line 6631
+     mc-card-actions.js @ line 6759
+     program-manager.js @ line 8012
+     mc-live-tracker.js @ line 9918
 */
 
 /* ---- mc-replace.js ---- */
@@ -2918,6 +2918,9 @@ try {
     doneClose:function(){
       var ov=document.getElementById('fwDone');
       if(ov)ov.classList.remove('open');
+      // The workout is saved. Staying here showed "End workout" and a stopped
+      // clock, as if it were still open (owner, 2026-12-30).
+      location.href='dashboard.html';
     }
   };
 

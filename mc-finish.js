@@ -1124,6 +1124,9 @@
     doneClose:function(){
       var ov=document.getElementById('fwDone');
       if(ov)ov.classList.remove('open');
+      // The workout is saved. Staying here showed "End workout" and a stopped
+      // clock, as if it were still open (owner, 2026-12-30).
+      location.href='dashboard.html';
     }
   };
 

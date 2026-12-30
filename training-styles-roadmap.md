@@ -2,8 +2,7 @@
 
 Opened 2026-12-29. Mockups and the full plan: https://claude.ai/artifact/H6gp4Q7hQvjNCd1dxPmdYC
 (private to the owner). The checks came first. **Approved for all seven programs on
-2026-12-29**, with a check-in between phases, once the owner has chosen from more training
-types (a high-volume one included). Athletes see no styles yet.
+2026-12-29**, with a check-in between phases. Athletes see no styles yet.
 
 ## The owner's rule
 
@@ -12,9 +11,10 @@ nothing changes until an athlete picks one.
 
 ## Decisions on record
 
-- **Styles:** As written (default), Low reps, Pyramid, Tempo. Advanced and Expert only.
+- **Styles:** As written (default), Low reps, Pyramid, Tempo, High volume, High reps, Heavy &
+  light. Advanced and Expert only. The last three were chosen 2026-12-30.
 - **What changes:** normal sets. Drops, clusters, AMRAP, warm-ups, tests and anchors never do,
-  nor do the lifts, their order or their number of sets.
+  nor do the lifts, their order or their number of sets. High volume alone may add sets.
 - **Where:** a row under Level. A split's own page can choose its own style.
 - **Lasts** until changed, on every phone. Week and day stay where they are.
 - **Changed during a workout:** starts with the next one.
@@ -22,6 +22,11 @@ nothing changes until an athlete picks one.
 - **Low reps:** small lifts never under 8. An existing pyramid becomes a low-rep pyramid.
 - **Tempo:** a mix of 3 seconds down, 2-second pauses at the bottom, and one or two lifts with
   both. No workout over 90 minutes.
+- **High volume:** one more set on as many normal lifts as fit in 90 minutes, small lifts first.
+- **High reps:** big lifts in sets of 15, small lifts in sets of 20.
+- **Heavy & light:** big lifts in sets of 5, small lifts in sets of 15, in the same workout.
+- **Looked at and left out:** rest-pause (changes 0 to 15% of lifts), half reps, a short version
+  (the app has "Short on time?").
 - **No effect, not offered:** Pyramid in Kitchen Sink ("Already pyramids").
 - **The owner's hand edits** always win over a style.
 - **The Chaos card** (Project Muscle Confusion) is hidden while a style is on.
@@ -58,7 +63,7 @@ No lift, set, rep or rest changed. These were display faults:
   that violet only ever means superset.
 - Home's Resume opened Week 1 of a Mike Cross workout trained in a later week; typing over a
   weight carried down from set 1 gave "7075"; a finished workout was still offered as "Resume
-  last workout". Held by `test-mc-one-workout.js`.
+  last workout". Done on the finish screen now goes Home (owner, 2026-12-30). Held by `test-mc-one-workout.js`.
 
 ## Build order
 

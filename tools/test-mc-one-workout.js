@@ -186,6 +186,16 @@ const CASES = {
     await w.nth(1).tap(); await a.page.keyboard.type('75'); await sleep(200);
     ok('typing replaces it', await w.nth(1).inputValue(), '75');
   },
+  // Done leaves the finished workout, which used to stay up with "End workout" on it.
+  async done() {
+    const a = await phone(new FakeCloud(), ET('02'));
+    await a.open('mc-s1-chest-shoulders.html?w=1', 1500); await tick(a, 0, 2); await finish(a);
+    await a.page.locator('#fwDone .fw-confirm').click(); await sleep(2000);
+    ok('Done goes Home', new URL(a.page.url()).pathname.split('/').pop(), 'dashboard.html');
+    ok('the workout is saved', (await log(a)).map((e) => e[1]), [2]);
+    ok('nothing to resume', await a.page.locator('.mcr-banner').count(), 0);
+    ok('no page errors', a.errors, []);
+  },
   // A finished workout is not offered as "Resume last workout" on its own page.
   async pill() {
     const a = await phone(new FakeCloud(), ET('02'));
