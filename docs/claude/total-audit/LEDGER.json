@@ -4,10 +4,10 @@
  "updated": "2026-12-30",
  "phase_done": 2,
  "counts": {
-  "PASS": 200,
+  "PASS": 201,
   "BLOCKED": 3,
-  "FAIL": 14,
-  "NOT RUN": 109
+  "FAIL": 15,
+  "NOT RUN": 108
  },
  "phase0_counts": {
   "PASS": 191,
@@ -3931,10 +3931,10 @@
    "target": "backend",
    "expected_source": "owner prompt",
    "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "status": "PASS",
+   "evidence": "Throwaway Postgres 16 built from supabase/*.sql: 0 errors; 368 of 368 access cells as intended; 88 of 88 caller checks on 11 functions. Six planted access faults all caught by this harness.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P5-252",
@@ -4067,6 +4067,18 @@
    "date": "2026-12-30",
    "where": "mc-suggest.js classifySession()",
    "why_no_gate": "the unit test never logs a set with a blank"
+  },
+  {
+   "id": "F-011",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "The recovery figure goes up after more work: one light set after a hard session resets it",
+   "expected_source": "the module's own stated model: more work means less recovered",
+   "method": "phase4/body_math.js",
+   "status": "FAIL",
+   "evidence": "20 chest sets 30 hours ago, then 1 more set 29 hours ago: the app reads 73% recovered; the model's own formula for the big session alone gives 39%. The other 5 hand cases are right.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   }
  ]
 }
