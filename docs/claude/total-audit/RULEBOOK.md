@@ -18,7 +18,7 @@ later gets added here.
 
 ## Answered on 2026-12-30
 
-Eight questions were asked for this rulebook. Mike's answers are rules now.
+Mike answered these for the rulebook. They are rules now.
 
 | Asked | Answer | Rule |
 |---|---|---|
@@ -29,7 +29,6 @@ Eight questions were asked for this rulebook. Mike's answers are rules now.
 | What are the other programs judged against? | Their own plan. A day still trains the muscles it names | R-004 |
 | May Home warn about a high set count? | No. The chip should not be there. (The question was wrong to say the chip shows today. It is in the page but never runs: F-008) | R-091 |
 | Does the 90-minute limit cover Original? | No, Revised only | R-020 |
-| Fix the shared-link problem now? | Yes, ahead of the audit | PR #615 |
 
 ## 1. Versions, and what may change
 
