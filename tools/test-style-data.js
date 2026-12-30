@@ -39,6 +39,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
       now.forEach(({ l, g }, j) => {
         const o = was[j].l, a = reps(o.sets), b = reps(l.sets), it = at + ', ' + l.name + ' (' + o.sets + ' -> ' + l.sets + ')', sm = SMALL.test(l.name); all++;
         if (PROTECTED.test(o.sets + ' ' + o.name)) return ok(it + ' is as written', JSON.stringify(o) === JSON.stringify(l));
+        if (style === 'highreps' && /deadlift|\bRDL/i.test(l.name)) return ok(it + ': High reps leaves deadlifts, and their rest, as written', JSON.stringify(o) === JSON.stringify(l) && g.rest === was[j].g.rest);
         ok(it + ': its sets', style === 'volume' ? b.length - a.length === 0 || b.length - a.length === 1 : b.length === a.length);
         if (o.sets === l.sets) return ok(it + ': an untouched lift keeps its note', o.note === l.note);
         changed++; here++;

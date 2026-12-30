@@ -25,7 +25,7 @@
     pyramid: 'Add weight and do fewer reps each set, like 12, 10, 8, 6.',
     tempo: 'Slower reps with less weight: 3 seconds down, or a 2 second pause at the bottom.',
     volume: 'One more set on as many lifts as fit in 90 minutes.',
-    highreps: 'Lighter weights. Big lifts in sets of 15, small lifts in sets of 20.',
+    highreps: 'Lighter weights. Big lifts in sets of 15, small lifts in sets of 20. Deadlifts stay as written.',
     heavylight: 'Big lifts heavy, in sets of 5. Small lifts light, in sets of 15.'
   };
   // The programs that offer styles. `split` names a part that can choose its own.
@@ -76,6 +76,8 @@
     return !reps(s) || /amrap|fail|max|drop|cluster|→|\+|ladder|sec|\(|each/i.test(s) || /^\s*1\s*[x×]/.test(s) ||
       /back-off|\(test\)|\(light\)|21s|15s|1½|explosive|jump|push-?ups?|pull-?ups?\b|\bchin-?ups?\b|\bdips\b|plank|body-?weight|\bBW\b|warm|clean|push press|swing|snatch|throw|woodchop|rotation|in & outs|heels to heaven|step-?up|amrap| \+ /i.test(l.name);
   }
+  // High reps leaves every deadlift alone: tired reps there land on the low back (owner).
+  function stays(l, style) { return kept(l) || style === 'highreps' && /deadlift|\bRDLs?\b/i.test(l.name); }
   // [12, 10, 8, 8] for "12,10,8,8", [5, 5, 5, 5, 5] for "5x5"; null for anything else.
   function reps(sets) {
     var s = String(sets), m = /^\s*(\d+)\s*[x×]\s*(\d+)(?:[–-](\d+))?(?!\d*[-–]?\d*\s*sec)/.exec(s), a = [], i;
@@ -171,14 +173,14 @@
     if (style === 'volume') return volume(out);
     if (style === 'tempo') tempo(list);
     else list.forEach(function (l) {
-      if (kept(l)) return;
+      if (stays(l, style)) return;
       var r = REPS[style](reps(l.sets), small(l.name));
       if (!r || write(r) === write(reps(l.sets))) return;
       l.sets = write(r); l.note = trimNote(l.note, ABOUT_REPS); l.b = badge(l.b, r); l.heavy = !small(l.name) && top(r) <= 6;
     });
     out.forEach(function (g) {
       if (g.lifts.some(function (l) { return l.heavy; }) && secs(g.rest) < 120) g.rest = '120 sec';
-      if (style === 'highreps' && secs(g.rest) > 90 && !g.lifts.some(kept)) g.rest = '90 sec';
+      if (style === 'highreps' && secs(g.rest) > 90 && !g.lifts.some(function (l) { return stays(l, style); })) g.rest = '90 sec';
     });
     // Too long: shorter rests on small lifts, then the last lifts as written, until it fits.
     var i, j, all = list.length;

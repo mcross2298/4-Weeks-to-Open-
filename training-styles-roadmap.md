@@ -24,7 +24,8 @@ nothing changes until an athlete picks one.
 - **Tempo:** a mix of 3 seconds down, 2-second pauses at the bottom, and one or two lifts with
   both. No workout over 90 minutes.
 - **High volume:** one more set on as many normal lifts as fit in 90 minutes, small lifts first.
-- **High reps:** big lifts in sets of 15, small lifts in sets of 20.
+- **High reps:** big lifts in sets of 15, small lifts in sets of 20. Every deadlift, Romanian
+  included, stays as written with its rest (owner, 2026-12-30).
 - **Heavy & light:** big lifts in sets of 5, small lifts in sets of 15, in the same workout.
 - **Looked at and left out:** rest-pause (changes 0 to 15% of lifts), half reps, a short version
   (the app has "Short on time?").
@@ -88,4 +89,3 @@ No lift, set, rep or rest changed. These were display faults:
 - **`tools/test-style-data.js`** checks every Mike Cross workout in every style, both levels, all weeks.
   Longest by the repo's own estimate: 89 minutes (High volume, Expert).
 - A small lift is one-joint work, plus good mornings (never under 8 reps).
-- What an estimate cannot tell: whether sets of 15 on a deadlift feel right. The owner trains it first.
