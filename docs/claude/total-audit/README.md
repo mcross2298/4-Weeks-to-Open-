@@ -93,7 +93,12 @@ is credit; put the merged push fix live.
 | Empty workouts and sharing, F-035 and F-024 (#623) | Draft, on top of #622 |
 | Program Manager edits, F-028, F-029, F-036 (#624) | Draft, on top of #623. Case `pm`, 18 checks; 7 of the 13 it reaches fail on the old code |
 | Seven screen fixes, F-012 to F-015, F-017, F-023, F-038 (#625) | Draft, on top of #624. Case `screens`, 19 checks; 13 fail on the old code, at least one per fault |
-| P2 still to fix | F-001, 003, 011, 025, 033, 037, 039, 040, 041, 044, 045, 046 |
+| Favorites and food sync, F-001 and F-045 (#626) | Draft, on top of #625. Case `food` |
+| Figures that say the true thing, F-011, 037, 040, 041, 044 (#627) | Draft, on top of #626. Case `figures`; 7 of 9 fail on the old code |
+| Quick Pump, F-025 and F-039 (#628) | Draft, on top of #627. 506 pages and 4,299 lifts read and rebuilt with no mismatch, plus 81 day views with 640 lifts |
+| Tour, Summary and guides, F-033, and the food reader's message, F-046 (#629) | Draft, on top of #628. The docs gate checks 97 tap labels and 12 program cards. It reads source, so a label left in hidden code still passes |
+| "Streaks" push removed (#630) | Draft, on top of #629. The server half is not deployed |
+| P2 still to fix | F-003 (waits for Mike's badge colors) |
 | Two phones, random mixed actions, training rules on every program, content locks | Next |
 
 F-027 is wider than recorded: the new test also lost exercise order, tempo and
