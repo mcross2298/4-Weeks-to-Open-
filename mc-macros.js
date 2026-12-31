@@ -174,6 +174,13 @@
     } catch (e) {}
     return TRAIN_DAY_BONUS_KCAL;
   }
+  // Every activity level above Sedentary is described to the athlete by how many
+  // days a week they train, and its multiplier already spreads those workouts
+  // over the week. Adding today's on top counted them twice (F-009). A goal
+  // typed by hand has no profile, so today's workout is still added to it.
+  function goalCountsTraining(profile) {
+    return !!(profile && profile.activity && profile.activity !== 'sedentary');
+  }
   function trainedToday() {
     try {
       var log = JSON.parse(localStorage.getItem('mc_workout_log_v1') || '[]');
@@ -340,7 +347,7 @@
     // calculator, and sync all still see the plain baseline.
     var trainBonusApplied = false;
     var trainBonusKcal = 0;
-    if (goals && goals.kcal && selKey === todayKey() && trainedToday()) {
+    if (goals && goals.kcal && selKey === todayKey() && trainedToday() && !goalCountsTraining(data.profile)) {
       trainBonusKcal = trainDayBonusKcal();
       goals = Object.assign({}, goals, { kcal: goals.kcal + trainBonusKcal });
       trainBonusApplied = true;

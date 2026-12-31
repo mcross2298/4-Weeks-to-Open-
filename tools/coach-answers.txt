@@ -1,0 +1,164 @@
+# Worked answers for the coach (tools/test-coach-answers.js).
+#
+# Every answer on the right was worked out by hand from the rules below. Never
+# paste one from the app: a wrong answer here is how the check would miss a fault.
+#
+# NEXT WEIGHT      lift | plan | last time | answer
+#   "60x10" is 60 lb for 10 reps, "-" is a box left empty, "!" is a set to failure.
+#   Every planned set reached the top of its reps: go up, all but the big lifts by 5 lb.
+#     Squat, deadlift, bench press, overhead press and leg press go up 10.
+#     Dumbbells never more than 5 a hand. Cable, machine and plate-loaded: half.
+#   A set missed, short, or left empty: same weight. A set to failure: hold.
+#   A range ("8-12"): "goal" is one more rep a set, and the bottom after going up.
+# MAX              max | lift | set | answer       Epley, weight x (1 + reps / 30),
+#   reps counted to 12, cable, machine and plate-loaded x 0.85. One rep is the max.
+# CALORIES         kcal | minutes | body weight | sets | least | most
+#   MET x kg x hours. 2011 Compendium of Physical Activities: 3.5 for sets of 8 to 15
+#   (02054), 6.0 for vigorous lifting (02050). No lifting workout is outside those.
+
+# Straight sets, all done
+Barbell Curl | 3x10 | 60x10 60x10 60x10 | up 65
+Barbell Curl | 4x8 | 75x8 75x8 75x8 75x8 | up 80
+Barbell Curl | 5x5 | 95x5 95x5 95x5 95x5 95x5 | up 100
+Barbell Curl | 3x10 | 60x12 60x11 60x10 | up 65
+Barbell Row | 4x10 | 135x10 135x10 135x10 135x10 | up 140
+Barbell Row | 5x8 | 155x8 155x8 155x8 155x8 155x8 | up 160
+Skull Crusher | 3x12 | 50x12 50x12 50x12 | up 55
+EZ-Bar Curl | 4x12 | 55x12 55x12 55x12 55x12 | up 60
+Barbell Squat | 5x5 | 225x5 225x5 225x5 225x5 225x5 | up 235
+Barbell Squat | 3x8 | 185x8 185x8 185x8 | up 195
+Deadlift | 5x3 | 315x3 315x3 315x3 315x3 315x3 | up 325
+Deadlift | 4x6 | 275x6 275x6 275x6 275x6 | up 285
+Barbell Bench Press | 5x5 | 185x5 185x5 185x5 185x5 185x5 | up 195
+Barbell Bench Press | 4x8 | 155x8 155x8 155x8 155x8 | up 165
+Close-Grip Barbell Bench | 3x10 | 135x10 135x10 135x10 | up 145
+Overhead Press | 5x5 | 95x5 95x5 95x5 95x5 95x5 | up 105
+Overhead Press | 4x10 | 65x10 65x10 65x10 65x10 | up 75
+Smith Machine Squat | 4x8 | 135x8 135x8 135x8 135x8 | up 145
+DB Curl | 3x12 | 25x12 25x12 25x12 | up 30
+DB Curl | 4x10 | 30x10 30x10 30x10 30x10 | up 35
+DB Bench Press | 4x10 | 60x10 60x10 60x10 60x10 | up 65
+DB Bench Press | 5x5 | 80x5 80x5 80x5 80x5 80x5 | up 85
+DB Lateral Raise | 3x15 | 15x15 15x15 15x15 | up 20
+Goblet Squat | 3x12 | 50x12 50x12 50x12 | up 55
+Lat Pulldown | 4x12 | 120x12 120x12 120x12 120x12 | up 122.5
+Lat Pulldown | 3x10 | 140x10 140x10 140x10 | up 142.5
+Cable Row | 4x10 | 100x10 100x10 100x10 100x10 | up 102.5
+Face Pull | 3x20 | 40x20 40x20 40x20 | up 42.5
+Leg Extension | 3x15 | 90x15 90x15 90x15 | up 92.5
+Leg Press | 4x10 | 360x10 360x10 360x10 360x10 | up 365
+Leg Press | 5x20 | 200x20 200x20 200x20 200x20 200x20 | up 205
+Hack Squat | 4x8 | 180x8 180x8 180x8 180x8 | up 185
+
+# Pyramids are judged set by set
+Barbell Curl | 12,10,8 | 50x12 60x10 70x8 | up 75
+Barbell Curl | 12,10,8 | 50x12 60x9 70x8 | same 70
+Barbell Curl | 12,10,8 | 50x10 60x10 70x8 | same 70
+Barbell Squat | 10,8,6,4 | 135x10 185x8 205x6 225x4 | up 235
+Barbell Squat | 10,8,6,4 | 135x10 185x8 205x6 225x3 | same 225
+Barbell Bench Press | 15,12,10,8,6 | 95x15 115x12 135x10 155x8 165x6 | up 175
+Barbell Bench Press | 15,12,10,8,6 | 95x12 115x12 135x10 155x8 165x6 | same 165
+DB Bench Press | 12,10,8,8 | 50x12 55x10 60x8 60x8 | up 65
+DB Bench Press | 12,10,8,8 | 50x8 55x8 60x8 60x8 | same 60
+Lat Pulldown | 12,10,8 | 100x12 110x10 120x8 | up 122.5
+Leg Press | 20,15,10 | 180x20 270x15 360x10 | up 365
+Leg Press | 20,15,10 | 180x20 270x15 360x9 | same 360
+
+# Reps short
+Barbell Curl | 3x10 | 60x10 60x10 60x9 | same 60
+Barbell Curl | 3x10 | 60x9 60x10 60x10 | same 60
+Barbell Curl | 3x10 | 60x10 60x8 60x7 | same 60
+Barbell Squat | 5x5 | 225x5 225x5 225x5 225x5 225x4 | same 225
+Deadlift | 5x3 | 315x3 315x3 315x3 315x2 315x2 | same 315
+Overhead Press | 5x5 | 95x5 95x5 95x4 95x5 95x5 | same 95
+DB Curl | 3x12 | 25x12 25x11 25x10 | same 25
+Lat Pulldown | 4x12 | 120x12 120x12 120x12 120x11 | same 120
+Leg Press | 4x10 | 360x10 360x10 360x8 360x8 | same 360
+Face Pull | 3x20 | 40x20 40x18 40x15 | same 40
+
+# Sets missed
+Barbell Curl | 3x10 | 60x10 60x10 | same 60
+Barbell Squat | 5x5 | 225x5 225x5 | same 225
+Barbell Bench Press | 4x8 | 155x8 | same 155
+DB Curl | 4x10 | 30x10 30x10 30x10 | same 30
+Lat Pulldown | 4x12 | 120x12 120x12 120x12 | same 120
+Barbell Bench Press | 15,12,10,8,6 | 95x15 115x12 135x10 | same 135
+
+# Boxes left empty: an empty set is not a hit (F-010)
+Barbell Curl | 3x10 | 60x10 60x- 60x- | same 60
+Barbell Curl | 3x10 | 60x10 60x10 60x- | same 60
+Barbell Curl | 3x10 | 60x- 60x10 60x10 | same 60
+Barbell Curl | 3x10 | 60x10 -x4 60x10 | same 60
+Barbell Curl | 3x10 | 60x10 -x- 60x10 | same 60
+Barbell Squat | 5x5 | 225x5 225x5 225x5 225x5 225x- | same 225
+Barbell Bench Press | 4x8 | 155x8 -x- -x- -x- | same 155
+DB Curl | 3x12 | 25x12 25x12 -x- | same 25
+Lat Pulldown | 4x12 | 120x12 120x- 120x12 120x12 | same 120
+Leg Press | 20,15,10 | 180x20 270x- 360x10 | same 360
+Barbell Curl | 3x10 | -x10 -x10 -x10 | nothing
+Barbell Curl | 3x10 | -x- -x- -x- | nothing
+
+# To failure
+Barbell Curl | 3x10 | 60x10 60x10 60x10! | hold 60
+Barbell Squat | 5x5 | 225x5 225x5 225x5 225x5 225x5! | hold 225
+Barbell Bench Press | 4x8 | 155x8 155x8 155x8 155x6! | hold 155
+DB Curl | 3x12 | 25x12 25x12 25x12! | hold 25
+Lat Pulldown | 4x12 | 120x12 120x12 120x12 120x12! | hold 120
+Deadlift | 5x3 | 315x3 315x3 315x3 315x3 315x3! | hold 315
+
+# Ranges: reps first, then weight
+Barbell Curl | 3x8-12 | 60x8 60x8 60x8 | same 60 goal 9,9,9
+Barbell Curl | 3x8-12 | 60x10 60x9 60x8 | same 60 goal 11,10,9
+Barbell Curl | 3x8-12 | 60x12 60x11 60x10 | same 60 goal 12,12,11
+Barbell Curl | 3x8-12 | 60x12 60x12 60x11 | same 60 goal 12,12,12
+Barbell Curl | 3x8-12 | 60x12 60x12 60x12 | up 65 goal 8,8,8
+Barbell Curl | 3x8-12 | 60x6 60x6 60x6 | same 60 goal 8,8,8
+Barbell Curl | 3x8-12 | 60x12 60x12 60x- | same 60 goal 12,12,8
+Barbell Squat | 4x6-8 | 205x8 205x8 205x8 205x8 | up 215 goal 6,6,6,6
+Barbell Squat | 4x6-8 | 205x8 205x7 205x6 205x6 | same 205 goal 8,8,7,7
+DB Bench Press | 4x10-12 | 60x12 60x12 60x12 60x12 | up 65 goal 10,10,10,10
+DB Bench Press | 4x10-12 | 60x10 60x10 60x10 60x10 | same 60 goal 11,11,11,11
+Lat Pulldown | 3x12-15 | 100x15 100x15 100x15 | up 102.5 goal 12,12,12
+Leg Press | 3x15-20 | 270x20 270x18 270x15 | same 270 goal 20,19,16
+
+# Tempo, clusters, drops and open sets
+Barbell Curl | 3x10 @ 4-0-1 | 50x10 50x10 50x10 | up 55
+Barbell Curl | 3x10 @ 4-0-1 | 50x10 50x10 50x8 | same 50
+Barbell Bench Press | 5x5 @ 3-1-1 | 165x5 165x5 165x5 165x5 165x5 | up 175
+Barbell Curl | 3x12 | 60x4+4+4 60x4+4+4 60x4+4+4 | up 65
+Barbell Curl | 3x12 | 60x4+4+4 60x4+4+4 60x4+4+3 | same 60
+Barbell Curl | 3x10 + drop | 60x10 60x10 60x10 40x8 | up 65
+Barbell Curl | 3x10 + drop | 60x10 60x10 60x9 40x12 | same 60
+Barbell Curl | 3xAMRAP | 60x14 60x12 60x9 | match 60
+Barbell Curl | 3xfailure | 60x14 60x12 60x9 | match 60
+
+# One-rep max, from the published formula
+max | Barbell Bench Press | 200x3 | 220
+max | Barbell Bench Press | 180x10 | 240
+max | Barbell Bench Press | 225x1 | 225
+max | Barbell Squat | 300x5 | 350
+max | Barbell Squat | 240x5 | 280
+max | Deadlift | 400x6 | 480
+max | Deadlift | 405x2 | 432
+max | Overhead Press | 120x5 | 140
+max | Barbell Curl | 90x10 | 120
+max | Barbell Curl | 100x20 | 140
+max | Smith Machine Squat | 150x10 | 200
+max | DB Bench Press | 60x10 | 80
+max | Leg Press | 300x10 | 340
+max | Lat Pulldown | 150x10 | 170
+max | Hack Squat | 180x10 | 204
+max | Lat Pulldown | 150x1 | 150
+
+# Calories: an hour at 180 lb is 286 at 3.5 METs and 490 at 6.0
+kcal | 60 | 180 | 30 of 30x12 | 286 | 490
+kcal | 60 | 180 | 25 of 185x10 | 286 | 490
+kcal | 60 | 180 | 25 of 200x5 | 286 | 490
+kcal | 60 | 180 | 25 of 20x10 | 286 | 490
+kcal | 60 | 180 | 40 of 400x20 | 286 | 490
+kcal | 45 | 180 | 20 of 135x10 | 214 | 367
+kcal | 30 | 180 | 15 of 100x10 | 143 | 245
+kcal | 90 | 180 | 46 of 95x10 | 429 | 735
+kcal | 60 | 220 | 25 of 185x10 | 349 | 599
+kcal | 60 | 130 | 25 of 65x10 | 206 | 354
+kcal | 60 | 180 | 1 of 5x1 | 286 | 490

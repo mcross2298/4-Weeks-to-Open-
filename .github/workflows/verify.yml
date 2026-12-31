@@ -60,6 +60,9 @@ jobs:
           node tools/test-mc-suggest.js
           node tools/test-mc-maxout.js
 
+      - name: The coach against answers worked out by hand
+        run: node tools/test-coach-answers.js
+
       - name: Session energy/strain math regression tests (real source, not a duplicated copy)
         run: node tools/test-mc-strain.js
 

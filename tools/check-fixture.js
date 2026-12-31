@@ -100,6 +100,28 @@ async function render(base) {
     check(page + ' does not overflow sideways at 320', sx <= 0, sx + 'px');
     await p.close();
   }
+  // Today's workout is added to the eating goal once. An activity level above
+  // Sedentary already spreads the week's training over the goal (F-009).
+  {
+    const p = await ctx.newPage();
+    await p.route(/fonts\.(googleapis|gstatic)|supabase\.co/, r => r.abort());
+    for (const [who, activity, added] of [['typed by hand', null, true], ['for a desk job', 'sedentary', true], ['for 3 to 5 days of training', 'moderate', false]]) {
+      await p.goto(base + '/dashboard.html?tab=nutrition', { waitUntil: 'load' });
+      await p.evaluate(activity => {
+        const m = JSON.parse(localStorage.getItem('mc_macros_v1'));
+        if (activity) m.profile = { sex: 'male', age: 35, heightCm: 180, weightLb: 180, activity, goal: 'maintain' }; else delete m.profile;
+        localStorage.setItem('mc_macros_v1', JSON.stringify(m));
+        const log = JSON.parse(localStorage.getItem('mc_workout_log_v1')).filter(w => w.id !== 'today');
+        log.unshift({ id: 'today', date: new Date().toISOString(), program: 'Test', duration: '60 min', sets: [{ name: 'Barbell Curl', weight: '60', reps: '10' }] });
+        localStorage.setItem('mc_workout_log_v1', JSON.stringify(log));
+      }, activity);
+      // The harness puts the fixture back on every load, so the app draws the tab again here.
+      await p.evaluate(() => MCMacros.render());
+      const line = await p.evaluate(() => { const e = document.querySelector('.ntx-train-bonus'); return e ? e.textContent : ''; });
+      check('a goal ' + who + (added ? ' gets today\'s workout added' : ' has the workout in it already'), !!line === added, 'the page says "' + line + '"');
+    }
+    await p.close();
+  }
   // The guard itself: a page with other saved data must be refused.
   const other = await browser.newContext({ serviceWorkers: 'block' });
   other.__fixture = fx;

@@ -83,6 +83,7 @@ node tools/test-naming.js              # resolver/precedence unit tests
 python3 tools/validate-overrides.py    # program-overrides.json shape
 node tools/test-mc-suggest.js          # weight-suggestion math
 node tools/test-mc-maxout.js           # 1RM/Epley math
+node tools/test-coach-answers.js       # next weight, max and calories against 127 answers worked out by hand (tools/coach-answers.txt); proves it catches planted faults
 node tools/test-mc-strain.js           # session-kcal + 0-21 daily-strain math
 node tools/test-mc-readiness.js        # per-muscle recovery-curve math
 node tools/test-mc-quick-pump.js       # history-aware selection incl. mc-readiness.js integration

@@ -380,7 +380,7 @@
         if (working.length < targets.length) return { status: 'repeat', w: W };
         var allHit = working.every(function (s, i) {
           var r = repsOf(s.r);
-          return !s.w || isNaN(r) || r >= targets[i];   // unlogged reps don't block
+          return !isNaN(r) && r >= targets[i];   // a set left empty is not a hit (F-010)
         });
         return { status: allHit ? 'progress' : 'repeat', w: W };
       }
