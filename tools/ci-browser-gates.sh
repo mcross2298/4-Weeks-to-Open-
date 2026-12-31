@@ -46,7 +46,7 @@ gate() {
   fi
 }
 
-SHARDS="journeys layout durability-a durability-b flagship contrast originals-a originals-b styles-a styles-b styles-c"
+SHARDS="journeys layout durability-a durability-b flagship contrast originals-a originals-b styles-a styles-b styles-c mixed"
 MIN_SHARDS="min-journeys min-durability-a min-durability-b"
 
 shard_journeys() {
@@ -332,6 +332,14 @@ shard_styles-c() {
   gate "test-style-workouts --part=rehearse" tools/test-style-workouts.js "$URL" --part=rehearse
 }
 
+# Workouts done in a random order, on one phone and on two, checked against the
+# test's own list of what was done (total audit G-H, G-I). Its planted faults
+# run every time, so it cannot go quietly blind.
+shard_mixed() {
+  gate test-mc-mixed tools/test-mc-mixed.js "$URL" --seeds 1-8 --steps 12
+  gate "test-mc-mixed --self-test" tools/test-mc-mixed.js "$URL" --steps 14 --self-test
+}
+
 shard_min-journeys() {
   for g in tools/smoke-test-pages.js tools/check-journey.js \
            tools/check-tap-intent.js tools/test-mc-overlay-stack.js; do
@@ -355,7 +363,7 @@ shard_min-durability-b() {
 case "${1:-}" in
   --list) echo "$SHARDS"; echo "$MIN_SHARDS"; exit 0 ;;
   all) for s in $SHARDS; do "shard_$s"; done ;;
-  journeys|layout|durability-a|durability-b|flagship|contrast|originals-a|originals-b|styles-a|styles-b|styles-c|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
+  journeys|layout|durability-a|durability-b|flagship|contrast|originals-a|originals-b|styles-a|styles-b|styles-c|mixed|min-journeys|min-durability-a|min-durability-b) "shard_$1" ;;
   *) echo "usage: $0 <shard|all|--list> [url]   shards: $SHARDS $MIN_SHARDS" >&2; exit 2 ;;
 esac
 exit $EXIT

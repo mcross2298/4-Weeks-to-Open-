@@ -694,7 +694,7 @@ jobs:
       # every failure, as the single serial step did.
       fail-fast: false
       matrix:
-        shard: [journeys, layout, durability-a, durability-b, flagship, contrast, originals-a, originals-b, styles-a, styles-b, styles-c]
+        shard: [journeys, layout, durability-a, durability-b, flagship, contrast, originals-a, originals-b, styles-a, styles-b, styles-c, mixed]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
