@@ -366,4 +366,4 @@ Checked against the source, not yet on screen. Each is a row in `LEDGER.json`.
 
 ## Leads (⚠) to prove in Phase 4
 
-They came from reading code. Except where marked proven, treat them as questions, not faults. The full list with file and line is in `LEDGER.json`, ids starting `P1-L`.
+They came from reading code in Phase 1. Phase 4 settled them: the real ones are in `FINDINGS.md`. The full list with file and line is in `LEDGER.json`, ids starting `P1-L`.

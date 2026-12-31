@@ -2,12 +2,11 @@
  "schema": "one row per test unit; status is PASS, FAIL, BLOCKED or NOT RUN",
  "repo_commit": "7f84920c57716237acec2791a179bcc2d76a68a6",
  "updated": "2026-12-31",
- "phase_done": 4,
+ "phase_done": 5,
  "counts": {
-  "PASS": 223,
+  "PASS": 224,
   "BLOCKED": 9,
-  "FAIL": 132,
-  "NOT RUN": 1
+  "FAIL": 133
  },
  "phase0_counts": {
   "PASS": 191,
@@ -2539,7 +2538,9 @@
    "commit": "7f84920c",
    "date": "2026-12-30",
    "where": "mc-sync.js mergeMacros(): rebuilds the store without favorites",
-   "why_no_gate": "no test puts favorites through a sync"
+   "why_no_gate": "no test puts favorites through a sync",
+   "proposed_fix": "Keep favorites through a sync pull",
+   "proposed_gate": "G-I"
   },
   {
    "id": "F-002",
@@ -2553,7 +2554,9 @@
    "commit": "7f84920c",
    "date": "2026-12-30",
    "where": "tools/level-programs.js:44",
-   "why_no_gate": "the gate takes its rest from its own default, not from the page"
+   "why_no_gate": "the gate takes its rest from its own default, not from the page",
+   "proposed_fix": "Read the rest shown on the card",
+   "proposed_gate": "repair the check"
   },
   {
    "id": "F-003",
@@ -2567,7 +2570,9 @@
    "commit": "7f84920c",
    "date": "2026-12-30",
    "where": "mc-light.css:520",
-   "why_no_gate": "check-set-colors covers the four set types only"
+   "why_no_gate": "check-set-colors covers the four set types only",
+   "proposed_fix": "Readable darker shade of each badge color",
+   "proposed_gate": "G-E"
   },
   {
    "id": "F-004",
@@ -2581,7 +2586,9 @@
    "commit": "7f84920c",
    "date": "2026-12-30",
    "where": "tools/level-programs.js, pmc(): filter on Walking Lunges",
-   "why_no_gate": "the lock reads through a helper that drops the lift"
+   "why_no_gate": "the lock reads through a helper that drops the lift",
+   "proposed_fix": "Add the missing lift to the lock",
+   "proposed_gate": "repair the check"
   },
   {
    "id": "P1-L01",
@@ -3942,11 +3949,11 @@
    "area": "report",
    "target": "verification and report",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "Two second testers with written questions and no results; my own script for the one fault a tester found",
+   "status": "PASS",
+   "evidence": "Every P0 and P1, public (8) and private, was reproduced by someone who did not find it. Seven findings were raised to P0 or P1 and three from P3 to P2. One private result was corrected.",
+   "commit": "9981e6fb",
+   "date": "2026-12-31"
   },
   {
    "phase": 2,
@@ -3960,7 +3967,9 @@
    "method": "badge_rules.js",
    "evidence": "99 of 204 High Set cards as written, all Advanced; Expert 0. 231 more cards in a style",
    "where": "mc-engine.js advancedDay(): takes a set off, keeps the badge",
-   "why_no_gate": "the meaning was never written down; original-lock ignores badges"
+   "why_no_gate": "the meaning was never written down; original-lock ignores badges",
+   "proposed_fix": "Badge from the set count: Mid up to 4, High 5 or more",
+   "proposed_gate": "G-C"
   },
   {
    "phase": 2,
@@ -3974,7 +3983,9 @@
    "method": "badge_rules.js",
    "evidence": "48 of 462 Low Rep cards as written: 24 Expert, 24 Advanced",
    "where": "pmc-revision.js, the week 1 anchor",
-   "why_no_gate": "the meaning was never written down"
+   "why_no_gate": "the meaning was never written down",
+   "proposed_fix": "Drop the Low Rep badge when any main set is over 8",
+   "proposed_gate": "G-C"
   },
   {
    "phase": 2,
@@ -3988,7 +3999,9 @@
    "method": "badge_rules.js",
    "evidence": "222 of 2016 Mid Set cards: 59 in Low reps, 163 in High volume, all Expert",
    "where": "mc-style.js",
-   "why_no_gate": "test-style-data checks rep badges, not set badges"
+   "why_no_gate": "test-style-data checks rep badges, not set badges",
+   "proposed_fix": "Badge from the set count after the style is applied",
+   "proposed_gate": "G-C"
   },
   {
    "phase": 2,
@@ -4002,7 +4015,9 @@
    "method": "repro/F-008-home-chip.js",
    "evidence": "as the page is, the count was requested 0 times in 2 runs; with the cloud module loaded first the red chip showed in 2 of 2. Unused code",
    "where": "dashboard.html:2980 runs before mc-supabase.js at :3227",
-   "why_no_gate": "no test asks whether a feature on Home ever runs"
+   "why_no_gate": "no test asks whether a feature on Home ever runs",
+   "proposed_fix": "Delete the unused warning",
+   "proposed_gate": "none needed"
   },
   {
    "id": "G-01",
@@ -4052,12 +4067,15 @@
    "commit": "9981e6fb",
    "date": "2026-12-30",
    "where": "mc-strain.js sessionMET(); mc-macros.js trainDayBonusKcal()",
-   "why_no_gate": "test-mc-strain.js checks the app's own formula, not a published figure"
+   "why_no_gate": "test-mc-strain.js checks the app's own formula, not a published figure",
+   "verified": "Second tester, blind: 735 kcal, 2 of 2; the same sets at 20 lb still give 680.",
+   "proposed_fix": "Use the published figure and count training once",
+   "proposed_gate": "G-K"
   },
   {
    "id": "F-010",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P1",
    "target": "The app says add weight when some sets have no reps, or no weight and too few reps",
    "expected_source": "rule: a session that did not hit its reps holds the weight (R4, D-21)",
    "method": "phase4/math.js",
@@ -4065,20 +4083,27 @@
    "evidence": "3×10 at 60 lb with reps on set 1 only gives 65 lb; so does 10, 4 with no weight, 10. CONFIRMED on screen: a set ticks with both boxes empty, no question asked, and is saved with no weight and no reps (phase4/misc.cjs)",
    "commit": "9981e6fb",
    "date": "2026-12-30",
-   "where": "mc-suggest.js classifySession()",
-   "why_no_gate": "the unit test never logs a set with a blank"
+   "where": "mc-suggest.js:383 counts a set with no weight or no reps as a hit; mc-setlog.js:1903 and :1917 accept blanks",
+   "why_no_gate": "the unit test never logs a set with a blank",
+   "severity_note": "Raised from P2: it tells the lifter to add weight that was not earned.",
+   "verified": "Second tester, blind: one blank set, or reps on set 1 only, both give 105 after 100. 10, 8, 7 correctly stays at 100.",
+   "proposed_fix": "A blank set is not a hit; ask before saving a set with nothing in it",
+   "proposed_gate": "G-H, G-K"
   },
   {
    "id": "F-011",
    "phase": 4,
-   "area": "finding P3",
+   "area": "finding P2",
    "target": "The recovery figure goes up after more work: one light set after a hard session resets it",
    "expected_source": "the module's own stated model: more work means less recovered",
    "method": "phase4/body_math.js",
    "status": "FAIL",
    "evidence": "20 chest sets 30 hours ago, then 1 more set 29 hours ago: the app reads 73% recovered; the model's own formula for the big session alone gives 39%. The other 5 hand cases are right.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P3: a misleading figure is P2 by the definition.",
+   "proposed_fix": "Recovery never rises after more work",
+   "proposed_gate": "G-K"
   },
   {
    "id": "F-012",
@@ -4090,7 +4115,9 @@
    "status": "FAIL",
    "evidence": "mc-group-split.js cardTempos() keeps only digits and colons, so a dash cuts the badge. Steps: Kitchen Sink, Tempo style, Iron Engine, Pull Day, week 2, DB Chest-Supported Row. 24 workouts so far; the note still says it in words.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Keep the whole tempo",
+   "proposed_gate": "G-C"
   },
   {
    "id": "F-013",
@@ -4102,7 +4129,9 @@
    "status": "FAIL",
    "evidence": "mc-card-actions.css .mc-toast-msg{white-space:nowrap}. Of 582 catalog names, Undo is fully off screen for 106 at 390px (partly for 200 more), 329 at 320px, 31 at 430px. Seen on Project Muscle Confusion, Modality Matrix and a bonus page. Also 34px tall, under the 48px rule. Since c49f09fb (2026-07-05).",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Let the message wrap; Undo 48px and on screen",
+   "proposed_gate": "G-F"
   },
   {
    "id": "F-014",
@@ -4114,7 +4143,9 @@
    "status": "FAIL",
    "evidence": "Strength & Supersets, Project Muscle Confusion, Kitchen Sink (and Iron Engine), Modality Matrix, Built to Last and STNDR all put the supersets first and push the opening lifts below them. High-Volume and Mike Cross kept the order in the days tried. Cause: applyOrder() in mc-card-actions.js appends the single cards to the end of the list, so any group block between them ends up first. Sets are saved by lift name, so none is misfiled.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Restore the exact saved order",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-015",
@@ -4126,7 +4157,9 @@
    "status": "FAIL",
    "evidence": "Rest left 90 s, readouts on screen 0, on Strength & Supersets, Modality Matrix, Built to Last, a bonus page, Daily Gainz and STNDR. Full screen shows it. The lift closes and hides its own countdown, while the top bar still believes that countdown is visible (mc-timer.js applyRestView). The 10-second warning and the end alert still fire.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Show the top countdown when the lift closes",
+   "proposed_gate": "G-H, timers"
   },
   {
    "id": "F-016",
@@ -4138,7 +4171,9 @@
    "status": "FAIL",
    "evidence": "After +15 at 1:29: full screen shows 1:44 at once, the row under it 1:29 until the next tick, then both 1:43.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Update both countdowns together",
+   "proposed_gate": "timers"
   },
   {
    "id": "F-017",
@@ -4150,7 +4185,10 @@
    "status": "FAIL",
    "evidence": "Phase 1 only. Week 12: Squat, Bent Over Row, Bench Press, High Pull, Power Clean, Incline Press. Week 13: Squat, Bent Over Row, Deadlift. The rows to log are right (4).",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "verified": "Second tester, blind: the same nine cards of 72. The rows to log are right, so it stays P2.",
+   "proposed_fix": "Heading uses that week's sets",
+   "proposed_gate": "G-C"
   },
   {
    "id": "F-018",
@@ -4162,7 +4200,9 @@
    "status": "FAIL",
    "evidence": "Flat Machine Chest Press stays second instead of fourth after Unpair; a refresh puts it back.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Put the partner back on undo",
+   "proposed_gate": "G-H"
   },
   {
    "id": "P4-LIC",
@@ -4186,7 +4226,9 @@
    "status": "FAIL",
    "evidence": "The workout is saved after 2.6 s. Leaving the page before that leaves it unfinished; Home then offers Resume, so no set is lost. mc-finish.js confirm() waits for a pull, up to 2,500 ms.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Say \"Saving\" at once",
+   "proposed_gate": "G-R"
   },
   {
    "id": "F-020",
@@ -4198,7 +4240,9 @@
    "status": "FAIL",
    "evidence": "4.10:1 in the default Night look and High contrast, 3.34:1 in Graphite, red 239,68,68 on 65,24,24; also on the Project Muscle Confusion badge key. check-contrast stays green because the page budgets already include it.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Brighter red",
+   "proposed_gate": "G-E"
   },
   {
    "id": "F-021",
@@ -4210,7 +4254,9 @@
    "status": "FAIL",
    "evidence": "Key shows \"High Rep\"; the cards say \"12-15 Reps\" and \"20-30 Reps\". Finisher and Optional are on cards and not in the key. In the Day look the key's Superset and Drop Set are near-black while the cards are violet and rose (same cause as F-003).",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Key drawn from the same badges as the cards",
+   "proposed_gate": "G-C"
   },
   {
    "id": "F-022",
@@ -4222,7 +4268,9 @@
    "status": "FAIL",
    "evidence": "The push-up ladder is the first offer for a flat barbell bench, a decline DB press and a flat DB press; for Barbell Flat Bench it is a 100-rep set. Ties look sorted by name, so names starting with a digit win (inferred from the offers, not traced). Product judgment: Mike to say what a good first offer is.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Rank by likeness, not name",
+   "proposed_gate": "G-T"
   },
   {
    "id": "F-023",
@@ -4234,19 +4282,25 @@
    "status": "FAIL",
    "evidence": "8 of 8 (4 programs x before and after a set, iPhone 13 size), and in Safari's engine. All of the button is covered. mc-card-actions.css puts .mc-reorder-bar at z-index 1190; the Finish sheet is at 175. Way out: tap Done on the bar first. test-mc-overlay-stack.js does not open Reorder.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Hide the reorder bar when Finish opens",
+   "proposed_gate": "G-F"
   },
   {
    "id": "F-024",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P1",
    "target": "A workout you share arrives as a different workout: supersets, drop sets, clusters, tempo and rest are gone, and reps are cut to 6 characters",
    "expected_source": "What the sender built (build-workout.html offers every one of those settings)",
    "method": "phase4/custom.cjs: build, share, import on a second phone, open",
    "status": "FAIL",
    "evidence": "Sent: 4 sets of 12,10,8,6 at tempo 3:0:1:0, rest 2 min, paired as a superset, then 3x10 plus a drop to 8. Received: \"12,10,\" drawn as 3 sets, no pair, no drop, no tempo, no rest. The link itself carries everything; import.html:122 keeps only name, muscle, sets and reps. Shared programs lose the same things except rest (import.html:93). The preview still shows the full 12,10,8,6, so the friend cannot tell.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2: the friend gets wrong sets and reps and nothing says so.",
+   "verified": "Second tester, blind: 2 of 2. import.html:121-123.",
+   "proposed_fix": "Import every field the link carries; say so if something cannot be kept",
+   "proposed_gate": "G-G"
   },
   {
    "id": "F-025",
@@ -4258,7 +4312,9 @@
    "status": "FAIL",
    "evidence": "0 of 2,000 had a leg or core lift. balanceFullBody() keeps the half of the list with the fewest sets this week; with no sets logged everything ties and the first four (chest, back, shoulders, biceps) always win. Someone with history gets a different half.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Full Body always includes legs",
+   "proposed_gate": "G-B"
   },
   {
    "id": "F-026",
@@ -4270,7 +4326,9 @@
    "status": "FAIL",
    "evidence": "Up to 3 in 10 pairs outside Core join two machines (7,149 of 24,000), for example High Incline Hammer Press + Hammer Strength Seated Row. Up to, because a few share one machine (leg press + calf press on the leg press). Also paired: \"Machine Preacher Curl\" with \"Machine Preacher Curl (Machine)\", \"Pull-Ups (AMRAP warm-up)\" with \"Pull-ups\": the catalog holds the same lift twice.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Pair by a station table",
+   "proposed_gate": "G-B, G-T"
   },
   {
    "id": "G-04",
@@ -4299,14 +4357,19 @@
   {
    "id": "F-027",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P0",
    "target": "If you write notes on the same workout from two phones before they sync, one phone's notes are lost",
    "expected_source": "mc-sync.js:159, dictBase is for keys two devices are unlikely to touch at once; the athlete expects both notes",
    "method": "phase4/notesync.cjs and notesync2.cjs, stand-in cloud, two phones",
    "status": "FAIL",
    "evidence": "4 of 4 (3 with no signal, 1 with signal but without opening Home between). Phone A changes the note on lift 1, phone B adds one to lift 2: after both sync, B's stays and A's is gone on both. The store is keyed by page, so the whole page's notes count as one value. By the same code, exercise order, tempo and added drop/cluster sets (mc_ex_order, mc_ex_tempo, mc_personal_intensifiers) are at risk; not driven. One phone at a time, notes sync, edit and clear correctly (7 of 7).",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2 on 2026-12-31: notes on a workout are workout data, and they are gone for good. Rare: it needs two phones writing between syncs. No set is lost.",
+   "where": "mc-sync.js:882-894, one value per page and not per lift",
+   "verified": "Second tester, blind: 2 of 2; one phone alone keeps both notes.",
+   "proposed_fix": "Merge notes lift by lift",
+   "proposed_gate": "G-I"
   },
   {
    "id": "F-028",
@@ -4318,19 +4381,25 @@
    "status": "FAIL",
    "evidence": "4 of 4 programs. Card says 3x7; the logger still draws the old rows (5 sets of 5, 1 of 5, or 15/12/10/8). After a refresh: 3 rows of 7. Only in PM mode, so only Mike sees it.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Redraw the rows after an edit",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-029",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P1",
    "target": "A lift renamed in Program Manager is saved and shown in History under its old name",
    "expected_source": "Needs Mike: the name on the card, or the old one so the lift keeps its history",
    "method": "phase4/pmedit.cjs, pairs.cjs",
    "status": "FAIL",
-   "evidence": "4 of 4 programs, also after a refresh. Right if the edit fixes a spelling. Wrong if the edit puts a different lift there: its weights then go into the old lift's history and its suggestions. A Replace from the menu is saved under the new name.",
+   "evidence": "Pencil rename of Barbell Squat to Leg Extension: the card suggests 227.5 lb for leg extensions before anything is logged; 90 lb is saved as Barbell Squat; the squat then suggests 100 instead of 235. Right when the edit only fixes a spelling. Replace from the menu, and the catalog pick in Program Manager, are saved correctly.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2: a different lift is saved into the old lift's record. Only Mike can cause it.",
+   "verified": "Second tester, blind: 2 of 2, with the menu Replace as a clean control.",
+   "proposed_fix": "When the new name is another catalog lift, ask: same lift or a different one?",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-030",
@@ -4342,19 +4411,25 @@
    "status": "FAIL",
    "evidence": "4 of 4 programs at 390 wide. Owner only. Finishing the last set still opens the Finish sheet.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Move Publish off End workout",
+   "proposed_gate": "G-F"
   },
   {
    "id": "F-031",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P1",
    "target": "With auto rest off, \"Next exercise\" turns into \"Log set 1\" under your finger, and the tap logs an empty set",
    "expected_source": "A set is logged only when the athlete logs it",
    "method": "phase4/nextrace.cjs: finish a lift, tap the gold button 0.1 to 2 s later; 2 programs",
    "status": "FAIL",
    "evidence": "With \"Auto move\" on (default) and \"Auto rest\" off, the button shows \"Next exercise\" for about 0.75 s, then the next lift opens and the same spot reads \"Log set 1\". 13 of 18 taps landed after the change and logged a set nobody did, with no weight and no question (F-010). With auto rest on (default) 0 of 18: the spot reads \"Skip rest\". Found because 4 of 55 combined workouts carried an empty set.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2: it saves a set nobody did, and with history it saves the suggested weight as if lifted.",
+   "verified": "Second tester, blind: taps 0.8 s or later after the label appears save a set nobody did, 2 of 2. With auto rest on, never.",
+   "proposed_fix": "Ignore taps for a moment after the button changes; never save a set nobody touched",
+   "proposed_gate": "G-H"
   },
   {
    "id": "P4-PAIRS",
@@ -4378,7 +4453,9 @@
    "status": "FAIL",
    "evidence": "At least one cut name in 4,242 of 6,777 versions at 390 wide, 6,210 at 320, 2,549 at 430. Worst in the Modality Matrix. The full name shows once the lift is open. Product judgment.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Allow two lines",
+   "proposed_gate": "G-F"
   },
   {
    "id": "F-033",
@@ -4390,31 +4467,42 @@
    "status": "FAIL",
    "evidence": "See ledger ids P1-D01 to D25. Most likely to mislead: \"Finish / Exit\" (the button is End workout), a trend line on every card (none), last week of a block is a deload (two programs only), Strength & Supersets has tri-sets (none), 4 Weeks to Open is full body (body-part split), levels, styles and Foundational Fitness not mentioned in the Summary.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Correct the 25 statements",
+   "proposed_gate": "G-D"
   },
   {
    "id": "F-034",
    "phase": 4,
-   "area": "finding P2",
-   "target": "Answering \"how hard was it\" wipes the new best from that set",
+   "area": "finding P0",
+   "target": "Answering \"How did that feel?\" on a timed hold turns the last set from seconds into reps, and wipes a new best",
    "expected_source": "the app's own wording and Mike's rules in RULEBOOK.md",
    "method": "tapped twice: phase4/leads.cjs, leads2.cjs",
    "status": "FAIL",
-   "evidence": "Set of 110 beats 100 and shows the trophy line. Tap an effort answer, refresh: trophy gone; the stored set lost its \"beat 100\" mark. By the same line a timed hold loses its \"sec\" (not driven).",
+   "evidence": "Strength & Supersets, Arms & Forearms, week 5, DB Holds, 60 lb x 45 sec x 3. Tap Easy, Solid or To failure: the last set loses its seconds. Finish counts 2,700 lb that was never lifted and History says 60 x 45. The finished workout keeps the error. On any lift the new-best mark on that set is wiped too. Signed in, the new-best line also goes after a refresh with no answer given.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2 on 2026-12-31: on a timed hold the tap changes the saved set itself.",
+   "where": "mc-setlog.js:2750 saves the set again without its unit or its new-best mark; :3914 repaints from the cloud without the mark",
+   "verified": "Two people, separate scripts: 2 of 2 each. Control without the tap keeps 45 sec.",
+   "proposed_fix": "Save the answer without touching the set",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-035",
    "phase": 4,
-   "area": "finding P2",
+   "area": "finding P1",
    "target": "\"Log workout\" with nothing ticked saves an empty workout",
    "expected_source": "the app's own wording and Mike's rules in RULEBOOK.md",
    "method": "tapped twice: phase4/leads.cjs, leads2.cjs",
    "status": "FAIL",
-   "evidence": "Open a day, End workout, Log workout: History gets a workout with 0 sets. The sheet says 0 sets but does not ask.",
+   "evidence": "Open a day, End workout, Log workout: History gets a workout with 0 sets. The sheet says 0 sets but does not ask. Home then moves to the next day and starts a streak.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P2: a day nobody trained is recorded as done.",
+   "verified": "Second tester: 2 of 2 on the Modality Matrix.",
+   "proposed_fix": "Ask before saving a workout with nothing in it, and do not mark the day done",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-036",
@@ -4426,7 +4514,9 @@
    "status": "FAIL",
    "evidence": "Rows before, after and after a refresh are the same (1 and 5), so the added work cannot be recorded. The added cluster badge is amber; the rulebook says cyan.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Add rows for the added work",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-037",
@@ -4438,7 +4528,9 @@
    "status": "FAIL",
    "evidence": "History for the same lift from another page: no trophy on 105, 105, 110 during the workout; all three marked as records once saved.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "One record rule for both",
+   "proposed_gate": "G-K"
   },
   {
    "id": "F-038",
@@ -4450,7 +4542,10 @@
    "status": "FAIL",
    "evidence": "\"Suggested: 100 lb\" beside \"Deload applied - 90 lb next time\"; the box holds 90.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "verified": "Second tester: 2 of 2. The box holds 90, the weight meant.",
+   "proposed_fix": "Show one weight",
+   "proposed_gate": "G-K"
   },
   {
    "id": "F-039",
@@ -4462,7 +4557,9 @@
    "status": "FAIL",
    "evidence": "Modality Matrix day 1, 45 min: 5x5, clusters and drop sets all become 3 x 12; Incline DB Fly is gone from the tri-set. The sheet says it trims the workout to fit.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Cut sets, not the scheme; keep groups whole",
+   "proposed_gate": "G-B"
   },
   {
    "id": "F-040",
@@ -4474,19 +4571,24 @@
    "status": "FAIL",
    "evidence": "Schedule programs: 5 done days, 55 days off (streak 0), one workout: streak 6.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "A long break ends the streak for good",
+   "proposed_gate": "G-K, G-J"
   },
   {
    "id": "F-041",
    "phase": 4,
-   "area": "finding P3",
+   "area": "finding P2",
    "target": "Home's day count for a program counts workouts from any program",
    "expected_source": "the app's own wording and Mike's rules in RULEBOOK.md",
    "method": "tapped twice: phase4/leads.cjs, leads2.cjs",
    "status": "FAIL",
    "evidence": "Mike Cross started 5 days ago, 3 workouts done on a bonus page: counted as day 3.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P3: a misleading figure is P2 by the definition.",
+   "proposed_fix": "Count only that program",
+   "proposed_gate": "G-K"
   },
   {
    "id": "F-042",
@@ -4498,7 +4600,9 @@
    "status": "FAIL",
    "evidence": "Pill says \"≈ 100 lb to start\"; box empty, also after a refresh.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Put the estimate in the box as a suggestion",
+   "proposed_gate": "G-H"
   },
   {
    "id": "F-043",
@@ -4510,19 +4614,24 @@
    "status": "FAIL",
    "evidence": "−Set does nothing and says nothing once the added set is ticked. −15s after zero stops the timer from ever closing itself. Round buttons in the giant-set split are forgotten on refresh (1 on, 0 after). With auto rest off, the 10-second \"next up\" countdown still runs. \"Off: today only\" on a swap is ignored if that lift already had a kept swap. Search does not find your own programs or workouts. Burpee swap uses the phone's own pop-up.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Six small fixes, one each",
+   "proposed_gate": "G-L"
   },
   {
    "id": "F-044",
    "phase": 4,
-   "area": "finding P3",
+   "area": "finding P2",
    "target": "Figures that say something they do not mean",
    "expected_source": "the app's own wording and Mike's rules in RULEBOOK.md",
    "method": "screen for readiness; the rest read in code, not tapped",
    "status": "FAIL",
    "evidence": "A person with no history is \"100% ready\". The Sunday message puts a 30-day bodyweight change under \"this week\". A bodyweight-only workout scores 0 kcal. Accepting the calorie nudge changes calories but not protein, fat and carbs. The rule that hides lunge workouts after legs can hide nothing: none of the workouts it can suggest is marked as legs.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "severity_note": "Raised from P3: a misleading figure is P2 by the definition.",
+   "proposed_fix": "Reword or hide each figure",
+   "proposed_gate": "G-D"
   },
   {
    "id": "F-045",
@@ -4534,7 +4643,25 @@
    "status": "FAIL",
    "evidence": "The merge joins both lists and keeps no record of a deletion; its own comment accepts this for version 1.",
    "commit": "9981e6fb",
-   "date": "2026-12-30"
+   "date": "2026-12-30",
+   "proposed_fix": "Remember deletions",
+   "proposed_gate": "G-I"
+  },
+  {
+   "id": "F-046",
+   "phase": 5,
+   "area": "finding P2",
+   "target": "\"Describe what you ate\" says \"Couldn't make sense of that\" when the AI service is unavailable",
+   "expected_source": "The feature's own promise; the Coach card says it is unavailable",
+   "method": "reading mc-foodapi.js and mc-macros.js",
+   "status": "FAIL",
+   "evidence": "The app hides every failure as an empty answer, so the person thinks they typed it wrong.",
+   "commit": "9981e6fb",
+   "date": "2026-12-31",
+   "where": "mc-foodapi.js parse(); mc-macros.js:1114",
+   "why_no_gate": "Nothing calls the live AI services, and nothing tests the failed answer",
+   "proposed_fix": "Say the service is unavailable",
+   "proposed_gate": "G-R"
   }
  ]
 }

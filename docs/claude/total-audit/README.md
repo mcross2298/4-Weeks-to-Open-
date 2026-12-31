@@ -30,7 +30,8 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | 2 Rulebook | Done, 2026-12-30 |
 | 3 Audit the checks | Done, 2026-12-30, at `7f84920c` |
 | 4 Test everything | Done, at `9981e6fb` |
-| 5 to 7 | Not started. Each waits for the owner |
+| 5 Verify and report | Done, 2026-12-31. Verdicts are in the private report |
+| 6 and 7 | Not started. They wait for the owner |
 
 ## To rebuild the inventory (about 5 minutes)
 
