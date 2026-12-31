@@ -15,7 +15,8 @@ if (!base) { console.error('usage: node tools/test-mc-import-safety.js <baseUrl>
 const ROOT = path.join(__dirname, '..');
 const PAGES = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !f.endsWith('.dc.html')).sort();
 const BAD = `'"><x-z></x-z>`, SHORT = '<x-z>', ICON = '<x>';
-const ex = (n) => ({ name: 'Row ' + n + BAD, muscle: BAD, sets: 2, reps: SHORT, rest: 60 });
+const ex = (n) => ({ name: 'Row ' + n + BAD, muscle: BAD, sets: 2, reps: SHORT, rest: 60,
+  tempo: BAD, drops: [BAD, SHORT], superset: n % 2 === 0, cluster: BAD, clusterRest: BAD });   // every field a link can carry (F-024)
 const PROGRAM = { t: 'program', v: 1, d: { name: 'Prog' + BAD, icon: ICON, color: BAD, weeks: 2, days: [1, 2].map((n) => ({ name: 'Day' + n + BAD, exercises: [ex(1), ex(2)] })) } };
 const WORKOUT = { t: 'workout', v: 1, d: { name: 'Work' + BAD, exercises: [ex(3), ex(4)] } };
 

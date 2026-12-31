@@ -77,8 +77,8 @@ body{background:#0a0a0a;min-height:100vh;color:#ede7d9;}
           (d.days || []).length + ' days/week</div>' +
         (d.days || []).map(function (day) {
           return '<div class="imp-day"><div class="imp-day-name">' + esc(day.name) + '</div>' +
-            '<div class="imp-day-ex">' + (day.exercises || []).map(function (x) {
-              return esc(x.name) + ' ' + Math.min(12, Math.max(1, parseInt(x.sets, 10) || 3)) + '×' + esc(x.reps || '10');
+            '<div class="imp-day-ex">' + (day.exercises || []).map(function (x, i) {
+              return esc(x.name) + ' ' + esc(MCShare.words(MCShare.lift(x, i)));
             }).join(' · ') + '</div></div>';
         }).join('') +
         '<button class="imp-btn" id="impGo">📥 Import program</button>' +
@@ -92,11 +92,7 @@ body{background:#0a0a0a;min-height:100vh;color:#ede7d9;}
         days: (d.days || []).map(function (day) {
           return {
             name: String(day.name || 'Day').slice(0, 28),
-            exercises: (day.exercises || []).map(function (x) {
-              return { name: String(x.name || '').slice(0, 60), muscle: String(x.muscle || '').slice(0, 20),
-                       sets: Math.min(12, Math.max(1, parseInt(x.sets, 10) || 3)), reps: String(x.reps || '10').slice(0, 6),
-                       rest: parseInt(x.rest, 10) || 90 };
-            })
+            exercises: (day.exercises || []).map(MCShare.lift)
           };
         })
       });
@@ -108,8 +104,8 @@ body{background:#0a0a0a;min-height:100vh;color:#ede7d9;}
         '<div class="imp-tag">Shared workout</div>' +
         '<div class="imp-name">⚡ ' + esc(d.name) + '</div>' +
         '<div class="imp-meta">' + (d.exercises || []).length + ' exercises</div>' +
-        '<div class="imp-day"><div class="imp-day-ex">' + (d.exercises || []).map(function (x) {
-          return esc(x.name) + ' ' + Math.min(12, Math.max(1, parseInt(x.sets, 10) || 3)) + '×' + esc(x.reps || '10');
+        '<div class="imp-day"><div class="imp-day-ex">' + (d.exercises || []).map(function (x, i) {
+          return esc(x.name) + ' ' + esc(MCShare.words(MCShare.lift(x, i)));
         }).join(' · ') + '</div></div>' +
         '<button class="imp-btn" id="impGo">📥 Import workout</button>' +
       '</div>';
@@ -118,10 +114,7 @@ body{background:#0a0a0a;min-height:100vh;color:#ede7d9;}
         id: 'cw-' + Date.now().toString(36),
         name: String(d.name || 'Shared workout').slice(0, 40),
         created: new Date().toISOString(),
-        exercises: (d.exercises || []).map(function (x) {
-          return { name: String(x.name || '').slice(0, 60), muscle: String(x.muscle || '').slice(0, 20),
-                   sets: Math.min(12, Math.max(1, parseInt(x.sets, 10) || 3)), reps: String(x.reps || '10').slice(0, 6) };
-        })
+        exercises: (d.exercises || []).map(MCShare.lift)
       };
       var all;
       try { all = JSON.parse(localStorage.getItem('mc_custom_workouts_v1') || '[]'); } catch (e) { all = []; }

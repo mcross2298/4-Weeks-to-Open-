@@ -6,14 +6,14 @@
      mc-log-read.js @ line 302
      mc-strain.js @ line 1507
      mc-finish.js @ line 1826
-     mc-supabase.js @ line 2970
-     mc-sync.js @ line 4074
-     mc-biometric.js @ line 5565
-     program-overrides.js @ line 5669
-     mc-hints.js @ line 6715
-     mc-card-actions.js @ line 6843
-     program-manager.js @ line 8096
-     mc-live-tracker.js @ line 10002
+     mc-supabase.js @ line 2984
+     mc-sync.js @ line 4088
+     mc-biometric.js @ line 5579
+     program-overrides.js @ line 5683
+     mc-hints.js @ line 6729
+     mc-card-actions.js @ line 6857
+     program-manager.js @ line 8110
+     mc-live-tracker.js @ line 10016
 */
 
 /* ---- mc-replace.js ---- */
@@ -1139,7 +1139,7 @@ try {
     var out = setDays();
     Object.keys(out).forEach(function (d) { out[d] = true; });
     Object.keys(marks || {}).forEach(function (d) { if (marks[d]) out[d] = true; });
-    readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
+    readAllWorkouts().forEach(function (e) { var d = e && e.date && !e.empty ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
     return out;
   }
   // The day mark itself, for the pages that write mc_activity. Taking one back
@@ -2073,6 +2073,7 @@ try {
   }
 
   // Save to workout log
+  var emptySave=false;   // an empty workout saved on purpose: History only
   function saveWorkouts(){
     var gs=getGroups();
     if(!gs.length)gs=[null];
@@ -2137,7 +2138,8 @@ try {
         if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
       }
     }catch(e){}
-    if(isLast){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
+    if(emptySave)entry.empty=true;   // no day done, no streak: mc-program-day.js, MC_LOG.trainedDays()
+    if(isLast&&!emptySave){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
@@ -2879,12 +2881,23 @@ try {
     // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
       var S=window.MC_SYNC;
-      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._confirmNow();
+      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._askEmpty();
       if(window._FW._pulling)return;
       window._FW._pulling=true;
-      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._confirmNow(); };
+      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._askEmpty(); };
       setTimeout(go,2500);
       Promise.resolve(S.pull()).then(go,go);
+    },
+    // Nothing logged on a page that has sets to log: ask first, and do not count
+    // the day as trained (F-035).
+    _askEmpty:function(){
+      var none=!getPendingSets()&&!anyToday(), planned=0;
+      try{planned=getTotalSets();}catch(e){}
+      if(!none||!planned)return window._FW._confirmNow();
+      var msg='No sets are logged in this workout. Save it anyway? It will show in History, but the day will not count as done.';
+      (window.MC_SHEET?MC_SHEET.confirm(msg,{ok:'Save anyway',cancel:'Go back'}):Promise.resolve(window.confirm(msg))).then(function(ok){
+        if(ok){emptySave=true;window._FW._confirmNow();}
+      });
     },
     _confirmNow:holdDay(function(){
       window._FW.finished=true;
@@ -2931,6 +2944,7 @@ try {
       // Inert on the 77 other pages that load this file and don't listen.
       try{
         entries.forEach(function(e){ document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:e,pageId:pageId}})); });
+        emptySave=false;
       }catch(e){}
       // Roadmap Phase 4 step 3: "lighter session" was a decision about THIS
       // session. Clearing it on completion means the next workout in the same

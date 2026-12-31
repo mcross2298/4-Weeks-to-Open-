@@ -212,6 +212,7 @@
   document.addEventListener('mc:workout-finished', function (ev) {
     var entry = ev.detail && ev.detail.entry;
     if (ev.detail && 'entry' in ev.detail && !entry) return;   // already in History
+    if (entry && entry.empty) return;                  // no set was logged (F-035)
     var day = bank(entry || {});
     if (day == null) return;
     var d = entry && entry.prog && entry.day ? entry : current();

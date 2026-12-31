@@ -109,6 +109,50 @@ const CASES = {
     await sleep(1100); await p.mouse.click(x, y); await sleep(400);
     ok('and a second later the button logs the set', await done(), n + 1);
   },
+  // F-024: a shared workout lost its supersets, drops, clusters, tempo and rest, and its reps after 6 characters.
+  async share() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
+    const L = (name, o) => Object.assign({ name, muscle: 'Chest', sets: 3, reps: '10', tempo: '', rest: 60, drops: [], superset: false, cluster: '', clusterRest: '' }, o), flat = (l) => l.map((x) => Object.keys(x).sort().map((k) => k + '=' + x[k]).join(' '));
+    const sent = [L('Barbell Bench Press', { sets: 4, reps: '12,10,8,6', tempo: '3:0:1:0', rest: 120 }), L('Push-Ups', { superset: true, rest: 0 }), L('Cable Crossover', { drops: ['8', 'AMRAP'] }), L('Leg Press', { cluster: '5+5+5', clusterRest: '20s' })];
+    const opened = async (kind, item, store) => {
+      await a.open('build-workout.html');
+      const link = await p.evaluate(([k, x]) => new Promise((go) => { Object.defineProperty(navigator, 'share', { configurable: true, value: (s) => { go(s.url); return Promise.resolve(); } }); MCShare[k](x); }), [kind, item]);
+      await a.open(link.split('/').pop(), 600);
+      const told = await p.evaluate(() => document.querySelector('.imp-day-ex').textContent);
+      await p.click('#impGo'); await sleep(700);
+      return { told, got: (await a.get(store))[0] };
+    };
+    const w = await opened('shareWorkout', { name: 'Push', exercises: sent }, 'mc_custom_workouts_v1');
+    ok('a shared workout arrives with every field', flat(w.got.exercises), flat(sent));
+    ok('and the preview says so', w.told, 'Barbell Bench Press 4×12,10,8,6 @ 3:0:1:0 · Push-Ups 3×10 (superset) · Cable Crossover 3×10 drop 8, AMRAP · Leg Press 3×10 cluster 5+5+5');
+    await a.open('run-workout.html?id=' + w.got.id, 900);
+    ok('four sets of the lift with four rep targets', await p.evaluate(() => MCSetlogUtil.plannedSetCount(document.querySelector('.ss-ex'))), 4);
+    ok('its pair is still a pair', await p.evaluate(() => document.querySelectorAll('.ss-card .ss-ex').length), 2);
+    const prog = await opened('shareProgram', { name: 'Block', icon: '🧩', color: '#34d399', weeks: 4, days: [{ name: 'Push', exercises: sent }] }, 'mc_custom_programs_v1');
+    ok('and so does a shared program', flat(prog.got.days[0].exercises), flat(sent));
+    ok('no page errors', a.errors, []);
+  },
+  // F-035: Log workout with nothing ticked marked the day done and began a streak.
+  async empty() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
+    await start(a); await a.open('mm-p1.html?day=1', 900);
+    const log = async () => (await a.get('mc_workout_log_v1') || []).length;
+    const days = async () => Object.keys(((await a.get('mc_program_progress_v1') || {}).mm || {}).completed || {});
+    const asked = async () => { await p.evaluate(() => { _FW.open(); _FW.confirm(); }); await sleep(500); return p.evaluate(() => !!document.querySelector('[data-mcsh-ok]')); };
+    ok('an empty workout asks first', await asked(), true);
+    ok('nothing is saved while it asks', await log(), 0);
+    await p.locator('[data-mc-sheet-cancel]').click(); await sleep(400);
+    ok('Go back saves nothing', await log(), 0);
+    await asked(); await p.locator('[data-mcsh-ok]').click(); await sleep(900);
+    ok('Save anyway puts it in History', await log(), 1);
+    ok('and the day is not done', await days(), []);
+    await a.open('dashboard.html', 1000);
+    ok('no streak begins', await p.evaluate(() => MCActivity.get().streak), 0);
+    await a.open('mm-p1.html?day=1', 900); await tick(a, 1);
+    ok('one set logged: no question', await asked(), false);
+    ok('and the day is done', await days(), ['1']);
+    ok('no page errors', a.errors, []);
+  },
   // 22: a set taken back after a reload or a killed app came back from the cloud.
   async undo() {
     const c = new FakeCloud(), a = await phone(c, ET('04', '21:00'));
