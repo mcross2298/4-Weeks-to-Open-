@@ -5,15 +5,15 @@
      mc-replace.js @ line 21
      mc-log-read.js @ line 302
      mc-strain.js @ line 1507
-     mc-finish.js @ line 1822
-     mc-supabase.js @ line 2966
-     mc-sync.js @ line 4070
-     mc-biometric.js @ line 5561
-     program-overrides.js @ line 5665
-     mc-hints.js @ line 6711
-     mc-card-actions.js @ line 6839
-     program-manager.js @ line 8092
-     mc-live-tracker.js @ line 9998
+     mc-finish.js @ line 1826
+     mc-supabase.js @ line 2970
+     mc-sync.js @ line 4074
+     mc-biometric.js @ line 5565
+     program-overrides.js @ line 5669
+     mc-hints.js @ line 6715
+     mc-card-actions.js @ line 6843
+     program-manager.js @ line 8096
+     mc-live-tracker.js @ line 10002
 */
 
 /* ---- mc-replace.js ---- */
@@ -1513,8 +1513,8 @@ try {
 
      • Session/day kcal expenditure — MET-based estimate:
          kcal = MET × bodyweight_kg × duration_hours
-       MET (metabolic equivalent) starts from a moderate-resistance-training
-       baseline (5.0) and is scaled by the session's tonnage RATE (lb/min —
+       MET (metabolic equivalent) runs from 3.5 to 6.0, the published
+       figures for lifting, and is scaled by the session's tonnage RATE (lb/min —
        how much weight actually moved per minute, not just how long the
        trainee was in the gym) and nudged up further when the session ran
        genuinely close to failure (2+ sets logged at RPE >= 9.5/F — the same
@@ -1683,16 +1683,20 @@ try {
     }).length;
   }
 
-  // MET scaling: 5.0 baseline, +1 MET per 25 lb/min of tonnage rate (a brisk
-  // pyramid/superset day runs meaningfully hotter than a slow heavy-single
-  // day of the same duration), +0.75 MET when 2+ sets ran near failure,
-  // clamped to a plausible resistance-training band (3.5-9.0) so a single
-  // outlier session can't produce an absurd kcal figure.
+  // MET scaling, between the two figures the 2011 Compendium of Physical
+  // Activities gives for lifting: 3.5 (02054, sets of 8 to 15) and 6.0 (02050,
+  // vigorous). Where a session falls between them is this app's own estimate:
+  // +1 MET per 200 lb moved a minute, +0.75 when 2+ sets ran near failure.
+  // It ran from 5.0 to 9.0, one MET per 25 lb a minute, so every ordinary
+  // workout sat at 9.0, half as much again as the published top (F-009).
+  var MET_MIN = 3.5;
+  var MET_MAX = 6.0;
+  var LB_PER_MIN_PER_MET = 200;
   function sessionMET(tonnage, durationMin, sets) {
     var rate = durationMin > 0 ? tonnage / durationMin : 0;
-    var met = 5.0 + rate / 25;
+    var met = MET_MIN + rate / LB_PER_MIN_PER_MET;
     if (nearFailureSetCount(sets) >= 2) met += 0.75;
-    return Math.max(3.5, Math.min(9.0, met));
+    return Math.max(MET_MIN, Math.min(MET_MAX, met));
   }
 
   // {kcal, tonnage} for one raw mc_workout_log_v1 entry. Pure — takes the

@@ -42,7 +42,7 @@ const strain = require(path.resolve(__dirname, '../mc-strain.js'));
 
 var typical = strain.session({ duration: '45 min', sets: sets(8000, 5) }, 180);
 check('session(): tonnage sums logged weight x reps', typical.tonnage, 8100);
-checkClose('session(): a dense 45-min/8000lb/180lb-bw session lands in a believable kcal band', typical.kcal, 550, 60);
+checkClose('session(): a dense 45-min/8000lb/180lb-bw session lands in a believable kcal band', typical.kcal, 270, 10);
 
 var zero = strain.session({ duration: '45 min', sets: [] }, 180);
 check('session(): no sets logged -> zero kcal, not NaN/garbage', zero.kcal, 0);
@@ -52,8 +52,7 @@ check('session(): unparseable duration -> zero kcal rather than Infinity', noDur
 
 // near-failure bump: same tonnage/duration, but 2+ sets at RPE>=9.5/F should
 // cost more kcal than an identical session logged at moderate RPE. Uses a
-// lighter tonnage than the 8000lb case above on purpose — that one's rate
-// already saturates the MET clamp (9.0), which would hide the +0.75 bump.
+// tonnage well under the MET ceiling, which would hide the +0.75 bump.
 var moderate = strain.session({ duration: '45 min', sets: sets(3600, 5, 8) }, 180);
 var nearFailure = strain.session({ duration: '45 min', sets: sets(3600, 5, 'F') }, 180);
 if (!(nearFailure.kcal > moderate.kcal)) {
@@ -63,38 +62,24 @@ if (!(nearFailure.kcal > moderate.kcal)) {
 
 // MET clamp: an absurdly dense tonnage-rate must not produce an unbounded kcal figure
 var extreme = strain.session({ duration: '5 min', sets: sets(50000, 5) }, 180);
-checkClose('session(): MET is clamped even under an extreme tonnage rate', extreme.kcal, 5 * 9.0 * (180 / 2.20462) / 60, 5);
+checkClose('session(): MET is clamped even under an extreme tonnage rate', extreme.kcal, 5 * 6.0 * (180 / 2.20462) / 60, 5);
 
-// ---- where the MET clamp actually bites, stated rather than assumed --------
-// The RPE case above notes in passing that it has to use a deliberately light
-// tonnage "because that one's rate already saturates the MET clamp". That
-// parenthetical is the whole behaviour of this formula on real data, so pin it
-// instead of leaving it as a comment:
-//
-//   met = 5.0 + (tonnage / durationMin) / 25, clamped to [3.5, 9.0]
-//   => the ceiling is reached at a tonnage rate of (9.0 - 5.0) * 25 = 100 lb/min
-//   => a 60-minute session saturates above 6,000 lb of total tonnage
-//
-// Measured against real prescriptions, essentially every logged session is far
-// past that: 20 sets of 135 lb x 10 in an hour is 27,000 lb, 4.5x the boundary.
-// Above it, kcal is bodyweight x duration ALONE — tonnage and the near-failure
-// bonus both stop moving the number, even though the Executive Summary
-// describes the ring as "based on the weight you actually moved". The clamp
-// itself is right (an unclamped MET of 41 would be nonsense); it is the
-// sensitivity RANGE that sits below where athletes train, and recalibrating it
-// changes every historical reading, so it is the owner's call and not a test's.
-// What these assertions guarantee is that the regime is deliberate: change a
-// constant and this fails, rather than the feature quietly going inert.
-var SAT_RATE_LB_PER_MIN = 100;
-var satBoundary = strain.session({ duration: '60 min', sets: sets(SAT_RATE_LB_PER_MIN * 60, 5, 8) }, 180);
+// ---- where the MET ceiling is reached --------------------------------------
+//   met = 3.5 + (tonnage / minutes) / 200, clamped to [3.5, 6.0], the published
+//   figures for lifting. The ceiling is (6.0 - 3.5) * 200 = 500 lb a minute, or
+//   30,000 lb in an hour, so an ordinary workout sits between the two and the
+//   weight moved changes the figure. The old scale reached its ceiling at 100 lb
+//   a minute, below nearly every real session (F-009).
+var SAT_RATE_LB_PER_MIN = 500;
+var satBoundary = strain.session({ duration: '60 min', sets: sets(SAT_RATE_LB_PER_MIN * 60 * 1.02, 5, 8) }, 180);
 var wellPast     = strain.session({ duration: '60 min', sets: sets(SAT_RATE_LB_PER_MIN * 60 * 4, 5, 8) }, 180);
-checkClose('session(): the MET ceiling is reached at a 100 lb/min tonnage rate',
-  satBoundary.kcal, 9.0 * (180 / 2.20462) * 1.0, 3);
+checkClose('session(): the MET ceiling is reached at a 500 lb/min tonnage rate',
+  satBoundary.kcal, 6.0 * (180 / 2.20462) * 1.0, 3);
 check('session(): past the ceiling, four times the tonnage returns the same kcal',
   wellPast.kcal, satBoundary.kcal);
 var pastPlain = strain.session({ duration: '60 min', sets: sets(54000, 5, 8) }, 180);
 var pastHard  = strain.session({ duration: '60 min', sets: sets(54000, 5, 'F') }, 180);
-check('session(): past the ceiling, the near-failure bonus is inert (documented, not desired)',
+check('session(): past the ceiling, the near-failure bonus is inert (the published top is the top)',
   pastHard.kcal, pastPlain.kcal);
 
 // ---- today() / trailing(): baseline + strain normalization ----------------
