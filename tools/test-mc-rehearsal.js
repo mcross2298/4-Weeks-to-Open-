@@ -132,6 +132,24 @@ const CASES = {
     ok('and so does a shared program', flat(prog.got.days[0].exercises), flat(sent));
     ok('no page errors', a.errors, []);
   },
+  // F-001, F-045: two phones and the Nutrition tab, through the real buttons.
+  async food() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), b = await cloud.device(browser, { base, at: ET('10') });
+    const day = ET('10').slice(0, 10), food = (id, name) => ({ id, ts: Date.parse(ET('9')), at: Date.parse(ET('9')), name, source: 'manual', unit: 'serving', qty: 1, per: { kcal: 100, p: 5, f: 2, c: 10 } });
+    await a.open('dashboard.html?tab=nutrition', 1200);
+    await a.page.evaluate(([d, e]) => { localStorage.setItem('mc_macros_v1', JSON.stringify({ v: 1, ts: Date.now(), goals: {}, days: { [d]: { entries: e } } })); }, [day, [food('x1', 'Oats'), food('x2', 'Rice')]]);
+    await push(a); await b.open('dashboard.html?tab=nutrition', 2500); await a.open('dashboard.html?tab=nutrition', 2500);
+    const has = (d) => d.page.evaluate((k) => { const m = JSON.parse(localStorage.getItem('mc_macros_v1')); return [((m.days[k] || {}).entries || []).map((e) => e.name).sort().join(), (m.favorites || []).map((f) => f.name).join()]; }, day);
+    ok('both phones hold both foods', [await has(a), await has(b)], [['Oats,Rice', ''], ['Oats,Rice', '']]);
+    const open = async (d, n) => { await d.page.getByText(n, { exact: true }).locator('visible=true').last().click(); await sleep(500); };
+    await open(a, 'Rice'); await a.page.locator('#ntFav').click(); await sleep(300);
+    await push(a); await a.open('dashboard.html?tab=nutrition', 2500);
+    ok('a favorite is there at the next open', (await has(a))[1], 'Rice');
+    await open(a, 'Oats'); await a.page.locator('#ntDel').click(); await sleep(400);
+    await push(a); await b.open('dashboard.html?tab=nutrition', 2500); await push(b); await a.open('dashboard.html?tab=nutrition', 2500);
+    ok('a deleted food is gone on both, the favorite is on both', [await has(a), await has(b)], [['Rice', 'Rice'], ['Rice', 'Rice']]);
+    ok('no page errors', a.errors.concat(b.errors), []);
+  },
   // F-012 to F-015, F-017, F-023, F-038: what a card says matches what is under it,
   // and every control a workout needs can be reached.
   async screens() {
