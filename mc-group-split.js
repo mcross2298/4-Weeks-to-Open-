@@ -259,7 +259,7 @@
       // A badge that names its own label (mm-engine.js's Pos 4 TUT anchor,
       // "3s down · 2s pause") keeps it; the digit match would cut it to "3".
       if (c.getAttribute('data-tempo-label')) return c.getAttribute('data-tempo-label');
-      var m = c.textContent.match(/[\d:]+/); return m ? m[0] : '';
+      var m = c.textContent.match(/\d+(?:\s*[:\-–]\s*[\dxX]+)*/); return m ? m[0] : '';
     }).filter(Boolean);
   }
   function groupIdBase(card, rawName) {

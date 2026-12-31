@@ -617,9 +617,11 @@ function render(){
     // .lift-meta's own text every time, ghosting every row with the same
     // stray leading digit pulled out of the display string instead of that
     // row's real per-week reps target.
+    // The heading counts this week's sets; some weeks have one fewer (F-017).
+    const scheme = lift.scheme.replace(/\b\d+(?= sets?\b)/, targets.length);
     return `<div class="lift-card ex-card">
       <div data-field="sets" style="display:none">${escapeHtml(repsCsv)}</div>
-      <div class="lift-header"><div class="lift-name">${escapeHtml(lift.name)}</div><div class="lift-meta">${escapeHtml(lift.scheme)}</div></div>
+      <div class="lift-header"><div class="lift-name">${escapeHtml(lift.name)}</div><div class="lift-meta">${escapeHtml(scheme)}</div></div>
       <div style="padding:4px 0;">${makeRestTimer(lift.rest||"90-120 sec",lift.name)}</div>
       ${targetsHtml}
     </div>`;

@@ -535,7 +535,6 @@
       hint.title = s.why;
       var perHand = equipOf(nmStr) === 'Dumbbell' ? ' per hand' : '';
       var ug = uniformGoal(s.r);
-      hint.textContent = 'Suggested: ' + s.w + ' lb' + perHand + (ug != null ? ' \u00d7 ' + ug : '');
       tgl.insertBefore(hint, hist);
 
       // A deload takes over the actual carried-forward target — 4 straight
@@ -549,6 +548,8 @@
         // A deload is a lighter load, not a rep chase: no rep goals ride it.
         target = { w: lighter, base: s.base, status: 'deload', why: plateau.why };
       }
+      // One weight on the card, the one the box holds (F-038).
+      hint.textContent = 'Suggested: ' + target.w + ' lb' + perHand + (ug != null && !lighter ? ' \u00d7 ' + ug : '');
       writeTarget(exId, target, nmStr, setsStr.slice(0, 40));
 
       if (plateau) {
@@ -556,7 +557,7 @@
         flag.className = 'mcl-plateau mcl-plateau-' + plateau.level;
         flag.title = plateau.why;
         flag.textContent = plateau.level === 'deload'
-          ? '↓ Deload applied — ' + target.w + ' lb' + perHand + ' next time'
+          ? '↓ Deload'
           : '⏸ Plateau';
         tgl.insertBefore(flag, hist);
       }

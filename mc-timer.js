@@ -203,6 +203,11 @@ function _mcCanInlineRest() {
   return !!document.querySelector('.mcl-row');
 }
 
+function _mcInlineRestHidden() {
+  const row = document.getElementById('mclRest'), full = document.querySelector('.mcfr-time');
+  return !!row && !row.getClientRects().length && !(full && full.getClientRects().length);
+}
+
 function _mcInlineRestUnmount() {
   const r = document.getElementById('mclRest');
   if (r && r.parentNode) r.parentNode.removeChild(r);
@@ -288,7 +293,9 @@ function applyRestView() {
   // with its -15s/+15s beside it, and the toolbar keeps elapsed. The toolbar
   // takes the countdown only where there is no inline row (the float and
   // video views). The rest-end bar still lands when the rest is over.
-  document.body.classList.toggle('mcs-resting', running && !inline);
+  // F-015: the row goes out of sight with its lift when the lift closes. The
+  // toolbar takes the countdown then, unless the full-screen view has it.
+  document.body.classList.toggle('mcs-resting', running && (!inline || _mcInlineRestHidden()));
 }
 
 // Screen-reader announcer — a visually-hidden polite live region. Announces
@@ -644,6 +651,7 @@ const TMR = {
         if (tvLabel) _mcSetText(tvLabel, 'OVERTIME');
       }
       _mcTvUnit();
+      applyRestView();
     }, 1000);
   },
 

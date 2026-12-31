@@ -189,7 +189,7 @@
 .mc-arrow:active{background:rgba(251,191,36,0.28);}
 .mc-arrow[disabled]{opacity:0.3;pointer-events:none;}
 .mc-reorder-bar{
-  position:fixed;left:0;right:0;bottom:0;z-index:1190;
+  position:fixed;left:0;right:0;bottom:0;z-index:160;   /* over the nav, under --z-modal: the Finish sheet covers it (F-023) */
   display:none;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:rgba(14,14,14,0.97);border-top:1px solid rgba(251,191,36,0.3);
@@ -272,9 +272,9 @@
 
 /* undo toast — swap / delete confirmations that need a recovery path */
 .mc-toast{
-  position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1360;
-  transform:translate(-50%,16px);
-  display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);
+  position:fixed;left:16px;right:16px;width:fit-content;margin:0 auto;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1360;
+  transform:translateY(16px);
+  display:flex;align-items:center;gap:14px;
   padding:12px 14px 12px 16px;
   background:#0e0e0e;color:var(--ink-11,#faf7f0);
   border:1px solid rgba(255,255,255,0.1);border-radius:14px;
@@ -283,12 +283,12 @@
   opacity:0;pointer-events:none;
   transition:opacity 200ms ease,transform 200ms ease;
 }
-.mc-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
-.mc-toast-msg{white-space:nowrap;}
+.mc-toast.show{opacity:1;transform:none;pointer-events:auto;}
+.mc-toast-msg{min-width:0;overflow-wrap:anywhere;}   /* a long name wraps; Undo stays on screen (F-013) */
 .mc-toast-btn{
   appearance:none;cursor:pointer;flex:0 0 auto;border:0;border-radius:8px;
   background:#22d3ee;color:#04222a;font-family:inherit;font-size:var(--fs-sm);font-weight:800;
-  padding:8px 14px;transition:transform 120ms ease;
+  min-height:48px;padding:8px 14px;transition:transform 120ms ease;
 }
 .mc-toast-btn:active{transform:scale(0.95);}
 
