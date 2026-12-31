@@ -3171,8 +3171,7 @@ function loadCoachNote(){
 (function(){
   function initPushChip(){
     if(!window.MC_PUSH||!MC_PUSH.isSupported()) return;
-    if(MC_PUSH.getState()==='granted'){maybeCheckStreak();return;}
-    if(MC_PUSH.getState()==='denied') return;
+    if(MC_PUSH.getState()==='granted'||MC_PUSH.getState()==='denied') return;
     // ONE welcome moment, and only once the app has earned it (roadmap Phase 4
     // step 5). Two conditions the old code had neither of:
     //   • at least one finished workout — asking a first-time visitor to accept
@@ -3202,39 +3201,7 @@ function onEnablePush(){
   try{ localStorage.setItem('mc_push_asked_v1',String(Date.now())); }catch(e){}
   var chip=document.getElementById('pushChip');
   if(chip) chip.classList.remove('visible');
-  MC_PUSH.requestAndSubscribe().then(function(sub){
-    if(sub) maybeCheckStreak();
-  }).catch(function(){});
-}
-
-// ── 7-day streak milestone detection ────────────────────────────────────────
-function maybeCheckStreak(){
-  try{
-    // Phase 4 step 1 (audit EN-4): this used to re-derive its own seven-day
-    // streak from mc_workout_log_v1, independently of MCActivity's count over
-    // mc_activity.days — two implementations of one concept over two stores.
-    // It reads the one streak now, which also makes the milestone REACHABLE:
-    // every program rests at least one day a week, so seven consecutive
-    // calendar days required disobeying the prescription.
-    if(!window.MCActivity) return;
-    var streak=MCActivity.get().streak||0;
-    // One push per milestone (7, 14, 21 …), not one a day while the streak
-    // stays at 7 or more (fleet audit B-ENG-006). The last milestone announced
-    // is kept; a broken streak lowers it, so the next run is announced again.
-    // The old per-day markers (mc_streak_push_<date>) are cleared as we go.
-    for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf('mc_streak_push_')===0)localStorage.removeItem(k);}
-    var milestone=Math.floor(streak/7)*7;
-    var said=0;try{said=+(JSON.parse(localStorage.getItem('mc_streak_milestone_v1')||'{}').n)||0;}catch(_){}
-    if(milestone<=said){
-      if(milestone<said) localStorage.setItem('mc_streak_milestone_v1',JSON.stringify({n:milestone}));
-      return;
-    }
-    localStorage.setItem('mc_streak_milestone_v1',JSON.stringify({n:milestone}));
-    if(milestone<7) return;
-    if(window.MC_SB&&MC_SB.sendPush){
-      MC_SB.sendPush({type:'streak',title:'🔥 '+milestone+'-Workout Streak!',body:(milestone===7?'Seven':milestone)+' prescribed sessions in a row, rest days included. Incredible consistency — keep it going!'}).catch(function(){});
-    }
-  }catch(e){}
+  MC_PUSH.requestAndSubscribe().catch(function(){});
 }
 
 // MC Wrapped is a PAGE (wrapped.html), reached from the tool card above.
