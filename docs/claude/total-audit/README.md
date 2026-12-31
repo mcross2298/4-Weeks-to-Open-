@@ -89,7 +89,12 @@ is credit; put the merged push fix live.
 | Worked coaching answers (G-K), with F-009 and half of F-010 (#620) | Draft, on top of #619. 127 answers; 21 were wrong on the old code |
 | F-031, the "Next exercise" tap (#621) | Draft, on top of #620 |
 | Asking before an empty set is saved (rest of F-010) | Waiting for Mike: ask first, or save and offer to fill it in |
-| The other four checks | Next |
+| Badges match the sets, F-005 to F-007 (#622) | Draft, on top of #621. New `test-badges.js` reads 20,586 badges. 29 badges in the hand-written Original do not match their sets; left for Mike |
+| Empty workouts and sharing, F-035 and F-024 (#623) | Draft, on top of #622 |
+| Program Manager edits, F-028, F-029, F-036 (#624) | Draft, on top of #623. Case `pm`, 18 checks; 7 of the 13 it reaches fail on the old code |
+| Seven screen fixes, F-012 to F-015, F-017, F-023, F-038 (#625) | Draft, on top of #624. Case `screens`, 19 checks; 13 fail on the old code, at least one per fault |
+| P2 still to fix | F-001, 003, 011, 025, 033, 037, 039, 040, 041, 044, 045, 046 |
+| Two phones, random mixed actions, training rules on every program, content locks | Next |
 
 F-027 is wider than recorded: the new test also lost exercise order, tempo and
 added drop or cluster sets, which had been read from the code but not driven.
