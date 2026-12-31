@@ -31,7 +31,7 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | 3 Audit the checks | Done, 2026-12-30, at `7f84920c` |
 | 4 Test everything | Done, at `9981e6fb` |
 | 5 Verify and report | Done, 2026-12-31. Verdicts are in the private report |
-| 6 and 7 | Not started. They wait for the owner |
+| 6 Build checks, 7 Fix | Approved 2026-12-31, see the end of this page |
 
 ## To rebuild the inventory (about 5 minutes)
 
@@ -61,3 +61,15 @@ node inventory_build.js W inventory.json && node the_app_build.js
 - `PASS` on a gate row means the gate ran and exited 0. It does not mean the gate is any good. Phase 3 judges that.
 - `PASS` on a `prompt fact` row means the claim in the prompt was right. `FAIL` means it was wrong or out of date.
 - `BLOCKED` always carries the reason.
+
+## What Mike decided after Phase 5 (2026-12-31)
+
+| Question | Answer |
+|---|---|
+| Which findings to fix | All P0, P1 and P2. No program content changes |
+| Which checks to build | The top five: G-H mixed actions, G-I two phones, G-C cards agree with themselves, G-B training rules on every program, G-K worked coaching answers. Also lock licensed, bonus and conditioning workouts |
+| Live site fails after an update | Alert only. Mike decides; no automatic roll back |
+| Badge colors that clash | Show options first, then Mike picks. Nothing changes before that |
+| "Streaks" push | Remove it |
+| Program Manager rename to another lift | Ask each time: same lift or a different one |
+| Order | An update message first ("Updated" on Home once, with what changed, and the version in Settings), then checks before fixes |
