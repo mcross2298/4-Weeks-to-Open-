@@ -6,8 +6,8 @@
        session from the full 580-exercise catalog (exercise-catalog.js),
        sized to the time budget.
      abbreviateCurrentPage(minutes) — trims the workout page you're already
-       on down to fit the time budget (station-anchored .ss-card pairs move
-       together; no persisted "my current program" concept exists in this
+       on down to fit the time budget (fewer sets, same schemes; a group
+       keeps every lift; no persisted "my current program" concept exists in this
        app, so this only makes sense from inside a live workout page).
 
    Both modes emit the exact object shape build-workout.html's
@@ -130,7 +130,9 @@
   // gaps instead of reinforcing whatever's already been trained most.
   function balanceFullBody(candidates, muscleList) {
     var counts = weeklySetsByMuscle();
-    var sorted = muscleList.slice().sort(function (a, b) { return (counts[a] || 0) - (counts[b] || 0); });
+    // Ties in random order: with nothing logged, every muscle ties, and list
+    // order always left legs and core out (F-025).
+    var sorted = shuffle(muscleList).sort(function (a, b) { return (counts[a] || 0) - (counts[b] || 0); });
     var under = {};
     sorted.slice(0, Math.ceil(sorted.length / 2)).forEach(function (m) { under[m] = true; });
     var prioritized = candidates.filter(function (e) { return under[e.muscle]; });
@@ -203,16 +205,24 @@
   // Two exercises sharing equipment need no walk across the floor — the
   // simplest reliable stand-in for the archetype rules (A-D) without knowing
   // a specific gym's floor layout.
-  function pickPair(candidates, used) {
+  // spread: two different muscles, when one station has them.
+  function pickPair(candidates, used, spread) {
     var byEquip = {};
     candidates.forEach(function (e) {
       if (used[e.name]) return;
       (byEquip[e.equipment] = byEquip[e.equipment] || []).push(e);
     });
     var equips = shuffle(Object.keys(byEquip).filter(function (k) { return byEquip[k].length >= 2; }));
-    if (equips.length) return shuffle(byEquip[equips[0]]).slice(0, 2);
-    var rest = shuffle(candidates.filter(function (e) { return !used[e.name]; }));
-    return rest.slice(0, 2);
+    var two = function (list) {
+      var a = shuffle(list), b = spread && a.filter(function (e) { return e.muscle !== a[0].muscle; })[0];
+      return b ? [a[0], b] : a.slice(0, 2);
+    };
+    if (spread) {
+      var mixed = equips.filter(function (k) { return byEquip[k].some(function (e) { return e.muscle !== byEquip[k][0].muscle; }); });
+      if (mixed.length) equips = mixed;
+    }
+    if (equips.length) return two(byEquip[equips[0]]);
+    return two(candidates.filter(function (e) { return !used[e.name]; }));
   }
 
   function toExercise(e, opts) {
@@ -244,17 +254,23 @@
     var used = {};
     var exercises = [];
 
-    var anchor = pickAnchor(candidates);
+    // Full Body opens on a leg lift, every time, and then moves through muscles
+    // it has not used yet (F-025).
+    var full = focus === 'Full Body', leg = function (e) { return /^Legs/.test(e.muscle); };
+    var legs = full ? candidates.filter(leg) : [];
+    if (full && !legs.length) legs = pool(MUSCLE_GROUPS[focus]).filter(leg);
+    var anchor = pickAnchor(legs.length ? legs : candidates), worked = {};
     if (anchor) {
-      used[anchor.name] = true;
+      used[anchor.name] = worked[anchor.muscle] = true;
       exercises.push(toExercise(anchor, { sets: 3, reps: '12', rest: 60, superset: false }));
     }
 
     for (var i = 0; i < counts.pairs; i++) {
-      var pair = pickPair(candidates, used);
+      var left = full ? candidates.filter(function (e) { return !leg(e) && !worked[e.muscle]; }) : candidates;
+      var pair = pickPair(left.length >= 2 ? left : candidates, used, full);
       if (!pair.length) break;
       pair.forEach(function (e, idx) {
-        used[e.name] = true;
+        used[e.name] = worked[e.muscle] = true;
         // only the second half of the pair carries a rest timer — the first
         // move straight into its partner (mirrors mc-s1-back.html's rSS()).
         exercises.push(toExercise(e, { sets: 3, reps: '15', rest: idx === 1 ? 60 : 0, superset: idx === 1 }));
@@ -267,39 +283,66 @@
   }
 
   // ---- abbreviate mode: trim the page you're already on -------------------
-  var CARD_SEL = '.ex-card, .ex-item, .lift-card';
-  var NAME_SEL = '.ex-name, .lift-name, .var-name, .ss-name';
-
-  function nameOf(el) {
-    var n = el.querySelector(NAME_SEL);
-    return n ? n.textContent.trim() : (el.textContent || '').trim().slice(0, 60);
+  // Sets are cut, never the scheme: 5 x 5 becomes 3 x 5, a pyramid keeps its
+  // first steps, and clusters, drop sets, tempo and rest stay. A group keeps
+  // every lift in it (F-039). The page's own set logger says what each lift
+  // prescribes, so this can not disagree with the rows on screen.
+  var LIFT_SEL = '.ex-card, .ex-item, .lift-card, .ss-ex';
+  var MIN_SETS = 2;
+  function liftCost(l, n, grouped) {
+    return n * (grouped ? MIN_PER_PAIR / 6 : MIN_PER_SINGLE / 3) + l.drops.length * 0.5;
   }
-
-  // Walks the page in DOM order, treating a .ss-card (superset wrapper) as
-  // one atomic 2-lift block and a standalone card as one lift, until the
-  // time budget for `minutes` is spent.
+  function blockCost(b, floor) {
+    return b.lifts.reduce(function (t, l) {
+      return t + liftCost(l, floor ? Math.min(l.sets, MIN_SETS) : l.keep, b.lifts.length > 1);
+    }, 0);
+  }
+  // blocks: [{ lifts: [{ sets, drops, ... }] }] in page order. Leaves out whole
+  // blocks from the end only when two sets of everything is still too long,
+  // then takes one round at a time from the block with the most.
+  function fitToTime(blocks, avail) {
+    var total = function (floor) { return out.reduce(function (t, b) { return t + blockCost(b, floor); }, 0); };
+    var most = function (b) { return Math.max.apply(null, b.lifts.map(function (l) { return l.keep; })); };
+    var out = blocks.slice();
+    out.forEach(function (b) { b.lifts.forEach(function (l) { l.keep = l.sets; }); });
+    while (out.length > 1 && total(true) > avail) out.pop();
+    while (total(false) > avail) {
+      var pick = null;
+      out.forEach(function (b) { if (most(b) > MIN_SETS && (!pick || most(b) >= most(pick))) pick = b; });
+      if (!pick) break;
+      var top = most(pick);
+      pick.lifts.forEach(function (l) { if (l.keep === top) l.keep--; });
+    }
+    return out;
+  }
+  function readPage() {
+    var U = window.MCSetlogUtil, blocks = [], byGroup = [];
+    var cards = Array.prototype.filter.call(document.querySelectorAll(LIFT_SEL), function (c) { return !c.querySelector('.ss-ex'); });
+    var shown = cards.filter(function (c) { return c.getClientRects().length; });
+    (shown.length ? shown : cards).forEach(function (c) {
+      var l = U && U.prescription ? U.prescription(c) : null;
+      if (!l || !l.sets) return;
+      var g = c.closest('.ss-card'), at = g ? byGroup.map(function (x) { return x.g; }).indexOf(g) : -1;
+      if (at >= 0) { byGroup[at].b.lifts.push(l); return; }
+      var b = { lifts: [l] };
+      if (g) byGroup.push({ g: g, b: b });
+      blocks.push(b);
+    });
+    return blocks;
+  }
   function abbreviateCurrentPage(minutes) {
     minutes = minutes === 45 ? 45 : 30;
-    var avail = Math.max(minutes - OVERHEAD_MIN, 10);
-    var items = document.querySelectorAll(CARD_SEL + ', .ss-card');
     var exercises = [];
-    var spent = 0;
-    for (var i = 0; i < items.length; i++) {
-      var el = items[i];
-      if (el.closest && el.closest('.ss-card') && !el.classList.contains('ss-card')) continue; // skip legs, handled via wrapper
-      if (el.classList.contains('ss-card')) {
-        if (spent + MIN_PER_PAIR > avail && exercises.length) break;
-        var legs = el.querySelectorAll('.ss-ex');
-        if (legs.length < 2) continue;
-        exercises.push(toExercise({ name: nameOf(legs[0]), muscle: '' }, { sets: 3, reps: '12', rest: 0, superset: false }));
-        exercises.push(toExercise({ name: nameOf(legs[1]), muscle: '' }, { sets: 3, reps: '12', rest: 60, superset: true }));
-        spent += MIN_PER_PAIR;
-      } else {
-        if (spent + MIN_PER_SINGLE > avail && exercises.length) break;
-        exercises.push(toExercise({ name: nameOf(el), muscle: '' }, { sets: 3, reps: '12', rest: 60, superset: false }));
-        spent += MIN_PER_SINGLE;
-      }
-    }
+    fitToTime(readPage(), Math.max(minutes - OVERHEAD_MIN, 10)).forEach(function (b) {
+      b.lifts.forEach(function (l, k) {
+        var reps = l.reps.slice(0, l.keep), same = reps.every(function (r) { return r === reps[0]; });
+        var ex = toExercise({ name: l.name, muscle: '' },
+          { sets: l.keep, reps: same ? reps[0] : reps.join(','), rest: l.rest, superset: k > 0 });
+        ex.drops = l.drops; if (l.dropKind) ex.dropKind = l.dropKind; if (l.noDrop) ex.noDrop = true;
+        ex.tempo = l.tempo; ex.cluster = l.cluster; ex.clusterRest = l.clusterRest;
+        exercises.push(ex);
+      });
+    });
     var title = (document.querySelector('.title, .header-inner .title') || {}).textContent || 'Workout';
     return { name: 'Quick Pump — ' + minutes + ' min (from ' + title.trim() + ')', exercises: exercises };
   }
@@ -356,6 +399,7 @@
     MUSCLE_GROUPS: MUSCLE_GROUPS,
     generate: generate,
     abbreviateCurrentPage: abbreviateCurrentPage,
+    readPage: readPage,
     conditioningPick: conditioningPick,
     saveAndStart: saveAndStart
   };
@@ -372,7 +416,8 @@
       recentlyTrainedMuscles: recentlyTrainedMuscles,
       weeklySetsByMuscle: weeklySetsByMuscle,
       lastWeightFor: lastWeightFor,
-      pickAnchor: pickAnchor
+      pickAnchor: pickAnchor,
+      fitToTime: fitToTime
     };
   }
 })();

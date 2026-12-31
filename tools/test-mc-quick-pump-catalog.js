@@ -127,6 +127,45 @@ var bicepsAnchor = qp.pickAnchor(bicepsPool);
 ok('pickAnchor(real Biceps pool): still returns a real Biceps candidate when the pool is all-Isolation (fallback path)',
   !!bicepsAnchor && bicepsAnchor.muscle === 'Biceps', bicepsAnchor && bicepsAnchor.name);
 
+// ---- F-025: Full Body always trains legs, and spreads -----------------------
+{
+  const list = qp.MUSCLE_GROUPS['Full Body'], day = 864e5;
+  const logs = {
+    'a new user': [],
+    'legs trained yesterday': [{ date: new Date(Date.now() - day).toISOString(), sets: Array.from({ length: 20 }, () => ({ name: 'Back Squat', weight: '200', reps: '5' })) }],
+    'only upper body this week': [{ date: new Date(Date.now() - 3 * day).toISOString(), sets: ['Barbell Bench Press', 'Barbell Row'].map((name) => ({ name, weight: '200', reps: '5' })) }]
+  };
+  for (const who of Object.keys(logs)) {
+    const store = { mc_workout_log_v1: JSON.stringify(logs[who]) };
+    global.localStorage = global.window.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem() {} };
+    let noLegs = 0, repeat = 0; const seen = {};
+    for (let i = 0; i < 1000; i++) {
+      const ex = qp.generate({ minutes: i % 2 ? 45 : 30, focus: 'Full Body' }).exercises, m = ex.map((e) => e.muscle);
+      if (!m.some((x) => /^Legs/.test(x))) noLegs++;
+      if (new Set(ex.map((e) => e.name)).size !== ex.length) repeat++;
+      m.forEach((x) => { seen[x] = 1; });
+    }
+    ok('F-025: ' + who + ': every Full Body pump has a leg lift', noLegs === 0, noLegs + ' of 1000 have none');
+    ok('F-025: ' + who + ': no lift twice', repeat === 0, repeat + ' of 1000');
+    if (who === 'a new user') ok('F-025: a new user can be given any muscle, core included', list.every((x) => seen[x]), list.filter((x) => !seen[x]).join());
+  }
+}
+
+// ---- F-039: "Short on time?" cuts sets, and never splits a group ------------
+{
+  const lift = (sets, drops) => ({ sets, drops: drops || [] });
+  const page = () => [{ lifts: [lift(5)] }, { lifts: [lift(5)] }, { lifts: [lift(3), lift(3), lift(3)] }, { lifts: [lift(4, ['AMRAP']), lift(4)] }, { lifts: [lift(4)] }, { lifts: [lift(1)] }];
+  const cost = (bs) => bs.reduce((t, b) => t + b.lifts.reduce((n, l) => n + l.keep * (b.lifts.length > 1 ? 8 / 6 : 5 / 3) + l.drops.length * 0.5, 0), 0);
+  const fit = (min) => (qp.fitToTime ? qp.fitToTime(page(), min) : []);
+  for (const min of [10, 15, 20, 25, 30, 35, 40, 45, 60, 120]) {
+    const out = fit(min);
+    ok('F-039: ' + min + ' min fits', out.length > 0 && (cost(out) <= min || out.length === 1), cost(out).toFixed(1));
+    ok('F-039: ' + min + ' min keeps every group whole', out.length > 0 && out.every((b, i) => b.lifts.length === page()[i].lifts.length));
+    ok('F-039: ' + min + ' min never adds a set or goes under two', out.length > 0 && out.every((b) => b.lifts.every((l) => l.keep <= l.sets && l.keep >= Math.min(2, l.sets))));
+  }
+  ok('F-039: with time to spare nothing is cut', fit(120).flatMap((b) => b.lifts.map((l) => l.keep)).join() === '5,5,3,3,3,4,4,4,1');
+}
+
 console.log('\n' + pass + ' assertions, ' + fail + ' failed');
 if (fail > 0) {
   console.error('\nFix: exercise-catalog.js\'s movement/muscle tags, or mc-quick-pump.js\'s pickAnchor(), no longer match the fixed F-05 behavior.');

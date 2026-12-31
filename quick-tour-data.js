@@ -232,14 +232,14 @@
       title:"Quick Pump — 30 or 45 minutes, no planning",
       tagline:"Short on time? Quick Pump builds a fresh, station-anchored session sized to exactly how many minutes you've got — or trims the workout you're already on.",
       scene:{glyph:'⚡',caption:'Pick 30/45 min → Generate → Start Workout',color:'rgba(249,115,22,0.32)',glow:'rgba(220,38,38,0.12)'},
-      narration:"Tap Quick Pump from the dashboard. Choose 30 or 45 minutes, optionally a focus like Push, Pull, Legs, or Core, then hit Generate — it pulls a fresh mix of exercises from every program's library, paired into station-anchored supersets so you're never walking across the gym. Don't like the mix? Regenerate. Happy with it? Start Workout logs sets and PRs exactly like any other session. Already mid-workout and running short on time? Look for the ⏱ Short on time? button — it trims the workout you're already on down to fit, instead of building a new one.",
+      narration:"Tap Quick Pump from the dashboard. Choose 30 or 45 minutes, optionally a focus like Push, Pull, Legs, or Core, then hit Generate — it pulls a fresh mix of exercises from every program's library, paired into station-anchored supersets so you're never walking across the gym. Don't like the mix? Regenerate. Happy with it? Start Workout logs sets and PRs exactly like any other session. Already mid-workout and running short on time? Look for the ⏱ Short on time? button — it cuts sets from the workout you're already on until it fits, and keeps its reps, clusters, drop sets and whole supersets.",
       steps:[
         {tx:"Dashboard → <span class='tap'>⚡ Quick Pump</span> tile."},
         {tx:"Pick <b>30 or 45 minutes</b>, and an optional <b>focus</b> (Full Body, Push, Pull, Legs, Core)."},
         {tx:"Tap <span class='tap'>🎲 Generate Workout</span> — review the preview, tap <span class='tap'>🔄 Regenerate</span> for a different mix, or <span class='tap'>▶ Start Workout</span> to go."},
-        {tx:"Already on a workout page and short on time? Tap <span class='tap'>⏱ Short on time?</span> near the bottom, pick 30 or 45 minutes, and it trims that same workout down instead."}
+        {tx:"Already on a workout page and short on time? Tap <span class='tap'>⏱ Short on time?</span> above the first lift, pick 30 or 45 minutes, and it cuts sets from that same workout until it fits."}
       ],
-      tip:"If a session that short still won't fit, Quick Pump will suggest a fast Conditioning Corner routine instead — sometimes a quick circuit beats rushing through a lift. It's also history-aware now: it leans away from any muscle you trained in the last 48 hours, a Full Body pump fills in whichever muscles got the least volume this week, and if you've logged a weight for an exercise before, it's prefilled and ready to confirm — no starting from zero.",
+      tip:"If a session that short still won't fit, Quick Pump will suggest a fast Conditioning Corner routine instead — sometimes a quick circuit beats rushing through a lift. It's also history-aware now: it leans away from any muscle you trained in the last 48 hours, a Full Body pump opens on a leg lift and then fills in whichever muscles got the least volume this week, and if you've logged a weight for an exercise before, it's prefilled and ready to confirm — no starting from zero.",
       cta:{ico:'⚡',label:'Try it now',name:'Generate a Quick Pump session',href:'quick-pump.html'}
     },
     {

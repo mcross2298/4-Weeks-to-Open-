@@ -95,12 +95,19 @@ function dropsOf(ex){
 // shorthand) — mc-setlog.js's parseDrop accepts "∞" as a synonym for the
 // word "AMRAP", so this stays fully parseable (the Log Sets row still shows
 // literal "AMRAP" in the reps box either way).
-function dropClause(drops){
+// ex.dropKind says the extra rows are not drops: clusters after the working
+// sets, a second block, a back-off (a program day cut down by "Short on time?").
+function dropClause(drops, kind){
   if(!drops.length) return '';
+  if(kind==='cluster') return drops[0] ? ', + Cluster '+drops.join('/') : ', '+drops.length+'× Cluster';
+  if(kind==='then') return ' then '+drops.join(', ');
+  if(kind==='backoff') return ', + '+drops.length+'× back-off'+(drops[0]?' '+drops[0]+' reps':'');
   return ' drop ' + drops.map(function(d){ return d==='AMRAP' ? '∞' : d; }).join(',');
 }
-function dropBadge(drops){
+function dropBadge(drops, ex){
   if(!drops.length) return '';
+  if(ex.dropKind==='cluster') return '<span class="type-badge tb-cluster">🧩 '+(drops[0]?'Cluster '+esc(drops.join('/')):drops.length+'× Cluster')+(ex.clusterRest?' · '+esc(ex.clusterRest)+' between':'')+'</span>';
+  if(ex.dropKind) return '';
   if(drops.length===1){
     var d=drops[0];
     return '<span class="type-badge tb-drop">↘️ Drop'+(d==='AMRAP'?' ∞':' '+esc(d))+'</span>';
@@ -261,7 +268,7 @@ function restTimer(rest, name){
 function schemeOf(ex, drops){
   var reps = (''+(ex.reps||'10')).trim();
   var base = (reps.indexOf(',') !== -1) ? reps : ((ex.sets||3) + '×' + reps);
-  return base + dropClause(drops);
+  return base + dropClause(drops, ex.dropKind);
 }
 
 // A single (non-superset) exercise card — the original .a-card layout.
@@ -270,11 +277,12 @@ function renderSingle(ex, i){
   var scheme = schemeOf(ex, drops);
   var badges = '';
   if(ex.muscle) badges += '<span class="type-badge tb-midset">'+esc(ex.muscle)+'</span>';
-  badges += dropBadge(drops);
+  badges += dropBadge(drops, ex);
   badges += clusterBadge(ex, i);
   if(ex.tempo) badges += '<span class="type-badge tb-tempo">⏱ '+esc(ex.tempo)+'</span>';
   var did = 'cw' + i + '-' + slug(ex.name);
   return '<div class="ex-card a-card a-hdr-card" data-id="'+did+'" data-type="single"'
+    + (ex.noDrop?' data-mc-no-drop="1"':'')
     + (ex.seedWeight?' data-mc-seed-weight="'+esc(ex.seedWeight)+'"':'')
     + (ex.cluster?' data-mc-cluster="'+esc(ex.cluster)+'" data-mc-cluster-rest="'+esc(ex.clusterRest||'')+'"':'')+'>'
     + '<div class="ex-body"><div class="ex-content">'
@@ -301,7 +309,7 @@ function renderSuperset(g){
     var scheme = schemeOf(ex, drops);
     var badges = '';
     if(ex.muscle) badges += '<span class="type-badge tb-midset">'+esc(ex.muscle)+'</span>';
-    badges += dropBadge(drops);
+    badges += dropBadge(drops, ex);
     badges += clusterBadge(ex, i);
     if(ex.tempo) badges += '<span class="type-badge tb-tempo">⏱ '+esc(ex.tempo)+'</span>';
     var did = 'cw' + i + '-' + slug(ex.name);
@@ -312,7 +320,8 @@ function renderSuperset(g){
     // contract every program page's superset markup already relies on.
     var restEl = ex.rest ? '<div class="ex-rest">'+restTimer(ex.rest, ex.name)+'</div>' : '';
     return '<div class="ss-ex" data-id="'+did+'" data-type="ssex"'
-      + (ex.seedWeight?' data-mc-seed-weight="'+esc(ex.seedWeight)+'"':'')
+      + (ex.noDrop?' data-mc-no-drop="1"':'')
+    + (ex.seedWeight?' data-mc-seed-weight="'+esc(ex.seedWeight)+'"':'')
       + (ex.cluster?' data-mc-cluster="'+esc(ex.cluster)+'" data-mc-cluster-rest="'+esc(ex.clusterRest||'')+'"':'')+'>'
       + '<div class="ss-num">'+letter+'</div>'
       + '<div class="ss-content">'

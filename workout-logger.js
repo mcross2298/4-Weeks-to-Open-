@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 399
-     mc-session.js @ line 4387
-     mc-classify.js @ line 5077
-     mc-suggest.js @ line 5219
-     mc-chart.js @ line 5893
-     mc-exercise-trends.js @ line 6180
-     mc-cues-data.js @ line 6525
-     mc-cues.js @ line 6675
-     mc-rep-progress.js @ line 6765
-     mc-superset-hop.js @ line 6912
+     mc-session.js @ line 4404
+     mc-classify.js @ line 5094
+     mc-suggest.js @ line 5236
+     mc-chart.js @ line 5910
+     mc-exercise-trends.js @ line 6197
+     mc-cues-data.js @ line 6542
+     mc-cues.js @ line 6692
+     mc-rep-progress.js @ line 6782
+     mc-superset-hop.js @ line 6929
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -2218,7 +2218,8 @@ try {
   function planFor(card, setsStr) {
     if (setsStr == null) setsStr = setsOf(card);
     var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
-    var drop = parseDrop(nmEl ? nmEl.textContent : '', setsStr);
+    // noDrop: "(drop set)" is in the name, and the day this came from took it off.
+    var drop = card.dataset && card.dataset.mcNoDrop ? { is: false, drops: [] } : parseDrop(nmEl ? nmEl.textContent : '', setsStr);
     // A drop set added in Program Manager or by the athlete (program-overrides.js):
     // rows after the working sets, unless the scheme already has its own (F-036).
     var more = !drop.is && card.dataset && card.dataset.mcDrop;
@@ -2283,6 +2284,21 @@ try {
       if (stated && n > 1) { out.n = n - 1; out.cut = 1; }
     }
     return out;
+  }
+  // What this card asks for today, as data: its working sets with each one's
+  // reps, then the drops, cluster, tempo and rest that go with them.
+  function prescription(card) {
+    var p = planFor(card), reps = [], d = card.dataset, u = unitOf(p.work);
+    for (var i = 0; i < p.n; i++) reps.push(String(repFor(p.work, i) || 'AMRAP') + (u ? ' ' + u : ''));
+    var tEl = card.querySelector('.a-pill.tempo, .a-ss-tempo, .tb-tempo');
+    var tempo = tEl ? (tEl.getAttribute('data-tempo-label') || tEl.textContent).replace(/tempo|⏱\uFE0F?/gi, '').trim() : '';
+    var rest = card.querySelector('.rest-timer[data-secs]');
+    // What the extra rows are: a drop set, or a cluster / second block / back-off.
+    var kind = !p.nd ? '' : p.drop.kind === 'drop' && card.classList.contains('is-cluster') ? 'cluster' : p.drop.kind;
+    var between = kind === 'cluster' ? /(\d+)\s*s(?:ec\w*)?\.?\s*(?:b\/t|between)/i.exec(card.textContent) : null;
+    return { noDrop: !p.nd && /\bdrop\b/i.test(displayNameOf(card)), dropKind: kind === 'drop' ? '' : kind, name: displayNameOf(card), sets: p.n, reps: reps, drops: p.nd ? p.drop.drops.slice() : [],
+      cluster: d.mcCluster || '', clusterRest: d.mcClusterRest || (between ? between[1] + 's' : ''), tempo: tempo,
+      rest: rest ? parseInt(rest.dataset.secs, 10) || 0 : 0 };
   }
   function plannedSetCount(card) {
     try { return planFor(card).total; } catch (e) { return 0; }
@@ -4040,6 +4056,7 @@ try {
     closeUnit: closeUnit,         // mc-focus.js: ✕ folds the exercise back to its row
   // §3.4: lets mc-session.js re-open the card
                                     // the athlete was on when a session restores
+    prescription: prescription,        // mc-quick-pump.js: "Short on time?"
     plannedSetCount: plannedSetCount,  // S5c-0: lets mc-finish.js size a workout
                                     // from the prescription, not from rendered
                                     // checkboxes (see planFor above)

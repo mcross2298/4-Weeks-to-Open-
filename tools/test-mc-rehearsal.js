@@ -150,6 +150,43 @@ const CASES = {
     ok('a deleted food is gone on both, the favorite is on both', [await has(a), await has(b)], [['Rice', 'Rice'], ['Rice', 'Rice']]);
     ok('no page errors', a.errors.concat(b.errors), []);
   },
+  // F-039: "Short on time?" keeps what each lift asks for. Every program's own day,
+  // opened as the custom workout it becomes, prescribes the same work.
+  async short() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
+    const tap = async (url, min) => {
+      await a.open(url, 1000);
+      await p.locator('.mc-qp-trigger').first().click(); await p.locator('[data-qp="' + min + '"]').click();
+      await p.waitForURL(/run-workout/); await p.waitForTimeout(900);
+      return p.evaluate(() => JSON.parse(localStorage.getItem('mc_custom_workouts_v1'))[0].exercises);
+    };
+    // The Modality Matrix, day 1, from mm-data.js: 5 x 5 first, a tri-set, a 6+6+6 cluster.
+    const ex = await tap('mm-p1.html?day=1', 45);
+    ok('45 min: ten lifts stay ten', ex.length, 10);
+    ok('the 5 x 5 is still fives', ex[0].reps, '5');
+    ok('the tri-set keeps its third lift', ex.slice(2, 5).map((e) => [e.name, !!e.superset]), [['Decline DB Press', false], ['DB Hex Press (flat, DBs touching)', true], ['Incline DB Fly', true]]);
+    ok('the cluster is still a cluster, 15 seconds apart', [ex[7].dropKind, ex[7].drops, ex[7].clusterRest], ['cluster', ['6', '6', '6'], '15s']);
+    ok('and says so in the set rows', await p.evaluate(() => { const c = [...document.querySelectorAll('.ex-card')].find((x) => /Squeeze Press/.test(x.textContent)); MCSetlogUtil.ensureRowsBuilt(c); return [(c.querySelector('.mcl-amrap') || {}).textContent, (c.querySelector('.tb-cluster') || {}).textContent]; }), ['+ 3 CLUSTER', '🧩 Cluster 6/6/6 · 15s between']);
+    ok('sets are what was cut', ex.reduce((t, e) => t + e.sets, 0) < 38, true);
+    ok('30 min leaves out whole groups only', (await tap('mm-p1.html?day=1', 30)).map((e) => +!!e.superset).join(''), '0001101');
+    let lifts = 0; const off = [];
+    for (const u of ['mm-p2.html?week=2&day=4', 'mm-p3.html?week=3&day=2', 'hv-block.html?week=1&day=1', 'btl-block.html?week=1&day=1', 'cat-strength.html?day=legs&week=1', 'mc-s1-back.html?w=1', 'pmc-workout.html#split1_chest-w1', 'pmc-s7-giant.html', 'iron-engine.html?week=1&day=1', 'weeks-to-open.html?day=1', 'push-pull-legs.html?day=1', 'bro-split.html?day=1', 'psu-strength.html']) {
+      await a.open('manifest.json', 100); await a.open(u, 1000);
+      if (!await p.evaluate(() => !!window.MCQuickPump)) await p.addScriptTag({ url: 'mc-quick-pump.js' });
+      const read = () => p.evaluate(() => MCQuickPump.readPage().map((b) => b.lifts.map((l, i) => [l.name, l.sets, l.reps.join('/'), l.drops.join('/'), l.dropKind, l.cluster, i === b.lifts.length - 1 ? l.rest : 0].join('|'))));
+      const was = await read(); lifts += was.flat().length;
+      await p.evaluate(() => {
+        const all = []; MCQuickPump.readPage().forEach((b) => b.lifts.forEach((l, i) => all.push(Object.assign({ muscle: '', superset: i > 0 }, l, { reps: l.reps.every((r) => r === l.reps[0]) ? l.reps[0] : l.reps.join(',') }))));
+        localStorage.setItem('mc_custom_workouts_v1', JSON.stringify([{ id: 'cw-all', name: 'All', exercises: all }]));
+      });
+      await a.open('run-workout.html?id=cw-all', 900);
+      if (!await p.evaluate(() => !!window.MCQuickPump)) await p.addScriptTag({ url: 'mc-quick-pump.js' });
+      const now = await read();
+      if (!was.length || JSON.stringify(was) !== JSON.stringify(now)) off.push(u + ' ' + was.length + ' blocks');
+    }
+    ok('every program: each lift, set, rep, drop, cluster and rest arrives (' + lifts + ' lifts)', [off, lifts > 80], [[], true]);
+    ok('no page errors', a.errors, []);
+  },
   // F-041, F-044: a figure says what it means, or is not shown.
   async figures() {
     const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
