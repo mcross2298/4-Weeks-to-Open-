@@ -16,6 +16,7 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | `GATES.md` | Every check: what it claims, what it covers, and a verdict from a planted fault |
 | `FAULTS.md`, `fault-results.json` | The planted faults, and which check caught each one |
 | `ESCAPE-ANALYSIS.md`, `escapes.json` | The real bugs that passed every check, why, and which new checks would have stopped the most |
+| `FINDINGS.md` | Every public finding, worst first |
 | `phase4/` | The Phase 4 tests and their judges. `.cjs` so the app's own source checks skip them |
 | `IPHONE-SCRIPT.md` | What only a person with an iPhone can test |
 | `run_gates.py` | Runs every gate CI runs, once, against a clean copy |
@@ -28,7 +29,7 @@ Audit of the whole app, its tests and its gates. Phases 0 to 5 change nothing in
 | 1 Explain everything | Done, 2026-12-30, at `7f84920c` |
 | 2 Rulebook | Done, 2026-12-30 |
 | 3 Audit the checks | Done, 2026-12-30, at `7f84920c` |
-| 4 Test everything | In progress, at `9981e6fb` |
+| 4 Test everything | Done, at `9981e6fb` |
 | 5 to 7 | Not started. Each waits for the owner |
 
 ## To rebuild the inventory (about 5 minutes)

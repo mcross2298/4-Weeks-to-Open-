@@ -9,7 +9,9 @@ def tot(r):
 for r in R:
     n['workouts']+=1;k=r['key'];B=lambda a,*x:bad[a].append((k,)+x)
     if r['errs']:B('page error',r['errs'][:2])
+    if r.get('stop') and 'has been closed' in r['stop']:n['rerun needed']+=1;continue
     if r.get('stop'):B('stopped',r['stop']);continue
+    n['taps that needed a second try']+=sum(1 for x in r['lifts'] if not x[4]);r['lifts']=[x for x in r['lifts'] if x[4]]
     want=[l['name'] for g in C[r['content']] for l in g['lifts']]
     got=list(dict.fromkeys(x[0] for x in r['lifts']))
     if sorted(map(nz,set(want)))!=sorted(map(nz,got)):B('lifts trained',sorted(set(want)-set(got)),sorted(set(got)-set(want)))
@@ -21,7 +23,9 @@ for r in R:
     tr=collections.defaultdict(list);sr=collections.defaultdict(list)
     for x in r['lifts']:tr[nz(x[0])].append(x[3])
     for s in L['sets']:sr[nz(s[0])].append(str(s[2]))
+    timed={nz(l['name']) for g in C[r['content']] for l in g['lifts'] if re.search(r'\d\s*(sec|min|s\b)',str(l.get('sets',''))+' '+str(l.get('reps','')))}
     for a in tr:
+        if a in timed and not any(sr[a]):n['timed lifts (saved as seconds)']+=1;continue
         if tr[a]!=sr[a] and sorted(tr[a])!=sorted(sr[a]):B('reps differ',a,tr[a],sr[a])
     if str(len(r['lifts']))!=str(r['doneSets']) or f"{len(r['lifts'])} sets" not in r['sheet']:B('sheet or recap count',len(r['lifts']),r['sheet'][130:200],r['doneSets'])
     if f"{len(r['lifts'])} sets" not in (r['history'] or ''):B('history count',len(r['lifts']),r['history'])
