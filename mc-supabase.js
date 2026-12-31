@@ -30,6 +30,11 @@
 
   // ---- CONFIG (anon key is safe to ship; RLS is the real boundary) --------
   var SUPABASE_URL = 'https://dhlxmoyjfxohbeiexwnr.supabase.co';
+  // The three features that ask a language model: Describe what you ate, the
+  // Coach Note and Replace's extra picks. Off since 2026-12-31 (owner), while
+  // the service behind them cannot answer. True brings all three back; the tour
+  // and overview need their lines back with it.
+  var AI_ON = false;
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRobHhtb3lqZnhvaGJlaWV4d25yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMjgwNDAsImV4cCI6MjA5NjcwNDA0MH0.G9XpWjEqaGhY7mdLjz8yAaQBFl5EXvYFfAkJMivG38E';
   // supabase-js UMD build, loaded on demand. Vendored locally (F-I2, VOC/VOA
   // Kaizen audit) rather than fetched from cdn.jsdelivr.net -- the CDN is
@@ -1083,6 +1088,7 @@
     getSessionSets: getSessionSets,   // FIX-02: the durable copy, read back
     getWeeklyVolume: getWeeklyVolume,
     getMaxWeight: getMaxWeight,
+    aiOn: AI_ON,
     callCoach: callCoach,
     callSubstitute: callSubstitute,
     savePushSubscription: savePushSubscription,

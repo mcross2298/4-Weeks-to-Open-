@@ -1648,8 +1648,9 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
        suggested a program/macro goals; hidden the rest of the time -->
   <div class="client-assign-card" id="clientAssignCard" style="display:none;"></div>
 
-  <!-- Coach Claude (collapsed by default; fetches once per day) -->
-  <div class="coach-section" id="coachSection">
+  <!-- Coach Claude (collapsed by default; fetches once per day). Shown only
+       while MC_SB.aiOn (mc-supabase.js). -->
+  <div class="coach-section" id="coachSection" style="display:none">
     <button class="coach-toggle" id="coachToggle" onclick="toggleCoach()" aria-expanded="false">
       <span class="coach-icon"><i data-mc-icon="coach"></i></span>
       <span class="coach-label">Coach Note</span>
@@ -3034,6 +3035,10 @@ document.addEventListener('mc:published-programs',()=>{renderPublishedPrograms()
 })();
 
 // ── Coach Claude section (collapsed by default; fetches once per day) ──────
+document.addEventListener('DOMContentLoaded',function(){
+  var sec=document.getElementById('coachSection');
+  if(sec&&window.MC_SB&&MC_SB.aiOn) sec.style.display='';
+});
 function toggleCoach(){
   var sec=document.getElementById('coachSection');
   if(!sec) return;
