@@ -132,6 +132,58 @@ const CASES = {
     ok('and so does a shared program', flat(prog.got.days[0].exercises), flat(sent));
     ok('no page errors', a.errors, []);
   },
+  // F-028, F-029, F-036: Program Manager edits. The set rows follow the edit, a new
+  // name that is another catalog lift asks which it is, and an added drop set or
+  // cluster can be logged.
+  async pm() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
+    await start(a); await p.evaluate(() => sessionStorage.setItem('mc_pm_active', '1')); await a.open('hv-block.html?week=1&day=1', 1500);
+    const card = () => p.evaluate(() => { const c = document.querySelector('.ex-card'); MCSetlogUtil.ensureRowsBuilt(c); return { name: c.querySelector('.ex-name').textContent.trim(), key: MCSetlogUtil.exIdOf(c), rows: c.querySelectorAll('.mcl-row').length, reps: [...c.querySelectorAll('.mcl-row')].map((r) => r.querySelectorAll('.mcl-r').length).join() }; });
+    const was = await card();
+    const edit = async (o, answer) => {
+      await p.evaluate(() => MC_PM.openEditor(document.querySelector('.ex-card'))); await sleep(200);
+      for (const k of Object.keys(o)) await p.fill('#mcPm' + k, o[k]);
+      await p.locator('.mc-pm-overlay.open .mc-pm-save:visible').first().click(); await sleep(900);
+      const q = await p.evaluate(() => { const m = document.querySelector('.mcsh-msg'); return m ? m.textContent : ''; });
+      if (q && answer) { await p.locator(answer).click(); await sleep(900); }
+      return !!q;
+    };
+    ok('new sets: no question', await edit({ Sets: '3x7' }), false);
+    ok('and the rows follow at once', (await card()).rows, 3);
+    ok('a spelling fix: no question', await edit({ Name: was.name + ' (wide)' }), false);
+    ok('and it keeps its history', (await card()).key, was.key);
+    ok('a name that is another catalog lift asks', await edit({ Name: 'Leg Extension' }, '[data-mc-sheet-cancel]'), true);
+    ok('same lift: the history it has', (await card()).key, was.key);
+    ok('saved again unchanged: not asked twice', await edit({ Rest: '75 sec' }), false);
+    await edit({ Name: was.name + ' (wide)' });
+    ok('asked again for the new name', await edit({ Name: 'Leg Extension' }, '[data-mcsh-ok]'), true);
+    ok('different lift: its own history', /leg-extension/.test((await card()).key), true);
+    ok('still three rows', (await card()).rows, 3);
+    // The pencil on the card itself asks the same thing, and an edit to the sets keeps the answer.
+    await p.evaluate(() => { MC_PO.setLocal({}); }); await sleep(900);
+    ok('edits taken back: the lift as it was', [(await card()).key, (await card()).rows], [was.key, was.rows]);
+    await p.locator('.ex-card .mcpi-pencil').first().click(); await sleep(300);
+    const box = p.locator('.mcpi-pop .mcpi-in');
+    await box.nth(0).fill('Leg Extension'); await box.nth(0).blur(); await sleep(700);
+    ok('the pencil asks too', await p.locator('.mcsh-msg').count(), 1);
+    await p.locator('[data-mcsh-ok]').click(); await sleep(900);
+    await box.nth(1).fill('4x6'); await sleep(1200);
+    ok('a different lift, with its new sets', [/leg-extension/.test((await card()).key), (await card()).rows], [true, 4]);
+    await p.locator('.mcpi-pop [data-x]').click();
+    // Added work gets rows, and a set already ticked stays ticked.
+    await p.evaluate(() => { MC_PO.setLocal({}); }); await sleep(900);
+    await p.evaluate(() => { const c = document.querySelector('.ex-card'); MCSetlogUtil.ensureRowsBuilt(c); const r = c.querySelector('.mcl-row'); r.querySelector('.mcl-w').value = '50'; r.querySelector('.mcl-r').value = '8'; r.querySelector('.mcl-ck').click(); }); await sleep(500);
+    const add = async (kind, detail) => { await p.evaluate((k) => MC_PM.openIntensifier(document.querySelector('.ex-card'), k), kind); await sleep(200); for (const k of Object.keys(detail)) await p.fill('#mcPmInt' + k, detail[k]); await p.locator('.mc-pm-overlay.open .mc-pm-save:visible').first().click(); await sleep(1000); };
+    await add('drop', { Detail: '12, 8' });
+    ok('a drop set adds its two rows', (await card()).rows, was.rows + 2);
+    await add('cluster', { Reps: '3 × 3' });
+    const now = await card();
+    ok('a cluster splits each main set in three', now.reps, Array(was.rows).fill(3).concat(1, 1).join());
+    ok('the ticked set is still ticked', await ticked(a), 1);
+    await a.open('cat-strength.html?day=legs&week=1', 1500);
+    ok('an added cluster badge is cyan', await p.evaluate(async () => { const c = [...document.querySelectorAll('.ex-card')].find((x) => x.querySelector('.a-badges')); MC_PO.setLocal({ pages: { [MC_PO.pagesKey()]: { [MC_PO.cardKey(c) + '@cluster']: { on: 1 } } } }); await new Promise((r) => setTimeout(r, 900)); return getComputedStyle(document.querySelector('.mcpo-ibadge-cluster')).color; }), 'rgb(34, 211, 238)');
+    ok('no page errors', a.errors, []);
+  },
   // F-035: Log workout with nothing ticked marked the day done and began a streak.
   async empty() {
     const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;

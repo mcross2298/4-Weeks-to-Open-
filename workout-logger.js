@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4369
-     mc-classify.js @ line 5059
-     mc-suggest.js @ line 5201
-     mc-chart.js @ line 5874
-     mc-exercise-trends.js @ line 6161
-     mc-cues-data.js @ line 6506
-     mc-cues.js @ line 6656
-     mc-rep-progress.js @ line 6746
-     mc-superset-hop.js @ line 6893
+     mc-session.js @ line 4376
+     mc-classify.js @ line 5066
+     mc-suggest.js @ line 5208
+     mc-chart.js @ line 5881
+     mc-exercise-trends.js @ line 6168
+     mc-cues-data.js @ line 6513
+     mc-cues.js @ line 6663
+     mc-rep-progress.js @ line 6753
+     mc-superset-hop.js @ line 6900
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -1823,6 +1823,8 @@ try {
   // program-overrides.js) stamp the scheme onto the card as data-mc-cluster /
   // data-mc-cluster-rest; when absent, rows render exactly as before.
   function parseClusterAttr(s) {
+    var m = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.exec(s || '');          // "3 × 3" is 3+3+3
+    if (m) { for (var i = 0, a = []; i < Math.min(+m[1], 10); i++) a.push(m[2]); return a; }
     return s ? s.split('+').map(function (p) { return p.trim(); }).filter(Boolean) : [];
   }
 
@@ -2206,7 +2208,11 @@ try {
     if (setsStr == null) setsStr = setsOf(card);
     var nmEl = card.querySelector('.ex-name, .ss-name, .lift-name, .var-name');
     var drop = parseDrop(nmEl ? nmEl.textContent : '', setsStr);
-    var work = drop.is ? stripDrop(setsStr) : setsStr;
+    // A drop set added in Program Manager or by the athlete (program-overrides.js):
+    // rows after the working sets, unless the scheme already has its own (F-036).
+    var more = !drop.is && card.dataset && card.dataset.mcDrop;
+    if (more) drop = { is: true, drops: more.split(','), kind: 'drop' };
+    var work = drop.is && !more ? stripDrop(setsStr) : setsStr;
     var n = setCount(work);
     var nd = drop.is ? drop.drops.length : 0;   // number of appended drop rows
     var stated = statesSetCount(work);
@@ -4026,6 +4032,7 @@ try {
     plannedSetCount: plannedSetCount,  // S5c-0: lets mc-finish.js size a workout
                                     // from the prescription, not from rendered
                                     // checkboxes (see planFor above)
+    refreshCard: refreshCard,        // F-028: program-overrides.js redraws a card whose plan it changed
     rekeyCard: rekeyCard,            // R5 / D-09: mc-replace.js re-keys a swapped card
     deloadNow: deloadNow,            // T1.8: mc-suggest.js holds the load on a deload week
     replayJournal: replayJournal,    // T2.2: the crash journal's load-time replay (tests)

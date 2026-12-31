@@ -21,6 +21,7 @@
   var BUILD = STAMP.split('=')[1], BUILT_AT = STAMP.split('=')[2];
 
   var NOTES = [
+    { n: 10, date: '2026-12-31', text: 'Edits in Program Manager show in the set rows at once. An added drop set or cluster has rows to log on. A new name that is another lift asks: same lift, or a different one?' },
     { n: 9, date: '2026-12-31', text: 'A workout or program shared by link now arrives whole: supersets, drop sets, clusters, tempo, rest and every rep. Saving a workout with no sets logged asks first, and does not count the day as done.' },
     { n: 8, date: '2026-12-31', text: 'Badges match the sets on the card. Mid Set is up to 4 sets, High Set is 5 or more, and Low Rep is 8 reps or fewer.' },
     { n: 7, date: '2026-12-31', text: 'With automatic rest off, a tap meant for "Next exercise" no longer logs the first set of the next lift by mistake.' },
