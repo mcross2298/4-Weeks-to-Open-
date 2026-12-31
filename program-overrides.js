@@ -375,15 +375,7 @@
   // (openClusterPersonalEdit below) — always written to the PERSONAL store,
   // never the PM-published one.
   //
-  // This comment used to say the athlete could adjust the breakdown
-  // "mid-session". It cannot, on these pages, and the go-live assessment
-  // measured it (GO_LIVE/bugs.md, DEF-12): the attribute below IS stamped and
-  // mc_personal_intensifiers IS written, but mc-setlog.js reads
-  // card.dataset.mcCluster only inside buildRows(), which opens with
-  // `if (host.querySelector('.mcl-wrap')) return;` — the rows already exist, so
-  // nothing re-reads it. The new split applies from the NEXT load. The tour and
-  // Executive Summary now say so; fixing the repaint needs a rebuild path
-  // across mc-setlog.js/mc-session.js and is still open.
+  // redraw() rebuilds the set rows, so a change shows at once.
   function applyIntensifier(card, kind, o, baseKey) {
     var badgeText = kind === 'drop' ? '↘️ Drop Set' : '🧩 Cluster';
     var noteText  = !o ? '' : (kind === 'drop' ? dropLine(o) : clusterLine(o));
@@ -397,8 +389,8 @@
       // existing convention (see data-mc-orig-name above) and stay portable
       // to the plain-object card mocks tools/test-naming.js exercises this
       // module against.
-      if (o && o.reps) {
-        card.setAttribute('data-mc-cluster', o.reps);
+      if (o) {   // no reps given: 5+5+5, what the cluster editor offers
+        card.setAttribute('data-mc-cluster', o.reps || '5+5+5');
         card.setAttribute('data-mc-cluster-rest', o.rest || '');
         card.setAttribute('data-mcpo-cluster-owned', '1');
       } else if (card.getAttribute('data-mcpo-cluster-owned')) {
@@ -437,8 +429,30 @@
   }
   // applied for EVERY scanned card, independent of whether the card carries a
   // name/sets override — a card may have only an intensifier.
+  // The rows an added drop set logs on: its reps when they are written ("12, 8"),
+  // otherwise one to failure, or as many as "double" or "3 drops" says (F-036).
+  function dropRows(o) {
+    if (!o) return '';
+    var d = String(o.detail || ''), m;
+    if (/^\s*\d+(\s*[,\/]\s*\d+)*(\s*reps?)?\s*$/i.test(d)) return d.match(/\d+/g).slice(0, 6).join(',');
+    m = /\b(?:(\d)\s*(?:x|×)?\s*drops?|(double|triple))\b/i.exec(d);
+    var n = !m ? 1 : m[1] ? Math.max(1, Math.min(6, +m[1])) : /double/i.test(m[2]) ? 2 : 3, a = [];
+    while (n--) a.push('AMRAP');
+    return a.join(',');
+  }
+  // The set rows follow the plan on the card. Ticked sets stay (F-028).
+  function redraw(card) {
+    var se = card.querySelector('[data-field="sets"]') || card.querySelector('.ex-sets');
+    var plan = [se ? se.textContent : '', card.getAttribute('data-mc-drop') || '', card.getAttribute('data-mc-cluster') || ''].join('|');
+    var was = card.__mcpoPlan;
+    card.__mcpoPlan = plan;
+    if (was === undefined || was === plan || !window.MCSetlogUtil || !MCSetlogUtil.refreshCard) return;
+    try { MCSetlogUtil.refreshCard(card); } catch (e) {}
+  }
   function applyIntensifiers(card, baseKey) {
-    applyIntensifier(card, 'drop', intensifierFor(baseKey, 'drop'), baseKey);
+    var drop = intensifierFor(baseKey, 'drop'), rows = dropRows(drop);
+    if ((card.getAttribute('data-mc-drop') || '') !== rows) { if (rows) card.setAttribute('data-mc-drop', rows); else card.removeAttribute('data-mc-drop'); }
+    applyIntensifier(card, 'drop', drop, baseKey);
     applyIntensifier(card, 'cluster', intensifierFor(baseKey, 'cluster'), baseKey);
   }
 
@@ -487,13 +501,7 @@
       store[pk][baseKey] = store[pk][baseKey] || {};
       store[pk][baseKey].cluster = patch;
       writePersonal(store);
-      applyToCard(card);   // repaint badge/note + data-mc-cluster immediately
-      // drop this card's existing Log Sets panel so mc-setlog.js's own
-      // MutationObserver rebuilds it against the new scheme — not-yet-logged
-      // sets pick up the new targets, already-checked sets keep their history.
-      var w = card.querySelector('.mcl-wrap'), t = card.querySelector('.mcl-toggle');
-      if (w) w.remove();
-      if (t) t.remove();
+      applyToCard(card);   // repaint badge, note and set rows immediately
     }
     pop.querySelector('.mcpo-cp-count').addEventListener('change', function () {
       var n = parseInt(this.value, 10);
@@ -625,8 +633,13 @@
   }
 
   function applyToCard(card) {
+    if (!card.querySelector(NAME_SEL)) return;
+    if (card.__mcpoPlan === undefined) redraw(card);           // the plan as the page wrote it
+    paintCard(card);
+    redraw(card);
+  }
+  function paintCard(card) {
     var nameEl = card.querySelector(NAME_SEL);
-    if (!nameEl) return;
     var ck = cardKey(card);
     applyIntensifiers(card, ck);
     var origName = card.getAttribute('data-mc-orig-name') || nameEl.textContent.trim();
@@ -736,7 +749,7 @@
       '.mcpo-ibadge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;' +
         'letter-spacing:0.05em;text-transform:uppercase;}' +
       '.mcpo-ibadge-drop{background:rgba(244,63,94,0.15);color:#fb7185;border:1px solid rgba(244,63,94,0.28);}' +
-      '.mcpo-ibadge-cluster{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.28);}' +
+      '.mcpo-ibadge-cluster{background:rgba(34,211,238,0.12);color:#22d3ee;border:1px solid rgba(34,211,238,0.28);}' +
       '.mcpo-int{margin:6px 14px 0;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.4;' +
         'white-space:pre-wrap;word-break:break-word;}' +
       '.mcpo-int-drop{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);color:#fb7185;}' +

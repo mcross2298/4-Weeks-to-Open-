@@ -756,12 +756,13 @@
   }
 
   // exercise-catalog.js is ~500 entries; load it only when the picker opens
-  function ensureCatalog(cb) {
+  function ensureCatalog(cb, failed) {
     if (window.EXERCISES) { cb(); return; }
     var s = document.createElement('script');
     s.src = 'exercise-catalog.js';
     s.onload = cb;
     s.onerror = function () {
+      if (failed) { failed(); return; }
       document.getElementById('mcPmList').innerHTML = '<div class="mc-pm-empty">Could not load exercise catalog.</div>';
     };
     document.head.appendChild(s);
@@ -796,6 +797,7 @@
     return el ? el.textContent.trim() : '';
   }
 
+  var editorName = '';   // the name the editor opened with: already answered
   function openEditor(card) {
     if (!window.MC_PO) { msg('Not loaded', 'Override layer not loaded on this page.'); return; }
     if (!editorOverlay) buildEditor();
@@ -813,7 +815,7 @@
     var isGlobal = (!pageName && !!globalName);
     document.getElementById('mcPmOrig').textContent = orig;
     document.getElementById('mcPmGlobal').checked = isGlobal;
-    document.getElementById('mcPmName').value  = pageName || globalName || '';
+    document.getElementById('mcPmName').value  = editorName = pageName || globalName || '';
     var globalEntry = (MC_PO.globalExerciseEntry ? MC_PO.globalExerciseEntry(orig) : null) || {};
     if (pageName ? entry.replace : (globalName && globalEntry.replace)) editorOverlay.dataset.replace = '1';
     else delete editorOverlay.dataset.replace;
@@ -829,9 +831,32 @@
 
   function closeEditor() { editorOverlay.classList.remove('open'); editorCard = null; }
 
-  function saveEditor(reset) {
+  // F-029: a new name that is another lift in the catalog may be a different lift,
+  // with its own history, or the same one under a new label. Only the owner knows.
+  // Any other name (a spelling fix) is the same lift, with no question.
+  function askLift(orig, name) {
+    return new Promise(function (go) {
+      ensureCatalog(function () {
+        var low = function (x) { return String(x || '').trim().toLowerCase(); };
+        if (!name || low(name) === low(orig) || !(window.EXERCISES || []).some(function (e) { return low(e.name) === low(name); })) { go(false); return; }
+        var q = name + ' is another lift in the catalog. Is it a different lift from ' + orig + '? A different lift gets its own history. The same lift keeps the history it has.';
+        (window.MC_SHEET ? MC_SHEET.confirm(q, { ok: 'Different lift', cancel: 'Same lift' }) : Promise.resolve(window.confirm(q))).then(go);
+      }, function () { go(false); });
+    });
+  }
+
+  function saveEditor(reset, asked) {
     var orig = cardOrigName(editorCard);
     if (!orig) { closeEditor(); return; }
+    var typed = document.getElementById('mcPmName').value.trim();
+    if (!reset && !asked && editorOverlay.dataset.replace !== '1' && typed !== editorName) {
+      askLift(orig, typed).then(function (different) {
+        if (!editorCard) return;
+        if (different) editorOverlay.dataset.replace = '1';
+        saveEditor(false, true);
+      });
+      return;
+    }
     // page tier is keyed per-card (orig + occurrence) so duplicate-named cards
     // edit independently; the global tier stays keyed by the plain orig name so
     // a global rename still applies to every copy.
@@ -1723,6 +1748,8 @@
       '.mc-pm-tile .ti{font-size:18px;flex-shrink:0;}' +
       '.mc-pm-tile.on{border-color:#facc15;color:#facc15;}' +
       '.mc-pm-tile.danger{color:#f87171;border-color:rgba(248,113,113,0.3);}' +
+      /* the same-lift question sits over the editor that asked it */
+      '.mc-pm-overlay.open ~ .mcsh-overlay,.mcpi-back ~ .mcsh-overlay{z-index:99995;}' +
       '.mc-pm-overlay{position:fixed;inset:0;z-index:1400;display:none;align-items:center;' +
         'justify-content:center;padding:16px;background:rgba(0,0,0,0.65);' +
         'backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}' +
@@ -1825,6 +1852,7 @@
     active: isActive,
     openEditor: openEditor,
     openIntensifier: openIntensifier,
+    askLift: askLift,
     toggleSuperset: toggleSuperset,
     isSuperset: isSuperset,
     unlock: unlockFlow,

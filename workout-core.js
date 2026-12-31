@@ -10,10 +10,10 @@
      mc-sync.js @ line 4088
      mc-biometric.js @ line 5579
      program-overrides.js @ line 5683
-     mc-hints.js @ line 6729
-     mc-card-actions.js @ line 6857
-     program-manager.js @ line 8110
-     mc-live-tracker.js @ line 10016
+     mc-hints.js @ line 6742
+     mc-card-actions.js @ line 6870
+     program-manager.js @ line 8123
+     mc-live-tracker.js @ line 10057
 */
 
 /* ---- mc-replace.js ---- */
@@ -6057,15 +6057,7 @@ try {
   // (openClusterPersonalEdit below) — always written to the PERSONAL store,
   // never the PM-published one.
   //
-  // This comment used to say the athlete could adjust the breakdown
-  // "mid-session". It cannot, on these pages, and the go-live assessment
-  // measured it (GO_LIVE/bugs.md, DEF-12): the attribute below IS stamped and
-  // mc_personal_intensifiers IS written, but mc-setlog.js reads
-  // card.dataset.mcCluster only inside buildRows(), which opens with
-  // `if (host.querySelector('.mcl-wrap')) return;` — the rows already exist, so
-  // nothing re-reads it. The new split applies from the NEXT load. The tour and
-  // Executive Summary now say so; fixing the repaint needs a rebuild path
-  // across mc-setlog.js/mc-session.js and is still open.
+  // redraw() rebuilds the set rows, so a change shows at once.
   function applyIntensifier(card, kind, o, baseKey) {
     var badgeText = kind === 'drop' ? '↘️ Drop Set' : '🧩 Cluster';
     var noteText  = !o ? '' : (kind === 'drop' ? dropLine(o) : clusterLine(o));
@@ -6079,8 +6071,8 @@ try {
       // existing convention (see data-mc-orig-name above) and stay portable
       // to the plain-object card mocks tools/test-naming.js exercises this
       // module against.
-      if (o && o.reps) {
-        card.setAttribute('data-mc-cluster', o.reps);
+      if (o) {   // no reps given: 5+5+5, what the cluster editor offers
+        card.setAttribute('data-mc-cluster', o.reps || '5+5+5');
         card.setAttribute('data-mc-cluster-rest', o.rest || '');
         card.setAttribute('data-mcpo-cluster-owned', '1');
       } else if (card.getAttribute('data-mcpo-cluster-owned')) {
@@ -6119,8 +6111,30 @@ try {
   }
   // applied for EVERY scanned card, independent of whether the card carries a
   // name/sets override — a card may have only an intensifier.
+  // The rows an added drop set logs on: its reps when they are written ("12, 8"),
+  // otherwise one to failure, or as many as "double" or "3 drops" says (F-036).
+  function dropRows(o) {
+    if (!o) return '';
+    var d = String(o.detail || ''), m;
+    if (/^\s*\d+(\s*[,\/]\s*\d+)*(\s*reps?)?\s*$/i.test(d)) return d.match(/\d+/g).slice(0, 6).join(',');
+    m = /\b(?:(\d)\s*(?:x|×)?\s*drops?|(double|triple))\b/i.exec(d);
+    var n = !m ? 1 : m[1] ? Math.max(1, Math.min(6, +m[1])) : /double/i.test(m[2]) ? 2 : 3, a = [];
+    while (n--) a.push('AMRAP');
+    return a.join(',');
+  }
+  // The set rows follow the plan on the card. Ticked sets stay (F-028).
+  function redraw(card) {
+    var se = card.querySelector('[data-field="sets"]') || card.querySelector('.ex-sets');
+    var plan = [se ? se.textContent : '', card.getAttribute('data-mc-drop') || '', card.getAttribute('data-mc-cluster') || ''].join('|');
+    var was = card.__mcpoPlan;
+    card.__mcpoPlan = plan;
+    if (was === undefined || was === plan || !window.MCSetlogUtil || !MCSetlogUtil.refreshCard) return;
+    try { MCSetlogUtil.refreshCard(card); } catch (e) {}
+  }
   function applyIntensifiers(card, baseKey) {
-    applyIntensifier(card, 'drop', intensifierFor(baseKey, 'drop'), baseKey);
+    var drop = intensifierFor(baseKey, 'drop'), rows = dropRows(drop);
+    if ((card.getAttribute('data-mc-drop') || '') !== rows) { if (rows) card.setAttribute('data-mc-drop', rows); else card.removeAttribute('data-mc-drop'); }
+    applyIntensifier(card, 'drop', drop, baseKey);
     applyIntensifier(card, 'cluster', intensifierFor(baseKey, 'cluster'), baseKey);
   }
 
@@ -6169,13 +6183,7 @@ try {
       store[pk][baseKey] = store[pk][baseKey] || {};
       store[pk][baseKey].cluster = patch;
       writePersonal(store);
-      applyToCard(card);   // repaint badge/note + data-mc-cluster immediately
-      // drop this card's existing Log Sets panel so mc-setlog.js's own
-      // MutationObserver rebuilds it against the new scheme — not-yet-logged
-      // sets pick up the new targets, already-checked sets keep their history.
-      var w = card.querySelector('.mcl-wrap'), t = card.querySelector('.mcl-toggle');
-      if (w) w.remove();
-      if (t) t.remove();
+      applyToCard(card);   // repaint badge, note and set rows immediately
     }
     pop.querySelector('.mcpo-cp-count').addEventListener('change', function () {
       var n = parseInt(this.value, 10);
@@ -6307,8 +6315,13 @@ try {
   }
 
   function applyToCard(card) {
+    if (!card.querySelector(NAME_SEL)) return;
+    if (card.__mcpoPlan === undefined) redraw(card);           // the plan as the page wrote it
+    paintCard(card);
+    redraw(card);
+  }
+  function paintCard(card) {
     var nameEl = card.querySelector(NAME_SEL);
-    if (!nameEl) return;
     var ck = cardKey(card);
     applyIntensifiers(card, ck);
     var origName = card.getAttribute('data-mc-orig-name') || nameEl.textContent.trim();
@@ -6418,7 +6431,7 @@ try {
       '.mcpo-ibadge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;' +
         'letter-spacing:0.05em;text-transform:uppercase;}' +
       '.mcpo-ibadge-drop{background:rgba(244,63,94,0.15);color:#fb7185;border:1px solid rgba(244,63,94,0.28);}' +
-      '.mcpo-ibadge-cluster{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.28);}' +
+      '.mcpo-ibadge-cluster{background:rgba(34,211,238,0.12);color:#22d3ee;border:1px solid rgba(34,211,238,0.28);}' +
       '.mcpo-int{margin:6px 14px 0;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700;line-height:1.4;' +
         'white-space:pre-wrap;word-break:break-word;}' +
       '.mcpo-int-drop{background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);color:#fb7185;}' +
@@ -8865,12 +8878,13 @@ try {
   }
 
   // exercise-catalog.js is ~500 entries; load it only when the picker opens
-  function ensureCatalog(cb) {
+  function ensureCatalog(cb, failed) {
     if (window.EXERCISES) { cb(); return; }
     var s = document.createElement('script');
     s.src = 'exercise-catalog.js';
     s.onload = cb;
     s.onerror = function () {
+      if (failed) { failed(); return; }
       document.getElementById('mcPmList').innerHTML = '<div class="mc-pm-empty">Could not load exercise catalog.</div>';
     };
     document.head.appendChild(s);
@@ -8905,6 +8919,7 @@ try {
     return el ? el.textContent.trim() : '';
   }
 
+  var editorName = '';   // the name the editor opened with: already answered
   function openEditor(card) {
     if (!window.MC_PO) { msg('Not loaded', 'Override layer not loaded on this page.'); return; }
     if (!editorOverlay) buildEditor();
@@ -8922,7 +8937,7 @@ try {
     var isGlobal = (!pageName && !!globalName);
     document.getElementById('mcPmOrig').textContent = orig;
     document.getElementById('mcPmGlobal').checked = isGlobal;
-    document.getElementById('mcPmName').value  = pageName || globalName || '';
+    document.getElementById('mcPmName').value  = editorName = pageName || globalName || '';
     var globalEntry = (MC_PO.globalExerciseEntry ? MC_PO.globalExerciseEntry(orig) : null) || {};
     if (pageName ? entry.replace : (globalName && globalEntry.replace)) editorOverlay.dataset.replace = '1';
     else delete editorOverlay.dataset.replace;
@@ -8938,9 +8953,32 @@ try {
 
   function closeEditor() { editorOverlay.classList.remove('open'); editorCard = null; }
 
-  function saveEditor(reset) {
+  // F-029: a new name that is another lift in the catalog may be a different lift,
+  // with its own history, or the same one under a new label. Only the owner knows.
+  // Any other name (a spelling fix) is the same lift, with no question.
+  function askLift(orig, name) {
+    return new Promise(function (go) {
+      ensureCatalog(function () {
+        var low = function (x) { return String(x || '').trim().toLowerCase(); };
+        if (!name || low(name) === low(orig) || !(window.EXERCISES || []).some(function (e) { return low(e.name) === low(name); })) { go(false); return; }
+        var q = name + ' is another lift in the catalog. Is it a different lift from ' + orig + '? A different lift gets its own history. The same lift keeps the history it has.';
+        (window.MC_SHEET ? MC_SHEET.confirm(q, { ok: 'Different lift', cancel: 'Same lift' }) : Promise.resolve(window.confirm(q))).then(go);
+      }, function () { go(false); });
+    });
+  }
+
+  function saveEditor(reset, asked) {
     var orig = cardOrigName(editorCard);
     if (!orig) { closeEditor(); return; }
+    var typed = document.getElementById('mcPmName').value.trim();
+    if (!reset && !asked && editorOverlay.dataset.replace !== '1' && typed !== editorName) {
+      askLift(orig, typed).then(function (different) {
+        if (!editorCard) return;
+        if (different) editorOverlay.dataset.replace = '1';
+        saveEditor(false, true);
+      });
+      return;
+    }
     // page tier is keyed per-card (orig + occurrence) so duplicate-named cards
     // edit independently; the global tier stays keyed by the plain orig name so
     // a global rename still applies to every copy.
@@ -9832,6 +9870,8 @@ try {
       '.mc-pm-tile .ti{font-size:18px;flex-shrink:0;}' +
       '.mc-pm-tile.on{border-color:#facc15;color:#facc15;}' +
       '.mc-pm-tile.danger{color:#f87171;border-color:rgba(248,113,113,0.3);}' +
+      /* the same-lift question sits over the editor that asked it */
+      '.mc-pm-overlay.open ~ .mcsh-overlay,.mcpi-back ~ .mcsh-overlay{z-index:99995;}' +
       '.mc-pm-overlay{position:fixed;inset:0;z-index:1400;display:none;align-items:center;' +
         'justify-content:center;padding:16px;background:rgba(0,0,0,0.65);' +
         'backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}' +
@@ -9934,6 +9974,7 @@ try {
     active: isActive,
     openEditor: openEditor,
     openIntensifier: openIntensifier,
+    askLift: askLift,
     toggleSuperset: toggleSuperset,
     isSuperset: isSuperset,
     unlock: unlockFlow,

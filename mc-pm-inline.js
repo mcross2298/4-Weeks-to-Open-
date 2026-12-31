@@ -158,7 +158,13 @@
     function pubHas() { return !!pubEntry(); }
     var seed = curEntry() || pubEntry() || {};
     if (seed.reset) seed = {};
+    // A name already saved is already answered: same lift, or a different one.
+    var lift = { name: seed.name || '', other: !!seed.replace };
     return {
+      ask: function (v) {
+        if (!v.name || v.name === lift.name || !(window.MC_PM && MC_PM.askLift)) return null;
+        return MC_PM.askLift(orig, v.name).then(function (different) { lift = { name: v.name, other: different }; });
+      },
       title: 'Edit exercise',
       origLabel: 'Original: <b>' + esc(orig) + '</b>',
       fields: [
@@ -177,7 +183,7 @@
           if (pubHas()) pg[key] = { reset: true }; else delete pg[key];
         } else {
           var e = {};
-          if (v.name) e.name = v.name;
+          if (v.name) { e.name = v.name; if (lift.other && lift.name === v.name) e.replace = true; }
           if (v.sets) e.sets = v.sets;
           if (v.rest) e.rest = v.rest;
           if (v.note) e.note = v.note;
@@ -593,6 +599,7 @@
         var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'mcpi-in'; inp.value = f.value || '';
         if (f.placeholder) inp.placeholder = f.placeholder;
         inp.addEventListener('input', schedulePreview); body.appendChild(inp); inputs[f.id] = inp;
+        if (f.id === 'name') inp.addEventListener('change', settle);
       }
     });
     if (spec.customBody) spec.customBody(body);
@@ -609,6 +616,15 @@
       return v;
     }
     var t = null;
+    // The name is finished: ask once whether it is another lift (exSpec's ask).
+    var asking = null;
+    function settle() {
+      if (asking || !spec.ask) return asking || Promise.resolve();
+      var q = spec.ask(readValues());
+      if (!q) return Promise.resolve();
+      asking = q.then(function () { asking = null; try { spec.preview(readValues()); } catch (e) {} });
+      return asking;
+    }
     function schedulePreview() { clearTimeout(t); t = setTimeout(function () { try { spec.preview(readValues()); } catch (e) {} }, 140); }
 
     el.addEventListener('click', function (e) {
@@ -632,6 +648,10 @@
       }
       if (e.target.closest('[data-pub]')) {
         clearTimeout(t);
+        settle().then(publishNow);
+      }
+    });
+    function publishNow() {
         try { spec.preview(readValues()); } catch (e4) {}
         if (!sbReady()) { toast('Supabase not configured — kept as pending edit', 'err'); return; }
         var btn = el.querySelector('[data-pub]'); btn.disabled = true; btn.textContent = 'Publishing…';
@@ -644,8 +664,7 @@
           var m = (err && err.message) ? err.message : 'unknown error';
           toast('Publish failed: ' + m, 'err');
         });
-      }
-    });
+    }
 
     document.body.appendChild(el);
     positionPop(el, anchorRect);
