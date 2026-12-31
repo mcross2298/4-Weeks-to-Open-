@@ -161,7 +161,7 @@
 
   // Nothing finished yet: every muscle reads 100%, which is an absence of
   // data, not a finding. Screens show no figure then (F-044).
-  function hasHistory() { return workoutLog().some(function (e) { return e && e.date && setsOf(e).length; }); }
+  function hasHistory() { var log = workoutLog(); return Array.isArray(log) && log.some(function (e) { return e && e.date && setsOf(e).length; }); }
 
   function stale(muscleId, days) {
     var stim = lastStimulus(muscleId);
