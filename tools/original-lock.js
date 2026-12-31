@@ -23,6 +23,7 @@
    The owner's saved edits live in the cloud, which these runs do not reach. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { load, loadOriginal, LEVELS } = require('./level-programs');
+const agree = require('./card-agrees');
 const FILE = path.join(__dirname, 'original-lock.json');
 const args = process.argv.slice(2), base = (args.find((a) => /^https?:/.test(a)) || '').replace(/\/$/, '');
 const update = args.includes('--update'), broken = args.includes('--part=broken');
@@ -67,7 +68,7 @@ function compare(kind, want, got) {
 async function screens(all) {
   const { chromium } = require('playwright');
   const browser = await chromium.launch(process.env.MC_CHROMIUM ? { executablePath: process.env.MC_CHROMIUM } : {});
-  const got = {}, seen = {}, errs = [], jobs = [];
+  const got = {}, seen = {}, cards = {}, errs = [], jobs = [];
   const mirror = await require('./site-mirror').open(base, (e) => errs.push(e)), here = new URL(mirror.url).origin, root = mirror.url;
   function stores(w) {
     const s = { mc_program_level_v1: JSON.stringify({ [w.p]: w.l === 'original' ? 'expert' : w.l }) };
@@ -90,7 +91,7 @@ async function screens(all) {
           // Read until two readings agree: cards are dressed in several passes.
           let was = '', now = '';
           for (let i = 0; i < 40; i++) { now = JSON.stringify(await p.evaluate(READ)); if (now === was && now !== '[]') break; was = now; await p.waitForTimeout(250); }
-          seen[w.key] = JSON.parse(now); got[w.key] = hash(seen[w.key]);
+          seen[w.key] = JSON.parse(now); got[w.key] = hash(seen[w.key]); cards[w.key] = await p.evaluate(agree.CARDS);
         } catch (e) { errs.push(w.key + ': ' + e.message.split('\n')[0]); } finally { await p.close(); }
       }
     } finally { await ctx.close(); }
@@ -100,9 +101,9 @@ async function screens(all) {
   Object.values(by).forEach((l) => { while (l.length) jobs.push(l.splice(0, 12)); });
   await Promise.all(Array.from({ length: +process.env.LOCK_WORKERS || 5 }, async () => { while (jobs.length) await group(jobs.shift()); }));
   await browser.close(); mirror.close();
-  if (process.env.LOCK_DUMP) fs.writeFileSync(process.env.LOCK_DUMP, JSON.stringify(seen, null, 1));
+  if (process.env.LOCK_DUMP) fs.writeFileSync(process.env.LOCK_DUMP, JSON.stringify({ seen, cards }, null, 1));
   errs.slice(0, 20).forEach((e) => console.error('  ✗ page error: ' + e));
-  return { got, ok: !errs.length };
+  return { got, cards, ok: !errs.length };
 }
 
 module.exports = { READ };
@@ -132,5 +133,6 @@ if (require.main === module) (async () => {
   let ok = compare('data', pick(lock.data), data);
   ok = compare(labels, pick(lock.badges || {}), badges) && ok;
   if (shown) ok = compare(broken ? 'screens, unreadable style' : 'screens', Object.fromEntries(Object.entries(pick(lock.screens)).filter(([k]) => part < 0 || !keys.has(k) || mine.some((w) => w.key === k))), shown.got) && shown.ok && ok;
+  if (shown && !broken) ok = agree.report(mine, shown.cards) && ok;
   process.exit(ok ? 0 : 1);
 })().catch((e) => { console.error(e.message); process.exit(1); });
