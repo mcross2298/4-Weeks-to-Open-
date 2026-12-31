@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 /* original-lock.js: the flagship programs as written cannot change by accident
-   (training-styles-roadmap.md). Two locks, both in tools/original-lock.json:
+   (training-styles-roadmap.md). Three locks, all in tools/original-lock.json:
 
      data     every flagship workout, at every level and week, and the owner's Original:
               lifts, order, pairing, sets, rest and notes.
+     badges   the labels on those lifts (Low Rep, Drop Set and so on).
      screens  the same workouts as an athlete's phone shows them, when nobody has picked
               a training style.
 
@@ -14,7 +15,8 @@
      node tools/original-lock.js <baseUrl> --part=a   half of the screens (CI)
      node tools/original-lock.js <baseUrl> --part=broken   all of them, with an unreadable style saved:
                                                       the athlete must still get the original
-     node tools/original-lock.js <baseUrl> --update   record both again
+     node tools/original-lock.js <baseUrl> --update   record all three again
+     node tools/original-lock.js --update-badges      record the badges alone, no browser
 
    --update is only for a program change the owner approved, in the pull request that makes
    it. Never use it to turn a style's pull request green: a style may not move the original.
@@ -110,16 +112,25 @@ if (require.main === module) (async () => {
   if (keys.size !== all.length) throw new Error('two workouts share a name');
   const lock = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : { data: {}, screens: {} };
   const pick = (o) => (only ? Object.fromEntries(Object.entries(o).filter(([k]) => (k + ' |').startsWith(only))) : o);
+  const labels = 'badges on ' + all.reduce((n, w) => n + w.d.groups.reduce((m, g) => m + g.lifts.filter((x) => (x.badges || []).length).length, 0), 0) + ' lifts';
+  // Badges are held apart, so relabelling a lift never looks like changing it. test-badges.js says whether a badge is true.
+  const badges = Object.fromEntries(all.map((w) => [w.key, hash(w.d.groups.map((g) => g.lifts.map((x) => [x.name, x.badges || []])))]));
   all.forEach((w) => w.d.groups.forEach((g) => g.lifts.forEach((x) => { delete x.badges; })));
-  const data = Object.fromEntries(all.map((w) => [w.key, hash(w.d.groups)]));   // badges are labels, held by test-level-rules.js
+  const data = Object.fromEntries(all.map((w) => [w.key, hash(w.d.groups)]));
+  if (args.includes('--update-badges')) {
+    if (only) { console.error('--update-badges needs every program'); process.exit(2); }
+    fs.writeFileSync(FILE, JSON.stringify(Object.assign({}, lock, { badges }), null, 1) + '\n');
+    return console.log('recorded the badges of ' + all.length + ' workouts');
+  }
   const mine = all.filter((w, i) => part < 0 || i % 2 === part);
   const shown = base ? await screens(mine) : null;
   if (update) {
     if (!base || only || broken || part >= 0 || !shown.ok) { console.error('--update needs a <baseUrl>, every program, and no page errors'); process.exit(2); }
-    fs.writeFileSync(FILE, JSON.stringify({ data, screens: Object.fromEntries(all.map((w) => [w.key, shown.got[w.key]])) }, null, 1) + '\n');
+    fs.writeFileSync(FILE, JSON.stringify({ data, badges, screens: Object.fromEntries(all.map((w) => [w.key, shown.got[w.key]])) }, null, 1) + '\n');
     return console.log('recorded ' + all.length + ' workouts');
   }
   let ok = compare('data', pick(lock.data), data);
+  ok = compare(labels, pick(lock.badges || {}), badges) && ok;
   if (shown) ok = compare(broken ? 'screens, unreadable style' : 'screens', Object.fromEntries(Object.entries(pick(lock.screens)).filter(([k]) => part < 0 || !keys.has(k) || mine.some((w) => w.key === k))), shown.got) && shown.ok && ok;
   process.exit(ok ? 0 : 1);
 })().catch((e) => { console.error(e.message); process.exit(1); });

@@ -464,6 +464,11 @@ jobs:
 
       - name: Original lock (no flagship workout changed; training-styles-roadmap.md)
         run: node tools/original-lock.js && node tools/test-style-data.js
+      - name: Content lock (licensed, bonus and conditioning workouts are as recorded)
+        # The self-test plants a wrong number in every page and must catch each one.
+        run: node tools/content-lock.js && node tools/content-lock.js --self-test
+      - name: Program rules (no added ab work; Modality Matrix equipment by position)
+        run: node tools/test-program-rules.js
       - name: Day muscles (a day trains only the muscles in its name)
         run: node tools/test-day-muscles.js
       - name: Lift notes (a note describes the lift it is on)
