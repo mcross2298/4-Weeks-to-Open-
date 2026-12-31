@@ -149,6 +149,7 @@ node tools/check-set-rows.js http://localhost:8080            # every logger pag
 node tools/test-mc-swap-vs-override.js http://localhost:8080   # PM name override + today's swap: the card shows the swap its sets are saved under, at load and when the override lands late (app audit B-04)
 node GO_LIVE/flagship-audit/scenarios/fa-repro.js http://localhost:8080   # the 23 flagship-readiness journeys (R1-R5)
 node tools/test-mc-cond-update-hold.js        # an app update never reloads a running conditioning workout, on all 11 pages; an idle page still updates, and the update banner asks before a reload that would cost the workout (#554); starts its own server
+node tools/test-mc-release.js --minified     # the update message and Settings' App version are true: two deploys through the real service worker, minified (needs terser); starts its own server
 node tools/test-mc-conditioning.js http://localhost:8080     # all ten conditioning workouts save once when finished; bests per workout and level; what is suggested after legs (conditioning-revision-roadmap.md)
 node GO_LIVE/flagship-audit/scenarios/fa-engines.js                       # progression/max math + deletion-record merge (R1/R4)
 node GO_LIVE/flagship-audit/scenarios/fa-offline-sw.js          # the REAL service worker, served as the production origin: offline screens, deploys (R3); starts its own HTTPS server
@@ -1099,6 +1100,19 @@ agent falls back to local `main` until the owner allows that host.
   change to those stores' shape needs this function and its test changed too.
 - **The missed-session rule still infers planned days.** O3 did not switch it
   to the declared schedule; that is its own decision.
+
+**Update notes: `mc-release.js` (owner, 2026-12-31)**
+
+- **A change an athlete can see adds one line at the top of its `NOTES`, with
+  the next `n`, in the same PR.** Home then says "Updated <date>" once and
+  lists it. Plain words, no internals; the Rolodex ships the same file.
+- **The version is stamped by `tools/build-sw.py --version`,** the same one
+  `sw.js` caches under. It is a tagged string because the deploy's minifier
+  renames variables.
+- **"Latest" means one whole build:** the server's version matches and only
+  that build's cache is on the phone. `sw.js` installs with `no-cache`; without
+  it a phone could save the previous build's files, which GitHub Pages lets a
+  browser reuse for 10 minutes.
 
 **`SP1` shipped (2026-11-21) — a tapped push opens what it is about**
 

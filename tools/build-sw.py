@@ -28,6 +28,7 @@ Usage:
 import argparse
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Defaults target this repo; tools/build-market.py re-runs the generator on
@@ -179,6 +180,17 @@ def main():
                           new_src, count=1)
     sw.write_text(new_src)
     print(f"sw.js written: cache mc-training-{version}, {len(urls)} URLs")
+
+    # The version an athlete sees (mc-release.js) is the one sw.js caches under.
+    # Only a deploy (--version) stamps it; the committed copy stays 'dev'.
+    rel = root / "mc-release.js"
+    if args.version and rel.exists():
+        at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out, hits = re.subn(r"'mc-build=[^']*'", f"'mc-build={version}={at}'", rel.read_text())
+        if hits != 1:
+            sys.exit(f"mc-release.js: expected one mc-build stamp, found {hits}")
+        rel.write_text(out)
+        print(f"mc-release.js stamped: {version} at {at}")
 
 
 if __name__ == "__main__":

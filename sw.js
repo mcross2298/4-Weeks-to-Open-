@@ -1,7 +1,7 @@
 // MC Training — Service Worker v2
 // Relative-path precache so the app works at any GitHub Pages project subpath
 
-const CACHE_NAME = 'mc-training-v296';
+const CACHE_NAME = 'mc-training-v297';
 // SP1: where a tapped push opens. Guarded so a vm sandbox without
 // importScripts (tools/test-mc-sw.js) still loads this file.
 if (typeof importScripts === 'function') { try { importScripts('./mc-push-route.js'); } catch (_) {} }
@@ -156,6 +156,7 @@ const CACHE_URLS = [
     './mc-readiness.js',
     './mc-recap.js',
     './mc-recovery-sheet.js',
+    './mc-release.js',
     './mc-rep-progress.js',
     './mc-replace.js',
     './mc-report.js',
@@ -223,11 +224,14 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
             console.log('[SW] Caching', CACHE_URLS.length, 'files');
+            // 'no-cache' asks the server about each file. GitHub Pages lets a
+            // browser reuse a copy for 10 minutes, so an update could be saved
+            // with files from the build before it.
             // Cache in batches to avoid timeout
             const batch = (arr, size) => Array.from({length:Math.ceil(arr.length/size)}, (_,i) => arr.slice(i*size,i*size+size));
             const batches = batch(CACHE_URLS, 20);
             return batches.reduce((p, b) => p.then(() =>
-                Promise.allSettled(b.map(u => cache.add(u).catch(err => console.log('[SW] Cache miss:', u, err))))
+                Promise.allSettled(b.map(u => cache.add(new Request(u, { cache: 'no-cache' })).catch(err => console.log('[SW] Cache miss:', u, err))))
             ), Promise.resolve());
         })
     );
@@ -500,6 +504,9 @@ self.addEventListener('fetch', event => {
     // on localhost, a preview or a mirror it used to precache everything and
     // then serve nothing offline.
     if (!url.startsWith(self.location.origin + '/')) return;
+
+    // mc-release.js asking the server which build is live: never from a cache.
+    if (/[?&]fresh=\d/.test(url)) return;
 
     // L1: strip the query/hash before the extension check — `.pop().includes('.')`
     // on `mm-p1.html?day=3&week=2` matched via the `.html` inside the QUERY

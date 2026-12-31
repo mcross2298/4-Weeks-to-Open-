@@ -67,6 +67,7 @@ const SCENARIOS = [
   { id: 'recovery-muscle', page: 'dashboard.html', open: () => { window.MC_RECOVERY_SHEET.muscle('chest'); } },
   // The recovery score's own sheet needs a vitals entry, which the fixture athlete has none of.
   { id: 'done-for-you', page: 'workout-settings.html', open: () => { window.MC_AUTO.openLog(); } },
+  { id: 'whats-new', page: 'workout-settings.html', open: () => { window.MC_RELEASE.open(); } },
   { id: 'exercise-trends', page: 'mm-p1.html?day=1', open: () => { window.MCTrends.open(document.querySelector('.ex-name').textContent.trim()); } },
   { id: 'exercise-menu', page: 'mm-p1.html?day=1', open: () => { document.querySelector('.mc-meatball').click(); } },
   { id: 'exercise-replace', page: 'mm-p1.html?day=1', open: () => { window.MC_CARD_ACTIONS.replace(document.querySelector('.ex-card')); } },

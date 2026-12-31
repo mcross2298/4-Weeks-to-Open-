@@ -337,6 +337,9 @@ shard_min-journeys() {
            tools/check-tap-intent.js tools/test-mc-overlay-stack.js; do
     gate "$g (minified)" "$g" "$URL"
   done
+  # The update message and Settings' App version. Deploys twice from its own
+  # server, minified, because the version has to survive the minifier.
+  gate "tools/test-mc-release.js (minified)" tools/test-mc-release.js --minified
 }
 shard_min-durability-a() {
   gate "tools/test-mc-session-durability.js --part=a (minified)" tools/test-mc-session-durability.js "$URL" --part=a

@@ -369,6 +369,16 @@ html[data-theme="light"] .rb-deload{color:#0e7490;}
 
 /* ── PUSH ALERTS CHIP ── */
 /* R7: the backup reminder (populateBackupNudge below). 48px buttons, 8px apart. */
+.upd-note{display:none;flex:1;min-width:0;align-items:center;}
+.upd-note.show{display:flex;}
+.upd-on .dh-greet{display:none;}
+.upd-open{flex:1;min-width:0;min-height:48px;background:none;border:0;padding:0;color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+.upd-title,.upd-sub{line-height:1.25;}
+.upd-title,.upd-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.upd-title{display:block;font-size:var(--fs-md);font-weight:800;}
+.upd-sub{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-top:1px;}
+.upd-close{width:48px;height:48px;flex-shrink:0;background:none;border:0;color:var(--muted);font:inherit;font-size:var(--fs-md);cursor:pointer;}
+.upd-open:active,.upd-close:active{opacity:.7;}
 .backup-nudge{display:none;margin:0 18px 14px;padding:12px 14px;border-radius:14px;
   background:var(--surface);border:1px solid var(--border2);}
 .backup-nudge.show{display:block;}
@@ -1487,9 +1497,15 @@ html[data-theme="light"] #scr-nutrition .topbar-sub{color:#6b6459;}
   <div class="dash-hello">
     <div class="topbar-left">
       <div class="avatar">MC</div>
-      <div>
+      <div class="dh-greet">
         <div class="topbar-title" id="greeting">Workout</div>
         <div class="topbar-sub" id="todayDate"></div>
+      </div>
+      <!-- mc-release.js: shown once after an update, until opened or closed.
+           It stands in for the greeting, so nothing on Home moves. -->
+      <div class="upd-note" id="updNote" role="region" aria-label="App updated">
+        <button type="button" class="upd-open" id="updOpen"><span class="upd-title" id="updTitle"></span><span class="upd-sub" id="updSub"></span></button>
+        <button type="button" class="upd-close" id="updClose" aria-label="Dismiss update message">✕</button>
       </div>
     </div>
     <button type="button" class="mc-drawer-btn" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -3237,6 +3253,7 @@ function maybeCheckStreak(){
 <script src="mc-account.js"></script>
 <script src="mc-error-beacon.js"></script>
 <script src="mc-report.js"></script>
+<script src="mc-release.js"></script>
 <script>
 /* Flagship readiness R7 / D-36: the backup reminder. Runs after mc-export.js
    and mc-account.js. Asks the account who is signed in first, so a signed-in
