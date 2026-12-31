@@ -677,8 +677,8 @@ DEPLOYED app: `.github/workflows/live-qa.yml` (after every successful deploy
 of `main`, a nightly 03:17 ET backstop that GitHub may start hours late, and
 on demand)
 runs the browser gates against the live site and opens or updates one
-`live-qa` issue on a failure; the **"Weekly live QA"** scheduled task
-(Wednesdays 20:23 ET, fresh session, draft PRs only, never merges) reads open
+`live-qa` issue on a failure; the **"CI Live QA"** scheduled task
+(Wednesdays 20:30 ET, fresh session, draft PRs only, never merges) reads open
 `live-qa` issues first, then explores. A gate added to that workflow must
 build URLs as `base + '/' + page`, because the live site lives under
 `/4-Weeks-to-Open-/`. This environment denies `mcross2298.github.io`, so the

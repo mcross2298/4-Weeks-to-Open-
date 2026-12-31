@@ -320,6 +320,41 @@ if (removed.length) {
 note.push(present.length + ' shared modules pinned');
 
 // ---------------------------------------------------------------------------
+// 4. What the docs name is really there (total audit F-033): 25 statements were
+//    wrong, among them a button that had been renamed. Two kinds can be held to
+//    the source: a control the tour tells you to tap, and a program's own counts.
+// ---------------------------------------------------------------------------
+const app = execSync('git ls-files "*.js" "*.html"', { cwd: ROOT, encoding: 'utf8' }).split('\n')
+  .filter(f => f && !/^tools\/|^supabase\/|^quick-tour|-instructions\.html$|^mc-release\.js$|^sw\.js$|^workout-(core|logger)\.js$/.test(f))
+  .map(f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')).join('\n')
+  .replace(/&amp;/g, '&').replace(/\u2019/g, "'");
+// Labels the app builds from data at the time: [what the tour shows, a fixed part of it].
+const BUILT = { 'Continue · Day N': 'Continue · Day ', 'Start Day N': 'Start Day ', 'Log set 2 · 140 × 10': 'Log set ' };
+// Things the tour points at that carry no label of their own.
+const DESCRIBED = ['set counter', 'exercise', 'completed card', 'filter chip'];
+const taps = new Set([...read('quick-tour-data.js').matchAll(/<span class='tap'>(.*?)<\/span>/g)]
+  .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\u2019/g, "'").trim()));
+for (const t of taps) {
+  if (DESCRIBED.includes(t)) continue;
+  const label = BUILT[t] || t.replace(/^[^\w+\u2039\u203a\u2713\u2630\u22ef\u22ee]+/, '').replace(/\s*\u2192$/, '');
+  if (!app.includes(label)) fail.push('the tour says to tap "' + t + '", and no page or module has that label');
+}
+if (taps.size < 60) fail.push('only ' + taps.size + ' tap labels read from the tour; it had 74 when this was written');
+note.push(taps.size + ' controls the tour names exist');
+
+const pm = (() => { const w = {}; new Function('window', read('mc-pm-data.js'))(w); return w.MC_PM_DATA.programs; })();
+const summary = read('quick-tour-overview.html').replace(/&amp;/g, '&');
+for (const p of pm) {
+  const card = summary.match(new RegExp('card-name">(?:The |Mike Cross\' )?' + p.name.replace(/^(The |Mike Cross' )/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '</span>[\\s\\S]*?card-tx">([\\s\\S]*?)</div>'));
+  if (!card) { fail.push('the Executive Summary has no card for ' + p.name); continue; }
+  const said = card[1].replace(/<[^>]+>/g, '').match(/(\d+)\s+(?:\w+\s+){0,2}?(programs|splits|phases)\b/);
+  if (said && +said[1] !== p.splits.length && !(p.meta || '').includes(said[1] + ' ')) {
+    fail.push('the Executive Summary gives ' + p.name + ' ' + said[0] + '; it has ' + p.splits.length);
+  }
+}
+note.push(pm.length + ' programs described in the Executive Summary');
+
+// ---------------------------------------------------------------------------
 if (fail.length) {
   console.error('::error::The documentation-currency contract is broken.');
   fail.forEach(f => console.error('  - ' + f));

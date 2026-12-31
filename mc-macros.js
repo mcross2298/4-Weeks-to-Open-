@@ -1153,6 +1153,9 @@
           return;
         }
         matchAndRender(items);
+      }).catch(function () {
+        go.disabled = false; go.textContent = 'Find foods';
+        results.innerHTML = '<div class="nt-results-msg">This isn’t available right now. Your words are fine — use Search or Manual for now.</div>';
       });
     };
     setTimeout(function () { input.focus(); }, 250);
