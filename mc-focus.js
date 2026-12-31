@@ -242,6 +242,7 @@
       'body.mcf-on #mcfBar,body.mcf-on #mcfActs{border:0;}' +
       'body.mcf-on .mcf-btn{border-color:transparent;background:var(--mcf-fill);}' +
       'body.mcf-on .mcf-log.is-next{border:0;background:var(--mcf-fill-2);}' +
+      '.mcf-log.is-wait{opacity:.55;}' +
       'body.mcf-on .mcf-cur{background:var(--body-bg)!important;box-shadow:none!important;}' +
       // ---- F2 · Rest Takeover: while a rest runs, the screen below the top
       // bar is the countdown and what comes next. The card, the Log button
@@ -604,7 +605,9 @@
     var act = document.querySelector('.ex-card.active, .ss-ex.active, .ex-item.active');
     var top = act && topOf(act);
     if (top && top !== cur && !isCollapsed(top) && top.querySelector('.mcl-strip')) {
+      var wasNext = ui.log.classList.contains('is-next');
       promote(top);
+      if (wasNext) holdLog();
     } else if (isCollapsed(cur)) {
       close('auto');
       return;
@@ -630,8 +633,21 @@
     if (s) s.click();
     else open(t);
   }
+  // The app moved on by itself, so "Next exercise" has just become "Log set 1"
+  // under a finger already on its way down: that tap logged a set nobody did
+  // (F-031). The button rests, dimmed, for a second.
+  var LOG_HOLD_MS = 1000, holdTimer = null;
+  function holdLog() {
+    clearTimeout(holdTimer);
+    ui.log.classList.add('is-wait');
+    ui.log.setAttribute('aria-disabled', 'true');
+    holdTimer = setTimeout(function () {
+      ui.log.classList.remove('is-wait');
+      ui.log.removeAttribute('aria-disabled');
+    }, LOG_HOLD_MS);
+  }
   function onLog() {
-    if (!cur) return;
+    if (!cur || ui.log.classList.contains('is-wait')) return;
     var lab = logLabel(cur);
     if (lab.set) {
       try { lab.set.row.scrollIntoView({ block: 'nearest' }); } catch (e) {}
