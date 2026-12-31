@@ -334,3 +334,18 @@ screen. **Scope:** `workout-logs.html`, `tools/check-fixture.js`. **Phases:** on
 the date button ends at 304px. **Check:** `tools/check-fixture.js` now renders
 its four fixture pages at 320×568 as well as 390 and needs no sideways overflow.
 On `main` it fails on `workout-logs.html` (51px).
+
+## Cycle 10 (2026-W53): a double tap on Log logged a set nobody did
+
+Found by the weekly live QA run, on the live site; the fix was measured against
+a local `main`. **Objective:** one tap on the full-screen Log button is one set.
+**Scope:** `mc-sheet.js`, `mc-focus.js`, `tools/check-tap-intent.js`. **Phases:** one.
+
+| Defect | Reach | Root cause | PR |
+|---|---|---|---|
+| Two taps 150ms apart on the full-screen view's Log button log two sets: A set 1 and B set 1 in a superset, or sets 1 and 2 of one lift when auto-rest is off. The extra set counts in History, volume and the next suggested weight. | Every superset and tri-set, for everyone; every lift with auto-rest off | The ghost-tap guard swallows a fast second tap only on a DIFFERENT control. Log is one element whose job changes after each tap, so the guard let it through. On a single lift the rest screen covers the button, which hid it there. | `claude/live-qa-log-double-tap` |
+
+**Fix.** A button marked `data-mc-one-tap` is held to one tap per 450ms, and Log
+carries the mark. Buttons meant for quick repeats (+15s, + Set, ‹ ›) are
+unchanged. **Check:** four new GHOST checks in `tools/check-tap-intent.js`; the
+two that count sets after a double tap fail on `main`.

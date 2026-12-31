@@ -312,6 +312,32 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
       await ctx.close();
     }
     {
+      // The full-screen Log button is one element whose job moves on: A set 1,
+      // then B set 1. With auto-rest off it does so on every lift.
+      for (const [name, group, autoRest] of [['superset', true, true], ['single lift, auto-rest off', false, false]]) {
+        const { ctx, p } = await open('mm-p1.html?day=1');
+        if (!autoRest) await p.evaluate(() => localStorage.setItem('mc_prefs_v1', JSON.stringify({ autoRest: false })));
+        await p.evaluate(g => {
+          const c = [...document.querySelectorAll(g ? '.ss-card' : '.ex-card:not(.ss-card)')]
+            .find(c => c.offsetParent && c.querySelector('.mcl-strip'));
+          if (g) c.querySelector('.mcl-strip').click(); else MC_FOCUS.open(c);
+        }, group);
+        await p.waitForTimeout(700);
+        const log = p.locator('#mcfActs .mcf-log');
+        const b = await log.boundingBox();
+        if (!b) { check(false, `double-tap Log, ${name}: the Log button is not on screen`); await ctx.close(); continue; }
+        const xy = [b.x + b.width / 2, b.y + b.height / 2];
+        await dbl(p, xy);
+        const once = await ticked(p);
+        check(once === 1, `double-tap Log, ${name}: one set is logged (${once} logged)`);
+        await p.evaluate(() => { if (TMR.isRunning()) TMR.stop(); }); await p.waitForTimeout(500);
+        await p.touchscreen.tap(xy[0], xy[1]); await p.waitForTimeout(500);
+        const next = await ticked(p);
+        check(next === once + 1, `double-tap Log, ${name}: the next tap still logs the next set (${next} logged)`);
+        await ctx.close();
+      }
+    }
+    {
       const { ctx, p } = await open('kitchen-sink.html?day=1');
       await tick(p, '', 1);
       await p.locator('#mcsEnd').tap(); await p.waitForTimeout(600);

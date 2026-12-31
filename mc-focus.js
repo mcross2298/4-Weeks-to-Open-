@@ -312,7 +312,7 @@
     acts.innerHTML =
       '<div class="mcf-acts">' +
         '<button type="button" class="mcf-btn mcf-prev" aria-label="Previous exercise">‹</button>' +
-        '<button type="button" class="mcf-log"></button>' +
+        '<button type="button" class="mcf-log" data-mc-one-tap></button>' +
         '<button type="button" class="mcf-btn mcf-next" aria-label="Next exercise">›</button>' +
       '</div>';
 
