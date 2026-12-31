@@ -1,0 +1,119 @@
+/* ==========================================================================
+   mc-release.js  —  which build this phone runs, and what changed in it
+   --------------------------------------------------------------------------
+   An update used to be invisible: the app reloaded itself and said nothing.
+   Now Home says so once ("Updated Dec 31", with the list one tap away), and
+   Settings > Help always shows the version and whether it is the latest
+   (owner, 2026-12-31).
+
+   ADDING A NOTE: any change an athlete can see adds one line at the TOP of
+   NOTES in the same PR, with the next n. A deploy with no new note says
+   nothing on Home; the version in Settings still moves.
+
+   STAMP (version and build time) is written by tools/build-sw.py --version at deploy,
+   with the same version it gives sw.js's CACHE_NAME. Never edit it here.
+   ========================================================================== */
+(function () {
+  if (window.MC_RELEASE) return;
+  // A tagged string, not a named variable: the deploy's minifier renames
+  // variables, and status() has to find this in the live file's text.
+  var STAMP = 'mc-build=dev=';
+  var BUILD = STAMP.split('=')[1], BUILT_AT = STAMP.split('=')[2];
+
+  var NOTES = [
+    { n: 1, date: '2026-12-31', text: 'After an update, Home tells you once what changed. Settings, under Help, always shows your version and whether it is the latest.' }
+  ];
+
+  var SEEN_KEY = 'mc_release_seen_v1';   // highest note number seen, this phone only
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function dayName(d) { return MONTHS[d.getMonth()] + ' ' + d.getDate(); }
+  function noteDay(note) { var p = note.date.split('-'); return MONTHS[+p[1] - 1] + ' ' + (+p[2]); }
+  // The day this build went out; a copy that was never deployed has only its notes.
+  function builtDay() {
+    var d = BUILT_AT ? new Date(BUILT_AT) : null;
+    return d && !isNaN(d) ? dayName(d) : noteDay(NOTES[0]);
+  }
+  function has(k) { try { return !!localStorage.getItem(k); } catch (e) { return false; } }
+  function seen() {
+    var n = NaN;
+    try { n = parseInt(localStorage.getItem(SEEN_KEY), 10); } catch (e) {}
+    return n;
+  }
+  function markSeen() { try { localStorage.setItem(SEEN_KEY, String(NOTES[0].n)); } catch (e) {} }
+
+  // What this phone has not been told yet. No record: someone already training
+  // gets the newest day's notes, and a brand-new phone gets nothing.
+  function unseen() {
+    var n = seen();
+    if (!isNaN(n)) return NOTES.filter(function (x) { return x.n > n; });
+    if (has('mc_workout_log_v1') || has('mc_active_prog')) return NOTES.filter(function (x) { return x.date === NOTES[0].date; });
+    markSeen();
+    return [];
+  }
+
+  // True only when every file is from this one build. While an update installs,
+  // the old and the new cache are both here and a page can hold files of each.
+  // The Rolodex shares this origin, so its caches are not ours to count.
+  function settled() {
+    if (!window.caches || !caches.keys) return Promise.resolve(true);
+    var market = BUILD.indexOf('market-') === 0;
+    return caches.keys().then(function (keys) {
+      var app = keys.filter(function (k) {
+        return k.indexOf('mc-training-') === 0 && !/(carry|fonts)-v1$/.test(k) &&
+          (k.indexOf('mc-training-market-') === 0) === market;
+      });
+      if (!app.length) return true;
+      return app.length === 1 && (BUILD === 'dev' || app[0] === 'mc-training-' + BUILD);
+    }).catch(function () { return true; });
+  }
+
+  // 'latest' | 'waiting' | 'unknown'. Asks the server; sw.js lets ?fresh= through.
+  function status() {
+    var asked = fetch('mc-release.js?fresh=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { var m = /mc-build=([\w.-]+)=/.exec(t); return m ? m[1] : ''; })
+      .catch(function () { return ''; });
+    return Promise.all([asked, settled()]).then(function (a) {
+      if (!a[0]) return 'unknown';
+      return a[0] === BUILD && a[1] ? 'latest' : 'waiting';
+    });
+  }
+
+  function open(list) {
+    var notes = (list && list.length ? list : NOTES).slice(0, 12);
+    var last = '', out = [];
+    notes.forEach(function (x) {
+      var d = noteDay(x);
+      if (d !== last) { out.push((out.length ? '\n' : '') + d); last = d; }
+      out.push('• ' + x.text);
+    });
+    markSeen();
+    var msg = 'What changed\n\n' + out.join('\n');
+    return window.MC_SHEET ? MC_SHEET.alert(msg, { ok: 'Got it' }) : Promise.resolve(window.alert(msg));
+  }
+
+  function show(row, on) { row.classList.toggle('show', on); row.parentNode.classList.toggle('upd-on', on); }
+  // Home's message. It stands in for the greeting, so nothing on Home moves.
+  function mountHome() {
+    var row = document.getElementById('updNote');
+    if (!row) return;
+    var list = unseen();
+    if (!list.length) return;
+    settled().then(function (ok) {
+      if (!ok) return;   // still installing: the reload that finishes it asks again
+      document.getElementById('updTitle').textContent = 'Updated ' + builtDay();
+      document.getElementById('updSub').textContent = list.length === 1 ? 'See the change' : 'See ' + list.length + ' changes';
+      show(row, true);
+      document.getElementById('updOpen').addEventListener('click', function () { show(row, false); open(list); });
+      document.getElementById('updClose').addEventListener('click', function () { show(row, false); markSeen(); });
+    });
+  }
+
+  window.MC_RELEASE = {
+    build: BUILD, notes: NOTES, unseen: unseen, settled: settled, status: status, open: open,
+    label: function () { return BUILD === 'dev' ? 'Development copy' : 'Updated ' + builtDay() + ', build ' + BUILD.replace(/^(market-)?ci-/, ''); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHome);
+  else mountHome();
+})();

@@ -165,6 +165,9 @@ html[data-theme="light"] .ws-danger{color:#b42318;}
   <section class="ws-group" id="help" aria-labelledby="wsgHelp">
     <h2 class="ws-label" id="wsgHelp">Help</h2>
     <div class="ws-card">
+      <button type="button" class="ws-row" id="wsVersion">
+        <span class="ws-text"><span class="ws-name">App version</span><span class="ws-sub"><span id="wsVersionLabel"></span><br><span id="wsVersionState" role="status">Checking for updates…</span></span></span>
+        <span class="ws-chev" aria-hidden="true">›</span></button>
       <button type="button" class="ws-row" id="wsReport">
         <span class="ws-text"><span class="ws-name">Report a problem</span><span class="ws-sub">Something broke, was hard to use, or could be better. You'll see here when it's fixed.</span></span>
         <span class="ws-chev" aria-hidden="true">›</span></button>
@@ -191,6 +194,7 @@ html[data-theme="light"] .ws-danger{color:#b42318;}
 <script src="mc-export.js"></script>
 <script src="mc-auto.js"></script>
 <script src="mc-report.js"></script>
+<script src="mc-release.js"></script>
 <script src="mc-supabase.js"></script>
 <script src="mc-push.js"></script>
 <script src="mc-account.js"></script>
@@ -426,6 +430,22 @@ html[data-theme="light"] .ws-danger{color:#b42318;}
   document.getElementById('wsCancel').addEventListener('click', cancel);
   document.getElementById('wsBack').addEventListener('click', cancel);
 
+  // The row says which build this is and whether it is the latest. A tap lists
+  // what changed, or installs an update that is waiting.
+  var verRow = document.getElementById('wsVersion'), verState = '';
+  var VER = { latest: 'You have the latest version. Tap to see what changed.', waiting: 'A newer version is ready. Tap to install it.',
+    unknown: 'Can’t check for updates right now. Tap to see what changed.' };
+  function paintVersion() {
+    if (!window.MC_RELEASE) { verRow.style.display = 'none'; return; }
+    document.getElementById('wsVersionLabel').textContent = MC_RELEASE.label();
+    MC_RELEASE.status().then(function (s) { verState = s; document.getElementById('wsVersionState').textContent = VER[s]; });
+  }
+  paintVersion();
+  window.addEventListener('focus', paintVersion);
+  verRow.addEventListener('click', function () {
+    if (verState === 'waiting' && window.doSwUpdate) window.doSwUpdate();
+    else MC_RELEASE.open();
+  });
   document.getElementById('wsReport').addEventListener('click', function () {
     if (window.MC_REPORT) MC_REPORT.open();
   });

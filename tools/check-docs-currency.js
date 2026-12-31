@@ -266,6 +266,7 @@ const KNOWN_MODULES = [
   'mc-readiness.js',
   'mc-recap.js',
   'mc-recovery-sheet.js',
+  'mc-release.js',
   'mc-rep-progress.js',
   'mc-replace.js',
   'mc-report.js',

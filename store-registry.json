@@ -208,6 +208,13 @@
       "export": false,
       "note": "S6: capped ring buffer (last 20) of window 'error'/'unhandledrejection' events, written by the generated head-boot script on every page. Local debug breadcrumbs, not user data \u2014 deliberately not synced or backed up."
     },
+    "mc_release_seen_v1": {
+      "owner": "mc-release.js",
+      "storage": "local",
+      "sync": false,
+      "export": false,
+      "note": "Highest update-note number this phone has been shown. Device-only: each phone updates, and is told, on its own."
+    },
     "mc_reports_seen_v1": {
       "owner": "mc-report.js",
       "storage": "local",

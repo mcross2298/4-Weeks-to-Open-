@@ -412,5 +412,23 @@
     "icons": 0,
     "text": 0,
     "contrast": 0
+  },
+  "whats-new@dark-390": {
+    "targets": 0,
+    "icons": 0,
+    "text": 0,
+    "contrast": 0
+  },
+  "whats-new@light-390": {
+    "targets": 0,
+    "icons": 0,
+    "text": 0,
+    "contrast": 0
+  },
+  "whats-new@light-hc-390": {
+    "targets": 0,
+    "icons": 0,
+    "text": 0,
+    "contrast": 0
   }
 }
