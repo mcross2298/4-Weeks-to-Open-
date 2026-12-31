@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');const T=process.argv[2];const { FakeCloud } = require(T+'/tools/fake-cloud');
+const base=process.env.B,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const br=await chromium.launch();const c=new FakeCloud();const seed={mc_prefs_v1:JSON.stringify({autoRest:false,autoMoveLog:false})};
+const A=await c.device(br,{base,at:'2026-11-10T18:00:00-05:00',seed}),B=await c.device(br,{base,at:'2026-11-10T18:00:00-05:00',seed});
+const U='mc-s1-back.html?w=1',open=async d=>{await d.open('manifest.json',0);await d.open(U,1300)},push=async d=>{await d.page.evaluate(()=>MC_SYNC.push());await sleep(400)};
+const click=(d,n)=>d.page.evaluate(async n=>{const c=document.querySelector('.ex-card');MCSetlogUtil.ensureRowsBuilt(c);const r=c.querySelectorAll('.mcl-row')[n];if(!r.querySelector('.mcl-ck').classList.contains('done')){r.querySelector('.mcl-w').value='100';r.querySelector('.mcl-w').dispatchEvent(new Event('input',{bubbles:true}))}r.querySelector('.mcl-ck').click();await new Promise(z=>setTimeout(z,300))},n);
+const look=async(d,t)=>{const s=await d.page.evaluate(()=>{const c=document.querySelector('.ex-card');MCSetlogUtil.ensureRowsBuilt(c);const j=k=>JSON.parse(localStorage.getItem(k)||'null');const l=j('mc_setlog_v1')||{};return{screen:[...c.querySelectorAll('.mcl-row')].map(r=>+r.querySelector('.mcl-ck').classList.contains('done')).join(''),log:Object.values(l).map(b=>b.map(s=>Object.keys(s.sets).join())).join('|'),del:Object.keys(j('mc_setlog_deleted_v1')||{}).length,sess:Object.keys(localStorage).filter(k=>/session/.test(k)).map(k=>k+':'+localStorage.getItem(k).slice(0,220))}});delete s.sess;console.log(t,JSON.stringify(s),'cloud rows',c.rows.map(r=>r.set_number).join())};
+await A.open('dashboard.html');await A.page.evaluate(()=>{openProgSelect();selectProg('mc');confirmProg()});await sleep(400);await push(A);await B.open('dashboard.html');await open(A);await open(B);
+await click(A,0);await click(A,1);await sleep(500);await push(A);await open(B);await look(B,'B sees A two');await push(B);
+const off=process.argv[3]!=='on';if(off)B.signal=false;if(process.argv[4])await click(A,2);
+await click(B,0);await look(B,'B took back one');await sleep(300);B.signal=true;
+await open(B);await push(B);await look(B,'B online');await open(A);await look(A,'A reopened');await push(A);await open(A);await look(A,'A again');await open(B);await look(B,'B again');
+for(let i=0;i<3;i++){await sleep(1500)}await look(A,'A waits');await A.page.evaluate(()=>_FW.confirm());await sleep(900);console.log('A finished, History has sets:',((await A.get('mc_workout_log_v1'))||[{sets:[]}])[0].sets.length,'(1 was done)');await br.close()})()

@@ -2,7 +2,7 @@
 
 Generated from `LEDGER.json` after Phase 5. 46 findings: 2 P0, 6 P1, 24 P2, 12 P3, 2 in the checks. App commit `9981e6fb`.
 
-**P0** loses or corrupts workout data, exposes data, or is unsafe to train. **P1** is a wrong instruction, weight or record, or a workout that cannot be finished. **P2** is a wrong or misleading display, or a broken secondary feature. **P3** is cosmetic. Security and user-data findings are in the private report only. **Nothing is fixed yet.** Check letters are explained in `ESCAPE-ANALYSIS.md`.
+**P0** loses or corrupts workout data, exposes data, or is unsafe to train. **P1** is a wrong instruction, weight or record, or a workout that cannot be finished. **P2** is a wrong or misleading display, or a broken secondary feature. **P3** is cosmetic. Security and user-data findings are in the private report only. What is fixed is in `README.md`. Check letters are explained in `ESCAPE-ANALYSIS.md`.
 
 | Id | Severity | What is wrong | Evidence | Reproduced by a second person | Proposed fix | Proposed check |
 |---|---|---|---|---|---|---|
@@ -52,3 +52,17 @@ Generated from `LEDGER.json` after Phase 5. 46 findings: 2 P0, 6 P1, 24 P2, 12 P
 | F-032 | P3 | Long lift names are cut off with "..." while a lift is closed | At least one cut name in 4,242 of 6,777 versions at 390 wide, 6,210 at 320, 2,549 at 430. Worst in the Modality Matrix. The full name shows once the lift is open. Product judgment. | no | Allow two lines | G-F |
 | F-042 | P3 | After a swap the app names a starting weight but leaves the box empty | Pill says "≈ 100 lb to start"; box empty, also after a refresh. | no | Put the estimate in the box as a suggestion | G-H |
 | F-043 | P3 | Small control faults | −Set does nothing and says nothing once the added set is ticked. −15s after zero stops the timer from ever closing itself. Round buttons in the giant-set split are forgotten on refresh (1 on, 0 after). With auto rest off, the 10-second "next up" countdown still runs. "Off: today only" on a swap is ignored if that lift already had a kept swap. Search does not find your own programs or workouts. Burpee swap uses the phone's own pop-up. | no | Six small fixes, one each | G-L |
+
+## Found while building the checks (2026-12-31)
+
+Not part of what Mike approved after Phase 5, so none is fixed. All are on `main` too, at `9981e6fb`, except that F-050 and F-053 were seen only on the new branches.
+
+| Id | Severity | What is wrong | Evidence | Reproduced by a second person | Proposed fix | Proposed check |
+|---|---|---|---|---|---|---|
+| F-052 | P0 | A set you correct on one phone is missing when you finish the workout on the other | Both phones online. Phone A logs two sets, phone B corrects the first from 100 to 110, both go Home and back, A finishes: History has 1 set, 2 were done, and it never comes back there. A shows 110 before the finish, so nothing looks wrong. The set stays in the lift's own history. Only when the phone with the older copy finishes. By the code: the sync keeps this phone's older copy over the newer one, then deletes it as taken back. `repro/f052-corrected-set-lost.cjs` | Yes, 4 of 4 full runs. Not reproduced when A is only reloaded, or when B finishes | Keep the newer copy of a set when two phones differ | G-I |
+| F-051 | P1 | Project Muscle Confusion: with sets logged in one workout, the menu opens that one whatever you tap | Log one Chest set, leave, tap Legs on the Split 1 menu. The address and tab title say Leg Day; the heading and lifts are Chest, and a set ticked there is saved as Chest. Right again once Chest is finished. `repro/f051-pmc-wrong-day.cjs` | Yes, 2 of 2 | A tapped link decides, as it does on the other programs | G-H |
+| F-047 | P2 | A set you take back on one phone stays ticked on the phone that logged it | The tick stays through two trips Home. Finish saves the right number of sets. `repro/f047-takeback-two-phones.cjs` | no | Drop a tick the sync says was taken back | G-I |
+| F-049 | P2 | Finishing on a second phone can turn one workout into two in History | Modality Matrix, High-Volume, Strength & Supersets, Built to Last: 3 sets on each phone became 3 + 3. Mike Cross, Kitchen Sink and Project Muscle Confusion are right. A set that arrives from the cloud carries a different label from one logged on the phone. `repro/f049-one-workout-two.cjs` | no | Give a set from the cloud the same label | G-I |
+| F-048 | P3 | A set taken back about 1.3 seconds after a workout opens can come back ticked | A very short moment. 1 of 8 aimed tries on `main`, 2 random runs. The record is right; the screen is not. `repro/f048-takeback-on-open.cjs` | no | Check the record again before repainting | G-H |
+| F-050 | P3 | The same set logged on both phones with no signal keeps two different answers | Each phone keeps its own for good. Random run, seed 28, twice | no | Same fix as F-052 | G-I |
+| F-053 | P3 | In the easy week, Spider Curl (gauntlet set) says to run every set over fewer sets | Strength & Supersets, Arms & Forearms, week 6: "run all 8 sets" over 5, and "run all 4 sets" over 2 at Advanced. A note, so Mike decides | no | Mike's wording | G-C |

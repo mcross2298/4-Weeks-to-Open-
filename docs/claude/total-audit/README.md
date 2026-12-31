@@ -98,8 +98,12 @@ is credit; put the merged push fix live.
 | Quick Pump, F-025 and F-039 (#628) | Draft, on top of #627. 506 pages and 4,299 lifts read and rebuilt with no mismatch, plus 81 day views with 640 lifts |
 | Tour, Summary and guides, F-033, and the food reader's message, F-046 (#629) | Draft, on top of #628. The docs gate checks 97 tap labels and 12 program cards. It reads source, so a label left in hidden code still passes |
 | "Streaks" push removed (#630) | Draft, on top of #629. The server half is not deployed |
-| P2 still to fix | F-003 (waits for Mike's badge colors) |
-| Two phones, random mixed actions, training rules on every program, content locks | Next |
+| Licensed, bonus and conditioning workouts locked; training rules (G-B) (#631) | Draft, on top of #630. 44 pages |
+| Random order and two phones, G-H and G-I (#632) | Draft, on top of #631. 40 random workouts; 5 of 5 planted faults caught. Found F-047 to F-052 |
+| Cards agree with themselves, G-C (#633) | Draft, on top of #632. 1,447 workouts, 12,015 lifts agree, 3 left out. Found F-053 |
+| `docs/claude/ESCAPES.md` and its check (#634) | Draft, on top of #633. 31 rows |
+| Badge colors, F-003 | Three options shown. Waiting for Mike's pick |
+| F-047 to F-053 | Found while building the checks. Not approved, so not fixed |
 
 F-027 is wider than recorded: the new test also lost exercise order, tempo and
 added drop or cluster sets, which had been read from the code but not driven.

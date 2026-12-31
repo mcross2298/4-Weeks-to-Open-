@@ -37,7 +37,7 @@ Mike answered these for the rulebook. They are rules now.
 | R-001 | Fixes are permanent and show in Original and Revised. Updates show in Revised only | mike-cross-revision, repeated in all six revisions | `test-mc-splits-data`, `test-ss-splits-data`, `test-ks-splits-data`, `test-hv-data`, `test-mm-data`, `test-pmc-data` |
 | R-002 | Original is for the owner's own workouts only. Athletes never see that two versions exist | mike-cross-revision, strength-supersets-revision | NONE found |
 | R-003 | The flagship programs stay exactly as written. A training style is an option, and nothing changes until an athlete picks one | training-styles | `original-lock` (sets, rest, notes; not badges: F-004, G1) |
-| R-004 | Licensed, bonus and conditioning workouts are judged against their own plan. Training rules do not apply, except R-010 | Mike, 2026-12-30 | `test-other-titles` for R-010 only. Nothing holds their sets, reps or rest |
+| R-004 | Licensed, bonus and conditioning workouts are judged against their own plan. Training rules do not apply, except R-010 | Mike, 2026-12-30 | `test-other-titles` for R-010; `content-lock` for sets, reps and rest (#631) |
 | R-005 | The owner's hand edits always win over a style | training-styles | `test-style-workouts` (unproven) |
 | R-006 | The app records and suggests. It never changes a program, a load or a day | command-center, autonomy-exec | `test-mc-btl` for BTL weights. NONE for the rest |
 | R-007 | A program change needs Mike's approval of the exact before and after | the audit's own rules, training-styles | `original-lock` for flagships. NONE for the others |
@@ -49,7 +49,7 @@ Mike answered these for the rulebook. They are rules now.
 | R-010 | A day trains only the muscles in its name, and trains every one it names | Every program and level, Original too. Rear delts and traps count for back and shoulder days. A close-grip press or diamond push-up counts for chest and triceps. A day named for no muscle is not held | ironclad, flagship-titles | `test-day-muscles`, `test-other-titles` |
 | R-011 | Each lift appears once in a workout | Original keeps its repeats. KS may bring a lift back as its cluster or drop set | flagship-titles | `test-level-rules`, `test-other-titles` |
 | R-012 | Every superset, tri-set and giant set stays at one station | Flagships. One kept exception: HV's Straight Arm Pulldown with a seated row | CLAUDE.md, levels | `test-level-rules` |
-| R-013 | No added ab work in any flagship | BTL's Lower 2 & Core, approved by name | ironclad, built-to-last | NONE |
+| R-013 | No added ab work in any flagship | BTL's Lower 2 & Core, approved by name | ironclad, built-to-last | `test-program-rules` (#631) |
 | R-014 | Finishers to failure stay. Volume is not cut to make room | MC, SS, PMC. Advanced follows R-053 | the revisions | the program data tests |
 | R-015 | Reps are exact. 5x5 is 5x5, never a range | SS volume lifts use a range (15–20). KS machines, cables and dumbbells keep a "+" | mike-cross-, strength-supersets-, kitchen-sink-revision | the program data tests |
 | R-016 | Walking lunges outside a leg day are finishers with no weight. In PMC they are optional, 100–200 | MC, PMC | mike-cross-, project-muscle-confusion-revision | `test-mc-splits-data`, `test-pmc-data` |
@@ -70,17 +70,17 @@ Expert and Advanced, as written only. A style or Novice does not follow R-023 to
 | R-024 | Two lifts of 5 sets, four of 4, four of 3. Tri-sets are 3 sets. Advanced has one fewer set on every lift, so tri-sets are 2 | CLAUDE.md, levels | `validate-programs`, `test-mm-data` |
 | R-025 | Positions 1, 3, 4, 7, 9 and 10 keep their role every week. Position 4 is always 3 seconds down with a 2-second pause | CLAUDE.md | `validate-programs` |
 | R-026 | Positions 2, 5, 6 and 8 show the week's theme in the sets themselves, not only in a note. In week 5 of Phase 2, position 2 never pairs and has no all-out set | CLAUDE.md | `validate-programs` |
-| R-027 | Phase 2: Smith lifts only at positions 8 and 9, two a day, never grouped. Heavy barbell lifts are never supersetted | CLAUDE.md | NONE by name. Counted for this rulebook: holds on all 60 days (Original, Advanced, Expert) |
-| R-028 | Phase 3: plate-loaded machines only at positions 1, 8 and 9, three a day. Positions 3 to 7 use one cable column | CLAUDE.md | NONE by name. Plate-loaded positions counted: hold on all 60 days. The one-column half is not counted yet |
+| R-027 | Phase 2: Smith lifts only at positions 8 and 9, two a day, never grouped. Heavy barbell lifts are never supersetted | CLAUDE.md | `test-program-rules` (#631). Holds on all 60 days (Original, Advanced, Expert) |
+| R-028 | Phase 3: plate-loaded machines only at positions 1, 8 and 9, three a day. Positions 3 to 7 use one cable column | CLAUDE.md | `test-program-rules` (#631). Plate-loaded positions hold on all 60 days |
 | R-029 | Phases have different jobs: Build, Load, Finish. Week 15 is the only lighter week | modality-matrix-revision | `test-mm-data`, `gen-schedules --check` |
 
 ## 3. What a badge, color or note means
 
 | Id | Rule | Source | Gate |
 |---|---|---|---|
-| R-030 | **Low Rep:** every main set is 8 reps or fewer | Mike, 2026-12-30 | NONE |
-| R-031 | **Mid Set:** up to 4 sets | Mike, 2026-12-30 | NONE |
-| R-032 | **High Set:** 5 sets or more | Mike, 2026-12-30 | NONE |
+| R-030 | **Low Rep:** every main set is 8 reps or fewer | Mike, 2026-12-30 | `test-badges` (#622) |
+| R-031 | **Mid Set:** up to 4 sets | Mike, 2026-12-30 | `test-badges` (#622) |
+| R-032 | **High Set:** 5 sets or more | Mike, 2026-12-30 | `test-badges` (#622) |
 | R-033 | **12–15 Reps** and **20–30 Reps:** the main sets are in that range | flagship-titles, training-styles | `test-level-rules`, SS and PMC, Advanced and Expert only |
 | R-034 | **High Rep:** no number is written down. Today it sits on 10 to 20 reps, mostly 15 and 20 | none | NONE. Loose label until Mike says more |
 | R-035 | **Pyramid:** the reps change from set to set | the word itself; `validate-programs` for MM | partly |
@@ -185,8 +185,8 @@ Revised, unless it says otherwise. Advanced rests as Expert does.
 | value-stream (Dec 25): PMC is two weeks a split. project-muscle-confusion-revision (Dec 27): four | Four, the later one. The app's guide says four |
 | "No added ab work" against BTL's Cable Crunch and Plank | An exception Mike approved by name |
 | The seven intensifiers "every day, every week" against styles and Novice | As written only, Advanced and Expert |
-| "Violet only ever means superset" against the Mid-Set and Rest badges, which are violet too. Also 12–15 Reps is tri-set amber, and Tempo is cluster cyan | **Open.** The colors are Mike's to choose. Asked in Phase 5 |
-| Allowed pushes: Mike's decision names PRs and the Sunday check-in; the app also has a "Streaks" push with its own switch | **Open.** It may predate the decision. Asked in Phase 5 |
+| "Violet only ever means superset" against the Mid-Set and Rest badges, which are violet too. Also 12–15 Reps is tri-set amber, and Tempo is cluster cyan | **Open.** Three options shown 2026-12-31. Mike picks |
+| Allowed pushes: Mike's decision names PRs and the Sunday check-in; the app also has a "Streaks" push with its own switch | Removed. Mike, 2026-12-31 (#630) |
 
 ## Rules broken today
 
@@ -211,7 +211,7 @@ three PMC cards say 12–15 on 12, 10, 8, 8, and one PMC card says Low Rep on it
 
 ## Rules with no gate
 
-Nothing checks these today: R-002, R-013, R-027, R-028, R-030, R-031, R-032, R-034, R-041, R-049,
+Nothing checked these when the rulebook was written. #622 and #631 now check R-013, R-027, R-028 and R-030 to R-032. Still unchecked: R-002, R-034, R-041, R-049,
 R-056, R-070, R-073, R-084, R-086, R-088, R-091, R-092, and the sets, reps and rest of every program
 under R-004.
 
