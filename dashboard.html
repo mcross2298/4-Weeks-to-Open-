@@ -2504,7 +2504,7 @@ function renderYourProgram(){
     }catch(e){}
   }else{
     const di=heroDayCount(activeProg);
-    if(di) line='Day '+di.day+' · Week '+di.week;
+    if(di) line='Day '+di.day;
   }
   const builtIn=!activeProg.cprogId&&!activeProg.pubId;
   const cls=builtIn?(' '+esc(activeProg.id)):'';
@@ -2674,7 +2674,7 @@ function updateHeroOffline(){
   });
 }
 
-// Count unique training days logged since the program's start date.
+// Count unique days this program was trained since its start date (F-041).
 // Returns { day }: sessions since startedAt, deduped by calendar date.
 // Returns null when no startedAt is set (backward compat for old saves).
 function heroDayCount(prog){
@@ -2686,7 +2686,7 @@ function heroDayCount(prog){
     var wlRaw=JSON.parse(localStorage.getItem('mc_workout_log_v1')||'[]');
     (Array.isArray(wlRaw)?wlRaw.filter(Boolean):[]).forEach(function(e){
       const t=Date.parse(e.date)||0;
-      if(t>=since) daySet.add(new Date(t).toDateString());
+      if(t>=since&&(!window.MC_LOG||!MC_LOG.inProgram||MC_LOG.inProgram(e,prog))) daySet.add(new Date(t).toDateString());
     });
   }catch(e){}
   const count=daySet.size;

@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
-     mc-setlog.js @ line 382
-     mc-session.js @ line 4376
-     mc-classify.js @ line 5066
-     mc-suggest.js @ line 5208
-     mc-chart.js @ line 5882
-     mc-exercise-trends.js @ line 6169
-     mc-cues-data.js @ line 6514
-     mc-cues.js @ line 6664
-     mc-rep-progress.js @ line 6754
-     mc-superset-hop.js @ line 6901
+     mc-setlog.js @ line 399
+     mc-session.js @ line 4387
+     mc-classify.js @ line 5077
+     mc-suggest.js @ line 5219
+     mc-chart.js @ line 5893
+     mc-exercise-trends.js @ line 6180
+     mc-cues-data.js @ line 6525
+     mc-cues.js @ line 6675
+     mc-rep-progress.js @ line 6765
+     mc-superset-hop.js @ line 6912
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -200,28 +200,41 @@ try {
     return ['calves', 'shoulders', 'legs', 'triceps', 'back', 'chest', 'core', 'biceps', 'forearms', 'other'];
   }
 
-  // The most recent finished session with at least one set classified to
-  // this muscle, and that session's own set count / near-failure count for
-  // it — null if the muscle has never been logged.
-  function lastStimulus(muscleId) {
-    var log = workoutLog();
+  // Finished sessions with at least one set classified to this muscle, newest
+  // first, each with its own set count / near-failure count: every one inside
+  // LOOKBACK_HOURS, or the newest alone when all are older.
+  var LOOKBACK_HOURS = 14 * 24;
+  function stimuli(muscleId) {
+    var log = workoutLog(), out = [];
     for (var i = 0; i < log.length; i++) {
       var e = log[i];
       if (!e || !e.date) continue;
+      var hours = (Date.now() - new Date(e.date).getTime()) / HOUR;
+      if (out.length && hours > LOOKBACK_HOURS) break;
       var matching = setsOf(e).filter(function (s) { return classify(s.name) === muscleId; });
       if (!matching.length) continue;
       var nearFailure = matching.filter(function (s) {
         return s.rpe === 'F' || parseFloat(s.rpe) >= 9.5;
       }).length;
-      return {
+      var tau = BASE_TAU_HOURS * (1 + matching.length / 10) * (nearFailure >= 1 ? 1.25 : 1);
+      out.push({
         date: e.date,
-        hoursSince: (Date.now() - new Date(e.date).getTime()) / HOUR,
+        hoursSince: hours,
         sets: matching.length,
         nearFailureSets: nearFailure,
+        tau: tau,
+        pct: 100 * (1 - Math.exp(-Math.max(0, hours) / tau)),
         entry: e
-      };
+      });
     }
-    return null;
+    return out;
+  }
+  function lastStimulus(muscleId) { return stimuli(muscleId)[0] || null; }
+  // The session still holding this muscle back: the lowest figure of them all,
+  // so more work can never raise it. Reading the newest alone, one light set
+  // after a hard day took a 39% muscle to 73% (F-011).
+  function limiting(list) {
+    return list.reduce(function (a, b) { return b.pct < a.pct ? b : a; });
   }
 
   function statusFor(pct) {
@@ -231,11 +244,10 @@ try {
   }
 
   function recoveryFor(muscleId) {
-    var stim = lastStimulus(muscleId);
-    if (!stim) return { pct: 100, status: 'fresh', hoursSince: null, sets: 0 };
-    var tau = BASE_TAU_HOURS * (1 + stim.sets / 10) * (stim.nearFailureSets >= 1 ? 1.25 : 1);
-    var pct = Math.round(Math.max(0, Math.min(100, 100 * (1 - Math.exp(-stim.hoursSince / tau)))));
-    return { pct: pct, status: statusFor(pct), hoursSince: Math.round(stim.hoursSince), sets: stim.sets };
+    var list = stimuli(muscleId);
+    if (!list.length) return { pct: 100, status: 'fresh', hoursSince: null, sets: 0 };
+    var pct = Math.round(limiting(list).pct);
+    return { pct: pct, status: statusFor(pct), hoursSince: Math.round(list[0].hoursSince), sets: list[0].sets };
   }
 
   function byMuscle() {
@@ -265,6 +277,10 @@ try {
     return { pct: pct, status: statusFor(pct) };
   }
 
+  // Nothing finished yet: every muscle reads 100%, which is an absence of
+  // data, not a finding. Screens show no figure then (F-044).
+  function hasHistory() { var log = workoutLog(); return Array.isArray(log) && log.some(function (e) { return e && e.date && setsOf(e).length; }); }
+
   function stale(muscleId, days) {
     var stim = lastStimulus(muscleId);
     if (!stim) return true;
@@ -272,13 +288,14 @@ try {
   }
 
   // command-center-roadmap.md PR 2: what a muscle's figure is made of, for the
-  // Recovery sheet. The same lastStimulus() and tau recoveryFor() use, so the
+  // Recovery sheet. The same limiting() session recoveryFor() reads, so the
   // explanation can never describe a different number than the one shown.
+  // isLatest is false when a later, lighter session trained the muscle too.
   // freshInHours is how long until the curve reaches FRESH_MIN (0 once there).
   function explain(muscleId) {
-    var stim = lastStimulus(muscleId);
-    if (!stim) return { pct: 100, status: 'fresh', trained: false, lifts: [] };
-    var tau = BASE_TAU_HOURS * (1 + stim.sets / 10) * (stim.nearFailureSets >= 1 ? 1.25 : 1);
+    var list = stimuli(muscleId);
+    if (!list.length) return { pct: 100, status: 'fresh', trained: false, lifts: [] };
+    var stim = limiting(list), tau = stim.tau;
     var r = recoveryFor(muscleId);
     var toFresh = tau * Math.log(100 / (100 - FRESH_MIN));
     var lifts = [], idx = {};
@@ -289,7 +306,7 @@ try {
       lifts[idx[nm]].sets++;
     });
     return {
-      pct: r.pct, status: r.status, trained: true,
+      pct: r.pct, status: r.status, trained: true, isLatest: stim === list[0],
       date: stim.date, hoursSince: Math.round(stim.hoursSince),
       sets: stim.sets, nearFailureSets: stim.nearFailureSets,
       tauHours: Math.round(tau),
@@ -300,7 +317,7 @@ try {
     };
   }
 
-  var API = { byMuscle: byMuscle, score: score, stale: stale, overall: overall, explain: explain,
+  var API = { byMuscle: byMuscle, score: score, stale: stale, overall: overall, explain: explain, hasHistory: hasHistory,
     FRESH_MIN: FRESH_MIN };
   if (isBrowser) window.MC_READY = API;
 
@@ -1077,17 +1094,11 @@ try {
   function prCheck(exId, sn, wVal) {
     var w = parseFloat(wVal);
     if (!(w > 0)) return null;
-    var d = dayStamp(), hist = histOf(exId), prev = null, today = 0;
-    (Array.isArray(hist) ? hist : []).forEach(function (sess) {
-      if (!sess || sess.d === d || !sess.sets || typeof sess.sets !== 'object') return;
-      Object.keys(sess.sets).forEach(function (k) {
-        var v = parseFloat(sess.sets[k] && sess.sets[k].w);
-        if (v > 0 && (prev === null || v > prev)) prev = v;
-      });
-    });
-    if (prev === null) return null;
+    // The lift on any page, as the finished workout counts it (F-037).
+    var prev = bestBefore(exId), today = 0;
+    if (!(prev > 0)) return null;
     var cur = lsess(exId);
-    if (cur && cur.d === d) Object.keys(cur.sets || {}).forEach(function (k) {
+    if (cur && cur.d === dayStamp()) Object.keys(cur.sets || {}).forEach(function (k) {
       if (+k === sn) return;
       var v = parseFloat(cur.sets[k] && cur.sets[k].w);
       if (v > today) today = v;

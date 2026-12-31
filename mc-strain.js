@@ -200,7 +200,9 @@
     if (!entry) return { kcal: 0, tonnage: 0 };
     var durationMin = parseDurationMin(entry);
     var tonnage = sessionTonnage(entry.sets);
-    if (!durationMin || !tonnage) return { kcal: 0, tonnage: tonnage };
+    // A bodyweight workout moves no logged weight and still costs energy: it
+    // gets the light-lifting MET. Only a workout with no sets is zero (F-044).
+    if (!durationMin || !setList(entry.sets).length) return { kcal: 0, tonnage: tonnage };
     var bw = bodyweightLb || latestBodyweightLb();
     var met = sessionMET(tonnage, durationMin, entry.sets);
     var kcal = met * (bw / LB_PER_KG) * (durationMin / 60);

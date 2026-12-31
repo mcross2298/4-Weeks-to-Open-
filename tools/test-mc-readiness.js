@@ -151,6 +151,30 @@ check('explain(): hours until the curve reaches 70%', ex.freshInHours, Math.max(
 setLog([{ id: 'x', date: iso(200), sets: [setOf('Bench Press')] }]);
 check('explain(): long recovered reads fresh in 0 hours', ready.explain('chest').freshInHours, 0);
 
+// ---- F-011: more work never raises recovery --------------------------------
+// 20 sets 30 hours ago: 100 x (1 - e^(-30 / (20 x (1 + 20/10)))) = 39.
+var n20 = Array.apply(null, Array(20)).map(function () { return setOf('Bench Press'); });
+var hard = { id: 'hard', date: iso(30), sets: n20 }, light = { id: 'light', date: iso(29), sets: [setOf('Bench Press')] };
+setLog([hard]);
+check('F-011: 20 sets 30 hours ago', ready.score('chest'), 39);
+setLog([light, hard]);
+check('F-011: one more light set an hour later does not raise it', ready.score('chest'), 39);
+ex = ready.explain('chest');
+check('F-011: the sheet names the workout the figure comes from', [ex.pct, ex.logId, ex.sets, ex.isLatest].join(), '39,hard,20,false');
+check('F-011: last trained is still the light one', ready.byMuscle().chest.hoursSince, 29);
+for (var h = 1; h <= 200; h += 7) for (var k = 1; k <= 25; k += 4) {
+  var bigger = { date: iso(h + 5), sets: n20.slice(0, 26 - k) }, extra = { date: iso(h), sets: n20.slice(0, k) };
+  setLog([bigger]); var before = ready.score('chest');
+  setLog([extra, bigger]);
+  if (ready.score('chest') > before) { console.error('::error::F-011: ' + k + ' sets ' + h + 'h ago raised recovery'); fail = true; }
+}
+
+// ---- F-044: no history is no figure ----------------------------------------
+setLog([]);
+check('hasHistory(): nothing finished', ready.hasHistory && ready.hasHistory(), false);
+setLog([hard]);
+check('hasHistory(): one workout', ready.hasHistory && ready.hasHistory(), true);
+
 delete global.localStorage;
 delete global.window;
 

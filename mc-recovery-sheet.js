@@ -82,13 +82,14 @@
       body = '<p class="mcrs-big">100%</p><p class="mcrs-tag">Estimate · nothing logged for ' + esc(label.toLowerCase()) + ' yet</p>' +
         '<p class="mcrs-note">With no finished workout that trains it, there is nothing to recover from, so it reads fully fresh.</p>';
     } else {
+      var when0 = x.isLatest === false ? 'Hardest recent workout' : 'Last trained';
       body = '<p class="mcrs-big">' + x.pct + '%</p>' +
         '<p class="mcrs-tag">Estimate · ' + STATUS[x.status] + '</p>' +
         '<div class="mcrs-rows">' +
           (x.logId
-            ? '<button type="button" class="mcrs-row" data-log="' + esc(x.logId) + '"><span>Last trained · ' + esc(dayOf(x.date)) +
+            ? '<button type="button" class="mcrs-row" data-log="' + esc(x.logId) + '"><span>' + when0 + ' · ' + esc(dayOf(x.date)) +
               (x.workoutName ? ' · ' + esc(x.workoutName) : '') + '</span><b>' + x.hoursSince + ' h ago ›</b></button>'
-            : '<div class="mcrs-row"><span>Last trained · ' + esc(dayOf(x.date)) + '</span><b>' + x.hoursSince + ' h ago</b></div>') +
+            : '<div class="mcrs-row"><span>' + when0 + ' · ' + esc(dayOf(x.date)) + '</span><b>' + x.hoursSince + ' h ago</b></div>') +
           '<div class="mcrs-row"><span>Sets for ' + esc(label.toLowerCase()) + ' that day</span><b>' + x.sets + '</b></div>' +
           (x.nearFailureSets ? '<div class="mcrs-row"><span>Of those, to failure or RPE 9.5+</span><b>' + x.nearFailureSets + '</b></div>' : '') +
           '<div class="mcrs-row"><span>' + (x.freshInHours ? 'Reads fresh (' + fresh + '%) in' : 'Reads fresh (' + fresh + '%+)') + '</span><b>' +
@@ -98,8 +99,8 @@
               l.sets + (l.sets === 1 ? ' set' : ' sets') + ' ›</b></button>';
           }).join('') +
         '</div>' +
-        '<p class="mcrs-note">How it’s worked out: from the last workout that trained ' + esc(label.toLowerCase()) +
-          ', recovery climbs on a curve over the hours since. More sets stretch the curve, and a set taken to failure stretches it a quarter more. ' +
+        '<p class="mcrs-note">How it’s worked out: each workout in the last two weeks that trained ' + esc(label.toLowerCase()) +
+          ' gives a figure, and the lowest is shown. After a workout, recovery climbs on a curve over the hours since. More sets stretch the curve, and a set taken to failure stretches it a quarter more. ' +
           'It’s a model of recovery, not a measurement, and it doesn’t read sleep or soreness.</p>';
     }
     open(label + ' recovery', body, goRow);

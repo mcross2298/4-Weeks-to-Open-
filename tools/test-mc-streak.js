@@ -73,6 +73,18 @@ eq('a missed training day ends it',
 eq('the streak is the run ending at the LAST completed day',
    S.compute({ rec: rec(done([1,2,3,4,5,8,9,10])), isRest: rest57, now: NOW }).n, 8);
 
+// F-040: five done days, 55 days off, one workout.
+{
+  const D = 86400000, old = NOW - 55 * D, c = done([6], NOW);
+  [1, 2, 3, 4, 5].forEach(d => { c[d] = { ts: old - (5 - d) * D }; });
+  eq('one workout after a long layoff is a streak of one, not the old one back',
+     S.compute({ rec: rec(c), isRest: rest5, now: NOW }).n, 1);
+  const near = done([8], NOW);   // days 6 and 7 rest: day 5 is three days earlier
+  [1, 2, 3, 4, 5].forEach(d => { near[d] = { ts: NOW - (8 - d) * D }; });
+  eq('the program\'s own rest days are not a layoff',
+     S.compute({ rec: rec(near), isRest: rest57, now: NOW }).n, 6);
+}
+
 eq('no completions at all is zero',
    S.compute({ rec: rec({}), isRest: rest57, now: NOW }).n, 0);
 

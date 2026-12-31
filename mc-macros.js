@@ -284,6 +284,18 @@
     return null;
   }
 
+  // The goal after a calorie change, macros included, so they still add up:
+  // carbs take it, as they do in the goal calculator (mc-macrocalc.js), and fat
+  // gives way once carbs reach zero. A goal with no carbs set stays calories only.
+  function nudgedGoals(goals, delta) {
+    var out = { kcal: goals.kcal + delta };
+    if (!(goals.c > 0)) return out;
+    var c = goals.c + delta / 4;
+    out.c = Math.max(0, Math.round(c));
+    if (c < 0 && goals.f > 0) out.f = Math.max(0, Math.round(goals.f + c * 4 / 9));
+    return out;
+  }
+
   function renderMacroNudge(goals, profile) {
     if (!goals || !goals.kcal || selKey !== todayKey()) return null;
     var state = readNudgeState();
@@ -299,12 +311,14 @@
     }
     if (!suggestion) return null;
 
-    var newKcal = goals.kcal + suggestion.delta;
+    var newKcal = goals.kcal + suggestion.delta, split = nudgedGoals(goals, suggestion.delta);
+    var dC = split.c != null ? split.c - goals.c : 0;
     var card = el('div', 'ntx-nudge');
     card.innerHTML =
       '<div class="ntx-nudge-txt"><b>Adjust your calorie target?</b>' +
       '<span>' + esc(suggestion.why) + ' Try ' + newKcal + ' kcal (' +
-        (suggestion.delta > 0 ? '+' : '') + suggestion.delta + ').</span></div>' +
+        (suggestion.delta > 0 ? '+' : '') + suggestion.delta + ')' +
+        (dC ? ', ' + Math.abs(dC) + ' g ' + (dC > 0 ? 'more' : 'fewer') + ' carbs' : '') + '.</span></div>' +
       '<div class="ntx-nudge-actions">' +
         '<button type="button" class="ntx-nudge-apply">Apply</button>' +
         '<button type="button" class="ntx-nudge-dismiss">Not now</button>' +
@@ -312,6 +326,8 @@
     card.querySelector('.ntx-nudge-apply').onclick = function () {
       var obj = read();
       obj.goals = obj.goals || {};
+      var now2 = nudgedGoals(obj.goals, newKcal - (obj.goals.kcal || goals.kcal));
+      Object.keys(now2).forEach(function (k) { obj.goals[k] = now2[k]; });
       obj.goals.kcal = newKcal;
       obj.ts = Date.now();
       write(obj);

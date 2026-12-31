@@ -164,7 +164,12 @@ async function finish(pg) {
       { name: 'two PR sets of one lift in one session are one PR',
         seed: [[OTHER_PID, 7, [100]]], log: [150, 160], want: 1, flagged: 2 },
       { name: 'an earlier set THIS session does not block a later one',
-        seed: [['mm-p1', 7, [100]]], log: [200, 205], want: 1, flagged: 2 }
+        seed: [['mm-p1', 7, [100]]], log: [200, 205], want: 1, flagged: 2 },
+      // F-037: the trophy in the workout and the finished workout are one rule.
+      { name: 'the same new weight twice is one record: 105, 105, 110 over 100 from another page',
+        seed: [[OTHER_PID, 7, [100]]], log: [105, 105, 110], want: 1, flagged: 2 },
+      { name: 'a lighter set after a record is not one',
+        seed: [['mm-p1', 7, [100]]], log: [110, 105], want: 1, flagged: 1 }
     ];
 
     for (const c of cases) {
@@ -172,9 +177,12 @@ async function finish(pg) {
       if (c.seed.length) await seed(pg, EX, c.seed);
       await openPage(pg);
       for (const w of c.log) await logSet(pg, w);
+      await pg.waitForTimeout(900);   // a tick is saved through a queue
+      const shown = await pg.evaluate((k) => Object.values(JSON.parse(localStorage.getItem(k) || '{}')).flat().filter((x) => x && x.sets).flatMap((x) => Object.values(x.sets)).filter((x) => x.pr != null).length, SK);
       const entry = await finish(pg);
       if (!entry) { fail('no workout was banked for: ' + c.name); continue; }
       eq(c.name, entry.prs, c.want);
+      eq(c.name + ': the trophies in the workout say the same', shown, entry.sets.filter((x) => x.pr).length);
       if (c.flagged) eq(c.name + ': both sets flagged', entry.sets.filter((x) => x.pr).length, c.flagged);
     }
 

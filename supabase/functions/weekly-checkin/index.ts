@@ -58,7 +58,7 @@ function buildRecap(trainingDays: number, bodyweightDelta: number | null, macroD
 
   if (bodyweightDelta !== null && Math.abs(bodyweightDelta) >= 0.1) {
     const dir = bodyweightDelta > 0 ? "up" : "down";
-    clauses.push(`bodyweight ${dir} ${Math.abs(bodyweightDelta).toFixed(1)} lb`);
+    clauses.push(`bodyweight ${dir} ${Math.abs(bodyweightDelta).toFixed(1)} lb in 30 days`);
   }
 
   if (macroDaysLogged > 0) {
