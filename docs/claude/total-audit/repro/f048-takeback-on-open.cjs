@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');const { FakeCloud } = require(process.cwd()+'/tools/fake-cloud');
+const base=process.env.B||'http://localhost:9614',sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const br=await chromium.launch();
+for(const wait of process.argv.slice(3).map(Number)){const c=new FakeCloud();const d=await c.device(br,{base,at:'2026-11-10T18:00:00-05:00',seed:{mc_prefs_v1:JSON.stringify({autoRest:false,autoMoveLog:false})}});const U=process.argv[2];
+await d.ctx.addInitScript(()=>{window.__t=[];const T=performance.now.bind(performance);document.addEventListener('mc:set-unchecked',()=>__t.push('unchecked '+Math.round(T())),true);const o=DOMTokenList.prototype.add;DOMTokenList.prototype.add=function(...a){if(a.includes('done-row'))__t.push('ticked '+Math.round(T())+' '+new Error().stack.split('\n').slice(2,7).map(x=>x.trim().replace(/http\S+\//,'')).join('<'));return o.apply(this,a)}});
+const click=(i,n,w)=>d.page.evaluate(async([i,n,w])=>{const c=[...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter(c=>c.querySelector('.mcl-strip'))[i];MCSetlogUtil.ensureRowsBuilt(c);const r=[...c.querySelectorAll('.mcl-row')].filter(r=>r.querySelector('.mcl-ck'))[n];if(w){const e=r.querySelector('.mcl-w');e.value=w;e.dispatchEvent(new Event('input',{bubbles:true}))}r.querySelector('.mcl-ck').click();},[i,n,w]);
+await d.open(U);await click(1,0,'65');await sleep(300);await click(2,1,'95');await sleep(300);await click(4,2,'95');await sleep(1500);
+await d.open('manifest.json',0);await d.open(U,wait);const was=await d.page.evaluate(()=>[Math.round(performance.now()),document.querySelectorAll('.mcl-ck.done').length]);await d.page.evaluate(()=>{__t.length=0});await click(1,0);
+await sleep(2500);console.log('wait',wait,'ticked before',was,'ticked after',await d.page.evaluate(()=>[document.querySelectorAll('.mcl-ck.done').length,__t]),'in log',Object.values(await d.get('mc_setlog_v1')).filter(b=>Object.keys(b[0].sets).length).length);await d.ctx.close()}
+await br.close()})()
