@@ -41,7 +41,9 @@ function byTag(list) {
   }
   return out;
 }
-const pairs = (list) => list.map((e) => ({ kind: e.type === 'single' || !e.a ? 'single' : 'superset', rest: e.rest || (e.b && e.b.rest) || (e.type === 'single' ? '' : '90 sec'), lifts: (e.a ? [e.a, e.b] : [e]).map(pick) }));
+const pairs = (list) => list.map((e) => ({ kind: e.type === 'single' || !e.a ? 'single' : 'superset', rest: e.rest || (e.b && e.b.rest) || (e.type === 'single' ? '' : '90 sec'), lifts: (e.a ? [e.a, e.b] : [e]).map(pick) }))
+  // The superset states no rest, so the 90 above is only for the time estimate. Hidden from JSON: the lock's record must not move.
+  .map((g, i) => (g.kind === 'superset' && !list[i].rest && !(list[i].b && list[i].b.rest) ? Object.defineProperty(g, 'unstated', { value: true }) : g));
 
 const LOAD = {
   mc(level) {
