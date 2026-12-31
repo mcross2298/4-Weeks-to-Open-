@@ -53,6 +53,26 @@ async function tick(d, n) {
   }
   await sleep(500);
 }
+// Log every set of one card (the nth with a logger, or a card's own index) at one weight and count.
+async function fill(d, n, w, r) {   // w: one weight, or one per set
+  await d.page.evaluate(async ([n, w, r]) => {
+    const card = [...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter((c) => c.querySelector('.mcl-strip'))[n];
+    const wrap = card.querySelector('.mcl-wrap');
+    if (!wrap || !wrap.classList.contains('open')) card.querySelector('.mcl-strip').click();
+    for (const ck of card.querySelectorAll('.mcl-wrap .mcl-row .mcl-ck:not(.done)')) {
+      const row = ck.closest('.mcl-row');
+      [['.mcl-w', Array.isArray(w) ? w.length > 1 ? w.shift() : w[0] : w], ['.mcl-r', r]].forEach(([s, v]) => row.querySelectorAll(s).forEach((el) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }));
+      ck.click(); await new Promise((z) => setTimeout(z, 200));
+      const ask = document.querySelector('[data-mcsh-ok]'); if (ask) { ask.click(); await new Promise((z) => setTimeout(z, 200)); }
+    }
+  }, [n, w, r]);
+  await sleep(400);
+}
+const setsOf = (d, n) => d.page.evaluate((n) => { const c = [...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter((c) => c.querySelector('.mcl-strip'))[n]; if (!c.querySelector('.mcl-ck')) c.querySelector('.mcl-strip').click(); return c.querySelectorAll('.mcl-row .mcl-ck').length; }, n);
+const feel = async (d, n, rpe) => {
+  await d.page.evaluate(([n, rpe]) => [...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter((c) => c.querySelector('.mcl-strip'))[n].querySelector('.mcl-effort-btn[data-rpe="' + rpe + '"]').click(), [n, rpe]);
+  await sleep(400);
+};
 const undo = (d) => d.page.evaluate(() => { const a = [...document.querySelectorAll('.mcl-ck.done')]; a[a.length - 1].click(); });
 const ticked = (d) => d.page.evaluate(() => document.querySelectorAll('.mcl-ck.done').length);
 const push = async (d) => { await d.page.evaluate(() => MC_SYNC.push()); await sleep(300); };
@@ -184,6 +204,101 @@ const CASES = {
     const b = await phone(c, ET('03', '19:00')); await b.open('dashboard.html', 2200);
     ok('the other phone agrees', /Day 3 .*Arms/.test(await hero(b)), true);
     ok('two days trained, on both', [await streak(a), await streak(b)], ['2-workout streak', '2-workout streak']);
+  },
+  // Total audit F-034: answering "How did that feel?" saved the last set again
+  // from scratch, so a hold's seconds became reps (60 lb x 45 counted as 2,700 lb
+  // lifted) and a new best lost its mark. A page that refreshed from the cloud
+  // lost the mark with no answer at all.
+  async effort() {
+    const key = (st, re) => Object.keys(st || {}).find((k) => re.test(k));
+    const last = async (re) => { const st = await a.get('mc_setlog_v1'), sets = st[key(st, re)][0].sets; return sets[Object.keys(sets).sort((x, y) => x - y).pop()]; };
+    const c = new FakeCloud(), a = await phone(c, ET('02'));
+    await start(a, 'ss'); await a.open('cat-strength.html?day=arms_forearms&week=5', 2000);
+    const skip = a.page.getByText('Skip, use the full program');
+    if (await skip.count() && await skip.first().isVisible()) { await skip.first().click(); await sleep(1200); }
+    const hold = await a.page.evaluate(() => [...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter((c) => c.querySelector('.mcl-strip')).findIndex((c) => /DB Holds/.test(c.innerText)));
+    ok('a timed hold is on the page', hold >= 0, true);
+    if (hold >= 0) {
+      await fill(a, hold, '60', '45');
+      const before = await last(/holds$/);
+      ok('the hold is kept in seconds', [before.w, before.r, before.u], ['60', '45', 'sec']);
+      await feel(a, hold, 'F');
+      const after = await last(/holds$/);
+      ok('an answer adds the answer and changes nothing else', after, Object.assign({}, before, { rpe: 'F' }));
+      await feel(a, hold, 'F');
+      ok('taking the answer back leaves the set as it was', await last(/holds$/), before);
+      await feel(a, hold, '7'); await push(a); await finish(a);
+      const w = (await a.get('mc_workout_log_v1'))[0], set = w.sets.filter((x) => /holds/i.test(x.name || x.key || '')).pop();
+      ok('the finished workout has 45 seconds, not 45 reps', [set.reps || '', String(set.time || '')], ['', '45 sec']);
+    }
+    // A new best, then an answer, then a refresh.
+    const d = await phone(new FakeCloud(), ET('02'));
+    await start(d); await d.open('mm-p1.html?day=1', 1500); await fill(d, 0, '50', '8'); await finish(d);
+    await d.at(ET('09')); await d.open('mm-p1.html?day=1', 1800); await fill(d, 0, ['50', '50', '50', '50', '60'].slice(-(await setsOf(d, 0))), '8');
+    const marks = () => d.page.evaluate(() => document.querySelectorAll('.mcl-pr-line').length);
+    const m0 = await marks();
+    ok('beating last week marks a new best', m0 > 0, true);
+    const bests = async () => { const st = await d.get('mc_setlog_v1'); return Object.values(st).reduce((n, l) => n + Object.values((l[0] || {}).sets || {}).filter((x) => x.pr != null).length, 0); };
+    const n0 = await bests();
+    await feel(d, 0, '7');
+    ok('the answer keeps the mark', [await marks(), n0 > 0, await bests()], [m0, true, n0]);
+    await push(d); await d.open('mm-p1.html?day=1', 3500);
+    ok('and so does a refresh from the cloud', [await marks(), await bests()], [m0, n0]);
+  },
+  // Total audit F-027: notes, order, tempo and added drop sets were one value per
+  // page, so two phones that each changed a different lift kept one phone's work.
+  async notes() {
+    const c = new FakeCloud(), a = await phone(c, ET('02')), b = await phone(c, ET('02', '18:05'));
+    const set = (d, k, page, name, v) => d.page.evaluate(([k, page, name, v]) => {
+      const o = JSON.parse(localStorage.getItem(k) || '{}'); o[page] = o[page] || {};
+      if (v == null) delete o[page][name]; else o[page][name] = v; localStorage.setItem(k, JSON.stringify(o));
+    }, [k, page, name, v]);
+    const KEYS = { mc_ex_notes: ['seat 4', 'elbows in'], mc_ex_tempo: ['3:0:1:0', '4:0:1:0'], mc_ex_order: [['x', 'y'], ['q', 'p']], mc_personal_intensifiers: [{ drop: { on: 1 } }, { cluster: { on: 1, reps: '5/5/5' } }] };
+    await start(a); await a.open('dashboard.html', 1500); await b.open('dashboard.html', 1500);
+    for (const k in KEYS) { await set(a, k, 'mm-p1', 'Old lift', KEYS[k][0]); }
+    await push(a); await b.open('dashboard.html', 2000);
+    // Now both change the same page before either has seen the other.
+    for (const k in KEYS) {
+      await set(a, k, 'mm-p1', 'Lift one', KEYS[k][0]);
+      await set(b, k, 'mm-p1', 'Lift two', KEYS[k][1]);
+      await set(b, k, 'mm-p1', 'Old lift', null);
+    }
+    await push(a); await push(b);
+    await a.open('dashboard.html', 2200); await b.open('dashboard.html', 2200); await a.open('dashboard.html', 1800);
+    for (const k in KEYS) {
+      const want = { 'Lift one': KEYS[k][0], 'Lift two': KEYS[k][1] }, sorted = (o) => o && Object.fromEntries(Object.entries(o).sort());
+      ok(k + ': both phones keep both changes, and what one removed stays removed',
+        [sorted((await a.get(k))['mm-p1']), sorted((await b.get(k))['mm-p1']), sorted(c.store(k)['mm-p1'])], [want, want, want]);
+    }
+  },
+  // Leaving an account: a phone asked to remove everything removes everything, and
+  // never something the account does not have yet.
+  async signout() {
+    const c = new FakeCloud(), a = await phone(c, ET('02'));
+    await start(a); await a.open('mm-p1.html?day=1', 1500); await tick(a, 3); await finish(a);
+    const done = async (d) => ((await d.get('mc_workout_log_v1')) || []).length;
+    // Forty more stores, to check the sweep is complete.
+    await a.open('dashboard.html', 1500);
+    await a.page.evaluate(() => { for (let i = 0; i < 40; i++) localStorage.setItem('mc_probe_' + (i * 7919 % 101) + '_' + i, 'MARK'); });
+    await a.at(ET('03')); await a.open('dashboard.html', 1500); a.signal = false;
+    await a.open('mm-p1.html?day=2', 1800); await tick(a, 2); await finish(a); await sleep(3000);   // Finish waits up to 2.5 s for the other phone's sets
+
+    const leave = async (d, label) => {
+      await d.page.evaluate(() => MC_ACCOUNT.open());
+      await sleep(700); await d.page.locator('#acctSignout').click(); await sleep(500);
+      await d.page.getByRole('button', { name: label }).click(); await sleep(2500);
+    };
+    await a.open('dashboard.html', 1500);
+    ok('two workouts on the phone, one in the account', [await done(a), (c.store('mc_workout_log_v1') || []).length], [2, 1]);
+    await leave(a, 'Remove from phone');
+    ok('with no signal, nothing is removed', await done(a), 2);
+    ok('and it says why', /hasn.t reached|haven.t reached/.test(await a.page.evaluate(() => document.body.innerText)), true);
+    a.signal = true;
+    await a.open('dashboard.html', 2500); await push(a);
+    await leave(a, 'Remove from phone');
+    ok('with a signal, the account has both workouts first', (c.store('mc_workout_log_v1') || []).length, 2);
+    const left = await a.page.evaluate(() => Object.keys(localStorage).filter((k) => /^mc_/.test(k) && (localStorage[k] === 'MARK' || /workout_log|setlog|session|summary|program_progress/.test(k)) && !/^(\[\]|\{\}|null)?$/.test(localStorage[k])));
+    ok('and nothing of theirs is left on the phone', left, []);
   },
 };
 

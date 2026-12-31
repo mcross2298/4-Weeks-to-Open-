@@ -62,8 +62,8 @@ ok('conditioning logged since the backup survives', ids(w.mc_cond_log_v1) === 'c
 ok('the newer max wins; the backup adds one the device lacks',
   (w.mc_max_v1 || []).find((e) => e.id === 'bench').w === 235 && ids(w.mc_max_v1) === 'bench,squat', J(w.mc_max_v1));
 ok('macro days: both days kept', w.mc_daily_v1 && w.mc_daily_v1['2026-12-08|x'] && w.mc_daily_v1['2026-11-01|x'], J(w.mc_daily_v1));
-ok('exercise notes: the device\'s page of notes wins (dictBase is per page, as a pull merges it)',
-  w.mc_ex_notes['mm-p1.html'].Bench === 'new note', J(w.mc_ex_notes));
+ok('exercise notes: the device\'s own note wins, and one it lacks comes back (merged lift by lift, F-027)',
+  J(w.mc_ex_notes['mm-p1.html']) === J({ Bench: 'new note', Row: 'row note' }), J(w.mc_ex_notes));
 ok('an older backup does not switch the active program', J(w.mc_active_prog) === J({ id: 'mm' }), J(w.mc_active_prog));
 ok('every exportable store has a merge rule, so nothing falls back to replace',
   plan.replaced.every((k) => !device[k]));

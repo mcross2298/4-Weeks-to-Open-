@@ -5,15 +5,15 @@
      mc-muscle-map.js @ line 21
      mc-readiness.js @ line 119
      mc-setlog.js @ line 382
-     mc-session.js @ line 4353
-     mc-classify.js @ line 5043
-     mc-suggest.js @ line 5185
-     mc-chart.js @ line 5858
-     mc-exercise-trends.js @ line 6145
-     mc-cues-data.js @ line 6490
-     mc-cues.js @ line 6640
-     mc-rep-progress.js @ line 6730
-     mc-superset-hop.js @ line 6877
+     mc-session.js @ line 4369
+     mc-classify.js @ line 5059
+     mc-suggest.js @ line 5201
+     mc-chart.js @ line 5874
+     mc-exercise-trends.js @ line 6161
+     mc-cues-data.js @ line 6506
+     mc-cues.js @ line 6656
+     mc-rep-progress.js @ line 6746
+     mc-superset-hop.js @ line 6893
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -794,6 +794,24 @@ try {
     journal(rec);
     try { if (_bc) _bc.postMessage(rec); } catch (e) {}
     withStore(null);                   // replayRecent() carries the new entry
+  }
+
+  // The answer to "How did that feel?", on a set already logged. It is one
+  // field of that set, never a new save of it: re-saving from the row dropped
+  // whatever the caller forgot to pass, which turned a hold's seconds into
+  // reps and wiped a new best (total audit F-034). `t` stays the tick's own.
+  function saveEffort(exId, sn, rpe) {
+    var cur = lset(exId, sn), sess = lsess(exId);
+    if (!cur || !sess || sess.d !== dayStamp()) return;
+    var entry = {}, f;
+    for (f in cur) if (f !== 'rpe') entry[f] = cur[f];
+    if (rpe) entry.rpe = rpe;
+    var rec = { k: ek(exId), d: sess.d, sn: slotFor(sess.sets, sn, weekTag()), entry: entry, ts: Date.now() };
+    if (cur.t >= rec.ts) rec.ts = cur.t + 1;     // ticked on a phone whose clock runs ahead
+    noteRecent(rec);
+    journal(rec);
+    try { if (_bc) _bc.postMessage(rec); } catch (e) {}
+    withStore(null);
   }
 
   // R1 / D-03: unticking a set used to remove its cloud row and re-arm the
@@ -3126,9 +3144,7 @@ try {
         // mis-tap without a fourth "none of these" button taking up a row.
         var cur = effortChoice(exId, total);
         var next = (cur === btn.dataset.rpe) ? '' : btn.dataset.rpe;
-        var lastRow = card.querySelector('#mclr-' + cid + '-' + total);
-        var w = lastRow && lastRow.querySelector('.mcl-w');
-        save(exId, total, w ? w.value.trim() : '', lastRow ? clusterRVal(lastRow) : '', next, shownNameOf(card), swapFromOf(card), null, schemeOf(card));
+        saveEffort(exId, total, next);
         paintEffort(card, exId);
         updateHist(card, exId);
       });
@@ -4232,7 +4248,7 @@ try {
           var sess = list.filter(function (x) { return x && x.d === day; })[0];
           var have = sess && sess.sets && sess.sets[sn];
           if (have) {                            // local always wins
-            if (day === d && sameWk(have.wk, wk) && !isBanked(exId, sn, have)) added.push({ exId: exId, sn: base, w: have.w, r: have.r });
+            if (day === d && sameWk(have.wk, wk) && !isBanked(exId, sn, have)) added.push({ exId: exId, sn: base, w: have.w, r: have.r, pr: have.pr });
             return;
           }
           if (!sess) {
@@ -4292,7 +4308,7 @@ try {
       var wasDone = !!row.querySelector('.mcl-ck.done');
       // DEF-CR-01: same repaint the local reload path uses. The cloud row
       // carries its own values, so they are passed rather than re-read.
-      paintLoggedRow(row, { w: e.w, r: e.r });
+      paintLoggedRow(row, { w: e.w, r: e.r, pr: e.pr });
       if (!wasDone && cards.indexOf(card) === -1) cards.push(card);
     });
     if (window.MCSetlogUtil && MCSetlogUtil.updateCountByCard) {

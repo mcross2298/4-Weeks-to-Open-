@@ -245,13 +245,13 @@
     "mc_ex_notes": {
       "owner": "mc-card-actions.js",
       "storage": "local",
-      "sync": "dictBase",
+      "sync": "pageDictBase",
       "export": true
     },
     "mc_ex_order": {
       "owner": "mc-card-actions.js",
       "storage": "local",
-      "sync": "dictBase",
+      "sync": "pageDictBase",
       "export": true
     },
     "mc_ex_edits_v1": {
@@ -264,7 +264,7 @@
     "mc_ex_tempo": {
       "owner": "mc-card-actions.js",
       "storage": "local",
-      "sync": "dictBase",
+      "sync": "pageDictBase",
       "export": true
     },
     "mc_foodapi_cache_v1": {
@@ -331,7 +331,7 @@
     "mc_personal_intensifiers": {
       "owner": "program-overrides.js",
       "storage": "local",
-      "sync": "dictBase",
+      "sync": "pageDictBase",
       "export": true
     },
     "mc_personal_theme_v1": {

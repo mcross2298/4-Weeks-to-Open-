@@ -157,16 +157,17 @@
     //
     // Every one of these is a dict keyed by something the two devices are
     // unlikely to touch at once (an exercise name, a page id), so `dictBase`
-    // is right for all of them: it resolves PER KEY against the last-synced
+    // is right for the flat ones, and `pageDictBase`, the same rule one level
+    // down, for those keyed by page and then lift: it resolves PER KEY against the last-synced
     // base, so reordering day 1 on the phone and adding a note on day 3 from
     // the tablet both survive. A whole-value strategy would let either
     // clobber the other.
     'mc_replacements_global':   'dictBase',   // { origLower: newName }
-    'mc_ex_order':              'dictBase',   // { pageId: { containerKey: [names] } }
-    'mc_ex_notes':              'dictBase',   // { pageId: { name: "text" } }
+    'mc_ex_order':              'pageDictBase',   // { pageId: { containerKey: [names] } }
+    'mc_ex_notes':              'pageDictBase',   // { pageId: { name: "text" } }
     'mc_ex_edits_v1':           'dictBase',   // { 'page|field|authored text': new text }
-    'mc_ex_tempo':              'dictBase',   // { pageId: { name: "3:0:1:0" } }
-    'mc_personal_intensifiers': 'dictBase',   // { pageId: { baseKey: patch } }
+    'mc_ex_tempo':              'pageDictBase',   // { pageId: { name: "3:0:1:0" } }
+    'mc_personal_intensifiers': 'pageDictBase',   // { pageId: { baseKey: patch } }
     // Favourites are an ARRAY of names, not a dict, so none of the strategies
     // above fit — see mergeStringSetBase().
     'mc_ex_favs':               'stringSetBase',
@@ -374,7 +375,7 @@
         if (data != null && computeSetlogPushOps(key, data, snapshot).ops.length) n++;
         return;
       }
-      if (cur !== snapshot[key]) n++;
+      if (!sameData(cur, snapshot[key])) n++;
     });
     return n;
   }
@@ -893,6 +894,37 @@
     return out;
   }
 
+  // mc_ex_notes, mc_ex_order, mc_ex_tempo, mc_personal_intensifiers: a page of
+  // lifts, { pageId: { lift: value } }. mergeDictBase() took the page as one
+  // value, so two phones that each changed a different lift on one page kept
+  // only one phone's work (total audit F-027). Merged lift by lift against the
+  // last synced copy: the side that changed a lift wins, taking one away counts
+  // as a change, and only the same lift changed on both keeps this device's.
+  function mergePageDict(local, remote, base) {
+    local = local || {}; remote = remote || {};
+    var baseObj = {}, out = {}, page;
+    try { baseObj = base != null ? (JSON.parse(base) || {}) : {}; } catch (e) { baseObj = {}; }
+    function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+    function same(a, b) { return JSON.stringify(ordered(a)) === JSON.stringify(ordered(b)); }
+    for (page in local) out[page] = local[page];
+    for (page in remote) {
+      var l = out[page], r = remote[page], b = baseObj[page];
+      if (!isObj(l) || !isObj(r)) { if (l == null) out[page] = r; continue; }
+      if (!isObj(b)) b = {};
+      var names = {}, merged = {}, n;
+      for (n in l) names[n] = 1;
+      for (n in r) names[n] = 1;
+      for (n in names) {
+        var v = same(l[n], b[n]) ? r[n] : l[n];
+        // Changed on one phone, removed on the other: the change is kept.
+        if (v === undefined && r[n] !== undefined && !same(r[n], b[n])) v = r[n];
+        if (v !== undefined) merged[n] = v;
+      }
+      out[page] = merged;
+    }
+    return out;
+  }
+
   // A SET of names (favourites), where both add and remove are real edits.
   // A plain union would silently undo an un-favourite: the other device still
   // holds the name, so it comes straight back. Resolved against the last
@@ -922,6 +954,7 @@
     if (strategy === 'exerciseByName') return mergeExerciseByName(local, remote);
     if (strategy === 'scalarBase') return mergeScalarBase(local, remote, base);
     if (strategy === 'dictBase')   return mergeDictBase(local, remote, base);
+    if (strategy === 'pageDictBase')   return mergePageDict(local, remote, base);
     if (strategy === 'programProgress') return mergeProgramProgress(local, remote, base);
     if (strategy === 'arrayById') return mergeArrayById(local, remote);
     if (strategy === 'arrayByIdTs') return mergeArrayByIdTs(local, remote);
@@ -1319,15 +1352,24 @@
   function clearAccountData() {
     [localStorage, sessionStorage].forEach(function (st) {
       try {
-        for (var i = st.length - 1; i >= 0; i--) {
-          var k = st.key(i);
+        // Listed before any is removed.
+        var keys = [], i;
+        for (i = 0; i < st.length; i++) keys.push(st.key(i));
+        keys.forEach(function (k) {
           if (k && k.indexOf('mc_') === 0 && DEVICE_KEEP.indexOf(k) < 0) st.removeItem(k);
-        }
+        });
       } catch (e) {}
     });
     // The set-log crash journal replays today's ticks into an empty store.
     try { if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase('mc-setlog-journal'); } catch (e) {}
     snapshot = {};
+  }
+  function setsWaiting() {
+    var v = parse(readRaw('mc_workout_logs_outbox_v1'));
+    return Array.isArray(v) && v.length > 0;
+  }
+  function timed(p, ms) {
+    return Promise.race([p, new Promise(function (r, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]);
   }
   function ask(msg, okLabel, danger) {
     if (window.MC_SHEET && window.MC_SHEET.confirm) return window.MC_SHEET.confirm(msg, { ok: okLabel, cancel: 'Not now', danger: !!danger });
@@ -1381,12 +1423,19 @@
       MC_SB.currentUser().then(function (u) { if (u) return startFor(u); }).catch(function () {});
     },
     // B-SEC-005: "Sign out and remove data from this phone" — upload what is
-    // pending first, so nothing the account has not seen is lost.
+    // pending first, so nothing the account has not seen is lost. Resolves
+    // false, with nothing removed, when something could not be uploaded.
     clearAccountData: function () {
-      return push().catch(function () {}).then(function () {
+      if (!user) return Promise.resolve(!hasAccountData() && wipe());
+      return timed(push().then(function () { return MC_SB.flushOutbox ? MC_SB.flushOutbox() : 0; }), 15000)
+        .catch(function () {}).then(function () {
+          return user && !pendingCount() && !setsWaiting() ? wipe() : false;
+        });
+      function wipe() {
         clearAccountData();
         try { localStorage.removeItem(OWNER_KEY); } catch (e) {}
-      });
+        return true;
+      }
     }
   };
 

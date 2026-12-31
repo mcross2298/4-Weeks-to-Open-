@@ -686,7 +686,12 @@
       : Promise.resolve(false);
     ask.catch(function () { return false; }).then(function (clear) {
       var before = (clear && window.MC_SYNC && MC_SYNC.clearAccountData) ? MC_SYNC.clearAccountData() : Promise.resolve();
-      return before.catch(function () {}).then(signOutNow);
+      return before.catch(function () { return false; }).then(function (gone) {
+        if (!clear || gone) return signOutNow();
+        // Something here is not in the account yet, so nothing was removed.
+        return MC_SHEET.confirm('Some of your training on this phone hasn\u2019t reached your account yet, so nothing was removed. Get a signal and try again, or sign out and leave it on this phone.', { ok: 'Sign out, keep it here', cancel: 'Stay signed in' })
+          .then(function (go) { if (go) signOutNow(); });
+      });
     });
   }
   function signOutNow() {
