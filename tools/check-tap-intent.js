@@ -431,6 +431,13 @@ const check = (ok, msg) => { if (ok) { passed++; console.log('  ✓ ' + msg); } 
     }, sel);
     const add = p.locator('.ntx-hr-add:visible').first();
     await add.scrollIntoViewIfNeeded(); await add.tap(); await p.waitForTimeout(600);
+    const off = await p.evaluate(() => ({ on: MC_SB.aiOn, sheet: !!document.querySelector('.nt-overlay.open .nt-btn'), describe: document.querySelectorAll('.nt-btn-describe').length, coach: document.getElementById('coachSection').style.display }));
+    check(off.sheet && (off.on ? off.describe === 1 && off.coach === '' : off.describe === 0 && off.coach === 'none'), `the AI features show only while they are on: ${JSON.stringify(off)}`);
+    if (!off.on) {   // measured switched on, so the day they return they are readable
+      await p.goto(baseUrl + '/dashboard.html?tab=nutrition', { waitUntil: 'load' }); await p.waitForTimeout(1200);
+      await p.evaluate(() => { MC_SB.aiOn = true; });
+      await add.scrollIntoViewIfNeeded(); await add.tap(); await p.waitForTimeout(600);
+    }
     const d = await ratios('.nt-btn-describe');
     check(d.length === 1 && d[0] >= 4.5, `light add-food sheet "Describe what you ate": ${d}:1 (needs 4.5)`);
     await p.goto(baseUrl + '/dashboard.html?tab=nutrition', { waitUntil: 'load' }); await p.waitForTimeout(1200);

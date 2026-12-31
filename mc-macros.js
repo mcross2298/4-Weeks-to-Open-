@@ -758,9 +758,11 @@
     b3.onclick = function () { s.close(); openManual(); };
     row.appendChild(b2); row.appendChild(b3);
     w.appendChild(row);
-    var b4 = el('button', 'nt-btn nt-btn-describe', '💬 Describe what you ate');
-    b4.onclick = function () { s.close(); openDescribe(); };
-    w.appendChild(b4);
+    if (window.MC_SB && MC_SB.aiOn) {
+      var b4 = el('button', 'nt-btn nt-btn-describe', '💬 Describe what you ate');
+      b4.onclick = function () { s.close(); openDescribe(); };
+      w.appendChild(b4);
+    }
     s.sh.appendChild(w);
   }
 

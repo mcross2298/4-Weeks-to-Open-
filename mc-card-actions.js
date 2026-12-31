@@ -461,7 +461,7 @@
     var info = MCBiomech.classify(name);
     var lastWeight = lastLoggedWeight(card);
     var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight, exclude: namesHere(card) }).slice(0, 3);
-    var needMore = 3 - alts.length;
+    var needMore = window.MC_SB && MC_SB.aiOn ? 3 - alts.length : 0;
     var rows = alts.length ? alts.map(subRow).join('')
       : (needMore > 0 ? '' : '<div class="mc-sub-empty">No exact matches — try fewer keywords</div>');
     var patt = String(info.pattern || '').replace(/-/g, ' ');

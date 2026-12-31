@@ -7,13 +7,13 @@
      mc-strain.js @ line 1507
      mc-finish.js @ line 1822
      mc-supabase.js @ line 2966
-     mc-sync.js @ line 4064
-     mc-biometric.js @ line 5555
-     program-overrides.js @ line 5659
-     mc-hints.js @ line 6705
-     mc-card-actions.js @ line 6833
-     program-manager.js @ line 8086
-     mc-live-tracker.js @ line 9992
+     mc-sync.js @ line 4070
+     mc-biometric.js @ line 5561
+     program-overrides.js @ line 5665
+     mc-hints.js @ line 6711
+     mc-card-actions.js @ line 6839
+     program-manager.js @ line 8092
+     mc-live-tracker.js @ line 9998
 */
 
 /* ---- mc-replace.js ---- */
@@ -2995,6 +2995,11 @@ try {
 
   // ---- CONFIG (anon key is safe to ship; RLS is the real boundary) --------
   var SUPABASE_URL = 'https://dhlxmoyjfxohbeiexwnr.supabase.co';
+  // The three features that ask a language model: Describe what you ate, the
+  // Coach Note and Replace's extra picks. Off since 2026-12-31 (owner), while
+  // the service behind them cannot answer. True brings all three back; the tour
+  // and overview need their lines back with it.
+  var AI_ON = false;
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRobHhtb3lqZnhvaGJlaWV4d25yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExMjgwNDAsImV4cCI6MjA5NjcwNDA0MH0.G9XpWjEqaGhY7mdLjz8yAaQBFl5EXvYFfAkJMivG38E';
   // supabase-js UMD build, loaded on demand. Vendored locally (F-I2, VOC/VOA
   // Kaizen audit) rather than fetched from cdn.jsdelivr.net -- the CDN is
@@ -4048,6 +4053,7 @@ try {
     getSessionSets: getSessionSets,   // FIX-02: the durable copy, read back
     getWeeklyVolume: getWeeklyVolume,
     getMaxWeight: getMaxWeight,
+    aiOn: AI_ON,
     callCoach: callCoach,
     callSubstitute: callSubstitute,
     savePushSubscription: savePushSubscription,
@@ -7293,7 +7299,7 @@ try {
     var info = MCBiomech.classify(name);
     var lastWeight = lastLoggedWeight(card);
     var alts = MCBiomech.alternatives(name, { lastWeight: lastWeight, exclude: namesHere(card) }).slice(0, 3);
-    var needMore = 3 - alts.length;
+    var needMore = window.MC_SB && MC_SB.aiOn ? 3 - alts.length : 0;
     var rows = alts.length ? alts.map(subRow).join('')
       : (needMore > 0 ? '' : '<div class="mc-sub-empty">No exact matches — try fewer keywords</div>');
     var patt = String(info.pattern || '').replace(/-/g, ' ');
