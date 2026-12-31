@@ -8,12 +8,12 @@
      mc-finish.js @ line 1826
      mc-supabase.js @ line 2984
      mc-sync.js @ line 4088
-     mc-biometric.js @ line 5579
-     program-overrides.js @ line 5683
-     mc-hints.js @ line 6742
-     mc-card-actions.js @ line 6870
-     program-manager.js @ line 8138
-     mc-live-tracker.js @ line 10072
+     mc-biometric.js @ line 5598
+     program-overrides.js @ line 5702
+     mc-hints.js @ line 6761
+     mc-card-actions.js @ line 6889
+     program-manager.js @ line 8157
+     mc-live-tracker.js @ line 10091
 */
 
 /* ---- mc-replace.js ---- */
@@ -4756,13 +4756,31 @@ try {
   // macros: { ts, profile, goals, days:{ "date":{entries:[{id,ts,...}]} } }.
   // Scalar parts (profile + goals) resolve by the top-level ts (last edit wins);
   // each day's entries union by id, and within an id the greater entry.ts wins
-  // so a same-entry edit on either device converges. (Removals don't propagate
-  // — same append-biased tradeoff as the other array stores; fine for v1.)
+  // so a same-entry edit on either device converges. `gone` ({ entry id, or
+  // 'f:' + favorite key: when it was removed }) is unioned, and what it names
+  // stays removed unless added or edited later (F-045). `favorites` union by the
+  // same key mc-macros.js uses; they used to be dropped here (F-001).
   function mergeMacros(local, remote) {
     local = local || {}; remote = remote || {};
     var lts = local.ts || 0, rts = remote.ts || 0;
     var newer = rts > lts ? remote : local;
     var out = { v: 1, ts: Math.max(lts, rts), profile: newer.profile, goals: newer.goals, days: {} };
+    var gone = {}, yearAgo = Date.now() - 365 * 864e5;
+    [local.gone, remote.gone].forEach(function (g) {
+      for (var k in (g && typeof g === 'object' ? g : {})) if (g[k] > yearAgo && g[k] > (gone[k] || 0)) gone[k] = g[k];
+    });
+    if (Object.keys(gone).length) out.gone = gone;
+    var favs = [], favAt = {};
+    [local.favorites, remote.favorites].forEach(function (list) {
+      (Array.isArray(list) ? list : []).forEach(function (f) {
+        if (!f) return;
+        var k = 'f:' + (f.code ? 'c:' + f.code : 'n:' + String(f.name).toLowerCase());
+        if (gone[k] && gone[k] >= (f.ts || 0)) return;
+        if (favAt[k] == null) { favAt[k] = favs.length; favs.push(f); }
+        else if ((f.ts || 0) > (favs[favAt[k]].ts || 0)) favs[favAt[k]] = f;
+      });
+    });
+    if (local.favorites || remote.favorites) out.favorites = favs;
     var ld = local.days || {}, rd = remote.days || {}, dates = {}, d;
     for (d in ld) dates[d] = 1;
     for (d in rd) dates[d] = 1;
@@ -4772,6 +4790,7 @@ try {
       le.concat(re).forEach(function (e) {
         var id = e && e.id;
         if (id == null) { list.push(e); return; }
+        if (gone[id] && gone[id] >= (e.ts || 0)) return;
         if (seen[id] == null) { seen[id] = list.length; list.push(e); }
         else if ((e.ts || 0) > (list[seen[id]].ts || 0)) list[seen[id]] = e;
       });

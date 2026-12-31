@@ -232,6 +232,21 @@ ok('module.exports captured all 7 merge fns', !!(M && M.mergeArrayById && M.merg
   ok('dictByTs: remote-only key added', out.k3 && out.k3.v === 'remote-only');
 }
 
+// ---- mergeMacros: favorites survive, and what one phone removed stays removed (F-001, F-045)
+{
+  const T = Date.now(), day = (...e) => ({ days: { '2026-12-01': { entries: e } } }), ids = (o) => o.days['2026-12-01'].entries.map((e) => e.id).sort().join();
+  const both = (a, b) => [M.mergeMacros(a, b), M.mergeMacros(b, a)];
+  const names = (o) => (o.favorites || []).map((f) => f.name).sort().join();
+  both({ favorites: [{ name: 'Oats' }, { name: 'Milk', ts: T }] }, { favorites: [{ name: 'oats' }, { name: 'Rice', ts: T }] })
+    .forEach((o) => eq('macros: favorites from both phones, once each', names(o).toLowerCase().split(',').sort().join(), 'milk,oats,rice'));
+  both({ favorites: [{ name: 'Oats' }] }, { goals: {} }).forEach((o) => eq('macros: a copy with no favorites takes none away', names(o), 'Oats'));
+  both({ favorites: [], gone: { 'f:n:oats': T } }, { favorites: [{ name: 'Oats', ts: T - 5 }] }).forEach((o) => eq('macros: a favorite taken off stays off', names(o), ''));
+  both({ favorites: [], gone: { 'f:n:oats': T } }, { favorites: [{ name: 'Oats', ts: T + 5 }] }).forEach((o) => eq('macros: starred again later, it is back', names(o), 'Oats'));
+  both({ ...day({ id: 'b', ts: T }), gone: { a: T } }, day({ id: 'a', ts: T - 9 }, { id: 'c', ts: T })).forEach((o) => eq('macros: a deleted entry stays deleted, the rest stay', ids(o), 'b,c'));
+  both({ ...day(), gone: { a: T } }, day({ id: 'a', ts: T + 9 })).forEach((o) => eq('macros: edited on the other phone after the delete, it stays', ids(o), 'a'));
+  both({ ...day(), gone: { a: T - 400 * 864e5 } }, {}).forEach((o) => eq('macros: deletions over a year old are let go', o.gone, undefined));
+}
+
 // ---- mergeMacros: scalar by top-level ts; per-day entries union by id,
 //      greater entry.ts wins -----------------------------------------------
 {

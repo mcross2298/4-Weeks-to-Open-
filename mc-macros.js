@@ -22,7 +22,9 @@
        goals:   { kcal, p, f, c },     // per-day targets
        days: { "YYYY-MM-DD": { entries: [
          { id, ts, at, name, source, unit, qty, per:{kcal,p,f,c} }
-       ] } }
+       ] } },
+       favorites: [ food ],            // each with the ts it was starred
+       gone: { id | 'f:'+favKey: ts }  // removed, so a sync cannot bring it back
      }
 
    `at` is the slot time (ms) the food is placed at on the timeline; `ts` is the
@@ -116,6 +118,16 @@
     if (window.MC_LOG && typeof window.MC_LOG.writeStore === 'function') window.MC_LOG.writeStore(KEY, _v);
     else { try { localStorage.setItem(KEY, _v); } catch (e) {} }
     try { if (window.MC_SYNC && MC_SYNC.push) MC_SYNC.push(); } catch (e) {}
+  }
+  // Take out the entries `match` picks and remember them, so the copy on another
+  // phone does not put them back (mergeMacros in mc-sync.js).
+  function dropEntries(obj, day, match) {
+    obj.gone = obj.gone || {};
+    day.entries = day.entries.filter(function (e) {
+      if (!match(e)) return true;
+      if (e.id) obj.gone[e.id] = Math.max(Date.now(), e.ts || 0);
+      return false;
+    });
   }
   function getDay(obj, key) {
     obj.days = obj.days || {};
@@ -507,7 +519,7 @@
         render();
         toast((m.title || 'Meal') + ' logged', 'Undo', function () {
           var obj = read(), d = getDay(obj, todayKey());
-          d.entries = d.entries.filter(function (e) { return e.planUid !== m.uid; });
+          dropEntries(obj, d, function (e) { return e.planUid === m.uid; });
           write(obj); render();
         });
       };
@@ -1258,12 +1270,14 @@
     var d = read(); d.favorites = d.favorites || [];
     var k = favKey(food), i = -1;
     d.favorites.forEach(function (f, idx) { if (favKey(f) === k) i = idx; });
-    if (i >= 0) { d.favorites.splice(i, 1); }
+    d.gone = d.gone || {};
+    if (i >= 0) { d.gone['f:' + k] = Math.max(Date.now(), d.favorites[i].ts || 0); d.favorites.splice(i, 1); }
     else {
+      var at = Math.max(Date.now(), (d.gone['f:' + k] || 0) + 1);
       d.favorites.unshift({
         name: food.name, brand: food.brand, basis: food.basis, servingLabel: food.servingLabel,
         grams: food.grams, per: food.per, nutr: food.nutr, code: food.code,
-        source: food.source || 'fav'
+        source: food.source || 'fav', ts: at
       });
     }
     write(d); return i < 0;
@@ -1423,7 +1437,7 @@
         var obj = read(), d = getDay(obj, selKey);
         var removed = null;
         d.entries.forEach(function (e) { if (e.id === editId) removed = e; });
-        d.entries = d.entries.filter(function (e) { return e.id !== editId; });
+        dropEntries(obj, d, function (e) { return e.id === editId; });
         write(obj); s.close(); render();
         if (removed) {
           toast(removed.name + ' removed', 'Undo', function () {
