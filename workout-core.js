@@ -4,16 +4,16 @@
    Members, in load order (line numbers are in this file):
      mc-replace.js @ line 21
      mc-log-read.js @ line 302
-     mc-strain.js @ line 1507
-     mc-finish.js @ line 1826
-     mc-supabase.js @ line 2984
-     mc-sync.js @ line 4088
-     mc-biometric.js @ line 5598
-     program-overrides.js @ line 5702
-     mc-hints.js @ line 6761
-     mc-card-actions.js @ line 6889
-     program-manager.js @ line 8157
-     mc-live-tracker.js @ line 10091
+     mc-strain.js @ line 1532
+     mc-finish.js @ line 1853
+     mc-supabase.js @ line 3011
+     mc-sync.js @ line 4115
+     mc-biometric.js @ line 5625
+     program-overrides.js @ line 5729
+     mc-hints.js @ line 6788
+     mc-card-actions.js @ line 6916
+     program-manager.js @ line 8184
+     mc-live-tracker.js @ line 10118
 */
 
 /* ---- mc-replace.js ---- */
@@ -1113,7 +1113,7 @@ try {
         if (!sess || !sess.sets || sess.d === day) return;
         Object.keys(sess.sets).forEach(function (sn) {
           var w = parseFloat((sess.sets[sn] || {}).w);
-          if (isFinite(w) && w > (best[lift] || 0)) best[lift] = w;
+          if (isFinite(w) && w <= 2000 && w > (best[lift] || 0)) best[lift] = w;   // MAX_SET_LB in mc-setlog.js
         });
       });
     });
@@ -1270,16 +1270,20 @@ try {
         var e = { name: name, key: exKey, setNum: parseInt(sn, 10), weight: s.w, reps: s.r, pr: false };
         // Seconds and minutes are not reps: nothing may multiply them by a weight.
         if (s.u) { e.time = s.r ? s.r + ' ' + s.u : ''; e.reps = ''; }
+        if (s.t) Object.defineProperty(e, 't', { value: s.t });   // for the order below; never saved
         if (s.sw) e.swappedFrom = s.sw;
         if (s.rpe) e.rpe = s.rpe;
         if (String(sn).indexOf('@') >= 0) e.slot = sn;
         if (!keep || keep(e, s)) sets.push(e);
       });
     });
-    var prior = prevBestByExercise(store, day);
-    sets.forEach(function (s) {
-      var prevMax = prior[liftKey(s.key)];
-      if (prevMax > 0 && parseFloat(s.weight) > prevMax) s.pr = true;
+    // The in-workout trophy's rule (prCheck() in mc-setlog.js), in the order the
+    // sets were ticked: a record beats every earlier day AND every earlier set
+    // of this one, so 105, 105, 110 is two records and not three (F-037).
+    var best = prevBestByExercise(store, day);
+    sets.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0) || a.setNum - b.setNum; }).forEach(function (s) {
+      var k = liftKey(s.key), w = parseFloat(s.weight);
+      if (best[k] > 0 && w > best[k]) { s.pr = true; best[k] = w; }
     });
     return sets;
   }
@@ -1413,6 +1417,26 @@ try {
   function styleName(entry) { return (entry && Object.prototype.hasOwnProperty.call(STYLE_NAME, entry.style) && STYLE_NAME[entry.style]) || ''; }
   // PRs in one finished workout: each lift once, however many of its sets
   // passed the old best. An entry with no sets keeps the count it was saved with.
+  // Was this finished workout part of that program? prog is the pinned one
+  // (mc_active_prog). By the program saved at Finish, else by the page.
+  function inProgram(entry, prog) {
+    if (!entry || !prog || !prog.id) return false;
+    if (entry.programId) return entry.programId === prog.id;
+    if (entry.prog) return String(entry.prog) === String(prog.id);
+    var pid = String(entry.pageId || '').replace(/\.html$/, ''), own = prog.cprogId || prog.pubId;
+    var under = function (stem) { return !!stem && (pid === stem || pid.indexOf(stem + '-') === 0); };
+    if (pid.indexOf('custom-') === 0) {
+      var wk = parseStore('mc_custom_workouts_v1', []);
+      wk = (Array.isArray(wk) ? wk : []).filter(function (w) { return w && 'custom-' + w.id === pid; })[0];
+      return !!(wk && wk.program && (wk.program === prog.id || (own && wk.program === 'cprog-' + own)));
+    }
+    if (own) return under('cprog-' + own);
+    // the pinned copy may be older than the program's list of pages
+    var def = (window.MC_PM_DATA && window.MC_PM_DATA.program && window.MC_PM_DATA.program(prog.id)) || prog;
+    return (def.pages || []).some(under) || under(prog.id) || pid.indexOf('cat-' + prog.id) === 0 ||
+      pid === String(def.href || '-').replace(/\.html$/, '');
+  }
+
   function prLifts(entry) {
     var by = {}, sets = (entry && Array.isArray(entry.sets)) ? entry.sets : [];
     if (!sets.length) return (entry && entry.prs) || 0;
@@ -1444,6 +1468,7 @@ try {
     window.MC_LOG.sameStyle = sameStyle;
     window.MC_LOG.styleName = styleName;
     window.MC_LOG.prLifts = prLifts;
+    window.MC_LOG.inProgram = inProgram;
     window.MC_LOG.readWorkoutLog = readWorkoutLog;
     window.MC_LOG.readSets = readSets;
     window.MC_LOG.setName = setName;
@@ -1706,7 +1731,9 @@ try {
     if (!entry) return { kcal: 0, tonnage: 0 };
     var durationMin = parseDurationMin(entry);
     var tonnage = sessionTonnage(entry.sets);
-    if (!durationMin || !tonnage) return { kcal: 0, tonnage: tonnage };
+    // A bodyweight workout moves no logged weight and still costs energy: it
+    // gets the light-lifting MET. Only a workout with no sets is zero (F-044).
+    if (!durationMin || !setList(entry.sets).length) return { kcal: 0, tonnage: tonnage };
     var bw = bodyweightLb || latestBodyweightLb();
     var met = sessionMET(tonnage, durationMin, entry.sets);
     var kcal = met * (bw / LB_PER_KG) * (durationMin / 60);

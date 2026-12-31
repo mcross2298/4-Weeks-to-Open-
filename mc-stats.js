@@ -217,7 +217,7 @@
 
     var bodyData = {}, chipHtml, note = '';
     if (mode === 'recovery') {
-      var ready = (window.MC_READY && window.MC_MUSCLES) ? MC_READY.byMuscle() : null;
+      var ready = (window.MC_READY && window.MC_MUSCLES && MC_READY.hasHistory()) ? MC_READY.byMuscle() : null;
       if (!ready) {
         chipHtml = '<div class="empty">Log a session or two to see your recovery by muscle group.</div>';
       } else {

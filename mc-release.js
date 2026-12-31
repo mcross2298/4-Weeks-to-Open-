@@ -21,6 +21,7 @@
   var BUILD = STAMP.split('=')[1], BUILT_AT = STAMP.split('=')[2];
 
   var NOTES = [
+    { n: 13, date: '2026-12-31', text: 'Recovery no longer jumps up after an extra light workout. The record trophy follows one rule everywhere. A long break ends a streak for good. Home counts only the days you trained that program.' },
     { n: 12, date: '2026-12-31', text: 'Favorite foods stay saved after a sync. A food you delete on one phone no longer comes back from the other.' },
     { n: 11, date: '2026-12-31', text: 'A new order stays as you left it, supersets included. The rest countdown stays on screen when a lift closes. Undo fits every phone. Reorder no longer covers Log workout.' },
     { n: 10, date: '2026-12-31', text: 'Edits in Program Manager show in the set rows at once. An added drop set or cluster has rows to log on. A new name that is another lift asks: same lift, or a different one?' },

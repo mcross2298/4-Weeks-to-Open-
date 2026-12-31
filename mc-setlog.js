@@ -696,17 +696,11 @@
   function prCheck(exId, sn, wVal) {
     var w = parseFloat(wVal);
     if (!(w > 0)) return null;
-    var d = dayStamp(), hist = histOf(exId), prev = null, today = 0;
-    (Array.isArray(hist) ? hist : []).forEach(function (sess) {
-      if (!sess || sess.d === d || !sess.sets || typeof sess.sets !== 'object') return;
-      Object.keys(sess.sets).forEach(function (k) {
-        var v = parseFloat(sess.sets[k] && sess.sets[k].w);
-        if (v > 0 && (prev === null || v > prev)) prev = v;
-      });
-    });
-    if (prev === null) return null;
+    // The lift on any page, as the finished workout counts it (F-037).
+    var prev = bestBefore(exId), today = 0;
+    if (!(prev > 0)) return null;
     var cur = lsess(exId);
-    if (cur && cur.d === d) Object.keys(cur.sets || {}).forEach(function (k) {
+    if (cur && cur.d === dayStamp()) Object.keys(cur.sets || {}).forEach(function (k) {
       if (+k === sn) return;
       var v = parseFloat(cur.sets[k] && cur.sets[k].w);
       if (v > today) today = v;

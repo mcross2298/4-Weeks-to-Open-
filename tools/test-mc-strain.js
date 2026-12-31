@@ -47,6 +47,11 @@ checkClose('session(): a dense 45-min/8000lb/180lb-bw session lands in a believa
 var zero = strain.session({ duration: '45 min', sets: [] }, 180);
 check('session(): no sets logged -> zero kcal, not NaN/garbage', zero.kcal, 0);
 
+// F-044: 45 minutes of bodyweight work is not free. 3.5 MET (2011 Compendium,
+// 02054) x 180 lb x 0.75 h = 214 kcal.
+var body = strain.session({ duration: '45 min', sets: [{ weight: '', reps: '20' }, { weight: '', reps: '15' }] }, 180);
+check('session(): a bodyweight workout costs energy', body.kcal, 214);
+
 var noDuration = strain.session({ duration: '', sets: sets(8000, 5) }, 180);
 check('session(): unparseable duration -> zero kcal rather than Infinity', noDuration.kcal, 0);
 

@@ -135,7 +135,7 @@ const CASES = {
   // F-001, F-045: two phones and the Nutrition tab, through the real buttons.
   async food() {
     const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), b = await cloud.device(browser, { base, at: ET('10') });
-    const day = ET('10').slice(0, 10), food = (id, name) => ({ id, ts: Date.parse(ET('9')), at: Date.parse(ET('9')), name, source: 'manual', unit: 'serving', qty: 1, per: { kcal: 100, p: 5, f: 2, c: 10 } });
+    const day = ET('10').slice(0, 10), food = (id, name) => ({ id, ts: Date.parse(ET('09')), at: Date.parse(ET('09')), name, source: 'manual', unit: 'serving', qty: 1, per: { kcal: 100, p: 5, f: 2, c: 10 } });
     await a.open('dashboard.html?tab=nutrition', 1200);
     await a.page.evaluate(([d, e]) => { localStorage.setItem('mc_macros_v1', JSON.stringify({ v: 1, ts: Date.now(), goals: {}, days: { [d]: { entries: e } } })); }, [day, [food('x1', 'Oats'), food('x2', 'Rice')]]);
     await push(a); await b.open('dashboard.html?tab=nutrition', 2500); await a.open('dashboard.html?tab=nutrition', 2500);
@@ -149,6 +149,43 @@ const CASES = {
     await push(a); await b.open('dashboard.html?tab=nutrition', 2500); await push(b); await a.open('dashboard.html?tab=nutrition', 2500);
     ok('a deleted food is gone on both, the favorite is on both', [await has(a), await has(b)], [['Rice', 'Rice'], ['Rice', 'Rice']]);
     ok('no page errors', a.errors.concat(b.errors), []);
+  },
+  // F-041, F-044: a figure says what it means, or is not shown.
+  async figures() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), p = a.page;
+    const daysAgo = (n) => new Date(Date.parse(ET('09')) - n * 864e5);
+    const pulse = () => p.evaluate(() => (document.getElementById('weeklyPulseStrip') || {}).textContent || '');
+    await a.open('dashboard.html', 1500);
+    ok('no workouts yet, no "% ready"', /ready/.test(await pulse()), false);
+    await a.open('stats.html', 1500);
+    ok('no workouts yet, no recovery figures on Stats', await p.evaluate(() => { const c = document.getElementById('muscleCard'); return !!c && /100%/.test(c.textContent); }), false);
+    // pinned five days ago; three workouts on another page, then one of its own
+    const seed = (own) => p.evaluate(([at, days, mine]) => {
+      const prog = Object.assign({}, MC_PM_DATA.program('mc'), { startedAt: at }); localStorage.setItem('mc_active_prog', JSON.stringify(prog));
+      localStorage.removeItem('mc_program_progress_v1');
+      const e = (id, page, d) => ({ id, pageId: page, workoutName: 'X', date: d, duration: '40 min', sets: [{ name: 'Bench Press', setNum: 1, weight: '100', reps: '8' }] });
+      localStorage.setItem('mc_workout_log_v1', JSON.stringify(days.map((d, i) => e('b' + i, 'bonus-page', d)).concat(mine ? [e('m1', 'mc-s1-chest', days[0])] : [])));
+    }, [daysAgo(5).toISOString(), [3, 2, 1].map((n) => daysAgo(n).toISOString()), own]);
+    const count = () => p.evaluate(() => [heroDayCount(JSON.parse(localStorage.getItem('mc_active_prog'))).day, MC_LOG.readWorkoutLog().filter((e) => MC_LOG.inProgram && MC_LOG.inProgram(e, MC_PM_DATA.program('mc'))).length]);
+    await a.open('dashboard.html', 1200); await seed(false); await a.open('dashboard.html', 1500);
+    ok('workouts elsewhere are not days of this program', await count(), [1, 0]);
+    ok('with workouts, Home shows the figure', /\d+% ready/.test(await pulse()), true);
+    ok('no "undefined" on the program card', await p.evaluate(() => /undefined/.test((document.getElementById('yourProgSlot') || {}).textContent || '')), false);
+    await seed(true); await a.open('dashboard.html', 1500);
+    ok('its own workout is', await count(), [1, 1]);
+    // the calorie nudge moves the carbs with it: 100 kcal is 25 g
+    await p.evaluate(([days, now]) => {
+      const m = { v: 1, ts: now, goals: { kcal: 2300, p: 180, f: 60, c: 260 }, days: {} };
+      days.forEach((d) => { m.days[d.slice(0, 10)] = { entries: [{ id: d, name: 'X', qty: 1, per: { kcal: 2300, p: 1, f: 1, c: 1 } }] }; });
+      localStorage.setItem('mc_macros_v1', JSON.stringify(m));
+      localStorage.setItem('mc_macro_nudge_v1', JSON.stringify({ lastCheckTs: now, pending: { delta: -100, why: 'Flat.' } }));
+    }, [[1, 2, 3, 4, 5].map((n) => daysAgo(n).toISOString()), Date.parse(ET('10'))]);
+    await a.open('dashboard.html?tab=nutrition', 2000);
+    ok('the offer names the carbs', await p.evaluate(() => (document.querySelector('.ntx-nudge-txt') || {}).textContent || ''), 'Adjust your calorie target?Flat. Try 2200 kcal (-100), 25 g fewer carbs.');
+    await p.locator('.ntx-nudge-apply').click(); await sleep(400);
+    const g = await p.evaluate(() => JSON.parse(localStorage.getItem('mc_macros_v1')).goals);
+    ok('protein, fat and carbs add up to the new calories', [g.kcal, g.p, g.f, g.c, g.p * 4 + g.f * 9 + g.c * 4], [2200, 180, 60, 235, 2200]);
+    ok('no page errors', a.errors, []);
   },
   // F-012 to F-015, F-017, F-023, F-038: what a card says matches what is under it,
   // and every control a workout needs can be reached.

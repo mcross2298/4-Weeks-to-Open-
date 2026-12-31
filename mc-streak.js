@@ -109,11 +109,16 @@
     var grace = (longestRestRun(total, isRest) + 1) * DAY_MS;
     if (lastTs && now && (now - lastTs) > grace) return { n: 0, stale: true };
 
-    var n = 0;
+    var n = 0, after = 0;
     for (var day = last; day >= 1; day--) {
       if (isRest(day)) continue;                 // prescribed rest: preserved
-      if (completed[String(day)]) { n++; continue; }
-      break;                                     // a missed training day ends it
+      var done = completed[String(day)];
+      if (!done) break;                          // a missed training day ends it
+      // So does the same gap that made the streak stale: one workout after a
+      // long layoff starts a new one, it does not bring the old one back (F-040).
+      if (after && done.ts && after - done.ts > grace) break;
+      if (done.ts) after = done.ts;
+      n++;
     }
     return { n: n, stale: false };
   }

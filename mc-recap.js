@@ -216,7 +216,7 @@
     // Monday to Sunday, the week Stats and History count (owner decision,
     // value-stream-roadmap.md).
     var wk = statsForWeek(0);
-    var hasReady = window.MC_READY && MC_READY.overall;
+    var hasReady = window.MC_READY && MC_READY.overall && MC_READY.hasHistory();
     var ov = hasReady ? MC_READY.overall() : { pct: null, status: null };
     if (!wk.sessions && ov.pct == null) { host.innerHTML = ''; return; }
 
