@@ -63,6 +63,9 @@ jobs:
       - name: The coach against answers worked out by hand
         run: node tools/test-coach-answers.js
 
+      - name: A badge says what the lift's own sets say
+        run: node tools/test-badges.js
+
       - name: Session energy/strain math regression tests (real source, not a duplicated copy)
         run: node tools/test-mc-strain.js
 
