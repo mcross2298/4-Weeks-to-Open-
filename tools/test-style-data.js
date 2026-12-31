@@ -68,7 +68,7 @@ for (const prog of Object.keys(S.PROGRAMS)) for (const level of L.LEVELS[prog]) 
         if (style === 'heavylight') ok(it + ': sets of 5 or 15', top === low && (top === 5 || top === 15), b);
         if (style !== 'tempo' && style !== 'volume') {
           ok(it + ': no note about other reps', !/\d reps\b|\b(low|high) reps?\b|pyramid|high sets|\bheav(y|iest)\b/i.test(l.note.replace(/^REVERSE PYRAMID — /, '')), l.note);
-          let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : 'tb-midset';
+          let want = top !== low ? 'tb-pyramid' : top <= 6 ? 'tb-lowrep' : top >= 15 ? 'tb-highrep' : b.length >= 5 && prog === 'mc' ? 'tb-highset' : 'tb-midset';   // 5 sets or more is High Set (owner, 2026-12-30)
           if (prog === 'ss' || prog === 'pmc') want = { 'tb-midset': '', 'tb-highrep': top === 20 ? 'tb-highrep20' : 'tb-highrep12' }[want] || (want === 'tb-midset' ? '' : want);
           if (!['ks', 'hv', 'mm', 'btl'].includes(prog)) ok(it + ': its badge', l.badges.filter((x) => /lowrep|midset|highrep|pyramid|highset/.test(x)).join() === want, l.badges);
         }

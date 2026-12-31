@@ -89,7 +89,14 @@ function trainedDay(rec){
   const lv=levelNow();
   if(lv==='novice'&&MC_SPLIT_NOVICE[rec.id]) return MC_SPLIT_NOVICE[rec.id];   // never in a style
   const day=dayOf(rec.id,activeWeek,isRevised(),lv==='expert');
-  return styledDay(rec,lv==='expert'?day:advancedDay(day));
+  return styledDay(rec,lv==='expert'?day:advancedDay(day)).map(e=>e.type==='ss'?Object.assign({},e,{a:setBadge(e.a),b:setBadge(e.b)}):setBadge(e));
+}
+// Mid Set is up to 4 sets and High Set is 5 or more (owner, 2026-12-30). A level
+// or a style changes how many sets there are, so the badge is settled last.
+function setBadge(l){
+  if(!(l.b||[]).some(x=>x==='tb-midset'||x==='tb-highset')) return l;
+  const sets=String(l.sets).replace(/ @.*$/,''), n=(/^\s*(\d+)\s*x/i.exec(sets)||[])[1]||sets.split(',').length;
+  return Object.assign({},l,{ b:l.b.map(x=>/^tb-(mid|high)set$/.test(x)?(+n>=5?'tb-highset':'tb-midset'):x).filter((x,i,a)=>a.indexOf(x)===i) });
 }
 // ---- the training style (training-styles-roadmap.md) ------------------------
 // Anything but "As written" is laid over the day by mc-style.js. If that file is

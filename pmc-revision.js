@@ -188,7 +188,7 @@
     var y = Object.assign({}, x);
     if (y.anchor) {
       y.sets = (y.anchor === 'arm' ? ARMS : HEAVY)[week - 1];
-      y.badges = (ss ? ['tb-superset'] : []).concat(y.anchor === 'arm' ? ['tb-pyramid'] : ['tb-pyramid', 'tb-lowrep']);
+      y.badges = (ss ? ['tb-superset'] : []).concat(y.anchor === 'arm' ? ['tb-pyramid'] : ['tb-pyramid'].concat(/\b(9|[1-9]\d+)\b/.test(y.sets) ? [] : ['tb-lowrep']));   // Low Rep is 8 or fewer (F-006)
       y.note = (ss ? '⚡ Superset ' + ss + ' · ' : '') + 'Anchor lift: the same all 4 weeks · add weight each set' + (week > 1 ? ', and beat last week' : '');
     } else {
       // Two styles rotating together can leave an AMRAP badge on a set of 20.
