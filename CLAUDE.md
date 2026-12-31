@@ -184,6 +184,7 @@ node tools/test-level-rules.js         # the shared rules, all seven programs at
 node tools/original-lock.js           # the seven flagship programs, every level and week, are as written; with a url, as a phone shows them too, on the live site included; --update only for a program change the owner approved (training-styles-roadmap.md)
 node tools/content-lock.js            # licensed, bonus and conditioning workouts are as recorded in tools/content-lock.txt, which reads as a before and after; --update only for a change the owner approved; --self-test plants wrong numbers
 node tools/card-agrees.js             # made-up cards that prove the card check; original-lock.js with a url runs it on every flagship lift: rows, count, timer, tempo and note all say what the plan says (total audit G-C)
+node tools/check-escapes.js            # docs/claude/ESCAPES.md: every bug that got past the checks names the check that now catches it; a PR that changes the app adds a row, or says "Escapes: none, because ..." in its description
 node tools/test-program-rules.js      # no ab work added to a flagship; Modality Matrix Smith and plate-loaded lifts at their own positions, cable groups on one column
 node tools/test-style-workouts.js http://localhost:8080 --rehearse   # a workout trained in every training style; --rehearse proves it catches planted faults (training-styles-roadmap.md)
 node tools/test-style-data.js          # every workout in every training style, both levels: same lifts, protected work untouched, 90 minutes at most (training-styles-roadmap.md)
