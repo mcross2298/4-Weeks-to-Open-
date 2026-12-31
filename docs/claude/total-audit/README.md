@@ -73,3 +73,20 @@ node inventory_build.js W inventory.json && node the_app_build.js
 | "Streaks" push | Remove it |
 | Program Manager rename to another lift | Ask each time: same lift or a different one |
 | Order | An update message first ("Updated" on Home once, with what changed, and the version in Settings), then checks before fixes |
+
+## Progress, 2026-12-31
+
+Mike's answers to the second set of questions: start the checks now; fix the P0
+faults first, each with only the check it needs; hide the AI features until there
+is credit; put the merged push fix live.
+
+| Work | State |
+|---|---|
+| Update message (#617) | Draft, waiting for Mike |
+| P0 fixes: F-034, F-027 and signing out (#618) | Draft, on top of #617. Three new cases in `test-mc-rehearsal.js`, each red on the old code |
+| AI features hidden (#619) | Draft, on top of #618. F-046's message is still to fix before they return |
+| `push-notify`, `rest-push` | Live from `main`. A push arriving on a phone is not tested |
+| The five checks | Next |
+
+F-027 is wider than recorded: the new test also lost exercise order, tempo and
+added drop or cluster sets, which had been read from the code but not driven.
