@@ -8,12 +8,12 @@
      mc-session.js @ line 4376
      mc-classify.js @ line 5066
      mc-suggest.js @ line 5208
-     mc-chart.js @ line 5881
-     mc-exercise-trends.js @ line 6168
-     mc-cues-data.js @ line 6513
-     mc-cues.js @ line 6663
-     mc-rep-progress.js @ line 6753
-     mc-superset-hop.js @ line 6900
+     mc-chart.js @ line 5882
+     mc-exercise-trends.js @ line 6169
+     mc-cues-data.js @ line 6514
+     mc-cues.js @ line 6664
+     mc-rep-progress.js @ line 6754
+     mc-superset-hop.js @ line 6901
 */
 
 /* ---- mc-muscle-map.js ---- */
@@ -5742,7 +5742,6 @@ try {
       hint.title = s.why;
       var perHand = equipOf(nmStr) === 'Dumbbell' ? ' per hand' : '';
       var ug = uniformGoal(s.r);
-      hint.textContent = 'Suggested: ' + s.w + ' lb' + perHand + (ug != null ? ' \u00d7 ' + ug : '');
       tgl.insertBefore(hint, hist);
 
       // A deload takes over the actual carried-forward target — 4 straight
@@ -5756,6 +5755,8 @@ try {
         // A deload is a lighter load, not a rep chase: no rep goals ride it.
         target = { w: lighter, base: s.base, status: 'deload', why: plateau.why };
       }
+      // One weight on the card, the one the box holds (F-038).
+      hint.textContent = 'Suggested: ' + target.w + ' lb' + perHand + (ug != null && !lighter ? ' \u00d7 ' + ug : '');
       writeTarget(exId, target, nmStr, setsStr.slice(0, 40));
 
       if (plateau) {
@@ -5763,7 +5764,7 @@ try {
         flag.className = 'mcl-plateau mcl-plateau-' + plateau.level;
         flag.title = plateau.why;
         flag.textContent = plateau.level === 'deload'
-          ? '↓ Deload applied — ' + target.w + ' lb' + perHand + ' next time'
+          ? '↓ Deload'
           : '⏸ Plateau';
         tgl.insertBefore(flag, hist);
       }

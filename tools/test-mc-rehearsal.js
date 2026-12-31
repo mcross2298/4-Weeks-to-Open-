@@ -132,6 +132,98 @@ const CASES = {
     ok('and so does a shared program', flat(prog.got.days[0].exercises), flat(sent));
     ok('no page errors', a.errors, []);
   },
+  // F-012 to F-015, F-017, F-023, F-038: what a card says matches what is under it,
+  // and every control a workout needs can be reached.
+  async screens() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10'), seed: { mc_prefs_v1: JSON.stringify({ autoMoveLog: true }), mc_program_style_v1: JSON.stringify({ ks: 'tempo' }) } }), p = a.page;
+    await start(a, 'ks');
+    // F-038: a stalled lift shows one weight, the one in the box.
+    await a.open('mm-p1.html?week=1&day=1', 1300);
+    await p.evaluate(() => {
+      const c = document.querySelector('.ex-card'); MCSetlogUtil.ensureRowsBuilt(c);
+      const n = c.querySelectorAll('.mcl-row').length, reps = [...c.querySelectorAll('.mcl-row .mcl-r')].map((e) => e.placeholder || e.value), key = MCSetlogUtil.histKey(MCSetlogUtil.exIdOf(c));
+      const list = [1, 2, 3, 4, 5].map((k) => { const sets = {}; for (let i = 1; i <= n; i++) sets[i] = { w: '100', r: String(Math.max(1, (parseInt(reps[i - 1], 10) || 5) - 1)), t: Date.now() - k * 7 * 864e5 }; return { d: new Date(Date.now() - k * 7 * 864e5).toISOString().slice(0, 10), sets }; });
+      const s = JSON.parse(localStorage.getItem('mc_setlog_v1') || '{}'); s[key] = list; localStorage.setItem('mc_setlog_v1', JSON.stringify(s));
+    });
+    await a.open('mm-p1.html?week=1&day=1', 1500);
+    const w = await p.evaluate(() => { const c = document.querySelector('.ex-card'); MCSetlogUtil.ensureRowsBuilt(c); const t = c.querySelector('.mcl-toggle'); return { flag: !!t.querySelector('.mcl-plateau-deload'), said: [...new Set([...t.querySelectorAll('.mcl-suggest,.mcl-plateau')].flatMap((e) => (e.textContent.match(/[\d.]+(?= lb)/g) || [])))], box: c.querySelector('.mcl-w').value }; });
+    ok('a stalled lift is flagged', w.flag, true);
+    ok('one weight on the card, the one in the box', w.said, [w.box]);
+
+    // F-012: a lift inside a group shows its whole tempo, in every week of Iron Engine.
+    let seen = 0; const cut = [];
+    for (const w of [1, 2, 3, 4]) for (const d of [1, 2, 3, 4, 5]) {
+      await a.open('iron-engine.html?week=' + w + '&day=' + d, 500);
+      const t = await p.evaluate(() => [...document.querySelectorAll('.ss-ex')].flatMap((c) => [...c.querySelectorAll('.a-ss-tempo')].map((e) => e.textContent.replace(/[^\dxX:\-–]/g, ''))).filter(Boolean));
+      seen += t.length; t.forEach((x) => { if (!/^\d+[:\-–]\d+[:\-–][\dxX]/.test(x)) cut.push(w + '/' + d + ' ' + x); });
+    }
+    ok('grouped lifts with a tempo were looked at', seen > 0, true);
+    ok('each shows the whole tempo', cut, []);
+
+    // F-013: the real Undo, then every catalog name in it, on three widths.
+    await a.open('pmc-workout.html#split1_chest-w1', 1300);
+    await p.locator('.mc-meatball:visible').first().click(); await sleep(500);
+    await p.locator('.mc-menu-overlay.open [data-act=replace]').click(); await sleep(600);
+    await p.locator('[data-pick]').first().click(); await sleep(700);
+    ok('a swap offers Undo', await p.locator('.mc-toast.show .mc-toast-btn').count(), 1);
+    await p.evaluate((src) => new Promise((r) => { if (window.EXERCISES) return r(); const s = document.createElement('script'); s.src = src; s.onload = r; document.head.appendChild(s); }), base + '/exercise-catalog.js');
+    for (const width of [320, 390, 430]) {
+      await p.setViewportSize({ width, height: 844 });
+      const r = await p.evaluate(() => {
+        const names = EXERCISES.map((x) => x.name), t = document.createElement('div'); let off = 0;
+        t.className = 'mc-toast show'; t.style.transition = 'none'; t.innerHTML = '<span class="mc-toast-msg"></span><button class="mc-toast-btn">Undo</button>'; document.body.appendChild(t);
+        names.forEach((n) => { t.firstChild.textContent = n + ' — swapped for today'; const b = t.lastChild.getBoundingClientRect(), m = t.getBoundingClientRect(); if (b.right > innerWidth || m.left < 0 || b.height < 48) off++; });
+        t.remove(); return [names.length > 500, off];
+      });
+      ok('Undo on screen and 48px for every name at ' + width, r, [true, 0]);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+
+    // F-014: a new order comes back as it was left, groups included.
+    for (const u of ['cat-strength.html?day=chest&week=1', 'pmc-workout.html#split1_chest-w1', 'kitchen-sink.html?week=1&day=1', 'mm-p1.html?week=1&day=1', 'btl-block.html?week=1&day=1']) {
+      await p.goto('about:blank'); await a.open(u, 1300);
+      const names = () => p.evaluate(() => [...document.querySelectorAll('.ex-card,.ss-ex,.ex-item')].filter((e) => e.getClientRects().length && !e.querySelector('.ss-ex')).map((e) => e.querySelector('.ex-name,.ss-name,.a-name').textContent.trim()));
+      const was = await names();
+      await p.locator('.mc-meatball:visible').first().click(); await sleep(400);
+      await p.locator('.mc-menu-overlay.open [data-act=reorder]').click(); await sleep(400);
+      await p.locator('.mc-down:visible').first().click(); await sleep(300);
+      await p.locator('.mc-rb-done').click(); await sleep(500);
+      const moved = await names();
+      await p.reload(); await sleep(1300);
+      ok('moved, and the same after a refresh: ' + u, [moved.join() !== was.join(), await names()], [true, moved]);
+    }
+
+    // F-023: End workout in Reorder mode; the button that saves is on top.
+    await tick(a, 1); await p.reload(); await sleep(1300);
+    await p.locator('.mc-meatball:visible').first().click(); await sleep(400);
+    await p.locator('.mc-menu-overlay.open [data-act=reorder]').click(); await sleep(400);
+    await p.evaluate(() => _FW.confirm()); await sleep(700);
+    ok('Log workout is not covered', await p.evaluate(() => { const b = [...document.querySelectorAll('.fw-confirm,#fwRecapSave')].find((e) => e.getClientRects().length); if (!b) return 'no sheet'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return b.contains(e) ? 'free' : 'covered by ' + e.className; }), 'free');
+
+    // F-015: the last set closes the lift; the rest is still counting somewhere.
+    await a.open('cat-strength.html?day=legs&week=1', 1300);
+    ok('the list is open, not the full screen', await p.evaluate(() => !document.querySelector('.mcf-cur') && !![...document.querySelectorAll('.mcl-ck')].find((e) => e.getClientRects().length)), true);
+    await p.evaluate(async () => { const c = [...document.querySelectorAll('.mcl-ck')].find((e) => e.getClientRects().length).closest('.ex-card,.ex-item,.ss-ex'); for (const k of c.querySelectorAll('.mcl-ck:not(.done)')) { const w = k.closest('.mcl-row').querySelector('.mcl-w'); if (w) { w.value = '50'; w.dispatchEvent(new Event('input', { bubbles: true })); } k.click(); await new Promise((r) => setTimeout(r, 900)); } });
+    await sleep(1200);
+    const clock = await p.evaluate(() => ({ left: TMR.remaining() > 0, on: [...document.querySelectorAll('.mcfr-time,#mclRestVal,#mcsRestVal,#timerFloatTime,#tvTime')].filter((e) => { const r = e.getClientRects()[0]; return r && r.top < innerHeight && r.bottom > 0; }).length }));
+    ok('a rest is running and one countdown is on screen', clock, { left: true, on: 1 });
+
+    // F-017: PSU strength's headings, against the plan's own weekly columns.
+    await a.open('psu-strength.html', 900);
+    const psu = [];
+    let heads = 0;
+    for (const ph of [0, 1]) for (const d of [0, 1, 2, 3]) for (const w of [0, 1, 2]) {
+      const r = await p.evaluate(async ([ph, d, w]) => {
+        const z = () => new Promise((r) => setTimeout(r, 60));
+        for (const [s, i] of [['[data-phase]', ph], ['[data-day]', d], ['[data-week]', w]]) { document.querySelectorAll(s)[i].click(); await z(); }
+        return [...document.querySelectorAll('.lift-card.ex-card')].map((c) => [c.querySelector('.lift-name').textContent, (((c.querySelector('.lift-meta') || {}).textContent || '').match(/(\d+) sets/) || [])[1], c.querySelectorAll('.lift-target').length]).filter((x) => x[1] && x[2]);
+      }, [ph, d, w]);
+      heads += r.length; r.forEach((x) => { if (+x[1] !== x[2]) psu.push(x.join(' ')); });
+    }
+    ok('PSU headings were read', heads > 50, true);
+    ok('each says the sets its week has', psu, []);
+    ok('no page errors', a.errors, []);
+  },
   // F-028, F-029, F-036: Program Manager edits. The set rows follow the edit, a new
   // name that is another catalog lift asks which it is, and an added drop set or
   // cluster can be logged.

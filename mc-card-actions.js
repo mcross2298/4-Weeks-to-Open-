@@ -953,9 +953,16 @@
     });
   }
 
+  // What an order is made of: the cards that move, and the supersets and tri-sets
+  // that stand between them. A group is saved as a placeholder, so a reload puts
+  // every lift back on the side of it where it was left (F-014).
+  var GROUP = '#group';
+  function itemsOf(container) {
+    return Array.prototype.filter.call(container.children, function (el) { return el.matches && (el.matches(CARD_SEL) || el.querySelector(CARD_SEL)); });
+  }
   function persistOrder(container) {
     var kb = reorderBar && reorderBar.querySelector('.mc-rb-keep');
-    setOrder(containerKey(container), siblingsOf(container).map(cardName), !!(kb && kb.getAttribute('aria-checked') === 'true'));
+    setOrder(containerKey(container), itemsOf(container).map(function (el) { return el.matches(CARD_SEL) ? cardName(el) : GROUP; }), !!(kb && kb.getAttribute('aria-checked') === 'true'));
   }
 
   // apply a previously saved order to a container's cards (no-op if already in order)
@@ -967,16 +974,24 @@
     // build the target order: saved names that exist, then any leftovers in current order
     var byName = {};
     cards.forEach(function (c) { (byName[cardName(c)] = byName[cardName(c)] || []).push(c); });
-    var target = [], used = {};
+    var target = [], used = {}, items = itemsOf(container);
+    var groups = items.filter(function (el) { return cards.indexOf(el) === -1; });
+    var placed = saved.indexOf(GROUP) !== -1;
     saved.forEach(function (nm) {
+      if (nm === GROUP) { if (groups.length) target.push(groups.shift()); return; }
       var b = byName[nm]; var k = (used[nm] = (used[nm] || 0));
       if (b && b[k]) { target.push(b[k]); used[nm] = k + 1; }
     });
     cards.forEach(function (c) { if (target.indexOf(c) === -1) target.push(c); });
+    // An order saved before groups were: the groups stay where the page has them.
+    if (!placed) target = items.map(function (el) { return cards.indexOf(el) === -1 ? el : target.shift(); });
+    else target = target.concat(groups);
     // skip if DOM already matches target order (avoids needless mutations)
-    var same = target.length === cards.length && target.every(function (c, idx) { return c === cards[idx]; });
-    if (same) return;
-    withoutObserver(function () { target.forEach(function (c) { container.appendChild(c); }); });
+    if (target.every(function (c, idx) { return c === items[idx]; })) return;
+    withoutObserver(function () {
+      var spots = items.map(function (el) { var m = document.createComment(''); container.insertBefore(m, el); return m; });
+      target.forEach(function (c, i) { container.replaceChild(c, spots[i]); });
+    });
   }
 
   // ====================================================================== //
