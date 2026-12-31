@@ -56,8 +56,34 @@
     }
   }
 
+  // One lift out of a link, with everything the two builders can set (F-024). A
+  // link is a stranger's text: each field is held to the shape the builders write.
+  function lift(x, i) {
+    x = x || {};
+    var text = function (v, n) { return String(v == null ? '' : v).slice(0, n); };
+    var num = function (v, lo, hi, or) { v = parseInt(v, 10); return isNaN(v) ? or : Math.min(hi, Math.max(lo, v)); };
+    var fits = function (v, re) { v = text(v, 40).trim(); return re.test(v) ? v : ''; };
+    var step = function (v) { return fits(v, /^(AMRAP|\d{1,3})$/); };
+    var cluster = fits(x.cluster, /^\d{1,3}(\s*\+\s*\d{1,3}){1,9}$/);
+    var drops = Array.isArray(x.drops) && x.drops.length ? x.drops : x.drop ? [x.drop] : [];
+    return {
+      name: text(x.name, 60), muscle: text(x.muscle, 20),
+      sets: num(x.sets, 1, 12, 3), reps: text(x.reps || '10', 40),
+      rest: num(x.rest, 0, 600, 0), tempo: fits(x.tempo, /^[\dX]{1,2}([-:][\dX]{1,2}){2,3}$/i),
+      drops: drops.slice(0, 8).map(step).filter(Boolean), superset: i > 0 && !!x.superset,
+      cluster: cluster, clusterRest: cluster ? fits(x.clusterRest, /^\d{1,3}\s?s(ec)?$/) || '15s' : ''
+    };
+  }
+  // The same lift in words, for the preview and for whoever checks it.
+  function words(x) {
+    return x.sets + '×' + x.reps + (x.drops.length ? ' drop ' + x.drops.join(', ') : '') + (x.cluster ? ' cluster ' + x.cluster : '') +
+      (x.tempo ? ' @ ' + x.tempo : '') + (x.superset ? ' (superset)' : '');
+  }
+
   window.MCShare = {
     decode: decode,
+    lift: lift,
+    words: words,
     shareProgram: function (p) {
       // strip volatile fields — the receiver gets a fresh identity on import
       var d = { name: p.name, icon: p.icon, color: p.color, weeks: p.weeks, days: p.days };

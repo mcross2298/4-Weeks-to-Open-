@@ -838,7 +838,7 @@
     var out = setDays();
     Object.keys(out).forEach(function (d) { out[d] = true; });
     Object.keys(marks || {}).forEach(function (d) { if (marks[d]) out[d] = true; });
-    readAllWorkouts().forEach(function (e) { var d = e && e.date ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
+    readAllWorkouts().forEach(function (e) { var d = e && e.date && !e.empty ? dayKey(new Date(e.date)) : ''; if (d) out[d] = true; });
     return out;
   }
   // The day mark itself, for the pages that write mc_activity. Taking one back

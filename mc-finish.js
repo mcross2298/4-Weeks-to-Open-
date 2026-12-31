@@ -248,6 +248,7 @@
   }
 
   // Save to workout log
+  var emptySave=false;   // an empty workout saved on purpose: History only
   function saveWorkouts(){
     var gs=getGroups();
     if(!gs.length)gs=[null];
@@ -312,7 +313,8 @@
         if(sp.prog){entry.prog=sp.prog;entry.week=sp.week;entry.day=sp.day;}
       }
     }catch(e){}
-    if(isLast){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
+    if(emptySave)entry.empty=true;   // no day done, no streak: mc-program-day.js, MC_LOG.trainedDays()
+    if(isLast&&!emptySave){var nx=nextUp(g,(_mcLog().splitOf&&_mcLog().splitOf())||null);if(nx)entry.next=nx;}
     // Phase 5.3: banking a finished workout is the single write in this app
     // it is least acceptable to lose silently, so it goes through the shared
     // guarded writer and a full device says so. Flagship readiness R1 (D-38):
@@ -1054,12 +1056,23 @@
     // its log is read first; no signal, or a slow one, never holds a finish up.
     confirm:function(){
       var S=window.MC_SYNC;
-      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._confirmNow();
+      if(!(S&&S.pull&&S.status&&S.status().signedIn)||navigator.onLine===false)return window._FW._askEmpty();
       if(window._FW._pulling)return;
       window._FW._pulling=true;
-      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._confirmNow(); };
+      var go=function(){ if(!window._FW._pulling)return; window._FW._pulling=false; window._FW._askEmpty(); };
       setTimeout(go,2500);
       Promise.resolve(S.pull()).then(go,go);
+    },
+    // Nothing logged on a page that has sets to log: ask first, and do not count
+    // the day as trained (F-035).
+    _askEmpty:function(){
+      var none=!getPendingSets()&&!anyToday(), planned=0;
+      try{planned=getTotalSets();}catch(e){}
+      if(!none||!planned)return window._FW._confirmNow();
+      var msg='No sets are logged in this workout. Save it anyway? It will show in History, but the day will not count as done.';
+      (window.MC_SHEET?MC_SHEET.confirm(msg,{ok:'Save anyway',cancel:'Go back'}):Promise.resolve(window.confirm(msg))).then(function(ok){
+        if(ok){emptySave=true;window._FW._confirmNow();}
+      });
     },
     _confirmNow:holdDay(function(){
       window._FW.finished=true;
@@ -1106,6 +1119,7 @@
       // Inert on the 77 other pages that load this file and don't listen.
       try{
         entries.forEach(function(e){ document.dispatchEvent(new CustomEvent('mc:workout-finished',{detail:{entry:e,pageId:pageId}})); });
+        emptySave=false;
       }catch(e){}
       // Roadmap Phase 4 step 3: "lighter session" was a decision about THIS
       // session. Clearing it on completion means the next workout in the same
