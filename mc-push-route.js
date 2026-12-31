@@ -14,7 +14,6 @@
   var ROUTES = {
     pr: { url: 'workout-logs.html', keepOpen: true, stack: true },
     checkin: { url: 'stats.html' },
-    streak: { url: HOME },
     // rest-push-roadmap.md: fires mid-rest, so a tap returns to the open
     // workout; a newer one replaces the last (no stack).
     rest: { url: HOME, keepOpen: true, own: true }
@@ -37,7 +36,7 @@
   }
 
   // A notification with the same tag REPLACES the one before it. That is right
-  // for a check-in or a streak (only the newest matters) and wrong for records:
+  // for a check-in (only the newest matters) and wrong for records:
   // three PRs in one session used to leave one notification. A `stack` type
   // gets a tag of its own per push (council audit cleanup).
   var seq = 0;

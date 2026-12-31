@@ -23,6 +23,7 @@ check('MC_PUSH_ROUTE is published on self', !!R && typeof R.route === 'function'
 const cases = [
   [{ type: 'pr' }, 'workout-logs.html', true],
   [{ type: 'checkin' }, 'stats.html', false],
+  // Removed (owner, 2026-12-31). One already on a phone still opens Home.
   [{ type: 'streak' }, 'dashboard.html', false],
   [{ type: 'rest' }, 'dashboard.html', true],
   [{ type: 'nope' }, 'dashboard.html', false],
@@ -57,7 +58,7 @@ if (m) {
 // Every sender names a type the router knows.
 const senders = [
   ['mc-setlog.js', /type: 'pr'/g, 2],
-  ['dashboard.html', /sendPush\(\{type:'streak'/g, 1],
+  ['dashboard.html', /sendPush\(/g, 0],
   ['supabase/functions/weekly-checkin/index.ts', /type: "checkin"/g, 1],
   ['supabase/functions/rest-push/index.ts', /type: "rest"/g, 1]
 ];

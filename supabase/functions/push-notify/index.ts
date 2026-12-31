@@ -1,7 +1,7 @@
 // ===========================================================================
 // push-notify — Web Push milestone notification sender (Supabase Edge Function)
 // ---------------------------------------------------------------------------
-// Called by the client after detecting a milestone (new PR, streak).
+// Called by the client after detecting a milestone (a new PR).
 // Looks up the user's push subscription and sends a Web Push message.
 //
 //   POST /functions/v1/push-notify
@@ -23,7 +23,7 @@ const VAPID_PRIVATE = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
 const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT")     ?? "mailto:noreply@example.com";
 const SB_URL        = Deno.env.get("SUPABASE_URL")!;
 const SB_SERVICE    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const PUSH_TYPES = ["pr", "checkin", "streak", "rest"];
+const PUSH_TYPES = ["pr", "checkin", "rest"];
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -52,6 +52,9 @@ Deno.serve(async (req) => {
     // SP1: the service worker routes a tap by type (mc-push-route.js). Only
     // a known type is forwarded, so a client cannot steer the tap elsewhere.
     if (PUSH_TYPES.includes(payload.type)) type = payload.type;
+    // The streak push was removed (owner, 2026-12-31). A phone still on an older
+    // version asks for it; without this it would go out untyped, mute or not.
+    if (payload.type === "streak") return json({ sent: false, reason: "retired" });
   } catch (_) { /* use defaults */ }
 
   // SP2: a type switched off in Settings (mc_notify_v1, synced) is not sent.
