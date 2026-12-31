@@ -87,6 +87,28 @@ function setsOn(store, day) {
 }
 
 const CASES = {
+  // F-031: with auto rest off the app opens the next lift by itself, and a tap
+  // meant for "Next exercise" landed on "Log set 1" and saved a set nobody did.
+  async autonext() {
+    const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10'), seed: { mc_prefs_v1: JSON.stringify({ autoRest: false }) } });
+    await start(a); await a.open('mm-p1.html?day=1'); await sleep(900);
+    const p = a.page, label = () => p.evaluate(() => { const b = document.querySelector('.mcf-log:not(.mcfr-skip)'); return b ? b.textContent : ''; });
+    const done = () => p.evaluate(() => document.querySelectorAll('.mcl-ck.done').length);
+    await p.locator('.mcl-strip:visible').first().click(); await sleep(600);
+    let guard = 0;
+    while (/Log/.test(await label()) && guard++ < 12) {
+      await p.evaluate(() => { const r = [...document.querySelectorAll('.mcf-cur .mcl-row')].find((x) => !x.querySelector('.mcl-ck.done')); [['.mcl-w', '50'], ['.mcl-r', '8']].forEach(([s, v]) => { const e = r.querySelector(s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }); });
+      await p.locator('.mcf-log:not(.mcfr-skip)').click(); await sleep(150);
+    }
+    ok('the button offers the next exercise', /Next/.test(await label()), true);
+    const box = await p.locator('.mcf-log:not(.mcfr-skip)').boundingBox(), n = await done(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await p.waitForFunction(() => /Log/.test(document.querySelector('.mcf-log:not(.mcfr-skip)').textContent), null, { polling: 20, timeout: 5000 });
+    for (const wait of [0, 300, 300]) { await sleep(wait); await p.mouse.click(x, y); }
+    await sleep(200);
+    ok('a tap as it becomes "Log set 1" saves nothing', await done(), n);
+    await sleep(1100); await p.mouse.click(x, y); await sleep(400);
+    ok('and a second later the button logs the set', await done(), n + 1);
+  },
   // 22: a set taken back after a reload or a killed app came back from the cloud.
   async undo() {
     const c = new FakeCloud(), a = await phone(c, ET('04', '21:00'));

@@ -21,6 +21,7 @@
   var BUILD = STAMP.split('=')[1], BUILT_AT = STAMP.split('=')[2];
 
   var NOTES = [
+    { n: 7, date: '2026-12-31', text: 'With automatic rest off, a tap meant for "Next exercise" no longer logs the first set of the next lift by mistake.' },
     { n: 6, date: '2026-12-31', text: 'The app no longer tells you to add weight after a set you left empty. Calories burned now use the published figures for lifting, so they are lower than before, and a goal that already counts your training days no longer gets the workout added again.' },
     { n: 5, date: '2026-12-31', text: 'The Coach Note, Describe what you ate and the AI picks in Replace are hidden for now, because the service behind them is not answering.' },
     { n: 4, date: '2026-12-31', text: 'Sign out and Remove from phone now makes sure your training is in your account first. With no signal, nothing is removed.' },
