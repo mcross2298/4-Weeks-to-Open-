@@ -349,7 +349,10 @@
   // So: within GHOST_MS and GHOST_PX of the previous tap, a tap on a control
   // that is not the same one is swallowed. "The same one" is compared by
   // tag, class and text, so a control re-rendered in place (+ Set, +15s)
-  // still takes a deliberate double tap. Window capture runs before every
+  // still takes a deliberate double tap. The exception is a button whose job
+  // moves on after every tap: the full-screen Log button logs set 1, then set
+  // 2, so its second tap logged a set nobody did. Such a button carries
+  // data-mc-one-tap. Window capture runs before every
   // document-level listener. Keyboard activations (no pointer) never count,
   // and neither does a mouse: a ghost tap is a finger's second tap, and a
   // mouse user who clicks Replace and then the first suggestion fast is
@@ -371,7 +374,7 @@
     var el = tapTarget(e.target), now = Date.now();
     ghost = !!(lastTap && now - lastTap.t < GHOST_MS &&
       Math.abs(e.clientX - lastTap.x) < GHOST_PX && Math.abs(e.clientY - lastTap.y) < GHOST_PX &&
-      el !== lastTap.el && sig(el) !== lastTap.sig);
+      (el === lastTap.el ? el.matches && el.matches('[data-mc-one-tap]') : sig(el) !== lastTap.sig));
     // a swallowed tap does not become the reference for the next one
     if (!ghost) lastTap = { t: now, x: e.clientX, y: e.clientY, el: el, sig: sig(el) };
   }, true);
