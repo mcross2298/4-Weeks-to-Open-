@@ -86,7 +86,10 @@ is credit; put the merged push fix live.
 | P0 fixes: F-034, F-027 and signing out (#618) | Draft, on top of #617. Three new cases in `test-mc-rehearsal.js`, each red on the old code |
 | AI features hidden (#619) | Draft, on top of #618. F-046's message is still to fix before they return |
 | `push-notify`, `rest-push` | Live from `main`. A push arriving on a phone is not tested |
-| The five checks | Next |
+| Worked coaching answers (G-K), with F-009 and half of F-010 (#620) | Draft, on top of #619. 127 answers; 21 were wrong on the old code |
+| F-031, the "Next exercise" tap (#621) | Draft, on top of #620 |
+| Asking before an empty set is saved (rest of F-010) | Waiting for Mike: ask first, or save and offer to fill it in |
+| The other four checks | Next |
 
 F-027 is wider than recorded: the new test also lost exercise order, tempo and
 added drop or cluster sets, which had been read from the code but not driven.
