@@ -741,7 +741,7 @@ function createWorkout(){
     program: program,                       // '' ⇒ routed to Bonus Workouts
     collection: collection,                 // '' ⇒ not in any collection
     exercises: selected.map(function(s,idx){
-      return { name:s.name, muscle:s.muscle, sets:parseInt(s.sets,10)||3, reps:(''+s.reps).trim()||'10', tempo:(s.tempo||''), rest:(parseInt(s.rest,10)||0), drops:(s.drops||[]).slice(), superset:(idx>0 && !!s.superset), cluster:(s.cluster||''), clusterRest:(s.cluster?(s.clusterRest||'15s'):'') };
+      return { name:s.name, muscle:s.muscle, sets:parseInt(s.sets,10)||3, reps:(''+s.reps).trim()||'10', tempo:(s.tempo||''), rest:(parseInt(s.rest,10)||0), drops:(s.drops||[]).slice(), superset:(idx>0 && !!s.superset), cluster:(s.cluster||''), clusterRest:(s.cluster||s.dropKind==='cluster'?(s.clusterRest||'15s'):''), dropKind:(s.drops&&s.drops.length&&s.dropKind)||'' };
     })
   };
   // carry the layout/skin chosen in the "+ Create" wizard onto the new workout

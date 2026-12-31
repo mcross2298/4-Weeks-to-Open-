@@ -66,17 +66,20 @@
     var step = function (v) { return fits(v, /^(AMRAP|\d{1,3})$/); };
     var cluster = fits(x.cluster, /^\d{1,3}(\s*\+\s*\d{1,3}){1,9}$/);
     var drops = Array.isArray(x.drops) && x.drops.length ? x.drops : x.drop ? [x.drop] : [];
-    return {
+    var kind = fits(x.dropKind, /^(cluster|then|backoff)$/);   // what the extra rows are, when not drops
+    var out = {
       name: text(x.name, 60), muscle: text(x.muscle, 20),
       sets: num(x.sets, 1, 12, 3), reps: text(x.reps || '10', 40),
       rest: num(x.rest, 0, 600, 0), tempo: fits(x.tempo, /^[\dX]{1,2}([-:][\dX]{1,2}){2,3}$/i),
-      drops: drops.slice(0, 8).map(step).filter(Boolean), superset: i > 0 && !!x.superset,
-      cluster: cluster, clusterRest: cluster ? fits(x.clusterRest, /^\d{1,3}\s?s(ec)?$/) || '15s' : ''
+      drops: drops.slice(0, 8).map(step).filter(function (d) { return d || kind; }), superset: i > 0 && !!x.superset,
+      cluster: cluster, clusterRest: cluster || kind === 'cluster' ? fits(x.clusterRest, /^\d{1,3}\s?s(ec)?$/) || '15s' : ''
     };
+    if (kind) out.dropKind = kind;
+    return out;
   }
   // The same lift in words, for the preview and for whoever checks it.
   function words(x) {
-    return x.sets + '×' + x.reps + (x.drops.length ? ' drop ' + x.drops.join(', ') : '') + (x.cluster ? ' cluster ' + x.cluster : '') +
+    return x.sets + '×' + x.reps + (x.drops.length ? ' ' + (!x.dropKind ? 'drop' : x.dropKind === 'cluster' ? '+ cluster' : x.dropKind) + ' ' + x.drops.join(', ') : '') + (x.cluster ? ' cluster ' + x.cluster : '') +
       (x.tempo ? ' @ ' + x.tempo : '') + (x.superset ? ' (superset)' : '');
   }
 
