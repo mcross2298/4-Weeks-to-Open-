@@ -21,6 +21,9 @@
   var BUILD = STAMP.split('=')[1], BUILT_AT = STAMP.split('=')[2];
 
   var NOTES = [
+    { n: 4, date: '2026-12-31', text: 'Sign out and Remove from phone now makes sure your training is in your account first. With no signal, nothing is removed.' },
+    { n: 3, date: '2026-12-31', text: 'Notes, exercise order, tempo and added drop sets are kept from both phones when you change different lifts on each.' },
+    { n: 2, date: '2026-12-31', text: 'Answering "How did that feel?" on a timed hold keeps its seconds, and a new best keeps its mark.' },
     { n: 1, date: '2026-12-31', text: 'After an update, Home tells you once what changed. Settings, under Help, always shows your version and whether it is the latest.' }
   ];
 
