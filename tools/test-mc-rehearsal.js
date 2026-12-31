@@ -133,6 +133,27 @@ const CASES = {
     ok('no page errors', a.errors, []);
   },
   // F-001, F-045: two phones and the Nutrition tab, through the real buttons.
+  // Total audit F-046: with the food reader down, the sheet blamed what was typed.
+  // The AI features are hidden for now, so this turns the button on to look at it.
+  async describe() {
+    const cloud = new FakeCloud(), d = await cloud.device(browser, { base, at: ET('10') }), p = d.page;
+    await d.open('dashboard.html?tab=nutrition', 1200);
+    let answer = null;   // a status to refuse with, 'cut' for no answer, or the items it found
+    await p.route((u) => u.pathname.endsWith('/parse-food'), (r) => answer === 'cut' ? r.abort() : typeof answer === 'number' ? r.fulfill({ status: answer, body: '{}' })
+      : r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ items: answer }) }));
+    await p.evaluate(() => { MC_SB.aiOn = true; });
+    await p.locator('.ntx-hr-add:visible').first().click(); await sleep(500);
+    await p.locator('.nt-btn-describe').click(); await sleep(500);
+    const says = async (a) => {
+      answer = a; await p.locator('.nt-overlay.open textarea, .nt-overlay.open input[type=text]').last().fill('two eggs and toast');
+      await p.getByText('Find foods', { exact: true }).click(); await sleep(900);
+      return [await p.locator('.nt-overlay.open .nt-results-msg').last().textContent(), await p.getByText('Find foods', { exact: true }).isEnabled()];
+    };
+    const down = 'This isn\u2019t available right now. Your words are fine \u2014 use Search or Manual for now.';
+    for (const [a, n] of [[503, 'the reader is down'], [401, 'the reader refuses the app'], ['cut', 'there is no answer']]) ok('when ' + n + ', it says so', await says(a), [down, true]);
+    ok('when it answers that it found nothing, it asks for another way', await says([]), ['Couldn\u2019t make sense of that \u2014 try Search or Manual instead.', true]);
+  },
+
   async food() {
     const cloud = new FakeCloud(), a = await cloud.device(browser, { base, at: ET('10') }), b = await cloud.device(browser, { base, at: ET('10') });
     const day = ET('10').slice(0, 10), food = (id, name) => ({ id, ts: Date.parse(ET('09')), at: Date.parse(ET('09')), name, source: 'manual', unit: 'serving', qty: 1, per: { kcal: 100, p: 5, f: 2, c: 10 } });

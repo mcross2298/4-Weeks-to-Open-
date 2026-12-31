@@ -132,7 +132,7 @@ html[data-theme="light"] .topbar .topbar-sub{color:var(--muted);}
   // program count is computed at runtime from the rendered list, not
   // hardcoded, so it never drifts as programs are added/removed/stripped.
   var heroSub = document.getElementById('heroSub');
-  if (heroSub) heroSub.textContent = 'Rules, set styles, rep ranges, and methodology for all ' + programs.length + ' programs. Tap any program to open its full guide.';
+  if (heroSub) heroSub.textContent = 'Rules, set styles, rep ranges, and methodology for ' + programs.filter(function (p) { return NO_GUIDE_IDS.indexOf(p.id) < 0; }).length + ' programs. Tap one to open its full guide.';
 })();
 </script>
 <script>

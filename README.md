@@ -71,8 +71,9 @@ else works fully client-side against `localStorage`.
 
 All checks run as plain `node`/`python3` scripts against the real source —
 no test framework, no compiled fixtures. See **CLAUDE.md → Build, Test & CI**
-for the full command list and what each of the 5 GitHub Actions workflows
-(`pr.yml`, `verify.yml`, `pages.yml`, `market-deploy.yml`,
+for the full command list and what each of the 9 GitHub Actions workflows
+(`pr.yml`, `verify.yml`, `pages.yml`, `market-deploy.yml`, `deploy-retry.yml`,
+`live-qa.yml`, `rebaseline-visual.yml`, `field-reports.yml`,
 `weekly-checkin.yml`) does. The short version: every pull request runs the
 same `verify.yml` gate list the deploy runs (JS syntax, program-data/color/
 naming conventions, service-worker freshness, a headless-Chromium render +

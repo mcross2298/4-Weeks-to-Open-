@@ -219,6 +219,8 @@
   // "two eggs and a slice of toast" -> [{query, qty, unit}, ...]. The model
   // only extracts what was said, never nutrition numbers — callers still run
   // each `query` through search() above for real, grounded macro data.
+  // It rejects when the service cannot answer, so the caller can say that
+  // instead of blaming what was typed (an empty list means nothing was found).
   var PARSE_URL = 'https://dhlxmoyjfxohbeiexwnr.supabase.co/functions/v1/parse-food';
   function parse(text) {
     text = (text || '').trim();
@@ -228,8 +230,7 @@
       headers: { 'Content-Type': 'application/json', apikey: FN_KEY, Authorization: 'Bearer ' + FN_KEY },
       body: JSON.stringify({ text: text })
     }).then(function (r) { if (!r.ok) throw new Error('parse ' + r.status); return r.json(); })
-      .then(function (data) { return (data && Array.isArray(data.items)) ? data.items : []; })
-      .catch(function () { return []; });
+      .then(function (data) { return (data && Array.isArray(data.items)) ? data.items : []; });
   }
 
   window.MCFoodAPI = { search: search, lookup: lookup, parse: parse };
