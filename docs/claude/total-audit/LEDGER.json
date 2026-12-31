@@ -4,10 +4,10 @@
  "updated": "2026-12-30",
  "phase_done": 2,
  "counts": {
-  "PASS": 210,
+  "PASS": 215,
   "BLOCKED": 6,
-  "FAIL": 57,
-  "NOT RUN": 67
+  "FAIL": 66,
+  "NOT RUN": 65
  },
  "phase0_counts": {
   "PASS": 191,
@@ -3846,11 +3846,11 @@
    "area": "wave D",
    "target": "notes",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "program notes: crawl.cjs on 6,777 versions and lic.cjs on 244 lists; own notes: menu.cjs, notesync.cjs, webkit/run.cjs",
+   "status": "PASS",
+   "evidence": "Every program note is on screen as written, none cut off for good (long ones open with a tap). A person's own note saves, survives a reload, syncs to a second phone, can be changed there and cleared. Exception: F-027.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-245",
@@ -3918,11 +3918,11 @@
    "area": "wave J",
    "target": "devices and WebKit",
    "expected_source": "owner prompt",
-   "method": "split into one row per unit when the phase starts",
-   "status": "NOT RUN",
-   "evidence": "",
-   "commit": "",
-   "date": ""
+   "method": "layout.cjs at 320 light, 390 dark and light, 430 dark; webkit/run.cjs in WebKitGTK 2.52 at 447 wide, the narrowest it opens",
+   "status": "PASS",
+   "evidence": "Layout: 6,777 of 6,777 versions x 4 screens (27,108): 0 with text off the edge, controls under 48px or controls on top of each other. Long lift names are cut with an ellipsis on a closed lift in 4,242 versions at 390 and 6,210 at 320 (F-032). WebKit: 15 workouts, one per page type and set type, logged in full and saved right; timers exact at 2, 8, 11.5, 19 and 21.5 s and after a refresh; 46 menu cases. Not in WebKit: Foundational Fitness, sound and vibration. WebKitGTK is Safari's engine, not Safari on an iPhone: see IPHONE-SCRIPT.md.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
   },
   {
    "id": "P4-251",
@@ -4233,6 +4233,150 @@
    "method": "phase4/rbar.cjs: tap Reorder, tap End workout, look at what is under the finger",
    "status": "FAIL",
    "evidence": "8 of 8 (4 programs x before and after a set, iPhone 13 size), and in Safari's engine. All of the button is covered. mc-card-actions.css puts .mc-reorder-bar at z-index 1190; the Finish sheet is at 175. Way out: tap Done on the bar first. test-mc-overlay-stack.js does not open Reorder.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-024",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "A workout you share arrives as a different workout: supersets, drop sets, clusters, tempo and rest are gone, and reps are cut to 6 characters",
+   "expected_source": "What the sender built (build-workout.html offers every one of those settings)",
+   "method": "phase4/custom.cjs: build, share, import on a second phone, open",
+   "status": "FAIL",
+   "evidence": "Sent: 4 sets of 12,10,8,6 at tempo 3:0:1:0, rest 2 min, paired as a superset, then 3x10 plus a drop to 8. Received: \"12,10,\" drawn as 3 sets, no pair, no drop, no tempo, no rest. The link itself carries everything; import.html:122 keeps only name, muscle, sets and reps. Shared programs lose the same things except rest (import.html:93). The preview still shows the full 12,10,8,6, so the friend cannot tell.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-025",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "Quick Pump \"Full Body\" never includes a leg or core lift for a new user",
+   "expected_source": "Mike, 2026-12-30: a day trains the muscles it names. mc-quick-pump.js:44 lists quads, hamstrings and core for Full Body",
+   "method": "phase4/pump_sim.cjs: 1,000 workouts at each length with no history; also seen on screen",
+   "status": "FAIL",
+   "evidence": "0 of 2,000 had a leg or core lift. balanceFullBody() keeps the half of the list with the fewest sets this week; with no sets logged everything ties and the first four (chest, back, shoulders, biceps) always win. Someone with history gets a different half.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-026",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "Quick Pump calls pairs \"same station\" when they are two machines, or the same lift under two names",
+   "expected_source": "CLAUDE.md station rule; the label on the card",
+   "method": "phase4/pump_sim.cjs",
+   "status": "FAIL",
+   "evidence": "Up to 3 in 10 pairs outside Core join two machines (7,149 of 24,000), for example High Incline Hammer Press + Hammer Strength Seated Row. Up to, because a few share one machine (leg press + calf press on the leg press). Also paired: \"Machine Preacher Curl\" with \"Machine Preacher Curl (Machine)\", \"Pull-Ups (AMRAP warm-up)\" with \"Pull-ups\": the catalog holds the same lift twice.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "G-04",
+   "phase": 4,
+   "area": "wave G math",
+   "target": "\"New best\" on a real page: 10 hand-worked cases",
+   "expected_source": "hand arithmetic from the rule in CLAUDE.md (R6)",
+   "method": "phase4/records.cjs",
+   "status": "PASS",
+   "evidence": "10 of 10 on screen: no history, same, more, less, twice the same, best two sessions ago, best not on set 1, up then down; still there after a reload. A second record the same day says \"up from\" the earlier session, not the set before it.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "P4-CUSTOM",
+   "phase": 4,
+   "area": "wave B own workouts",
+   "target": "build a workout, Quick Pump (5 focuses x 2 lengths), Program Builder: run, log every set, finish, History",
+   "expected_source": "what was typed or previewed",
+   "method": "phase4/custom.cjs",
+   "status": "PASS",
+   "evidence": "12 of 12 workouts ran as built and saved every set once (11, 10 x 15 or 27, 8 sets). Exceptions: F-024, F-025, F-026.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-027",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "If you write notes on the same workout from two phones before they sync, one phone's notes are lost",
+   "expected_source": "mc-sync.js:159, dictBase is for keys two devices are unlikely to touch at once; the athlete expects both notes",
+   "method": "phase4/notesync.cjs and notesync2.cjs, stand-in cloud, two phones",
+   "status": "FAIL",
+   "evidence": "4 of 4 (3 with no signal, 1 with signal but without opening Home between). Phone A changes the note on lift 1, phone B adds one to lift 2: after both sync, B's stays and A's is gone on both. The store is keyed by page, so the whole page's notes count as one value. By the same code, exercise order, tempo and added drop/cluster sets (mc_ex_order, mc_ex_tempo, mc_personal_intensifiers) are at risk; not driven. One phone at a time, notes sync, edit and clear correctly (7 of 7).",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-028",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "After a Program Manager edit to sets and reps, the set rows keep the old plan until the page is refreshed",
+   "expected_source": "The new prescription on the same card",
+   "method": "phase4/pmedit.cjs: change a lift to 3x7",
+   "status": "FAIL",
+   "evidence": "4 of 4 programs. Card says 3x7; the logger still draws the old rows (5 sets of 5, 1 of 5, or 15/12/10/8). After a refresh: 3 rows of 7. Only in PM mode, so only Mike sees it.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-029",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "A lift renamed in Program Manager is saved and shown in History under its old name",
+   "expected_source": "Needs Mike: the name on the card, or the old one so the lift keeps its history",
+   "method": "phase4/pmedit.cjs, pairs.cjs",
+   "status": "FAIL",
+   "evidence": "4 of 4 programs, also after a refresh. Right if the edit fixes a spelling. Wrong if the edit puts a different lift there: its weights then go into the old lift's history and its suggestions. A Replace from the menu is saved under the new name.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-030",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "In Program Manager mode with an edit waiting, the Publish button covers \"End workout\"",
+   "expected_source": "CLAUDE.md: nothing covers a session control",
+   "method": "phase4/pmedit.cjs",
+   "status": "FAIL",
+   "evidence": "4 of 4 programs at 390 wide. Owner only. Finishing the last set still opens the Finish sheet.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-031",
+   "phase": 4,
+   "area": "finding P2",
+   "target": "With auto rest off, \"Next exercise\" turns into \"Log set 1\" under your finger, and the tap logs an empty set",
+   "expected_source": "A set is logged only when the athlete logs it",
+   "method": "phase4/nextrace.cjs: finish a lift, tap the gold button 0.1 to 2 s later; 2 programs",
+   "status": "FAIL",
+   "evidence": "With \"Auto move\" on (default) and \"Auto rest\" off, the button shows \"Next exercise\" for about 0.75 s, then the next lift opens and the same spot reads \"Log set 1\". 13 of 18 taps landed after the change and logged a set nobody did, with no weight and no question (F-010). With auto rest on (default) 0 of 18: the spot reads \"Skip rest\". Found because 4 of 55 combined workouts carried an empty set.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "P4-PAIRS",
+   "phase": 4,
+   "area": "wave B combinations",
+   "target": "workouts changed before training: swap (none, stand-alone, inside a group), added set, Program Manager edit, one or two phones, against program, level, style, week and set type",
+   "expected_source": "what was tapped in",
+   "method": "phase4/pairs.cjs: 55 workouts picked so every possible pair of these occurs at least once",
+   "status": "PASS",
+   "evidence": "55 of 55 saved every set once under the right lift, and the second phone showed the same workout. 501 of 501 possible pairs. 10 of the 55 needed a second run: 7 by F-031, 3 because the script did not know the \"Back to the list\" button. The other 27 pairs cannot happen (for example Novice in Project Muscle Confusion, or a training style on an Original program). Left out: three things at once, and three phones.",
+   "commit": "9981e6fb",
+   "date": "2026-12-30"
+  },
+  {
+   "id": "F-032",
+   "phase": 4,
+   "area": "finding P3",
+   "target": "Long lift names are cut off with \"...\" while a lift is closed",
+   "expected_source": "Reading the workout at a glance",
+   "method": "phase4/layout.cjs",
+   "status": "FAIL",
+   "evidence": "At least one cut name in 4,242 of 6,777 versions at 390 wide, 6,210 at 320, 2,549 at 430. Worst in the Modality Matrix. The full name shows once the lift is open. Product judgment.",
    "commit": "9981e6fb",
    "date": "2026-12-30"
   }
